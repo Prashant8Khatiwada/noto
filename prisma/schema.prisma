@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/lib/server/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id           String    @id @default(uuid()) @db.Uuid
+  email        String    @unique
+  passwordHash String
+  name         String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  sessions  Session[]
+  threads   Thread[]
+  entries   Entry[]
+  openLoops OpenLoop[]
+}
+
+model Session {
+  id        String   @id // SHA-256 hash of the session token
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+enum ThreadKind {
+  LEARNING
+  PROJECT
+  CAREER
+  RESEARCH
+  PERSONAL
+}
+
+enum ThreadStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+model Thread {
+  id             String       @id @default(uuid()) @db.Uuid
+  userId         String       @db.Uuid
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title          String
+  slug           String
+  description    String?
+  kind           ThreadKind
+  status         ThreadStatus @default(ACTIVE)
+  nextStep       String?
+  lastActivityAt DateTime     @default(now())
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  entries   Entry[]
+  openLoops OpenLoop[]
+
+  @@unique([userId, slug]) // slugs are unique per user, not globally
+  @@index([userId, status, lastActivityAt])
+}
+
+enum EntryKind {
+  NOTE
+  DISCOVERY
+  DECISION
+  LINK
+}
+
+model Entry {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  threadId  String?   @db.Uuid
+  thread    Thread?   @relation(fields: [threadId], references: [id], onDelete: SetNull)
+  kind      EntryKind @default(NOTE)
+  title     String?
+  body      String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([threadId, createdAt])
+}
+
+enum OpenLoopKind {
+  QUESTION
+  FOLLOW_UP
+  TODO
+}
+
+enum OpenLoopStatus {
+  OPEN
+  RESOLVED
+  DROPPED
+}
+
+model OpenLoop {
+  id         String         @id @default(uuid()) @db.Uuid
+  userId     String         @db.Uuid
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  threadId   String?        @db.Uuid
+  thread     Thread?        @relation(fields: [threadId], references: [id], onDelete: SetNull)
+  title      String
+  kind       OpenLoopKind
+  status     OpenLoopStatus @default(OPEN)
+  resolvedAt DateTime?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  @@index([userId, status])
+  @@index([threadId, status])
+}
