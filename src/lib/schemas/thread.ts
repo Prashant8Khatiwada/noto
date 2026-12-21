@@ -12,10 +12,10 @@ export const nextStepSchema = z.object({
 
 export const createEntrySchema = z.object({
   body: z.string().trim().min(1, 'Write something').max(20000),
-  kind: z.enum(['NOTE', 'OBSERVATION', 'DISCOVERY', 'LEARNING', 'SESSION_LOG']).default('NOTE')
+  kind: z.enum(['NOTE', 'DISCOVERY', 'DECISION', 'LINK']).default('NOTE')
 });
 
 export const createLoopSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(200),
-  kind: z.enum(['QUESTION', 'FOLLOW_UP', 'TODO', 'INVESTIGATION']).default('QUESTION')
+  kind: z.enum(['QUESTION', 'FOLLOW_UP', 'TODO']).default('QUESTION')
 });
