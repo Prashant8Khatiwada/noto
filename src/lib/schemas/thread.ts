@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { LOOP_KINDS } from './open-loop.js';
 
 export const createThreadSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(120),
@@ -17,5 +18,5 @@ export const createEntrySchema = z.object({
 
 export const createLoopSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(200),
-  kind: z.enum(['QUESTION', 'FOLLOW_UP', 'TODO']).default('QUESTION')
+  kind: z.enum(LOOP_KINDS).default('QUESTION')
 });
