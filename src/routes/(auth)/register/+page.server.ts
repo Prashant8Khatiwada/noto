@@ -1,7 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import type { Actions, PageServerLoad } from './$types';
 import { db } from '#lib/server/db/client.js';
-import { credentialsSchema } from '#lib/schemas/auth.js';
+import { registerSchema } from '#lib/schemas/auth.js';
 import { hashPassword } from '#lib/server/auth/password.js';
 import { generateToken, createSession, setSessionCookie } from '#lib/server/auth/session.js';
 
@@ -12,23 +12,31 @@ export const load: PageServerLoad = ({ locals }) => {
 export const actions = {
     default: async ({ request, cookies }) => {
         const form = Object.fromEntries(await request.formData());
-        const parsed = credentialsSchema.safeParse(form);
+        const parsed = registerSchema.safeParse(form);
         if (!parsed.success) {
             return fail(400, {
+                name: typeof form.name === 'string' ? form.name : '',
                 email: typeof form.email === 'string' ? form.email : '',
                 errors: parsed.error.flatten().fieldErrors
             });
         }
 
-        const { email, password } = parsed.data;
+        const { name, email, password } = parsed.data;
         if (await db.user.findUnique({ where: { email } })) {
             return fail(400, {
+                name,
                 email,
-                errors: { email: ['Email already registered'], password: undefined as string[] | undefined }
+                errors: {
+                    name: undefined as string[] | undefined,
+                    email: ['Email already registered'],
+                    password: undefined as string[] | undefined
+                }
             });
         }
 
-        const user = await db.user.create({ data: { email, passwordHash: await hashPassword(password) } });
+        const user = await db.user.create({
+            data: { name, email, passwordHash: await hashPassword(password) }
+        });
         const token = generateToken();
         const session = await createSession(token, user.id);
         setSessionCookie(cookies, token, session.expiresAt);
