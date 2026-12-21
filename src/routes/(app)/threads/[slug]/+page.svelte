@@ -84,7 +84,13 @@
 				<div class="flex flex-wrap gap-1" role="radiogroup" aria-label="Entry kind">
 					{#each ENTRY_KINDS as k, i (k)}
 						<label class="cursor-pointer">
-							<input type="radio" name="kind" value={k} checked={i === 0} class="peer sr-only" />
+							<input
+								type="radio"
+								name="kind"
+								value={k}
+								defaultChecked={i === 0}
+								class="peer sr-only"
+							/>
 							<span
 								class="block rounded-md px-2 py-1 text-xs text-zinc-500 peer-checked:bg-zinc-900 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-brand-500 hover:bg-zinc-100"
 							>

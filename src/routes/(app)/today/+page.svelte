@@ -92,7 +92,7 @@
 						>
 							{d.title}
 						</a>
-						<span class="text-zinc-600">: {d.decision}</span>
+						<p class="text-zinc-600">{d.decision}</p>
 					</div>
 					<span class="text-xs text-amber-800">
 						{#if d.revisitAt}revisit {formatDay(d.revisitAt)}{/if}

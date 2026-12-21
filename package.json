@@ -58,7 +58,7 @@
 		},
 		"runtime": {
 			"name": "node",
-			"version": "^20.19.4",
+			"version": "^24",
 			"onFail": "download"
 		}
 	},
