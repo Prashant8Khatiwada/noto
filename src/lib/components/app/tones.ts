@@ -11,8 +11,9 @@ const tones: Record<string, string> = {
 	DISCOVERY: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
 	DECISION: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
 	LINK: 'bg-sky-500/10 text-sky-700 dark:text-sky-300',
-	// task kinds
+	// item types
 	TODO: 'bg-violet-500/10 text-violet-700 dark:text-violet-300',
+	LOOP: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
 	FOLLOW_UP: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
 	QUESTION: 'bg-sky-500/10 text-sky-700 dark:text-sky-300',
 	// statuses
@@ -21,6 +22,7 @@ const tones: Record<string, string> = {
 	PAUSED: 'bg-amber-500/15 text-amber-800 dark:text-amber-300',
 	ARCHIVED: 'bg-muted text-muted-foreground',
 	RESOLVED: 'bg-muted text-muted-foreground',
+	DONE: 'bg-muted text-muted-foreground',
 	DROPPED: 'bg-muted text-muted-foreground',
 	SUPERSEDED: 'bg-muted text-muted-foreground',
 	REVERSED: 'bg-destructive/10 text-destructive'
@@ -28,7 +30,8 @@ const tones: Record<string, string> = {
 
 // Friendlier names for some stored values
 const names: Record<string, string> = {
-	TODO: 'to do',
+	TODO: 'to-do',
+	LOOP: 'question',
 	FOLLOW_UP: 'follow up',
 	RESOLVED: 'done',
 	OPEN: 'open',

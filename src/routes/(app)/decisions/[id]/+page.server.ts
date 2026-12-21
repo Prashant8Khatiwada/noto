@@ -13,7 +13,7 @@ import {
 	supersedeDecision,
 	updateDecision
 } from '#lib/server/repositories/decisions.js';
-import { threadOptions } from '#lib/server/repositories/open-loops.js';
+import { threadOptions } from '#lib/server/repositories/thread.js';
 import { formValues } from '#lib/utils/form.js';
 import type { Actions, PageServerLoad } from './$types';
 

@@ -1,0 +1,311 @@
+<script lang="ts">
+	import { tick } from 'svelte';
+	import { enhance } from '$app/forms';
+	import { resolve } from '$app/paths';
+	import { toast } from 'svelte-sonner';
+	import CornerDownLeft from '@lucide/svelte/icons/corner-down-left';
+	import Circle from '@lucide/svelte/icons/circle';
+	import CircleHelp from '@lucide/svelte/icons/circle-help';
+	import Hash from '@lucide/svelte/icons/hash';
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import StickyNote from '@lucide/svelte/icons/sticky-note';
+	import X from '@lucide/svelte/icons/x';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Kbd } from '#lib/components/ui/kbd/index.js';
+	import { parseCapture, type ItemKind } from '#lib/capture/parse.js';
+	import { itemNames } from '#lib/terms.js';
+	import { cn } from '#lib/utils.js';
+	import { dayLabel, type Day } from '#lib/utils/day.js';
+
+	type Project = { id: string; title: string; slug: string };
+	type Props = {
+		projects: Project[];
+		today: Day;
+		/** lines without a #tag go here (the project page you're on) */
+		defaultProject?: Project | null;
+	};
+	let { projects, today, defaultProject = null }: Props = $props();
+
+	let text = $state('');
+	let pending = $state(false);
+	let error = $state('');
+	let textarea = $state<HTMLTextAreaElement>();
+	// the user can take the default project off for this capture
+	let dismissedDefault = $state<string | null>(null);
+	const target = $derived(
+		defaultProject && dismissedDefault !== defaultProject.id ? defaultProject : null
+	);
+
+	const parsed = $derived(parseCapture(text, today));
+	const bySlug = $derived(new Map(projects.map((p) => [p.slug, p])));
+
+	const typeIcon: Record<ItemKind, typeof Circle> = {
+		NOTE: StickyNote,
+		TODO: Circle,
+		LOOP: CircleHelp
+	};
+
+	// ---- #project autocomplete
+	let query = $state<string | null>(null); // text after # at the caret, or null when not typing a tag
+	let active = $state(0);
+	const suggestions = $derived(
+		query === null
+			? []
+			: projects
+					.filter((p) => p.slug.includes(query!) || p.title.toLowerCase().includes(query!))
+					.slice(0, 6)
+	);
+
+	function updateQuery() {
+		if (!textarea) return;
+		const before = text.slice(0, textarea.selectionStart);
+		const m = /(?:^|\s)#([a-z0-9-]*)$/i.exec(before);
+		query = m ? m[1].toLowerCase() : null;
+		active = 0;
+	}
+
+	async function pick(p: Project) {
+		if (!textarea || query === null) return;
+		const caret = textarea.selectionStart;
+		const start = caret - query.length; // just after the #
+		text = `${text.slice(0, start)}${p.slug} ${text.slice(caret)}`;
+		query = null;
+		await tick();
+		const pos = start + p.slug.length + 1;
+		textarea.setSelectionRange(pos, pos);
+		textarea.focus();
+	}
+
+	// ---- keyboard
+	function lineStart(pos: number) {
+		return text.lastIndexOf('\n', pos - 1) + 1;
+	}
+
+	async function indent(outdent: boolean) {
+		if (!textarea) return;
+		const caret = textarea.selectionStart;
+		const start = lineStart(caret);
+		if (outdent) {
+			const lead = /^[ \t]{1,2}/.exec(text.slice(start))?.[0] ?? '';
+			if (!lead) return;
+			text = text.slice(0, start) + text.slice(start + lead.length);
+			await tick();
+			textarea.setSelectionRange(caret - lead.length, caret - lead.length);
+		} else {
+			text = `${text.slice(0, start)}  ${text.slice(start)}`;
+			await tick();
+			textarea.setSelectionRange(caret + 2, caret + 2);
+		}
+	}
+
+	function onkeydown(e: KeyboardEvent) {
+		if (e.isComposing) return;
+		if (suggestions.length) {
+			if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+				e.preventDefault();
+				const n = suggestions.length;
+				active = (active + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
+				return;
+			}
+			if (e.key === 'Enter' || e.key === 'Tab') {
+				e.preventDefault();
+				void pick(suggestions[active]);
+				return;
+			}
+			if (e.key === 'Escape') {
+				e.preventDefault();
+				query = null;
+				return;
+			}
+		}
+		if (e.key === 'Enter' && !e.shiftKey) {
+			e.preventDefault();
+			textarea?.form?.requestSubmit();
+			return;
+		}
+		// Tab indents (making checklist steps), but only below the first line,
+		// so Tab on a single line still moves focus as usual
+		if (e.key === 'Tab' && textarea && lineStart(textarea.selectionStart) > 0) {
+			e.preventDefault();
+			void indent(e.shiftKey);
+			return;
+		}
+		if (e.key === 'Escape') textarea?.blur();
+	}
+
+	// grow with the text, up to a point
+	$effect(() => {
+		void text;
+		if (!textarea) return;
+		textarea.style.height = 'auto';
+		textarea.style.height = `${Math.min(textarea.scrollHeight, 240)}px`;
+	});
+
+	// ⌘K / Ctrl+K from anywhere focuses the bar
+	function onWindowKeydown(e: KeyboardEvent) {
+		if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+			e.preventDefault();
+			textarea?.focus();
+			textarea?.scrollIntoView({ block: 'nearest' });
+		}
+	}
+
+	function summary(count: number, names: string[]) {
+		const what = count === 1 ? 'Saved' : `Saved ${count} items`;
+		return names.length ? `${what} to ${names.join(', ')}` : what;
+	}
+</script>
+
+<svelte:window onkeydown={onWindowKeydown} />
+
+<form
+	method="POST"
+	action="{resolve('/(app)/items')}?/capture"
+	class={cn(
+		'rounded-xl border bg-card shadow-xs transition focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20',
+		error && 'border-destructive/50'
+	)}
+	use:enhance={() => {
+		pending = true;
+		error = '';
+		return async ({ result, update }) => {
+			pending = false;
+			if (result.type === 'success') {
+				const d = result.data as { captured: number; projects: string[] };
+				text = '';
+				toast.success(summary(d.captured, d.projects));
+				await update({ reset: false });
+				textarea?.focus();
+			} else if (result.type === 'failure') {
+				const msg = result.data?.captureError;
+				error = typeof msg === 'string' ? msg : 'Could not save that';
+			} else if (result.type === 'redirect') {
+				await update();
+			} else {
+				toast.error('Something went wrong. Please try again.');
+			}
+		};
+	}}
+>
+	<input type="hidden" name="threadId" value={target?.id ?? ''} />
+	<div class="relative">
+		<textarea
+			bind:this={textarea}
+			bind:value={text}
+			name="text"
+			rows="1"
+			placeholder={target
+				? `Add to ${target.title}…`
+				: 'Write it down… a note, "[] a to-do", or "? a question"'}
+			aria-label="Capture a note, to-do or question"
+			aria-describedby="capture-help"
+			autocomplete="off"
+			spellcheck="true"
+			class="block max-h-60 min-h-11 w-full resize-none bg-transparent px-4 py-3 pr-24 text-[15px] outline-none placeholder:text-muted-foreground"
+			{onkeydown}
+			oninput={() => {
+				error = '';
+				updateQuery();
+			}}
+			onclick={updateQuery}
+			onblur={() => setTimeout(() => (query = null), 150)}></textarea>
+		<div class="absolute top-2 right-2 flex items-center gap-1">
+			{#if !text}
+				<span class="hidden items-center gap-0.5 text-muted-foreground sm:flex">
+					<Kbd>⌘</Kbd><Kbd>K</Kbd>
+				</span>
+			{/if}
+			<Button
+				type="submit"
+				size="icon-sm"
+				disabled={pending || parsed.length === 0}
+				aria-label="Save"
+				title="Save (Enter)"
+			>
+				{#if pending}<LoaderCircle class="animate-spin" />{:else}<CornerDownLeft />{/if}
+			</Button>
+		</div>
+
+		{#if suggestions.length}
+			<ul
+				class="absolute top-full left-3 z-50 mt-1 w-72 overflow-hidden rounded-lg border bg-popover p-1 text-sm text-popover-foreground shadow-md"
+				role="listbox"
+				aria-label="Projects"
+			>
+				{#each suggestions as p, i (p.id)}
+					<li role="option" aria-selected={i === active}>
+						<button
+							type="button"
+							class={cn(
+								'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left',
+								i === active ? 'bg-accent text-accent-foreground' : 'hover:bg-muted'
+							)}
+							onmousedown={(e) => {
+								e.preventDefault();
+								void pick(p);
+							}}
+						>
+							<Hash class="size-3.5 text-muted-foreground" />
+							<span class="truncate">{p.title}</span>
+							<span class="ml-auto truncate text-xs text-muted-foreground">{p.slug}</span>
+						</button>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</div>
+
+	<!-- What will be saved, or how to use it -->
+	<div
+		id="capture-help"
+		class="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-2 text-xs text-muted-foreground"
+	>
+		{#if target}
+			<span
+				class="inline-flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pr-1 pl-2 font-medium text-primary"
+			>
+				in {target.title}
+				<button
+					type="button"
+					class="rounded-full p-0.5 hover:bg-primary/15"
+					aria-label="Don't add to this project"
+					title="Don't add to this project"
+					onclick={() => (dismissedDefault = target.id)}
+				>
+					<X class="size-3" />
+				</button>
+			</span>
+		{/if}
+
+		{#if error}
+			<span class="font-medium text-destructive" role="alert">{error}</span>
+		{:else if parsed.length === 0}
+			<span><b class="font-medium text-foreground">[]</b> to-do</span>
+			<span><b class="font-medium text-foreground">?</b> question</span>
+			<span><b class="font-medium text-foreground">#project</b></span>
+			<span><b class="font-medium text-foreground">@tomorrow</b> · @fri · @jan 5</span>
+			<span class="hidden md:inline"> Shift+Enter new line · Tab under a to-do adds steps </span>
+		{:else}
+			{#each parsed.slice(0, 4) as p, i (i)}
+				{@const Icon = typeIcon[p.type]}
+				{@const proj = p.project ? bySlug.get(p.project) : target}
+				<span class="inline-flex max-w-full items-center gap-1.5">
+					<Icon class="size-3.5 shrink-0" />
+					<span class="font-medium text-foreground">{itemNames[p.type]}</span>
+					{#if p.project && !proj}
+						<span class="text-destructive">#{p.project}: no such project</span>
+					{:else if proj && proj !== target}
+						<span>· {proj.title}</span>
+					{/if}
+					{#if p.type !== 'NOTE'}
+						<span>· {p.day === null ? 'someday' : dayLabel(p.day ?? today, today)}</span>
+					{:else if p.day && p.day !== today}
+						<span>· {dayLabel(p.day, today)}</span>
+					{/if}
+					{#if p.steps.length}<span>· {p.steps.length} steps</span>{/if}
+				</span>
+			{/each}
+			{#if parsed.length > 4}<span>and {parsed.length - 4} more</span>{/if}
+		{/if}
+	</div>
+</form>

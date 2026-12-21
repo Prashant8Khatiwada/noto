@@ -4,9 +4,9 @@
 	import { page } from '$app/state';
 	import Sun from '@lucide/svelte/icons/sun';
 	import Layers from '@lucide/svelte/icons/layers';
-	import ListChecks from '@lucide/svelte/icons/list-checks';
+	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import Scale from '@lucide/svelte/icons/scale';
-	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
+	import Library from '@lucide/svelte/icons/library';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import Menu from '@lucide/svelte/icons/menu';
@@ -15,6 +15,7 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import HowItWorks from '#lib/components/app/HowItWorks.svelte';
+	import CaptureBar from '#lib/components/items/CaptureBar.svelte';
 	import ThemeToggle from '#lib/components/app/ThemeToggle.svelte';
 	import { terms } from '#lib/terms.js';
 	import { cn } from '#lib/utils.js';
@@ -25,11 +26,11 @@
 	const nav = $derived([
 		{ route: '/(app)/today', match: '/today', label: terms.today.label, icon: Sun, count: 0 },
 		{
-			route: '/(app)/tasks',
-			match: '/tasks',
-			label: terms.tasks.label,
-			icon: ListChecks,
-			count: data.counts.openLoops
+			route: '/(app)/open-loops',
+			match: '/open-loops',
+			label: terms.loops.label,
+			icon: CircleDashed,
+			count: data.counts.open
 		},
 		{
 			route: '/(app)/projects',
@@ -39,20 +40,27 @@
 			count: 0
 		},
 		{
-			route: '/(app)/notes',
-			match: '/notes',
-			label: terms.notes.label,
-			icon: NotebookPen,
-			count: 0
-		},
-		{
 			route: '/(app)/decisions',
 			match: '/decisions',
 			label: terms.decisions.label,
 			icon: Scale,
 			count: data.counts.decisionsDue
+		},
+		{
+			route: '/(app)/knowledge',
+			match: '/knowledge',
+			label: terms.knowledge.label,
+			icon: Library,
+			count: 0
 		}
 	] as const);
+
+	// On a project page, captured lines go into that project unless they say otherwise
+	const currentProject = $derived(
+		page.route.id === '/(app)/projects/[slug]'
+			? (data.projects.find((p) => p.slug === page.params.slug) ?? null)
+			: null
+	);
 
 	const initial = $derived((data.user.name ?? data.user.email).charAt(0).toUpperCase());
 
@@ -170,7 +178,12 @@
 	</Dialog.Root>
 
 	<main class="min-w-0 flex-1">
-		<div class="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">{@render children()}</div>
+		<div class="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
+			<div class="mb-8">
+				<CaptureBar projects={data.projects} today={data.today} defaultProject={currentProject} />
+			</div>
+			{@render children()}
+		</div>
 	</main>
 </div>
 

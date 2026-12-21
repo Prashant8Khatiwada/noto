@@ -64,3 +64,21 @@ export const DecisionStatus = {
 } as const
 
 export type DecisionStatus = (typeof DecisionStatus)[keyof typeof DecisionStatus]
+
+
+export const ItemType = {
+  NOTE: 'NOTE',
+  TODO: 'TODO',
+  LOOP: 'LOOP'
+} as const
+
+export type ItemType = (typeof ItemType)[keyof typeof ItemType]
+
+
+export const ItemStatus = {
+  OPEN: 'OPEN',
+  DONE: 'DONE',
+  DROPPED: 'DROPPED'
+} as const
+
+export type ItemStatus = (typeof ItemStatus)[keyof typeof ItemStatus]

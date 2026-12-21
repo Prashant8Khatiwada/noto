@@ -47,3 +47,8 @@ export type OpenLoop = Prisma.OpenLoopModel
  * 
  */
 export type Decision = Prisma.DecisionModel
+/**
+ * Model Item
+ * 
+ */
+export type Item = Prisma.ItemModel

@@ -272,6 +272,7 @@ export type DecisionWhereInput = {
   supersededById?: Prisma.UuidNullableFilter<"Decision"> | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   thread?: Prisma.XOR<Prisma.ThreadNullableScalarRelationFilter, Prisma.ThreadWhereInput> | null
+  closedItems?: Prisma.ItemListRelationFilter
   supersededBy?: Prisma.XOR<Prisma.DecisionNullableScalarRelationFilter, Prisma.DecisionWhereInput> | null
   supersedes?: Prisma.XOR<Prisma.DecisionNullableScalarRelationFilter, Prisma.DecisionWhereInput> | null
 }
@@ -295,6 +296,7 @@ export type DecisionOrderByWithRelationInput = {
   supersededById?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   thread?: Prisma.ThreadOrderByWithRelationInput
+  closedItems?: Prisma.ItemOrderByRelationAggregateInput
   supersededBy?: Prisma.DecisionOrderByWithRelationInput
   supersedes?: Prisma.DecisionOrderByWithRelationInput
 }
@@ -321,6 +323,7 @@ export type DecisionWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"Decision"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   thread?: Prisma.XOR<Prisma.ThreadNullableScalarRelationFilter, Prisma.ThreadWhereInput> | null
+  closedItems?: Prisma.ItemListRelationFilter
   supersededBy?: Prisma.XOR<Prisma.DecisionNullableScalarRelationFilter, Prisma.DecisionWhereInput> | null
   supersedes?: Prisma.XOR<Prisma.DecisionNullableScalarRelationFilter, Prisma.DecisionWhereInput> | null
 }, "id" | "supersededById">
@@ -385,6 +388,7 @@ export type DecisionCreateInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutDecisionsInput
   thread?: Prisma.ThreadCreateNestedOneWithoutDecisionsInput
+  closedItems?: Prisma.ItemCreateNestedManyWithoutClosedByDecisionInput
   supersededBy?: Prisma.DecisionCreateNestedOneWithoutSupersedesInput
   supersedes?: Prisma.DecisionCreateNestedOneWithoutSupersededByInput
 }
@@ -406,6 +410,7 @@ export type DecisionUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   supersededById?: string | null
+  closedItems?: Prisma.ItemUncheckedCreateNestedManyWithoutClosedByDecisionInput
   supersedes?: Prisma.DecisionUncheckedCreateNestedOneWithoutSupersededByInput
 }
 
@@ -425,6 +430,7 @@ export type DecisionUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutDecisionsNestedInput
   thread?: Prisma.ThreadUpdateOneWithoutDecisionsNestedInput
+  closedItems?: Prisma.ItemUpdateManyWithoutClosedByDecisionNestedInput
   supersededBy?: Prisma.DecisionUpdateOneWithoutSupersedesNestedInput
   supersedes?: Prisma.DecisionUpdateOneWithoutSupersededByNestedInput
 }
@@ -446,6 +452,7 @@ export type DecisionUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersededById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedItems?: Prisma.ItemUncheckedUpdateManyWithoutClosedByDecisionNestedInput
   supersedes?: Prisma.DecisionUncheckedUpdateOneWithoutSupersededByNestedInput
 }
 
@@ -711,6 +718,22 @@ export type DecisionUncheckedUpdateOneWithoutSupersededByNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.DecisionUpdateToOneWithWhereWithoutSupersededByInput, Prisma.DecisionUpdateWithoutSupersededByInput>, Prisma.DecisionUncheckedUpdateWithoutSupersededByInput>
 }
 
+export type DecisionCreateNestedOneWithoutClosedItemsInput = {
+  create?: Prisma.XOR<Prisma.DecisionCreateWithoutClosedItemsInput, Prisma.DecisionUncheckedCreateWithoutClosedItemsInput>
+  connectOrCreate?: Prisma.DecisionCreateOrConnectWithoutClosedItemsInput
+  connect?: Prisma.DecisionWhereUniqueInput
+}
+
+export type DecisionUpdateOneWithoutClosedItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.DecisionCreateWithoutClosedItemsInput, Prisma.DecisionUncheckedCreateWithoutClosedItemsInput>
+  connectOrCreate?: Prisma.DecisionCreateOrConnectWithoutClosedItemsInput
+  upsert?: Prisma.DecisionUpsertWithoutClosedItemsInput
+  disconnect?: Prisma.DecisionWhereInput | boolean
+  delete?: Prisma.DecisionWhereInput | boolean
+  connect?: Prisma.DecisionWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DecisionUpdateToOneWithWhereWithoutClosedItemsInput, Prisma.DecisionUpdateWithoutClosedItemsInput>, Prisma.DecisionUncheckedUpdateWithoutClosedItemsInput>
+}
+
 export type DecisionCreateWithoutUserInput = {
   id?: string
   title: string
@@ -726,6 +749,7 @@ export type DecisionCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   thread?: Prisma.ThreadCreateNestedOneWithoutDecisionsInput
+  closedItems?: Prisma.ItemCreateNestedManyWithoutClosedByDecisionInput
   supersededBy?: Prisma.DecisionCreateNestedOneWithoutSupersedesInput
   supersedes?: Prisma.DecisionCreateNestedOneWithoutSupersededByInput
 }
@@ -746,6 +770,7 @@ export type DecisionUncheckedCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   supersededById?: string | null
+  closedItems?: Prisma.ItemUncheckedCreateNestedManyWithoutClosedByDecisionInput
   supersedes?: Prisma.DecisionUncheckedCreateNestedOneWithoutSupersededByInput
 }
 
@@ -812,6 +837,7 @@ export type DecisionCreateWithoutThreadInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutDecisionsInput
+  closedItems?: Prisma.ItemCreateNestedManyWithoutClosedByDecisionInput
   supersededBy?: Prisma.DecisionCreateNestedOneWithoutSupersedesInput
   supersedes?: Prisma.DecisionCreateNestedOneWithoutSupersededByInput
 }
@@ -832,6 +858,7 @@ export type DecisionUncheckedCreateWithoutThreadInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   supersededById?: string | null
+  closedItems?: Prisma.ItemUncheckedCreateNestedManyWithoutClosedByDecisionInput
   supersedes?: Prisma.DecisionUncheckedCreateNestedOneWithoutSupersededByInput
 }
 
@@ -877,6 +904,7 @@ export type DecisionCreateWithoutSupersedesInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutDecisionsInput
   thread?: Prisma.ThreadCreateNestedOneWithoutDecisionsInput
+  closedItems?: Prisma.ItemCreateNestedManyWithoutClosedByDecisionInput
   supersededBy?: Prisma.DecisionCreateNestedOneWithoutSupersedesInput
 }
 
@@ -897,6 +925,7 @@ export type DecisionUncheckedCreateWithoutSupersedesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   supersededById?: string | null
+  closedItems?: Prisma.ItemUncheckedCreateNestedManyWithoutClosedByDecisionInput
 }
 
 export type DecisionCreateOrConnectWithoutSupersedesInput = {
@@ -920,6 +949,7 @@ export type DecisionCreateWithoutSupersededByInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutDecisionsInput
   thread?: Prisma.ThreadCreateNestedOneWithoutDecisionsInput
+  closedItems?: Prisma.ItemCreateNestedManyWithoutClosedByDecisionInput
   supersedes?: Prisma.DecisionCreateNestedOneWithoutSupersededByInput
 }
 
@@ -939,6 +969,7 @@ export type DecisionUncheckedCreateWithoutSupersededByInput = {
   reversedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  closedItems?: Prisma.ItemUncheckedCreateNestedManyWithoutClosedByDecisionInput
   supersedes?: Prisma.DecisionUncheckedCreateNestedOneWithoutSupersededByInput
 }
 
@@ -974,6 +1005,7 @@ export type DecisionUpdateWithoutSupersedesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutDecisionsNestedInput
   thread?: Prisma.ThreadUpdateOneWithoutDecisionsNestedInput
+  closedItems?: Prisma.ItemUpdateManyWithoutClosedByDecisionNestedInput
   supersededBy?: Prisma.DecisionUpdateOneWithoutSupersedesNestedInput
 }
 
@@ -994,6 +1026,7 @@ export type DecisionUncheckedUpdateWithoutSupersedesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersededById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedItems?: Prisma.ItemUncheckedUpdateManyWithoutClosedByDecisionNestedInput
 }
 
 export type DecisionUpsertWithoutSupersededByInput = {
@@ -1023,6 +1056,7 @@ export type DecisionUpdateWithoutSupersededByInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutDecisionsNestedInput
   thread?: Prisma.ThreadUpdateOneWithoutDecisionsNestedInput
+  closedItems?: Prisma.ItemUpdateManyWithoutClosedByDecisionNestedInput
   supersedes?: Prisma.DecisionUpdateOneWithoutSupersededByNestedInput
 }
 
@@ -1042,6 +1076,103 @@ export type DecisionUncheckedUpdateWithoutSupersededByInput = {
   reversedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  closedItems?: Prisma.ItemUncheckedUpdateManyWithoutClosedByDecisionNestedInput
+  supersedes?: Prisma.DecisionUncheckedUpdateOneWithoutSupersededByNestedInput
+}
+
+export type DecisionCreateWithoutClosedItemsInput = {
+  id?: string
+  title: string
+  decision: string
+  reasoning: string
+  context?: string | null
+  alternatives?: string | null
+  consequences?: string | null
+  status?: $Enums.DecisionStatus
+  decidedAt?: Date | string
+  revisitAt?: Date | string | null
+  reversedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutDecisionsInput
+  thread?: Prisma.ThreadCreateNestedOneWithoutDecisionsInput
+  supersededBy?: Prisma.DecisionCreateNestedOneWithoutSupersedesInput
+  supersedes?: Prisma.DecisionCreateNestedOneWithoutSupersededByInput
+}
+
+export type DecisionUncheckedCreateWithoutClosedItemsInput = {
+  id?: string
+  userId: string
+  threadId?: string | null
+  title: string
+  decision: string
+  reasoning: string
+  context?: string | null
+  alternatives?: string | null
+  consequences?: string | null
+  status?: $Enums.DecisionStatus
+  decidedAt?: Date | string
+  revisitAt?: Date | string | null
+  reversedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  supersededById?: string | null
+  supersedes?: Prisma.DecisionUncheckedCreateNestedOneWithoutSupersededByInput
+}
+
+export type DecisionCreateOrConnectWithoutClosedItemsInput = {
+  where: Prisma.DecisionWhereUniqueInput
+  create: Prisma.XOR<Prisma.DecisionCreateWithoutClosedItemsInput, Prisma.DecisionUncheckedCreateWithoutClosedItemsInput>
+}
+
+export type DecisionUpsertWithoutClosedItemsInput = {
+  update: Prisma.XOR<Prisma.DecisionUpdateWithoutClosedItemsInput, Prisma.DecisionUncheckedUpdateWithoutClosedItemsInput>
+  create: Prisma.XOR<Prisma.DecisionCreateWithoutClosedItemsInput, Prisma.DecisionUncheckedCreateWithoutClosedItemsInput>
+  where?: Prisma.DecisionWhereInput
+}
+
+export type DecisionUpdateToOneWithWhereWithoutClosedItemsInput = {
+  where?: Prisma.DecisionWhereInput
+  data: Prisma.XOR<Prisma.DecisionUpdateWithoutClosedItemsInput, Prisma.DecisionUncheckedUpdateWithoutClosedItemsInput>
+}
+
+export type DecisionUpdateWithoutClosedItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  decision?: Prisma.StringFieldUpdateOperationsInput | string
+  reasoning?: Prisma.StringFieldUpdateOperationsInput | string
+  context?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alternatives?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumDecisionStatusFieldUpdateOperationsInput | $Enums.DecisionStatus
+  decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revisitAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reversedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutDecisionsNestedInput
+  thread?: Prisma.ThreadUpdateOneWithoutDecisionsNestedInput
+  supersededBy?: Prisma.DecisionUpdateOneWithoutSupersedesNestedInput
+  supersedes?: Prisma.DecisionUpdateOneWithoutSupersededByNestedInput
+}
+
+export type DecisionUncheckedUpdateWithoutClosedItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  threadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  decision?: Prisma.StringFieldUpdateOperationsInput | string
+  reasoning?: Prisma.StringFieldUpdateOperationsInput | string
+  context?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  alternatives?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  consequences?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumDecisionStatusFieldUpdateOperationsInput | $Enums.DecisionStatus
+  decidedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revisitAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  reversedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  supersededById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   supersedes?: Prisma.DecisionUncheckedUpdateOneWithoutSupersededByNestedInput
 }
 
@@ -1078,6 +1209,7 @@ export type DecisionUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   thread?: Prisma.ThreadUpdateOneWithoutDecisionsNestedInput
+  closedItems?: Prisma.ItemUpdateManyWithoutClosedByDecisionNestedInput
   supersededBy?: Prisma.DecisionUpdateOneWithoutSupersedesNestedInput
   supersedes?: Prisma.DecisionUpdateOneWithoutSupersededByNestedInput
 }
@@ -1098,6 +1230,7 @@ export type DecisionUncheckedUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersededById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedItems?: Prisma.ItemUncheckedUpdateManyWithoutClosedByDecisionNestedInput
   supersedes?: Prisma.DecisionUncheckedUpdateOneWithoutSupersededByNestedInput
 }
 
@@ -1152,6 +1285,7 @@ export type DecisionUpdateWithoutThreadInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutDecisionsNestedInput
+  closedItems?: Prisma.ItemUpdateManyWithoutClosedByDecisionNestedInput
   supersededBy?: Prisma.DecisionUpdateOneWithoutSupersedesNestedInput
   supersedes?: Prisma.DecisionUpdateOneWithoutSupersededByNestedInput
 }
@@ -1172,6 +1306,7 @@ export type DecisionUncheckedUpdateWithoutThreadInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   supersededById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedItems?: Prisma.ItemUncheckedUpdateManyWithoutClosedByDecisionNestedInput
   supersedes?: Prisma.DecisionUncheckedUpdateOneWithoutSupersededByNestedInput
 }
 
@@ -1194,6 +1329,35 @@ export type DecisionUncheckedUpdateManyWithoutThreadInput = {
 }
 
 
+/**
+ * Count Type DecisionCountOutputType
+ */
+
+export type DecisionCountOutputType = {
+  closedItems: number
+}
+
+export type DecisionCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  closedItems?: boolean | DecisionCountOutputTypeCountClosedItemsArgs
+}
+
+/**
+ * DecisionCountOutputType without action
+ */
+export type DecisionCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DecisionCountOutputType
+   */
+  select?: Prisma.DecisionCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * DecisionCountOutputType without action
+ */
+export type DecisionCountOutputTypeCountClosedItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ItemWhereInput
+}
+
 
 export type DecisionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1214,8 +1378,10 @@ export type DecisionSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   supersededById?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   thread?: boolean | Prisma.Decision$threadArgs<ExtArgs>
+  closedItems?: boolean | Prisma.Decision$closedItemsArgs<ExtArgs>
   supersededBy?: boolean | Prisma.Decision$supersededByArgs<ExtArgs>
   supersedes?: boolean | Prisma.Decision$supersedesArgs<ExtArgs>
+  _count?: boolean | Prisma.DecisionCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["decision"]>
 
 export type DecisionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1285,8 +1451,10 @@ export type DecisionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs =
 export type DecisionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   thread?: boolean | Prisma.Decision$threadArgs<ExtArgs>
+  closedItems?: boolean | Prisma.Decision$closedItemsArgs<ExtArgs>
   supersededBy?: boolean | Prisma.Decision$supersededByArgs<ExtArgs>
   supersedes?: boolean | Prisma.Decision$supersedesArgs<ExtArgs>
+  _count?: boolean | Prisma.DecisionCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DecisionIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -1304,6 +1472,7 @@ export type $DecisionPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     thread: Prisma.$ThreadPayload<ExtArgs> | null
+    closedItems: Prisma.$ItemPayload<ExtArgs>[]
     supersededBy: Prisma.$DecisionPayload<ExtArgs> | null
     supersedes: Prisma.$DecisionPayload<ExtArgs> | null
   }
@@ -1720,6 +1889,7 @@ export interface Prisma__DecisionClient<T, Null = never, ExtArgs extends runtime
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   thread<T extends Prisma.Decision$threadArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Decision$threadArgs<ExtArgs>>): Prisma.Prisma__ThreadClient<runtime.Types.Result.GetResult<Prisma.$ThreadPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  closedItems<T extends Prisma.Decision$closedItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Decision$closedItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   supersededBy<T extends Prisma.Decision$supersededByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Decision$supersededByArgs<ExtArgs>>): Prisma.Prisma__DecisionClient<runtime.Types.Result.GetResult<Prisma.$DecisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   supersedes<T extends Prisma.Decision$supersedesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Decision$supersedesArgs<ExtArgs>>): Prisma.Prisma__DecisionClient<runtime.Types.Result.GetResult<Prisma.$DecisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -2184,6 +2354,30 @@ export type Decision$threadArgs<ExtArgs extends runtime.Types.Extensions.Interna
    */
   include?: Prisma.ThreadInclude<ExtArgs> | null
   where?: Prisma.ThreadWhereInput
+}
+
+/**
+ * Decision.closedItems
+ */
+export type Decision$closedItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Item
+   */
+  select?: Prisma.ItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Item
+   */
+  omit?: Prisma.ItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ItemInclude<ExtArgs> | null
+  where?: Prisma.ItemWhereInput
+  orderBy?: Prisma.ItemOrderByWithRelationInput | Prisma.ItemOrderByWithRelationInput[]
+  cursor?: Prisma.ItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ItemScalarFieldEnum | Prisma.ItemScalarFieldEnum[]
 }
 
 /**

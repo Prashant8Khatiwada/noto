@@ -69,8 +69,8 @@
 						</p>
 					{/if}
 					<p class="mt-auto pt-3 text-xs text-muted-foreground">
-						{plural(t._count.openLoops, 'open task', 'open tasks')} · {plural(
-							t._count.entries,
+						{plural(t.openCount, 'open loop', 'open loops')} · {plural(
+							t.noteCount,
 							'note',
 							'notes'
 						)} · active {timeAgo(t.lastActivityAt)}

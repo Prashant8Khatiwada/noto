@@ -2,7 +2,7 @@ import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { decisionFiltersSchema, decisionInputSchema } from '#lib/schemas/decision.js';
 import { createDecision, listDecisions } from '#lib/server/repositories/decisions.js';
-import { threadOptions } from '#lib/server/repositories/open-loops.js';
+import { threadOptions } from '#lib/server/repositories/thread.js';
 import { formValues } from '#lib/utils/form.js';
 import type { Actions, PageServerLoad } from './$types';
 

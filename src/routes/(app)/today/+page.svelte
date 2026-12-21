@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Layers from '@lucide/svelte/icons/layers';
-	import ListChecks from '@lucide/svelte/icons/list-checks';
+	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import Scale from '@lucide/svelte/icons/scale';
 	import Clock from '@lucide/svelte/icons/clock';
 	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
-	import Check from '@lucide/svelte/icons/check';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
@@ -14,10 +13,11 @@
 	import Form from '#lib/components/app/Form.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import KindBadge from '#lib/components/app/KindBadge.svelte';
+	import ItemRow from '#lib/components/items/ItemRow.svelte';
 	import { concepts } from '#lib/components/app/concepts.js';
-	import { terms } from '#lib/terms.js';
 	import { cn } from '#lib/utils.js';
-	import { formatDay, timeAgo, isOverdue } from '#lib/utils/time.js';
+	import { formatDay, timeAgo } from '#lib/utils/time.js';
+	import { dateToDay, longDayLabel } from '#lib/utils/day.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -26,12 +26,8 @@
 	const firstName = $derived(data.user.name?.split(' ')[0]);
 	const hour = new Date().getHours();
 	const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-	const today = new Date().toLocaleDateString(undefined, {
-		weekday: 'long',
-		month: 'long',
-		day: 'numeric'
-	});
-	const overdueCount = $derived(o.openLoops.filter((l) => isOverdue(l.dueAt)).length);
+	const today = $derived(longDayLabel(data.today));
+	const overdueCount = $derived(o.due.filter((i) => i.day && dateToDay(i.day) < data.today).length);
 </script>
 
 <svelte:head><title>Today · Noto</title></svelte:head>
@@ -49,8 +45,8 @@
 		<Card.Header>
 			<Card.Title>Noto remembers where you left off</Card.Title>
 			<Card.Description>
-				Keep each thing you're working on as a project, with its tasks, notes and decisions in one
-				place. Come back to Today any time to see what's due and what to do next.
+				Write things down in the bar above as they come up. Group them into projects, keep open
+				questions visible until they're answered, and record what you decided and why.
 			</Card.Description>
 		</Card.Header>
 		<Card.Content>
@@ -81,7 +77,7 @@
 	<!-- Stats -->
 	<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
 		<a
-			href={resolve('/(app)/tasks')}
+			href={resolve('/(app)/open-loops')}
 			class={cn(
 				'rounded-xl border bg-card p-4 transition hover:shadow-md',
 				overdueCount > 0 && 'border-destructive/30 bg-destructive/5'
@@ -91,15 +87,15 @@
 				class={cn('size-4', overdueCount > 0 ? 'text-destructive' : 'text-muted-foreground')}
 			/>
 			<p class="mt-2 text-2xl font-semibold tabular-nums">{overdueCount}</p>
-			<p class="text-sm text-muted-foreground">Overdue tasks</p>
+			<p class="text-sm text-muted-foreground">From earlier days</p>
 		</a>
 		<a
-			href={resolve('/(app)/tasks')}
+			href={resolve('/(app)/open-loops')}
 			class="rounded-xl border bg-card p-4 transition hover:shadow-md"
 		>
-			<ListChecks class="size-4 text-muted-foreground" />
-			<p class="mt-2 text-2xl font-semibold tabular-nums">{o.openLoopCount}</p>
-			<p class="text-sm text-muted-foreground">Open tasks</p>
+			<CircleDashed class="size-4 text-muted-foreground" />
+			<p class="mt-2 text-2xl font-semibold tabular-nums">{o.openCount}</p>
+			<p class="text-sm text-muted-foreground">Open loops</p>
 		</a>
 		<a
 			href={resolve('/(app)/projects')}
@@ -161,56 +157,20 @@
 		<!-- Tasks first: that's what people come to Today for -->
 		<section class="lg:order-2 lg:col-span-2">
 			<div class="mb-3 flex items-baseline justify-between">
-				<h2 class="text-sm font-semibold">{terms.tasks.label}</h2>
+				<h2 class="text-sm font-semibold">Due today</h2>
 				<a
-					href={resolve('/(app)/tasks')}
+					href={resolve('/(app)/open-loops')}
 					class="text-xs text-muted-foreground hover:text-foreground"
 				>
 					View all
 				</a>
 			</div>
 			<ul class="grid gap-2">
-				{#each o.openLoops as l (l.id)}
-					{@const overdue = isOverdue(l.dueAt)}
-					<li
-						class={cn(
-							'flex items-start gap-3 rounded-xl border bg-card p-3 text-sm',
-							overdue && 'border-destructive/30 bg-destructive/5'
-						)}
-					>
-						<Form action="?/resolveLoop" success="Task done">
-							<input type="hidden" name="id" value={l.id} />
-							<button
-								class="group mt-0.5 grid size-4.5 place-items-center rounded-full border border-input bg-background transition hover:border-success hover:bg-success/10"
-								title="Mark as done"
-								aria-label="Mark as done"
-							>
-								<Check class="size-3 text-success opacity-0 group-hover:opacity-100" />
-							</button>
-						</Form>
-						<div class="min-w-0 flex-1">
-							<p>{l.title}</p>
-							<p class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-								<KindBadge value={l.kind} />
-								{#if l.thread}
-									<a
-										href={resolve('/(app)/projects/[slug]', { slug: l.thread.slug })}
-										class="hover:text-foreground hover:underline"
-									>
-										{l.thread.title}
-									</a>
-								{/if}
-								{#if l.dueAt}
-									<span class={overdue ? 'font-medium text-destructive' : ''}>
-										· due {timeAgo(l.dueAt)}
-									</span>
-								{/if}
-							</p>
-						</div>
-					</li>
+				{#each o.due as item (item.id)}
+					<ItemRow {item} today={data.today} />
 				{:else}
 					<li class="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
-						Nothing to do. Add tasks from any project or the Tasks page.
+						Nothing due today. Type "[] something" in the bar above to add a to-do.
 					</li>
 				{/each}
 			</ul>
@@ -238,9 +198,9 @@
 										{timeAgo(t.lastActivityAt)}
 									</span>
 								</div>
-								{#if t.entries[0]}
+								{#if t.items[0]}
 									<p class="mt-2 line-clamp-2 text-sm text-muted-foreground">
-										Last note: {t.entries[0].body}
+										Last note: {t.items[0].body}
 									</p>
 								{/if}
 								<p

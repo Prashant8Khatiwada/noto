@@ -17,9 +17,10 @@ model User {
 
   sessions  Session[]
   threads   Thread[]
-  entries   Entry[]
-  openLoops OpenLoop[]
+  entries   Entry[] // legacy: replaced by Item, kept until a later cleanup migration
+  openLoops OpenLoop[] // legacy: replaced by Item
   decisions Decision[]
+  items     Item[]
 }
 
 model Session {
@@ -60,9 +61,10 @@ model Thread {
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
-  entries   Entry[]
-  openLoops OpenLoop[]
+  entries   Entry[] // legacy
+  openLoops OpenLoop[] // legacy
   decisions Decision[]
+  items     Item[]
 
   @@unique([userId, slug]) // slugs are unique per user, not globally
   @@index([userId, status, lastActivityAt])
@@ -148,6 +150,8 @@ model Decision {
   updatedAt    DateTime       @updatedAt
 
   // The decision that replaced this one; each decision is replaced at most once
+  closedItems Item[] @relation("ClosedByDecision")
+
   supersededById String?   @unique @db.Uuid
   supersededBy   Decision? @relation("Supersession", fields: [supersededById], references: [id], onDelete: SetNull)
   supersedes     Decision? @relation("Supersession")
@@ -155,4 +159,55 @@ model Decision {
   @@index([userId, status, decidedAt])
   @@index([userId, status, revisitAt])
   @@index([threadId, status])
+}
+
+// ---------------------------------------------------------------------------
+// Item: one line in Noto. Replaces Entry (notes) and OpenLoop (to-dos and
+// questions). Entry and OpenLoop are kept, unused, until a cleanup migration.
+
+enum ItemType {
+  NOTE
+  TODO
+  LOOP // an open question: stays visible until it's answered
+}
+
+enum ItemStatus {
+  OPEN
+  DONE
+  DROPPED
+}
+
+model Item {
+  id       String  @id @default(uuid()) @db.Uuid
+  userId   String  @db.Uuid
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  threadId String? @db.Uuid
+  thread   Thread? @relation(fields: [threadId], references: [id], onDelete: SetNull)
+
+  // checklist steps (and later replies) hang off a parent item
+  parentId String? @db.Uuid
+  parent   Item?   @relation("Children", fields: [parentId], references: [id], onDelete: Cascade)
+  children Item[]  @relation("Children")
+  position Int     @default(0)
+
+  type   ItemType
+  status ItemStatus? // null for notes
+  body   String
+
+  // The day it sits on. Open to-dos and loops from earlier days roll over to
+  // today. Null = someday: no day, never rolls over.
+  day DateTime? @db.Date
+
+  resolution         String?
+  closedAt           DateTime?
+  closedByDecisionId String?   @db.Uuid
+  closedByDecision   Decision? @relation("ClosedByDecision", fields: [closedByDecisionId], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, status, day])
+  @@index([userId, type, createdAt])
+  @@index([threadId, createdAt])
+  @@index([parentId, position])
 }
