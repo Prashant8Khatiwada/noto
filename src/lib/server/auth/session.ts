@@ -22,7 +22,7 @@ export async function validateSession(token: string) {
     const id = hashToken(token);
     const session = await db.session.findUnique({
         where: { id },
-        include: { user: { select: { id: true, email: true } } }
+        include: { user: { select: { id: true, email: true, name: true } } }
     });
     if (!session) return null;
 

@@ -5,7 +5,7 @@ declare global {
 		// interface Error {}
 		// interface Locals {}
 		interface Locals {
-			user: { id: string; email: string } | null;
+			user: { id: string; email: string; name: string | null } | null;
 			sessionToken: string | null;
 		}
 		// interface PageData {}
