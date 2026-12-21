@@ -4,71 +4,96 @@
 	import { page } from '$app/state';
 	import Sun from '@lucide/svelte/icons/sun';
 	import Layers from '@lucide/svelte/icons/layers';
-	import BookOpen from '@lucide/svelte/icons/book-open';
+	import ListChecks from '@lucide/svelte/icons/list-checks';
 	import Scale from '@lucide/svelte/icons/scale';
-	import CircleDot from '@lucide/svelte/icons/circle-dot';
+	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
+	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import Menu from '@lucide/svelte/icons/menu';
-	import X from '@lucide/svelte/icons/x';
-	import Toaster from '#lib/components/ui/Toaster.svelte';
+	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import HowItWorks from '#lib/components/app/HowItWorks.svelte';
+	import ThemeToggle from '#lib/components/app/ThemeToggle.svelte';
+	import { terms } from '#lib/terms.js';
+	import { cn } from '#lib/utils.js';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
 
 	const nav = $derived([
-		{ route: '/(app)/today', match: '/today', label: 'Today', icon: Sun, count: 0 },
-		{ route: '/(app)/threads', match: '/threads', label: 'Threads', icon: Layers, count: 0 },
+		{ route: '/(app)/today', match: '/today', label: terms.today.label, icon: Sun, count: 0 },
 		{
-			route: '/(app)/open-loops',
-			match: '/open-loops',
-			label: 'Open loops',
-			icon: CircleDot,
+			route: '/(app)/tasks',
+			match: '/tasks',
+			label: terms.tasks.label,
+			icon: ListChecks,
 			count: data.counts.openLoops
+		},
+		{
+			route: '/(app)/projects',
+			match: '/projects',
+			label: terms.projects.label,
+			icon: Layers,
+			count: 0
+		},
+		{
+			route: '/(app)/notes',
+			match: '/notes',
+			label: terms.notes.label,
+			icon: NotebookPen,
+			count: 0
 		},
 		{
 			route: '/(app)/decisions',
 			match: '/decisions',
-			label: 'Decisions',
+			label: terms.decisions.label,
 			icon: Scale,
 			count: data.counts.decisionsDue
-		},
-		{ route: '/(app)/knowledge', match: '/knowledge', label: 'Knowledge', icon: BookOpen, count: 0 }
+		}
 	] as const);
 
 	const initial = $derived((data.user.name ?? data.user.email).charAt(0).toUpperCase());
 
+	let logoutForm = $state<HTMLFormElement>();
 	let menuOpen = $state(false);
+	let helpOpen = $state(false);
 	afterNavigate(() => (menuOpen = false));
 </script>
 
-{#snippet sidebar()}
-	<a href={resolve('/(app)/today')} class="flex items-center gap-2 px-3 py-1">
+{#snippet logo()}
+	<a href={resolve('/(app)/today')} class="flex items-center gap-2 font-semibold tracking-tight">
 		<span
-			class="grid size-7 place-items-center rounded-lg bg-brand-600 text-sm font-bold text-white"
+			class="grid size-7 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground"
 		>
 			N
 		</span>
-		<span class="text-base font-semibold tracking-tight">Noto</span>
+		Noto
 	</a>
+{/snippet}
 
-	<nav class="mt-6 flex flex-col gap-0.5" aria-label="Main">
+{#snippet sidebar()}
+	<div class="px-2">{@render logo()}</div>
+
+	<nav class="mt-6 grid gap-0.5" aria-label="Main">
 		{#each nav as item (item.route)}
 			{@const active = page.url.pathname.startsWith(item.match)}
 			<a
 				href={resolve(item.route)}
 				aria-current={active ? 'page' : undefined}
-				class={[
-					'flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition',
+				class={cn(
+					'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
 					active
-						? 'bg-white text-zinc-900 shadow-sm ring-1 ring-zinc-200'
-						: 'text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-900'
-				]}
+						? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-sm ring-1 ring-sidebar-border'
+						: 'text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground'
+				)}
 			>
-				<item.icon class={['size-4', active ? 'text-brand-600' : 'text-zinc-400']} />
+				<item.icon class={cn('size-4', active ? 'text-primary' : 'text-muted-foreground')} />
 				<span class="flex-1">{item.label}</span>
 				{#if item.count > 0}
 					<span
-						class="rounded-full bg-zinc-200 px-1.5 text-[11px] font-semibold text-zinc-700 tabular-nums"
+						class="min-w-5 rounded-full bg-primary/10 px-1.5 text-center text-[11px] font-semibold text-primary tabular-nums"
 					>
 						{item.count}
 					</span>
@@ -77,79 +102,79 @@
 		{/each}
 	</nav>
 
-	<div class="mt-auto flex items-center gap-2.5 border-t border-zinc-200 px-2 pt-4">
-		<span
-			class="grid size-8 shrink-0 place-items-center rounded-full bg-zinc-200 text-sm font-semibold text-zinc-700"
+	<div class="mt-auto flex min-w-0 flex-col gap-1">
+		<Button
+			variant="ghost"
+			class="justify-start text-muted-foreground"
+			onclick={() => (helpOpen = true)}
 		>
-			{initial}
-		</span>
-		<div class="min-w-0 flex-1">
-			{#if data.user.name}<p class="truncate text-sm font-medium">{data.user.name}</p>{/if}
-			<p class="truncate text-xs text-zinc-500">{data.user.email}</p>
+			<CircleHelp /> How Noto works
+		</Button>
+
+		<div class="flex min-w-0 items-center gap-1 border-t border-sidebar-border pt-3">
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger
+					class="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 text-left hover:bg-sidebar-accent/60"
+				>
+					<span
+						class="grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
+					>
+						{initial}
+					</span>
+					<span class="min-w-0 flex-1">
+						{#if data.user.name}<span class="block truncate text-sm font-medium">
+								{data.user.name}
+							</span>{/if}
+						<span class="block truncate text-xs text-muted-foreground">{data.user.email}</span>
+					</span>
+					<ChevronsUpDown class="size-4 text-muted-foreground" />
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content align="start" class="w-56">
+					<DropdownMenu.Label class="truncate">{data.user.email}</DropdownMenu.Label>
+					<DropdownMenu.Separator />
+					<DropdownMenu.Item onSelect={() => logoutForm?.requestSubmit()}>
+						<LogOut /> Log out
+					</DropdownMenu.Item>
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
+			<ThemeToggle />
 		</div>
-		<form method="POST" action={resolve('/logout')}>
-			<button class="btn btn-ghost btn-sm" title="Log out" aria-label="Log out">
-				<LogOut class="size-4" />
-			</button>
-		</form>
 	</div>
 {/snippet}
 
 <div class="min-h-screen md:flex">
 	<!-- Desktop sidebar -->
 	<aside
-		class="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-zinc-200 bg-zinc-100/70 px-3 py-5 md:flex"
+		class="sticky top-0 hidden h-screen w-60 shrink-0 flex-col border-r border-sidebar-border bg-sidebar px-3 py-5 text-sidebar-foreground md:flex"
 	>
 		{@render sidebar()}
 	</aside>
 
 	<!-- Mobile top bar -->
 	<header
-		class="sticky top-0 z-30 flex items-center justify-between border-b border-zinc-200 bg-white/90 px-4 py-3 backdrop-blur md:hidden"
+		class="sticky top-0 z-30 flex items-center justify-between border-b bg-background/90 px-4 py-3 backdrop-blur md:hidden"
 	>
-		<a href={resolve('/(app)/today')} class="flex items-center gap-2 font-semibold">
-			<span
-				class="grid size-7 place-items-center rounded-lg bg-brand-600 text-sm font-bold text-white"
-			>
-				N
-			</span>
-			Noto
-		</a>
-		<button
-			class="btn btn-ghost btn-sm"
-			aria-label="Open menu"
-			aria-expanded={menuOpen}
-			onclick={() => (menuOpen = true)}
-		>
+		{@render logo()}
+		<Button variant="ghost" size="icon" aria-label="Open menu" onclick={() => (menuOpen = true)}>
 			<Menu class="size-5" />
-		</button>
+		</Button>
 	</header>
 
-	{#if menuOpen}
-		<div class="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-			<button
-				class="absolute inset-0 bg-zinc-900/30"
-				aria-label="Close menu"
-				onclick={() => (menuOpen = false)}
-			></button>
-			<aside class="absolute inset-y-0 left-0 flex w-72 flex-col bg-zinc-50 px-3 py-5 shadow-xl">
-				<button
-					class="btn btn-ghost btn-sm absolute top-4 right-3"
-					aria-label="Close menu"
-					onclick={() => (menuOpen = false)}
-				>
-					<X class="size-5" />
-				</button>
-				{@render sidebar()}
-			</aside>
-		</div>
-	{/if}
+	<Dialog.Root bind:open={menuOpen}>
+		<Dialog.Content
+			class="top-0 left-0 flex h-full max-w-72 translate-x-0 translate-y-0 flex-col rounded-none bg-sidebar px-3 py-5 text-sidebar-foreground md:hidden"
+		>
+			<Dialog.Title class="sr-only">Menu</Dialog.Title>
+			{@render sidebar()}
+		</Dialog.Content>
+	</Dialog.Root>
 
 	<main class="min-w-0 flex-1">
 		<div class="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">{@render children()}</div>
 	</main>
 </div>
 
-<Toaster />
+<HowItWorks bind:open={helpOpen} />
 
-<svelte:window onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && (menuOpen = false)} />
+<!-- Submitted from the account menu; logout must be a POST -->
+<form bind:this={logoutForm} method="POST" action={resolve('/logout')} hidden></form>

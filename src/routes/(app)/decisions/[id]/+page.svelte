@@ -4,11 +4,15 @@
 	import Calendar from '@lucide/svelte/icons/calendar';
 	import GitBranch from '@lucide/svelte/icons/git-branch';
 	import Pencil from '@lucide/svelte/icons/pencil';
-	import Badge from '#lib/components/ui/Badge.svelte';
-	import ConfirmAction from '#lib/components/ui/ConfirmAction.svelte';
-	import Form from '#lib/components/ui/Form.svelte';
-	import SubmitButton from '#lib/components/ui/SubmitButton.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
+	import Form from '#lib/components/app/Form.svelte';
+	import KindBadge from '#lib/components/app/KindBadge.svelte';
+	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import DecisionFields from '#lib/components/decisions/DecisionFields.svelte';
+	import { terms } from '#lib/terms.js';
+	import { cn } from '#lib/utils.js';
 	import { formatDay, isOverdue, toDateInput } from '#lib/utils/time.js';
 	import type { PageProps } from './$types';
 
@@ -27,7 +31,7 @@
 		threadId: d.threadId ?? '',
 		revisitAt: toDateInput(d.revisitAt)
 	});
-	// Supersede starts from the old decision's thread
+	// Supersede starts from the old decision's project
 	const supersedeDefaults = $derived({ threadId: d.threadId ?? '' });
 
 	let mode = $state<'view' | 'edit' | 'supersede'>('view');
@@ -41,25 +45,28 @@
 	});
 </script>
 
+<svelte:head><title>{d.title} · Noto</title></svelte:head>
+
 <a
 	href={resolve('/(app)/decisions')}
-	class="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900"
+	class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
 >
-	<ArrowLeft class="size-4" /> Decisions
+	<ArrowLeft class="size-4" />
+	{terms.decisions.label}
 </a>
 
 <header class="mt-3 mb-6">
 	<div class="flex flex-wrap items-start justify-between gap-3">
 		<h1 class="text-2xl font-semibold tracking-tight">{d.title}</h1>
-		<Badge value={d.status} />
+		<KindBadge value={d.status} />
 	</div>
-	<p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-zinc-500">
+	<p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
 		<span>decided {date(d.decidedAt)}</span>
 		{#if d.thread}
 			·
 			<a
-				href={resolve('/(app)/threads/[slug]', { slug: d.thread.slug })}
-				class="hover:text-zinc-900 hover:underline"
+				href={resolve('/(app)/projects/[slug]', { slug: d.thread.slug })}
+				class="hover:text-foreground hover:underline"
 			>
 				{d.thread.title}
 			</a>
@@ -68,10 +75,10 @@
 			{@const due = d.status === 'ACTIVE' && isOverdue(d.revisitAt)}
 			·
 			<span
-				class={[
+				class={cn(
 					'inline-flex items-center gap-1',
-					due && 'rounded bg-red-50 px-1.5 font-medium text-red-600'
-				]}
+					due && 'rounded bg-destructive/10 px-1.5 font-medium text-destructive'
+				)}
 			>
 				<Calendar class="size-3.5" /> revisit {formatDay(d.revisitAt)}
 			</span>
@@ -81,9 +88,13 @@
 </header>
 
 <div class="grid gap-8 lg:grid-cols-3">
-	<div class="space-y-6 lg:col-span-2">
+	<div class="grid content-start gap-6 lg:col-span-2">
 		{#if mode === 'edit'}
-			<Form action="?/update" success="Decision updated" class="card space-y-4 p-4">
+			<Form
+				action="?/update"
+				success="Decision updated"
+				class="grid gap-4 rounded-xl border bg-card p-4"
+			>
 				<h2 class="font-medium">Edit decision</h2>
 				<DecisionFields
 					values={form?.form === 'edit' ? form.values : current}
@@ -92,17 +103,15 @@
 				/>
 				<div class="flex gap-2">
 					<SubmitButton>Save changes</SubmitButton>
-					<button type="button" class="btn btn-ghost" onclick={() => (mode = 'view')}>
-						Cancel
-					</button>
+					<Button variant="ghost" onclick={() => (mode = 'view')}>Cancel</Button>
 				</div>
 			</Form>
 		{:else if mode === 'supersede'}
-			<Form action="?/supersede" class="card space-y-4 border-brand-100 p-4">
+			<Form action="?/supersede" class="grid gap-4 rounded-xl border border-primary/30 bg-card p-4">
 				<div>
-					<h2 class="font-medium">Supersede with a new decision</h2>
-					<p class="text-sm text-zinc-500">
-						The new decision replaces this one. This one stays in your history, marked superseded.
+					<h2 class="font-medium">Replace with a new decision</h2>
+					<p class="text-sm text-muted-foreground">
+						The new decision takes over. This one stays in your history, marked superseded.
 					</p>
 				</div>
 				<DecisionFields
@@ -111,80 +120,72 @@
 					threads={data.threads}
 				/>
 				<div class="flex gap-2">
-					<SubmitButton>Supersede</SubmitButton>
-					<button type="button" class="btn btn-ghost" onclick={() => (mode = 'view')}>
-						Cancel
-					</button>
+					<SubmitButton>Replace decision</SubmitButton>
+					<Button variant="ghost" onclick={() => (mode = 'view')}>Cancel</Button>
 				</div>
 			</Form>
 		{:else}
-			<article class="card divide-y divide-zinc-100">
+			<article class="divide-y rounded-xl border bg-card">
 				<section class="p-4">
-					<h2 class="section-title">Decision</h2>
-					<p class="mt-1.5 text-base whitespace-pre-wrap text-zinc-900">{d.decision}</p>
+					<h2 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+						Decision
+					</h2>
+					<p class="mt-1.5 text-base whitespace-pre-wrap">{d.decision}</p>
 				</section>
 				<section class="p-4">
-					<h2 class="section-title">Reasoning</h2>
-					<p class="mt-1.5 text-sm leading-relaxed whitespace-pre-wrap text-zinc-700">
-						{d.reasoning}
-					</p>
+					<h2 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Why</h2>
+					<p class="mt-1.5 text-sm leading-relaxed whitespace-pre-wrap">{d.reasoning}</p>
 				</section>
 				{#if d.context}
 					<section class="p-4">
-						<h2 class="section-title">Context</h2>
-						<p class="mt-1.5 text-sm leading-relaxed whitespace-pre-wrap text-zinc-700">
-							{d.context}
-						</p>
+						<h2 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+							Context
+						</h2>
+						<p class="mt-1.5 text-sm leading-relaxed whitespace-pre-wrap">{d.context}</p>
 					</section>
 				{/if}
 				{#if d.alternatives}
 					<section class="p-4">
-						<h2 class="section-title">Alternatives considered</h2>
-						<p class="mt-1.5 text-sm leading-relaxed whitespace-pre-wrap text-zinc-700">
-							{d.alternatives}
-						</p>
+						<h2 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+							Rejected options
+						</h2>
+						<p class="mt-1.5 text-sm leading-relaxed whitespace-pre-wrap">{d.alternatives}</p>
 					</section>
 				{/if}
 			</article>
 
-			<section class="card p-4">
-				<h2 class="font-medium">Consequences</h2>
-				<p class="text-sm text-zinc-500">What actually happened? Fill this in later.</p>
-				<Form action="?/consequences" success="Consequences saved" class="mt-3 space-y-2">
-					<textarea
+			<section class="rounded-xl border bg-card p-4">
+				<h2 class="font-medium">How did it turn out?</h2>
+				<p class="text-sm text-muted-foreground">
+					Come back later and note what actually happened.
+				</p>
+				<Form action="?/consequences" success="Saved" class="mt-3 grid gap-2">
+					<Textarea
 						name="consequences"
-						rows="3"
-						aria-label="Consequences"
-						placeholder="e.g. Worked well; the migration took a day longer than planned."
-						class="input">{d.consequences ?? ''}</textarea
-					>
+						rows={3}
+						aria-label="How it turned out"
+						placeholder="e.g. Worked well; the move took a day longer than planned."
+						value={d.consequences ?? ''}
+					/>
 					{#if form && 'form' in form && form.form === 'consequences'}
-						<p class="text-xs text-red-600">{form.message}</p>
+						<p class="text-xs text-destructive">{form.message}</p>
 					{/if}
-					<SubmitButton variant="secondary" size="sm">Save consequences</SubmitButton>
+					<div><SubmitButton variant="outline" size="sm">Save</SubmitButton></div>
 				</Form>
 			</section>
 		{/if}
 	</div>
 
-	<aside class="space-y-6">
+	<aside class="grid content-start gap-6">
 		{#if mode === 'view'}
-			<section class="card space-y-1 p-2">
-				<button
-					type="button"
-					class="btn btn-ghost w-full justify-start"
-					onclick={() => (mode = 'edit')}
-				>
-					<Pencil class="size-4" /> Edit
-				</button>
+			<section class="grid gap-1 rounded-xl border bg-card p-2">
+				<Button variant="ghost" class="justify-start" onclick={() => (mode = 'edit')}>
+					<Pencil /> Edit
+				</Button>
 				{#if d.status === 'ACTIVE'}
-					<button
-						type="button"
-						class="btn btn-ghost w-full justify-start"
-						onclick={() => (mode = 'supersede')}
-					>
-						<GitBranch class="size-4" /> Supersede with a new decision
-					</button>
+					<Button variant="ghost" class="justify-start" onclick={() => (mode = 'supersede')}>
+						<GitBranch /> Replace with a new decision
+					</Button>
 					<div class="px-1 pt-1">
 						<ConfirmAction
 							action="?/reverse"
@@ -193,7 +194,7 @@
 							confirmLabel="Yes, reverse"
 							success="Decision reversed"
 						/>
-						{#if form?.form === 'status'}<p class="mt-1 text-xs text-red-600">
+						{#if form?.form === 'status'}<p class="mt-1 text-xs text-destructive">
 								{form.message}
 							</p>{/if}
 					</div>
@@ -202,34 +203,36 @@
 		{/if}
 
 		{#if data.chain.length > 1}
-			<nav aria-label="Supersession chain" class="card p-4 text-sm">
-				<h2 class="section-title mb-3">History of this decision</h2>
-				<ol class="relative space-y-3 border-l border-zinc-200 pl-4">
+			<nav aria-label="History of this decision" class="rounded-xl border bg-card p-4 text-sm">
+				<h2 class="mb-3 text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+					History of this decision
+				</h2>
+				<ol class="relative grid gap-3 border-l pl-4">
 					{#each data.chain as c (c.id)}
 						<li class="relative">
 							<span
-								class={[
-									'absolute top-1.5 -left-[21px] size-2.5 rounded-full ring-4 ring-white',
-									c.id === d.id ? 'bg-brand-600' : 'bg-zinc-300'
-								]}
+								class={cn(
+									'absolute top-1.5 -left-[21px] size-2.5 rounded-full ring-4 ring-card',
+									c.id === d.id ? 'bg-primary' : 'bg-muted-foreground/40'
+								)}
 							></span>
 							{#if c.id === d.id}
-								<p class="font-medium text-zinc-900">
-									{c.title} <span class="text-xs font-normal text-zinc-400">(this one)</span>
+								<p class="font-medium">
+									{c.title}
+									<span class="text-xs font-normal text-muted-foreground">(this one)</span>
 								</p>
 							{:else}
-								<a
-									href={resolve('/(app)/decisions/[id]', { id: c.id })}
-									class="text-zinc-700 hover:text-zinc-900 hover:underline"
-								>
+								<a href={resolve('/(app)/decisions/[id]', { id: c.id })} class="hover:underline">
 									{c.title}
 								</a>
 							{/if}
-							<p class="text-xs text-zinc-400">{c.status.toLowerCase()} · {date(c.decidedAt)}</p>
+							<p class="text-xs text-muted-foreground">
+								{c.status.toLowerCase()} · {date(c.decidedAt)}
+							</p>
 						</li>
 					{/each}
 				</ol>
-				<p class="mt-3 text-xs text-zinc-500">
+				<p class="mt-3 text-xs text-muted-foreground">
 					{#if d.supersedes}Replaces
 						<a href={resolve('/(app)/decisions/[id]', { id: d.supersedes.id })} class="underline">
 							{d.supersedes.title}

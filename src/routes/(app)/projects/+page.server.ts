@@ -21,6 +21,6 @@ export const actions = {
 		}
 
 		const thread = await createThread(locals.user.id, parsed.data);
-		redirect(303, `/threads/${thread.slug}`);
+		redirect(303, `/projects/${thread.slug}`);
 	}
 } satisfies Actions;

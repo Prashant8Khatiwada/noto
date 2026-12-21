@@ -3,80 +3,98 @@
 	import Check from '@lucide/svelte/icons/check';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Undo2 from '@lucide/svelte/icons/undo-2';
-	import CircleDot from '@lucide/svelte/icons/circle-dot';
-	import Badge from '#lib/components/ui/Badge.svelte';
-	import EmptyState from '#lib/components/ui/EmptyState.svelte';
-	import Form from '#lib/components/ui/Form.svelte';
-	import PageHeader from '#lib/components/ui/PageHeader.svelte';
-	import SubmitButton from '#lib/components/ui/SubmitButton.svelte';
-	import { humanize } from '#lib/components/ui/tones.js';
-	import { LOOP_KINDS, LOOP_STATUSES } from '#lib/schemas/open-loop.js';
+	import ListChecks from '@lucide/svelte/icons/list-checks';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import * as NativeSelect from '#lib/components/ui/native-select/index.js';
+	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Form from '#lib/components/app/Form.svelte';
+	import KindBadge from '#lib/components/app/KindBadge.svelte';
+	import PageHeader from '#lib/components/app/PageHeader.svelte';
+	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
+	import { humanize } from '#lib/components/app/tones.js';
+	import { LOOP_STATUSES } from '#lib/schemas/open-loop.js';
+	import { terms } from '#lib/terms.js';
+	import { cn } from '#lib/utils.js';
 	import { timeAgo, isOverdue } from '#lib/utils/time.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
 	const statuses = [...LOOP_STATUSES, 'ALL'] as const;
-	const kinds = ['ALL', ...LOOP_KINDS] as const;
+	// "To do" first: that's the most common kind of task
+	const taskKinds = ['TODO', 'FOLLOW_UP', 'QUESTION'] as const;
+	const kindFilters = ['ALL', ...taskKinds] as const;
 
-	// Which loop has its "resolve with a note" box open
-	let notingLoop = $state<string | null>(null);
+	// Which task has its "done, with a note" box open
+	let notingTask = $state<string | null>(null);
 </script>
 
-<PageHeader
-	title="Open loops"
-	description="Every unresolved question, follow-up and todo, across all your threads."
-/>
+<PageHeader title={terms.tasks.label} description={terms.tasks.hint} />
 
-<Form action="?/create" reset success="Loop added" class="card flex flex-wrap gap-2 p-3">
-	<input
-		name="title"
-		placeholder="Question, follow-up or todo"
-		required
-		aria-label="Loop title"
-		class="input min-w-56 flex-1"
-	/>
-	<select name="kind" class="input w-auto" aria-label="Kind">
-		{#each LOOP_KINDS as k (k)}<option value={k}>{humanize(k)}</option>{/each}
-	</select>
-	<select name="threadId" class="input w-auto max-w-48" aria-label="Thread">
-		<option value="">No thread</option>
-		{#each data.threads as t (t.id)}<option value={t.id}>{t.title}</option>{/each}
-	</select>
-	<input type="date" name="dueAt" class="input w-auto" aria-label="Due date" title="Due date" />
-	<SubmitButton><Plus class="size-4" /> Add</SubmitButton>
-	{#if form?.createError}<p class="w-full text-sm text-red-600">{form.createError}</p>{/if}
+<Form action="?/create" reset success="Task added" class="rounded-xl border bg-card p-3">
+	<div class="flex flex-wrap gap-2">
+		<Input
+			name="title"
+			placeholder="What needs doing? e.g. Renew passport"
+			required
+			aria-label="Task"
+			class="h-9 min-w-56 flex-1"
+		/>
+		<NativeSelect.Root name="kind" aria-label="Kind" class="h-9">
+			{#each taskKinds as k (k)}<NativeSelect.Option value={k}>
+					{humanize(k)}
+				</NativeSelect.Option>{/each}
+		</NativeSelect.Root>
+		<NativeSelect.Root name="threadId" aria-label="Project" class="h-9 max-w-48">
+			<NativeSelect.Option value="">No project</NativeSelect.Option>
+			{#each data.threads as t (t.id)}<NativeSelect.Option value={t.id}>
+					{t.title}
+				</NativeSelect.Option>{/each}
+		</NativeSelect.Root>
+		<Input
+			type="date"
+			name="dueAt"
+			aria-label="Due date"
+			title="Due date (optional)"
+			class="h-9 w-auto"
+		/>
+		<SubmitButton size="lg"><Plus /> Add task</SubmitButton>
+	</div>
+	{#if form?.createError}<p class="mt-2 text-sm text-destructive">{form.createError}</p>{/if}
 </Form>
 
 <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
-	<nav class="flex rounded-lg bg-zinc-200/60 p-1 text-sm" aria-label="Status">
+	<nav class="flex rounded-lg bg-muted p-1 text-sm" aria-label="Status">
 		{#each statuses as s (s)}
 			{@const active = data.filters.status === s}
 			<a
-				href="{resolve('/(app)/open-loops')}?status={s}&kind={data.filters.kind}"
+				href="{resolve('/(app)/tasks')}?status={s}&kind={data.filters.kind}"
 				aria-current={active ? 'page' : undefined}
-				class={[
-					'flex items-center gap-1.5 rounded-md px-3 py-1 font-medium transition',
-					active ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-900'
-				]}
+				class={cn(
+					'flex items-center gap-1.5 rounded-md px-3 py-1 font-medium capitalize transition',
+					active
+						? 'bg-background text-foreground shadow-sm'
+						: 'text-muted-foreground hover:text-foreground'
+				)}
 			>
 				{humanize(s)}
-				{#if s !== 'ALL'}<span class="text-xs text-zinc-400 tabular-nums">
-						({data.counts[s]})
+				{#if s !== 'ALL'}<span class="text-xs text-muted-foreground tabular-nums">
+						{data.counts[s]}
 					</span>{/if}
 			</a>
 		{/each}
 	</nav>
 	<nav class="flex flex-wrap gap-1" aria-label="Kind">
-		{#each kinds as k (k)}
+		{#each kindFilters as k (k)}
 			{@const active = data.filters.kind === k}
 			<a
-				href="{resolve('/(app)/open-loops')}?status={data.filters.status}&kind={k}"
+				href="{resolve('/(app)/tasks')}?status={data.filters.status}&kind={k}"
 				aria-current={active ? 'page' : undefined}
-				class={[
+				class={cn(
 					'rounded-full px-2.5 py-1 text-xs font-medium transition',
-					active ? 'bg-zinc-900 text-white' : 'text-zinc-500 hover:bg-zinc-200/60'
-				]}
+					active ? 'bg-foreground text-background' : 'text-muted-foreground hover:bg-muted'
+				)}
 			>
 				{humanize(k)}
 			</a>
@@ -84,102 +102,106 @@
 	</nav>
 </div>
 
-<ul class="mt-4 space-y-2">
+<ul class="mt-4 grid gap-2">
 	{#each data.loops as l (l.id)}
 		{@const open = l.status === 'OPEN'}
 		{@const overdue = open && isOverdue(l.dueAt)}
 		<li
-			class={['card p-3 text-sm', overdue && 'border-red-300 bg-red-50/60', !open && 'opacity-70']}
+			class={cn(
+				'rounded-xl border bg-card p-3 text-sm',
+				overdue && 'border-destructive/30 bg-destructive/5',
+				!open && 'opacity-70'
+			)}
 		>
 			<div class="flex items-start gap-3">
 				{#if open}
-					<Form action="?/resolve" success="Loop resolved">
+					<Form action="?/resolve" success="Task done">
 						<input type="hidden" name="id" value={l.id} />
 						<button
-							class="group mt-0.5 grid size-4.5 place-items-center rounded-full border border-zinc-300 bg-white transition hover:border-emerald-500 hover:bg-emerald-50"
-							title="Mark resolved"
-							aria-label="Mark resolved"
+							class="group mt-0.5 grid size-4.5 place-items-center rounded-full border border-input bg-background transition hover:border-success hover:bg-success/10"
+							title="Mark as done"
+							aria-label="Mark as done"
 						>
-							<Check class="size-3 text-emerald-600 opacity-0 group-hover:opacity-100" />
+							<Check class="size-3 text-success opacity-0 group-hover:opacity-100" />
 						</button>
 					</Form>
 				{:else}
 					<span
-						class="mt-0.5 grid size-4.5 place-items-center rounded-full bg-zinc-200 text-zinc-500"
+						class="mt-0.5 grid size-4.5 place-items-center rounded-full bg-muted text-muted-foreground"
 					>
 						<Check class="size-3" />
 					</span>
 				{/if}
 
 				<div class="min-w-0 flex-1">
-					<p class={['text-zinc-800', l.status === 'RESOLVED' && 'line-through']}>{l.title}</p>
-					<p class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-zinc-400">
-						<Badge value={l.kind} />
-						{#if !open}<Badge value={l.status} />{/if}
+					<p class={cn(l.status === 'RESOLVED' && 'line-through')}>{l.title}</p>
+					<p class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+						<KindBadge value={l.kind} />
+						{#if !open}<KindBadge value={l.status} />{/if}
 						{#if l.thread}
 							<a
-								href={resolve('/(app)/threads/[slug]', { slug: l.thread.slug })}
-								class="hover:text-zinc-700 hover:underline"
+								href={resolve('/(app)/projects/[slug]', { slug: l.thread.slug })}
+								class="hover:text-foreground hover:underline"
 							>
 								{l.thread.title}
 							</a>
 						{/if}
-						{#if l.dueAt}<span class={overdue ? 'font-medium text-red-600' : ''}>
+						{#if l.dueAt}<span class={cn(overdue && 'font-medium text-destructive')}>
 								· due {timeAgo(l.dueAt)}
 							</span>{/if}
-						<span>· created {timeAgo(l.createdAt)}</span>
+						<span>· added {timeAgo(l.createdAt)}</span>
 					</p>
 					{#if l.resolution}
-						<p class="mt-2 rounded-md bg-zinc-50 px-2 py-1 text-xs text-zinc-600">
-							Resolution: {l.resolution}
+						<p class="mt-2 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
+							Outcome: {l.resolution}
 						</p>
 					{/if}
 				</div>
 
 				<div class="flex shrink-0 items-center gap-1">
 					{#if open}
-						<button
-							type="button"
-							class="btn btn-ghost btn-sm"
-							onclick={() => (notingLoop = notingLoop === l.id ? null : l.id)}
+						<Button
+							variant="ghost"
+							size="sm"
+							onclick={() => (notingTask = notingTask === l.id ? null : l.id)}
 						>
-							{notingLoop === l.id ? 'Cancel' : 'Add note'}
-						</button>
-						<Form action="?/drop" success="Loop dropped">
+							{notingTask === l.id ? 'Cancel' : 'Done, with a note'}
+						</Button>
+						<Form action="?/drop" success="Task dropped">
 							<input type="hidden" name="id" value={l.id} />
-							<SubmitButton variant="ghost" size="sm" title="Drop: no longer relevant">
+							<SubmitButton variant="ghost" size="sm" title="Drop: no longer needed">
 								Drop
 							</SubmitButton>
 						</Form>
 					{:else}
-						<Form action="?/reopen" success="Loop reopened">
+						<Form action="?/reopen" success="Task reopened">
 							<input type="hidden" name="id" value={l.id} />
-							<SubmitButton variant="ghost" size="sm">
-								<Undo2 class="size-3.5" /> Reopen
-							</SubmitButton>
+							<SubmitButton variant="ghost" size="sm"><Undo2 /> Reopen</SubmitButton>
 						</Form>
 					{/if}
 				</div>
 			</div>
 
-			{#if open && notingLoop === l.id}
-				<Form action="?/resolve" success="Loop resolved" class="mt-2 ml-7.5 flex gap-1.5">
+			{#if open && notingTask === l.id}
+				<Form action="?/resolve" success="Task done" class="mt-2 ml-7.5 flex gap-1.5">
 					<input type="hidden" name="id" value={l.id} />
-					<input
+					<Input
 						name="resolution"
-						placeholder="How was it resolved?"
-						aria-label="Resolution"
-						class="input input-sm flex-1"
+						placeholder="What was the outcome?"
+						aria-label="Outcome"
+						class="h-7 text-xs"
 					/>
-					<SubmitButton size="sm" variant="secondary">Resolve</SubmitButton>
+					<SubmitButton size="sm" variant="outline">Done</SubmitButton>
 				</Form>
 			{/if}
 		</li>
 	{:else}
 		<li>
-			<EmptyState icon={CircleDot} title="No loops match these filters.">
-				Open loops are the questions and todos you don't want to forget.
-			</EmptyState>
+			<EmptyState
+				icon={ListChecks}
+				title="No tasks here"
+				description="Add one above, or change the filters. Tasks with a due date also show up on Today."
+			/>
 		</li>
 	{/each}
 </ul>

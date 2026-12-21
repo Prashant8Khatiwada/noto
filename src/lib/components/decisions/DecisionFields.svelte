@@ -1,10 +1,13 @@
 <script lang="ts">
-	import Field from '#lib/components/ui/Field.svelte';
+	import { Input } from '#lib/components/ui/input/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import * as NativeSelect from '#lib/components/ui/native-select/index.js';
+	import Field from '#lib/components/app/Field.svelte';
 
 	type Props = {
 		values?: Partial<Record<string, string>>;
 		errors?: Partial<Record<string, string[]>>;
-		/** Omit to hide the thread select (e.g. on a thread's own page). */
+		/** Omit to hide the project select (e.g. on a project's own page). */
 		threads?: { id: string; title: string }[];
 		/** Only title, decision and reasoning. */
 		compact?: boolean;
@@ -12,64 +15,62 @@
 	let { values = {}, errors = {}, threads, compact = false }: Props = $props();
 </script>
 
-<div class="flex flex-col gap-3">
+<div class="grid gap-3">
 	<Field label="Title" errors={errors.title}>
-		<input
-			name="title"
-			required
-			value={values.title ?? ''}
-			placeholder="e.g. Database for v1"
-			class="input"
-		/>
+		<Input name="title" required value={values.title ?? ''} placeholder="e.g. Where to live" />
 	</Field>
 	<Field label="Decision" errors={errors.decision}>
-		<input
+		<Input
 			name="decision"
 			required
 			value={values.decision ?? ''}
 			placeholder="What did you choose?"
-			class="input"
 		/>
 	</Field>
-	<Field label="Reasoning" errors={errors.reasoning}>
-		<textarea
+	<Field label="Why" errors={errors.reasoning}>
+		<Textarea
 			name="reasoning"
 			required
 			rows={compact ? 2 : 3}
-			placeholder="Why? Future you will want to know."
-			class="input">{values.reasoning ?? ''}</textarea
-		>
+			placeholder="Your reasons. Future you will want to know."
+			value={values.reasoning ?? ''}
+		/>
 	</Field>
 
 	{#if !compact}
 		<div class="grid gap-3 sm:grid-cols-2">
 			<Field label="Context" hint="optional" errors={errors.context}>
-				<textarea name="context" rows="2" placeholder="What was the situation?" class="input"
-					>{values.context ?? ''}</textarea
-				>
+				<Textarea
+					name="context"
+					rows={2}
+					placeholder="What was the situation?"
+					value={values.context ?? ''}
+				/>
 			</Field>
-			<Field label="Alternatives" hint="optional" errors={errors.alternatives}>
-				<textarea
+			<Field label="Rejected options" hint="optional" errors={errors.alternatives}>
+				<Textarea
 					name="alternatives"
-					rows="2"
-					placeholder="What did you reject, and why?"
-					class="input">{values.alternatives ?? ''}</textarea
-				>
+					rows={2}
+					placeholder="What else did you consider, and why not?"
+					value={values.alternatives ?? ''}
+				/>
 			</Field>
 		</div>
 		<div class="grid gap-3 sm:grid-cols-2">
 			{#if threads}
-				<Field label="Thread" hint="optional" errors={errors.threadId}>
-					<select name="threadId" class="input">
-						<option value="">No thread</option>
+				<Field label="Project" hint="optional" errors={errors.threadId}>
+					<NativeSelect.Root name="threadId" class="w-full">
+						<NativeSelect.Option value="">No project</NativeSelect.Option>
 						{#each threads as t (t.id)}
-							<option value={t.id} selected={values.threadId === t.id}>{t.title}</option>
+							<NativeSelect.Option value={t.id} selected={values.threadId === t.id}>
+								{t.title}
+							</NativeSelect.Option>
 						{/each}
-					</select>
+					</NativeSelect.Root>
 				</Field>
 			{/if}
 			<Field label="Revisit on" hint="optional" errors={errors.revisitAt}>
-				<input type="date" name="revisitAt" value={values.revisitAt ?? ''} class="input" />
+				<Input type="date" name="revisitAt" value={values.revisitAt ?? ''} />
 			</Field>
 		</div>
 	{/if}
