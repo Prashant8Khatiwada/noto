@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { LOOP_KINDS } from './open-loop.js';
 
+// Must match the EntryKind enum in prisma/schema.prisma
+export const ENTRY_KINDS = ['NOTE', 'DISCOVERY', 'DECISION', 'LINK'] as const;
+
 export const createThreadSchema = z.object({
 	title: z.string().trim().min(1, 'Title is required').max(120),
 	kind: z.enum(['LEARNING', 'PROJECT', 'CAREER', 'RESEARCH', 'PERSONAL']),
@@ -22,7 +25,7 @@ export const nextStepSchema = z.object({
 
 export const createEntrySchema = z.object({
 	body: z.string().trim().min(1, 'Write something').max(20000),
-	kind: z.enum(['NOTE', 'DISCOVERY', 'DECISION', 'LINK']).default('NOTE')
+	kind: z.enum(ENTRY_KINDS).default('NOTE')
 });
 
 export const createLoopSchema = z.object({

@@ -1,40 +1,42 @@
 <script lang="ts">
-	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import Field from '#lib/components/ui/Field.svelte';
+	import Form from '#lib/components/ui/Form.svelte';
+	import PasswordInput from '#lib/components/ui/PasswordInput.svelte';
+	import SubmitButton from '#lib/components/ui/SubmitButton.svelte';
 	import type { PageProps } from './$types';
 
 	let { form }: PageProps = $props();
-	let showPassword = $state(false);
 </script>
 
-<form method="POST" use:enhance class="mx-auto mt-24 flex max-w-sm flex-col gap-3">
-	<h1 class="text-xl font-medium">Log in</h1>
-	<input
-		name="email"
-		type="email"
-		value={form?.email ?? ''}
-		placeholder="Email"
-		required
-		class="rounded border px-3 py-2"
-	/>
-	<div class="relative">
+<svelte:head><title>Log in · Noto</title></svelte:head>
+
+<h1 class="text-lg font-semibold">Welcome back</h1>
+<p class="mb-5 text-sm text-zinc-500">Log in to pick up where you left off.</p>
+
+<Form action="" class="space-y-4">
+	<Field label="Email">
 		<input
-			name="password"
-			type={showPassword ? 'text' : 'password'}
-			placeholder="Password"
+			name="email"
+			type="email"
+			autocomplete="email"
+			value={form?.email ?? ''}
 			required
-			class="w-full rounded border px-3 py-2 pr-14"
+			class="input"
 		/>
-		<button
-			type="button"
-			onclick={() => (showPassword = !showPassword)}
-			aria-label={showPassword ? 'Hide password' : 'Show password'}
-			class="absolute top-1/2 right-2 -translate-y-1/2 text-xs text-neutral-600 hover:text-neutral-900"
-		>
-			{showPassword ? 'Hide' : 'Show'}
-		</button>
-	</div>
-	{#if form?.message}<p class="text-sm text-red-600">{form.message}</p>{/if}
-	<button class="rounded bg-black px-3 py-2 text-white">Log in</button>
-	<a href={resolve('/(auth)/register')} class="text-sm underline">Create an account</a>
-</form>
+	</Field>
+	<Field label="Password">
+		<PasswordInput name="password" autocomplete="current-password" required />
+	</Field>
+	{#if form?.message}
+		<p class="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{form.message}</p>
+	{/if}
+	<SubmitButton class="w-full">Log in</SubmitButton>
+</Form>
+
+<p class="mt-5 text-center text-sm text-zinc-500">
+	New here?
+	<a href={resolve('/(auth)/register')} class="font-medium text-brand-600 hover:underline">
+		Create an account
+	</a>
+</p>
