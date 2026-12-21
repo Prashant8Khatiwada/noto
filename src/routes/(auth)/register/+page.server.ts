@@ -6,41 +6,41 @@ import { hashPassword } from '#lib/server/auth/password.js';
 import { generateToken, createSession, setSessionCookie } from '#lib/server/auth/session.js';
 
 export const load: PageServerLoad = ({ locals }) => {
-    if (locals.user) redirect(303, '/today');
+	if (locals.user) redirect(303, '/today');
 };
 
 export const actions = {
-    default: async ({ request, cookies }) => {
-        const form = Object.fromEntries(await request.formData());
-        const parsed = registerSchema.safeParse(form);
-        if (!parsed.success) {
-            return fail(400, {
-                name: typeof form.name === 'string' ? form.name : '',
-                email: typeof form.email === 'string' ? form.email : '',
-                errors: parsed.error.flatten().fieldErrors
-            });
-        }
+	default: async ({ request, cookies }) => {
+		const form = Object.fromEntries(await request.formData());
+		const parsed = registerSchema.safeParse(form);
+		if (!parsed.success) {
+			return fail(400, {
+				name: typeof form.name === 'string' ? form.name : '',
+				email: typeof form.email === 'string' ? form.email : '',
+				errors: parsed.error.flatten().fieldErrors
+			});
+		}
 
-        const { name, email, password } = parsed.data;
-        if (await db.user.findUnique({ where: { email } })) {
-            return fail(400, {
-                name,
-                email,
-                errors: {
-                    name: undefined as string[] | undefined,
-                    email: ['Email already registered'],
-                    password: undefined as string[] | undefined
-                }
-            });
-        }
+		const { name, email, password } = parsed.data;
+		if (await db.user.findUnique({ where: { email } })) {
+			return fail(400, {
+				name,
+				email,
+				errors: {
+					name: undefined as string[] | undefined,
+					email: ['Email already registered'],
+					password: undefined as string[] | undefined
+				}
+			});
+		}
 
-        const user = await db.user.create({
-            data: { name, email, passwordHash: await hashPassword(password) }
-        });
-        const token = generateToken();
-        const session = await createSession(token, user.id);
-        setSessionCookie(cookies, token, session.expiresAt);
+		const user = await db.user.create({
+			data: { name, email, passwordHash: await hashPassword(password) }
+		});
+		const token = generateToken();
+		const session = await createSession(token, user.id);
+		setSessionCookie(cookies, token, session.expiresAt);
 
-        redirect(303, '/today');
-    }
+		redirect(303, '/today');
+	}
 } satisfies Actions;

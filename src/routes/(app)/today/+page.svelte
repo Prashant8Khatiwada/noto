@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import { timeAgo, isOverdue } from '#lib/utils/time.js';
+	import { formatDay, timeAgo, isOverdue } from '#lib/utils/time.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
@@ -21,6 +21,31 @@
 		<p class="text-sm text-neutral-500">Open loops</p>
 	</a>
 </div>
+
+{#if o.revisitDecisions.length > 0}
+	<section class="mt-8 rounded border border-amber-300 bg-amber-50 p-4">
+		<h2 class="mb-2 text-sm font-medium">Decisions to revisit</h2>
+		<ul class="space-y-2 text-sm">
+			{#each o.revisitDecisions as d (d.id)}
+				<li>
+					<a href={resolve('/(app)/decisions/[id]', { id: d.id })} class="font-medium underline">
+						{d.title}
+					</a>
+					<span class="text-neutral-600">: {d.decision}</span>
+					<span class="text-xs text-neutral-500">
+						{#if d.revisitAt}· revisit {formatDay(d.revisitAt)}{/if}
+						{#if d.thread}
+							·
+							<a href={resolve('/(app)/threads/[slug]', { slug: d.thread.slug })} class="underline">
+								{d.thread.title}
+							</a>
+						{/if}
+					</span>
+				</li>
+			{/each}
+		</ul>
+	</section>
+{/if}
 
 <div class="mt-8 grid gap-8 lg:grid-cols-3">
 	<section class="lg:col-span-2">

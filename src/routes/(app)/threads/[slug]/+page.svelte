@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
+	import { formatDay, isOverdue } from '#lib/utils/time.js';
+	import DecisionFields from '#lib/components/decisions/DecisionFields.svelte';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -113,3 +115,50 @@
 		</ul>
 	</section>
 </div>
+
+<section class="mt-8">
+	<div class="mb-2 flex items-baseline justify-between">
+		<h2 class="text-sm font-medium">Decisions</h2>
+		<a
+			href="{resolve('/(app)/decisions')}?status=ALL&thread={thread.id}"
+			class="text-xs text-neutral-500 underline"
+		>
+			All decisions for this thread
+		</a>
+	</div>
+	<div class="grid gap-6 lg:grid-cols-3">
+		<ul class="space-y-2 lg:col-span-2">
+			{#each data.decisions as d (d.id)}
+				<li class="rounded border p-3 text-sm">
+					<a href={resolve('/(app)/decisions/[id]', { id: d.id })} class="font-medium underline">
+						{d.title}
+					</a>
+					<p class="mt-1 text-neutral-700">{d.decision}</p>
+					<p class="mt-1 text-xs text-neutral-400">
+						decided {d.decidedAt.toLocaleDateString()}
+						{#if d.revisitAt}
+							·
+							<span class={isOverdue(d.revisitAt) ? 'font-medium text-red-600' : ''}>
+								revisit {formatDay(d.revisitAt)}
+							</span>
+						{/if}
+					</p>
+				</li>
+			{:else}
+				<li class="text-sm text-neutral-500">No active decisions for this thread.</li>
+			{/each}
+		</ul>
+		<form
+			method="POST"
+			action="?/recordDecision"
+			use:enhance={() =>
+				async ({ update }) =>
+					update({ reset: true })}
+			class="flex flex-col gap-2 rounded border p-3"
+		>
+			<p class="text-sm font-medium">Record a decision</p>
+			<DecisionFields values={form?.decisionValues} errors={form?.decisionErrors} compact />
+			<button class="rounded border px-3 py-1.5 text-sm">Save decision</button>
+		</form>
+	</div>
+</section>

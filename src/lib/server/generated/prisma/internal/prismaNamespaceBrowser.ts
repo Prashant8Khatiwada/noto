@@ -55,7 +55,8 @@ export const ModelName = {
   Session: 'Session',
   Thread: 'Thread',
   Entry: 'Entry',
-  OpenLoop: 'OpenLoop'
+  OpenLoop: 'OpenLoop',
+  Decision: 'Decision'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -142,6 +143,28 @@ export const OpenLoopScalarFieldEnum = {
 } as const
 
 export type OpenLoopScalarFieldEnum = (typeof OpenLoopScalarFieldEnum)[keyof typeof OpenLoopScalarFieldEnum]
+
+
+export const DecisionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  threadId: 'threadId',
+  title: 'title',
+  decision: 'decision',
+  reasoning: 'reasoning',
+  context: 'context',
+  alternatives: 'alternatives',
+  consequences: 'consequences',
+  status: 'status',
+  decidedAt: 'decidedAt',
+  revisitAt: 'revisitAt',
+  reversedAt: 'reversedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  supersededById: 'supersededById'
+} as const
+
+export type DecisionScalarFieldEnum = (typeof DecisionScalarFieldEnum)[keyof typeof DecisionScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -66,3 +66,8 @@ export type Entry = Prisma.EntryModel
  * 
  */
 export type OpenLoop = Prisma.OpenLoopModel
+/**
+ * Model Decision
+ * 
+ */
+export type Decision = Prisma.DecisionModel

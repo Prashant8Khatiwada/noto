@@ -55,3 +55,12 @@ export const OpenLoopStatus = {
 } as const
 
 export type OpenLoopStatus = (typeof OpenLoopStatus)[keyof typeof OpenLoopStatus]
+
+
+export const DecisionStatus = {
+  ACTIVE: 'ACTIVE',
+  SUPERSEDED: 'SUPERSEDED',
+  REVERSED: 'REVERSED'
+} as const
+
+export type DecisionStatus = (typeof DecisionStatus)[keyof typeof DecisionStatus]
