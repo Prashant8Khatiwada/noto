@@ -1,10 +1,8 @@
-import type { Actions, PageServerLoad } from './$types';
+import { getToday } from '#lib/server/repositories/today.js';
+import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ parent }) => {
+	// parent() runs the (app) layout load, which redirects if logged out
 	const { user } = await parent();
-	return { user };
+	return { user, ...(await getToday(user.id)) };
 };
-
-export const actions = {
-	// later: add form actions here (logout is already handled by /logout)
-} satisfies Actions;
