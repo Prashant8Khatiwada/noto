@@ -1,0 +1,35 @@
+import { fail, redirect } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
+import { db } from '#lib/server/db/client.js';
+import { credentialsSchema } from '#lib/schemas/auth.js';
+import { hashPassword } from '#lib/server/auth/password.js';
+import { generateToken, createSession, setSessionCookie } from '#lib/server/auth/session.js';
+
+export const load: PageServerLoad = ({ locals }) => {
+    if (locals.user) redirect(303, '/today');
+};
+
+export const actions: Actions = {
+    default: async ({ request, cookies }) => {
+        const form = Object.fromEntries(await request.formData());
+        const parsed = credentialsSchema.safeParse(form);
+        if (!parsed.success) {
+            return fail(400, {
+                email: typeof form.email === 'string' ? form.email : '',
+                errors: parsed.error.flatten().fieldErrors
+            });
+        }
+
+        const { email, password } = parsed.data;
+        if (await db.user.findUnique({ where: { email } })) {
+            return fail(400, { email, errors: { email: ['Email already registered'] } });
+        }
+
+        const user = await db.user.create({ data: { email, passwordHash: await hashPassword(password) } });
+        const token = generateToken();
+        const session = await createSession(token, user.id);
+        setSessionCookie(cookies, token, session.expiresAt);
+
+        redirect(303, '/today');
+    }
+};
