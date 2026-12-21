@@ -134,6 +134,7 @@ export const OpenLoopScalarFieldEnum = {
   title: 'title',
   kind: 'kind',
   status: 'status',
+  resolution: 'resolution',
   resolvedAt: 'resolvedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

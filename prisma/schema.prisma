@@ -110,6 +110,7 @@ model OpenLoop {
   title      String
   kind       OpenLoopKind
   status     OpenLoopStatus @default(OPEN)
+  resolution String?
   resolvedAt DateTime?
   createdAt  DateTime       @default(now())
   updatedAt  DateTime       @updatedAt
