@@ -32,6 +32,7 @@ export type OpenLoopMinAggregateOutputType = {
   kind: $Enums.OpenLoopKind | null
   status: $Enums.OpenLoopStatus | null
   resolution: string | null
+  dueAt: Date | null
   resolvedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -45,6 +46,7 @@ export type OpenLoopMaxAggregateOutputType = {
   kind: $Enums.OpenLoopKind | null
   status: $Enums.OpenLoopStatus | null
   resolution: string | null
+  dueAt: Date | null
   resolvedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -58,6 +60,7 @@ export type OpenLoopCountAggregateOutputType = {
   kind: number
   status: number
   resolution: number
+  dueAt: number
   resolvedAt: number
   createdAt: number
   updatedAt: number
@@ -73,6 +76,7 @@ export type OpenLoopMinAggregateInputType = {
   kind?: true
   status?: true
   resolution?: true
+  dueAt?: true
   resolvedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -86,6 +90,7 @@ export type OpenLoopMaxAggregateInputType = {
   kind?: true
   status?: true
   resolution?: true
+  dueAt?: true
   resolvedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -99,6 +104,7 @@ export type OpenLoopCountAggregateInputType = {
   kind?: true
   status?: true
   resolution?: true
+  dueAt?: true
   resolvedAt?: true
   createdAt?: true
   updatedAt?: true
@@ -185,6 +191,7 @@ export type OpenLoopGroupByOutputType = {
   kind: $Enums.OpenLoopKind
   status: $Enums.OpenLoopStatus
   resolution: string | null
+  dueAt: Date | null
   resolvedAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -219,6 +226,7 @@ export type OpenLoopWhereInput = {
   kind?: Prisma.EnumOpenLoopKindFilter<"OpenLoop"> | $Enums.OpenLoopKind
   status?: Prisma.EnumOpenLoopStatusFilter<"OpenLoop"> | $Enums.OpenLoopStatus
   resolution?: Prisma.StringNullableFilter<"OpenLoop"> | string | null
+  dueAt?: Prisma.DateTimeNullableFilter<"OpenLoop"> | Date | string | null
   resolvedAt?: Prisma.DateTimeNullableFilter<"OpenLoop"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"OpenLoop"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"OpenLoop"> | Date | string
@@ -234,6 +242,7 @@ export type OpenLoopOrderByWithRelationInput = {
   kind?: Prisma.SortOrder
   status?: Prisma.SortOrder
   resolution?: Prisma.SortOrderInput | Prisma.SortOrder
+  dueAt?: Prisma.SortOrderInput | Prisma.SortOrder
   resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -252,6 +261,7 @@ export type OpenLoopWhereUniqueInput = Prisma.AtLeast<{
   kind?: Prisma.EnumOpenLoopKindFilter<"OpenLoop"> | $Enums.OpenLoopKind
   status?: Prisma.EnumOpenLoopStatusFilter<"OpenLoop"> | $Enums.OpenLoopStatus
   resolution?: Prisma.StringNullableFilter<"OpenLoop"> | string | null
+  dueAt?: Prisma.DateTimeNullableFilter<"OpenLoop"> | Date | string | null
   resolvedAt?: Prisma.DateTimeNullableFilter<"OpenLoop"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"OpenLoop"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"OpenLoop"> | Date | string
@@ -267,6 +277,7 @@ export type OpenLoopOrderByWithAggregationInput = {
   kind?: Prisma.SortOrder
   status?: Prisma.SortOrder
   resolution?: Prisma.SortOrderInput | Prisma.SortOrder
+  dueAt?: Prisma.SortOrderInput | Prisma.SortOrder
   resolvedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -286,6 +297,7 @@ export type OpenLoopScalarWhereWithAggregatesInput = {
   kind?: Prisma.EnumOpenLoopKindWithAggregatesFilter<"OpenLoop"> | $Enums.OpenLoopKind
   status?: Prisma.EnumOpenLoopStatusWithAggregatesFilter<"OpenLoop"> | $Enums.OpenLoopStatus
   resolution?: Prisma.StringNullableWithAggregatesFilter<"OpenLoop"> | string | null
+  dueAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OpenLoop"> | Date | string | null
   resolvedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"OpenLoop"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"OpenLoop"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"OpenLoop"> | Date | string
@@ -297,6 +309,7 @@ export type OpenLoopCreateInput = {
   kind: $Enums.OpenLoopKind
   status?: $Enums.OpenLoopStatus
   resolution?: string | null
+  dueAt?: Date | string | null
   resolvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -312,6 +325,7 @@ export type OpenLoopUncheckedCreateInput = {
   kind: $Enums.OpenLoopKind
   status?: $Enums.OpenLoopStatus
   resolution?: string | null
+  dueAt?: Date | string | null
   resolvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -323,6 +337,7 @@ export type OpenLoopUpdateInput = {
   kind?: Prisma.EnumOpenLoopKindFieldUpdateOperationsInput | $Enums.OpenLoopKind
   status?: Prisma.EnumOpenLoopStatusFieldUpdateOperationsInput | $Enums.OpenLoopStatus
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -338,6 +353,7 @@ export type OpenLoopUncheckedUpdateInput = {
   kind?: Prisma.EnumOpenLoopKindFieldUpdateOperationsInput | $Enums.OpenLoopKind
   status?: Prisma.EnumOpenLoopStatusFieldUpdateOperationsInput | $Enums.OpenLoopStatus
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -351,6 +367,7 @@ export type OpenLoopCreateManyInput = {
   kind: $Enums.OpenLoopKind
   status?: $Enums.OpenLoopStatus
   resolution?: string | null
+  dueAt?: Date | string | null
   resolvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -362,6 +379,7 @@ export type OpenLoopUpdateManyMutationInput = {
   kind?: Prisma.EnumOpenLoopKindFieldUpdateOperationsInput | $Enums.OpenLoopKind
   status?: Prisma.EnumOpenLoopStatusFieldUpdateOperationsInput | $Enums.OpenLoopStatus
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -375,6 +393,7 @@ export type OpenLoopUncheckedUpdateManyInput = {
   kind?: Prisma.EnumOpenLoopKindFieldUpdateOperationsInput | $Enums.OpenLoopKind
   status?: Prisma.EnumOpenLoopStatusFieldUpdateOperationsInput | $Enums.OpenLoopStatus
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -398,6 +417,7 @@ export type OpenLoopCountOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   status?: Prisma.SortOrder
   resolution?: Prisma.SortOrder
+  dueAt?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -411,6 +431,7 @@ export type OpenLoopMaxOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   status?: Prisma.SortOrder
   resolution?: Prisma.SortOrder
+  dueAt?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -424,6 +445,7 @@ export type OpenLoopMinOrderByAggregateInput = {
   kind?: Prisma.SortOrder
   status?: Prisma.SortOrder
   resolution?: Prisma.SortOrder
+  dueAt?: Prisma.SortOrder
   resolvedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -531,6 +553,7 @@ export type OpenLoopCreateWithoutUserInput = {
   kind: $Enums.OpenLoopKind
   status?: $Enums.OpenLoopStatus
   resolution?: string | null
+  dueAt?: Date | string | null
   resolvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -544,6 +567,7 @@ export type OpenLoopUncheckedCreateWithoutUserInput = {
   kind: $Enums.OpenLoopKind
   status?: $Enums.OpenLoopStatus
   resolution?: string | null
+  dueAt?: Date | string | null
   resolvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -586,6 +610,7 @@ export type OpenLoopScalarWhereInput = {
   kind?: Prisma.EnumOpenLoopKindFilter<"OpenLoop"> | $Enums.OpenLoopKind
   status?: Prisma.EnumOpenLoopStatusFilter<"OpenLoop"> | $Enums.OpenLoopStatus
   resolution?: Prisma.StringNullableFilter<"OpenLoop"> | string | null
+  dueAt?: Prisma.DateTimeNullableFilter<"OpenLoop"> | Date | string | null
   resolvedAt?: Prisma.DateTimeNullableFilter<"OpenLoop"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"OpenLoop"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"OpenLoop"> | Date | string
@@ -597,6 +622,7 @@ export type OpenLoopCreateWithoutThreadInput = {
   kind: $Enums.OpenLoopKind
   status?: $Enums.OpenLoopStatus
   resolution?: string | null
+  dueAt?: Date | string | null
   resolvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -610,6 +636,7 @@ export type OpenLoopUncheckedCreateWithoutThreadInput = {
   kind: $Enums.OpenLoopKind
   status?: $Enums.OpenLoopStatus
   resolution?: string | null
+  dueAt?: Date | string | null
   resolvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -648,6 +675,7 @@ export type OpenLoopCreateManyUserInput = {
   kind: $Enums.OpenLoopKind
   status?: $Enums.OpenLoopStatus
   resolution?: string | null
+  dueAt?: Date | string | null
   resolvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -659,6 +687,7 @@ export type OpenLoopUpdateWithoutUserInput = {
   kind?: Prisma.EnumOpenLoopKindFieldUpdateOperationsInput | $Enums.OpenLoopKind
   status?: Prisma.EnumOpenLoopStatusFieldUpdateOperationsInput | $Enums.OpenLoopStatus
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -672,6 +701,7 @@ export type OpenLoopUncheckedUpdateWithoutUserInput = {
   kind?: Prisma.EnumOpenLoopKindFieldUpdateOperationsInput | $Enums.OpenLoopKind
   status?: Prisma.EnumOpenLoopStatusFieldUpdateOperationsInput | $Enums.OpenLoopStatus
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -684,6 +714,7 @@ export type OpenLoopUncheckedUpdateManyWithoutUserInput = {
   kind?: Prisma.EnumOpenLoopKindFieldUpdateOperationsInput | $Enums.OpenLoopKind
   status?: Prisma.EnumOpenLoopStatusFieldUpdateOperationsInput | $Enums.OpenLoopStatus
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -696,6 +727,7 @@ export type OpenLoopCreateManyThreadInput = {
   kind: $Enums.OpenLoopKind
   status?: $Enums.OpenLoopStatus
   resolution?: string | null
+  dueAt?: Date | string | null
   resolvedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -707,6 +739,7 @@ export type OpenLoopUpdateWithoutThreadInput = {
   kind?: Prisma.EnumOpenLoopKindFieldUpdateOperationsInput | $Enums.OpenLoopKind
   status?: Prisma.EnumOpenLoopStatusFieldUpdateOperationsInput | $Enums.OpenLoopStatus
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -720,6 +753,7 @@ export type OpenLoopUncheckedUpdateWithoutThreadInput = {
   kind?: Prisma.EnumOpenLoopKindFieldUpdateOperationsInput | $Enums.OpenLoopKind
   status?: Prisma.EnumOpenLoopStatusFieldUpdateOperationsInput | $Enums.OpenLoopStatus
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -732,6 +766,7 @@ export type OpenLoopUncheckedUpdateManyWithoutThreadInput = {
   kind?: Prisma.EnumOpenLoopKindFieldUpdateOperationsInput | $Enums.OpenLoopKind
   status?: Prisma.EnumOpenLoopStatusFieldUpdateOperationsInput | $Enums.OpenLoopStatus
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  dueAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolvedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -747,6 +782,7 @@ export type OpenLoopSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   kind?: boolean
   status?: boolean
   resolution?: boolean
+  dueAt?: boolean
   resolvedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -762,6 +798,7 @@ export type OpenLoopSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   kind?: boolean
   status?: boolean
   resolution?: boolean
+  dueAt?: boolean
   resolvedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -777,6 +814,7 @@ export type OpenLoopSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   kind?: boolean
   status?: boolean
   resolution?: boolean
+  dueAt?: boolean
   resolvedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -792,12 +830,13 @@ export type OpenLoopSelectScalar = {
   kind?: boolean
   status?: boolean
   resolution?: boolean
+  dueAt?: boolean
   resolvedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OpenLoopOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "threadId" | "title" | "kind" | "status" | "resolution" | "resolvedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["openLoop"]>
+export type OpenLoopOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "threadId" | "title" | "kind" | "status" | "resolution" | "dueAt" | "resolvedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["openLoop"]>
 export type OpenLoopInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   thread?: boolean | Prisma.OpenLoop$threadArgs<ExtArgs>
@@ -825,6 +864,7 @@ export type $OpenLoopPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     kind: $Enums.OpenLoopKind
     status: $Enums.OpenLoopStatus
     resolution: string | null
+    dueAt: Date | null
     resolvedAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -1260,6 +1300,7 @@ export interface OpenLoopFieldRefs {
   readonly kind: Prisma.FieldRef<"OpenLoop", 'OpenLoopKind'>
   readonly status: Prisma.FieldRef<"OpenLoop", 'OpenLoopStatus'>
   readonly resolution: Prisma.FieldRef<"OpenLoop", 'String'>
+  readonly dueAt: Prisma.FieldRef<"OpenLoop", 'DateTime'>
   readonly resolvedAt: Prisma.FieldRef<"OpenLoop", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"OpenLoop", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"OpenLoop", 'DateTime'>
