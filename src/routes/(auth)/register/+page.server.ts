@@ -9,7 +9,7 @@ export const load: PageServerLoad = ({ locals }) => {
     if (locals.user) redirect(303, '/today');
 };
 
-export const actions: Actions = {
+export const actions = {
     default: async ({ request, cookies }) => {
         const form = Object.fromEntries(await request.formData());
         const parsed = credentialsSchema.safeParse(form);
@@ -22,7 +22,10 @@ export const actions: Actions = {
 
         const { email, password } = parsed.data;
         if (await db.user.findUnique({ where: { email } })) {
-            return fail(400, { email, errors: { email: ['Email already registered'] } });
+            return fail(400, {
+                email,
+                errors: { email: ['Email already registered'], password: undefined as string[] | undefined }
+            });
         }
 
         const user = await db.user.create({ data: { email, passwordHash: await hashPassword(password) } });
@@ -32,4 +35,4 @@ export const actions: Actions = {
 
         redirect(303, '/today');
     }
-};
+} satisfies Actions;
