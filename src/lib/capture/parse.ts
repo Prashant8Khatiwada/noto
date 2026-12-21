@@ -48,7 +48,6 @@ const lookup = (names: string[], word: string) =>
 	word.length >= 3 ? names.findIndex((n) => n.startsWith(word)) : -1;
 
 const pad = (n: number) => String(n).padStart(2, '0');
-isDay(day) && new Date(`${day}T00:00:00Z`).toISOString().startsWith(day);
 
 /** Resolves the word after @ to a day. undefined = not a date, so it stays in the text. */
 export function parseDateWord(

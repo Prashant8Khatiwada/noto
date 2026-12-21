@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { enhance } from '$app/forms';
+	import { applyAction, enhance } from '$app/forms';
+	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
 	import CornerDownLeft from '@lucide/svelte/icons/corner-down-left';
@@ -168,19 +169,21 @@
 	use:enhance={() => {
 		pending = true;
 		error = '';
-		return async ({ result, update }) => {
+		// The action lives on /items, so don't let enhance apply its result as a page:
+		// that would navigate there. Just refresh the current page's data.
+		return async ({ result }) => {
 			pending = false;
 			if (result.type === 'success') {
 				const d = result.data as { captured: number; projects: string[] };
 				text = '';
 				toast.success(summary(d.captured, d.projects));
-				await update({ reset: false });
+				await invalidateAll();
 				textarea?.focus();
 			} else if (result.type === 'failure') {
 				const msg = result.data?.captureError;
 				error = typeof msg === 'string' ? msg : 'Could not save that';
 			} else if (result.type === 'redirect') {
-				await update();
+				await applyAction(result); // logged out: go to /login
 			} else {
 				toast.error('Something went wrong. Please try again.');
 			}
