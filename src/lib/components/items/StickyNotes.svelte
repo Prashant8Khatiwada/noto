@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { deleteWithUndo, isHidden } from './undo.svelte.js';
 	import StickyNote from '@lucide/svelte/icons/sticky-note';
 	import Circle from '@lucide/svelte/icons/circle';
 	import FolderInput from '@lucide/svelte/icons/folder-input';
@@ -19,7 +20,9 @@
 	type Project = { id: string; title: string; slug: string };
 	type Note = { id: string; body: string; createdAt: Date };
 	type Props = { notes: Note[]; projects: Project[]; today: Day; class?: string };
-	let { notes, projects, today, class: className }: Props = $props();
+	let { notes: allNotes, projects, today, class: className }: Props = $props();
+	// lines being deleted (Undo still on offer) are hidden straight away
+	const notes = $derived(allNotes.filter((n) => !isHidden(n.id)));
 
 	let open = $state(false);
 	let busy = $state<string | null>(null);
@@ -61,9 +64,7 @@
 
 <Dialog.Root bind:open>
 	<!-- a panel pinned to the top right -->
-	<Dialog.Content
-		class="top-3 right-3 left-auto flex max-h-[calc(100vh-1.5rem)] w-[calc(100vw-1.5rem)] max-w-md translate-x-0 translate-y-0 flex-col gap-4 overflow-hidden p-5 sm:top-4 sm:right-4"
-	>
+	<Dialog.Content variant="panel" class="gap-4">
 		<Dialog.Header class="pr-6">
 			<Dialog.Title class="flex items-center gap-2">
 				<StickyNote class="size-4 text-amber-500" /> Sticky notes
@@ -152,10 +153,7 @@
 											class="text-muted-foreground hover:text-destructive"
 											aria-label="Delete note"
 											title="Delete"
-											onclick={() => {
-												if (confirm('Delete this note?'))
-													void run(note.id, 'delete', { id: note.id }, 'Deleted');
-											}}
+											onclick={() => deleteWithUndo(note.id, 'Note deleted')}
 										>
 											<Trash2 />
 										</Button>

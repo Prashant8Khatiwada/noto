@@ -188,9 +188,7 @@
 	</header>
 
 	<Dialog.Root bind:open={menuOpen}>
-		<Dialog.Content
-			class="top-0 left-0 flex h-full max-w-72 translate-x-0 translate-y-0 flex-col rounded-none bg-sidebar px-3 py-5 text-sidebar-foreground md:hidden"
-		>
+		<Dialog.Content variant="drawer" class="bg-sidebar px-3 py-5 text-sidebar-foreground md:hidden">
 			<Dialog.Title class="sr-only">Menu</Dialog.Title>
 			{@render sidebar()}
 		</Dialog.Content>

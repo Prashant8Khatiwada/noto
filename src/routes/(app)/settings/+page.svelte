@@ -185,7 +185,8 @@
 				<ConfirmAction
 					action="?/removeAi"
 					label="Remove key"
-					question="Delete your saved key?"
+					question="Remove your AI key?"
+					description="The key is deleted and the AI buttons disappear. You can add a key again any time."
 					confirmLabel="Remove"
 					success="Key removed"
 				/>

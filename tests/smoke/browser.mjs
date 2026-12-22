@@ -289,6 +289,36 @@ await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }
 await page.waitForURL(/example-move-to-a-new-city/);
 await settle();
 
+// ---- deleting offers Undo; without it the line is gone for good
+await page.goto(`${B}/today`);
+await settle();
+await capture('A line to delete');
+const doomed = () => page.getByRole('main').locator('li', { hasText: 'A line to delete' });
+await doomed().first().getByRole('button', { name: 'More actions' }).click();
+await page.getByRole('menuitem', { name: 'Delete' }).click();
+check('deleted line hides at once', (await doomed().count()) === 0);
+await page.getByRole('button', { name: 'Undo' }).click();
+check('Undo brings it back', await doomed().first().isVisible());
+await doomed().first().getByRole('button', { name: 'More actions' }).click();
+await page.getByRole('menuitem', { name: 'Delete' }).click();
+await page.waitForTimeout(6000);
+await page.reload();
+await settle();
+check('without Undo it is deleted', (await doomed().count()) === 0);
+
+// ---- confirmations use the shared dialog
+await page.goto(`${B}/projects/example-move-to-a-new-city`);
+await settle();
+await page.getByRole('button', { name: 'Edit' }).click();
+await page.getByRole('button', { name: 'Delete project' }).click();
+const ask = page.getByRole('alertdialog', { name: 'Delete this project?' });
+await ask.waitFor();
+await page.waitForTimeout(300);
+await shot('18-confirm', false);
+await ask.getByRole('button', { name: 'Cancel' }).click();
+check('cancel keeps the project', page.url().includes('example-move-to-a-new-city'));
+await page.keyboard.press('Escape');
+
 // ---- AI with your own key (endpoints mocked: no provider is ever called)
 await page.goto(`${B}/settings`);
 await settle();
@@ -372,6 +402,12 @@ await page.getByRole('button', { name: 'Sticky notes' }).click();
 await page.getByRole('dialog', { name: 'Sticky notes' }).waitFor();
 await page.waitForTimeout(300);
 await shot('15-sticky-mobile', false);
+await page.keyboard.press('Escape');
+await page.goto(`${B}/decisions`);
+await settle();
+await page.getByRole('button', { name: 'Record a decision' }).click();
+await page.waitForTimeout(400);
+await shot('19-dialog-mobile', false);
 
 console.log(results.join('\n'));
 console.log(errors.length ? `ERRORS:\n${errors.join('\n')}` : 'no page errors');

@@ -6,7 +6,7 @@
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Content class="sm:max-w-xl">
+	<Dialog.Content size="lg">
 		<Dialog.Header>
 			<Dialog.Title>How Noto works</Dialog.Title>
 			<Dialog.Description>

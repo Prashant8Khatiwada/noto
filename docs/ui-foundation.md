@@ -85,6 +85,22 @@ Use the shared controls, never the browser's own:
 Each one takes `name` and posts as a normal form field. All of them are on
 the development page `/dev/ui`, in light and dark.
 
+## Dialogs
+
+- Every popup is `Dialog.Content` with one of three shapes: `modal`
+  (default, centred; `size` sm / default / lg), `panel` (top right, e.g.
+  sticky notes) or `drawer` (mobile menu). On phones, modals and panels open
+  as a bottom sheet.
+- Layout: `Dialog.Header` (title, one-line description), the body, then
+  `Dialog.Footer`: Cancel (`outline`) and the main action (`default`) on the
+  right; a delete action, if any, on the left.
+- Never use the browser's `confirm()`. Ask with
+  `await confirm({ title, description, confirmLabel, destructive })` from
+  `app/confirm.svelte.ts`, or `ConfirmAction` for a form action.
+- Deleting a line or a note doesn't ask: it hides at once with an Undo
+  toast (`deleteWithUndo`). Ask only for big things (a project, a key) or
+  things that can't be undone.
+
 ## Forms
 
 Wrap each field in `Field` (label above, "optional" hint, first error

@@ -1,35 +1,67 @@
 <script lang="ts">
+	// A button that asks first (in the shared confirm dialog), then posts a form action.
+	import { enhance } from '$app/forms';
 	import type { Snippet } from 'svelte';
+	import { toast } from 'svelte-sonner';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import Form from './Form.svelte';
-	import SubmitButton from './SubmitButton.svelte';
+	import { confirm } from './confirm.svelte.js';
 
 	type Props = {
 		action: string;
-		/** Text of the button that starts the confirm step */
+		/** Text of the button */
 		label: string;
-		/** Question shown in the confirm step */
+		/** Title of the confirm dialog */
 		question: string;
+		/** One line under the question: what happens */
+		description?: string;
 		confirmLabel?: string;
 		success?: string;
 		/** Hidden inputs etc. */
 		children?: Snippet;
 	};
-	let { action, label, question, confirmLabel = 'Yes', success, children }: Props = $props();
+	let {
+		action,
+		label,
+		question,
+		description,
+		confirmLabel = 'Yes',
+		success,
+		children
+	}: Props = $props();
 
-	let confirming = $state(false);
+	let form = $state<HTMLFormElement>();
+	let pending = $state(false);
+
+	async function ask() {
+		const yes = await confirm({ title: question, description, confirmLabel, destructive: true });
+		if (yes) form?.requestSubmit();
+	}
 </script>
 
-{#if !confirming}
-	<Button variant="ghost" size="sm" class="text-destructive" onclick={() => (confirming = true)}>
-		{label}
-	</Button>
-{:else}
-	<Form {action} {success} class="flex flex-wrap items-center gap-2 text-sm">
-		{@render children?.()}
-		<span>{question}</span>
-		<input type="hidden" name="confirm" value="1" />
-		<SubmitButton variant="destructive" size="sm">{confirmLabel}</SubmitButton>
-		<Button variant="ghost" size="sm" onclick={() => (confirming = false)}>Cancel</Button>
-	</Form>
-{/if}
+<Button
+	variant="ghost"
+	size="sm"
+	class="text-destructive hover:text-destructive"
+	disabled={pending}
+	onclick={ask}
+>
+	{label}
+</Button>
+<form
+	bind:this={form}
+	method="POST"
+	{action}
+	hidden
+	use:enhance={() => {
+		pending = true;
+		return async ({ result, update }) => {
+			await update();
+			pending = false;
+			if (result.type === 'success' && success) toast.success(success);
+			if (result.type === 'error') toast.error('Something went wrong. Please try again.');
+		};
+	}}
+>
+	{@render children?.()}
+	<input type="hidden" name="confirm" value="1" />
+</form>

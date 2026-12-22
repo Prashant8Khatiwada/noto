@@ -41,4 +41,8 @@ const names: Record<string, string> = {
 export const toneFor = (value: string) => tones[value] ?? tones.NOTE;
 
 /** 'FOLLOW_UP' -> 'follow up' */
-export const humanize = (value: string) => names[value] ?? value.toLowerCase().replaceAll('_', ' ');
+/** Enum value as sentence-case words: SUPERSEDED → "Superseded" */
+export const humanize = (value: string) => {
+	const words = names[value] ?? value.toLowerCase().replaceAll('_', ' ');
+	return words.charAt(0).toUpperCase() + words.slice(1);
+};

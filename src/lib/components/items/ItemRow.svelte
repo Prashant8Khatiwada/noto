@@ -21,6 +21,7 @@
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import { toast } from 'svelte-sonner';
 	import { askAi } from '#lib/components/ai/ask.js';
+	import { deleteWithUndo, isHidden } from './undo.svelte.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -125,9 +126,11 @@
 	const convert = (type: 'TODO' | 'LOOP') =>
 		run('convert', { id: item.id, type }, type === 'TODO' ? 'Now a to-do' : 'Now an open question');
 
-	function remove() {
-		if (confirm('Delete this for good?')) void run('delete', { id: item.id }, 'Deleted');
-	}
+	const remove = () =>
+		deleteWithUndo(
+			item.id,
+			{ NOTE: 'Note', TODO: 'To-do', LOOP: 'Question' }[item.type] + ' deleted'
+		);
 
 	const doneWord = $derived(item.type === 'LOOP' ? 'Answered' : 'Done');
 	const statusLabel = $derived(
@@ -135,346 +138,350 @@
 	);
 </script>
 
-<li
-	class={cn(
-		'group/item px-4 py-3 text-sm transition-[opacity,background-color] hover:bg-muted/30',
-		busy && 'pointer-events-none opacity-60'
-	)}
->
-	<div class="flex items-start gap-3">
-		<!-- the circle: click to finish (or reopen) -->
-		{#if isNote}
-			<span class="grid h-6 w-4.5 shrink-0 place-items-center" aria-hidden="true">
-				<span class="size-1.5 rounded-full bg-muted-foreground/50"></span>
-			</span>
-		{:else if open}
-			<button
-				type="button"
-				onclick={() => setStatus('DONE', '', doneWord)}
-				class={cn(
-					'group/check mt-[3px] grid size-4.5 shrink-0 place-items-center border-[1.5px] bg-background transition hover:border-success hover:bg-success/10',
-					item.type === 'LOOP'
-						? 'rounded-md border-dashed border-warning/70'
-						: 'rounded-full border-muted-foreground/40'
-				)}
-				title={item.type === 'LOOP' ? 'Mark as answered' : 'Mark as done'}
-				aria-label={item.type === 'LOOP' ? 'Mark as answered' : 'Mark as done'}
-			>
-				<Check class="size-3 text-success opacity-0 group-hover/check:opacity-100" />
-			</button>
-		{:else}
-			<button
-				type="button"
-				onclick={() => setStatus('OPEN', '', 'Reopened')}
-				class={cn(
-					'mt-[3px] grid size-4.5 shrink-0 place-items-center rounded-full transition hover:opacity-80',
-					item.status === 'DONE' ? 'bg-success/15 text-success' : 'bg-muted text-muted-foreground'
-				)}
-				title="Reopen"
-				aria-label="Reopen"
-			>
-				{#if item.status === 'DONE'}<Check class="size-3" />{:else}<X class="size-3" />{/if}
-			</button>
-		{/if}
+{#if !isHidden(item.id)}
+	<li
+		class={cn(
+			'group/item px-4 py-3 text-sm transition-[opacity,background-color] hover:bg-muted/30',
+			busy && 'pointer-events-none opacity-60'
+		)}
+	>
+		<div class="flex items-start gap-3">
+			<!-- the circle: click to finish (or reopen) -->
+			{#if isNote}
+				<span class="grid h-6 w-4.5 shrink-0 place-items-center" aria-hidden="true">
+					<span class="size-1.5 rounded-full bg-muted-foreground/50"></span>
+				</span>
+			{:else if open}
+				<button
+					type="button"
+					onclick={() => setStatus('DONE', '', doneWord)}
+					class={cn(
+						'group/check mt-[3px] grid size-4.5 shrink-0 place-items-center border-[1.5px] bg-background transition hover:border-success hover:bg-success/10',
+						item.type === 'LOOP'
+							? 'rounded-md border-dashed border-warning/70'
+							: 'rounded-full border-muted-foreground/40'
+					)}
+					title={item.type === 'LOOP' ? 'Mark as answered' : 'Mark as done'}
+					aria-label={item.type === 'LOOP' ? 'Mark as answered' : 'Mark as done'}
+				>
+					<Check class="size-3 text-success opacity-0 group-hover/check:opacity-100" />
+				</button>
+			{:else}
+				<button
+					type="button"
+					onclick={() => setStatus('OPEN', '', 'Reopened')}
+					class={cn(
+						'mt-[3px] grid size-4.5 shrink-0 place-items-center rounded-full transition hover:opacity-80',
+						item.status === 'DONE' ? 'bg-success/15 text-success' : 'bg-muted text-muted-foreground'
+					)}
+					title="Reopen"
+					aria-label="Reopen"
+				>
+					{#if item.status === 'DONE'}<Check class="size-3" />{:else}<X class="size-3" />{/if}
+				</button>
+			{/if}
 
-		<div class="min-w-0 flex-1">
-			<p
-				class={cn(
-					'text-[15px] leading-6 break-words whitespace-pre-wrap',
-					item.status === 'DONE' &&
-						'text-muted-foreground line-through decoration-muted-foreground/50',
-					item.status === 'DROPPED' && 'text-muted-foreground'
-				)}
-			>
-				<Linkify text={item.body} />
-			</p>
+			<div class="min-w-0 flex-1">
+				<p
+					class={cn(
+						'text-[15px] leading-6 break-words whitespace-pre-wrap',
+						item.status === 'DONE' &&
+							'text-muted-foreground line-through decoration-muted-foreground/50',
+						item.status === 'DROPPED' && 'text-muted-foreground'
+					)}
+				>
+					<Linkify text={item.body} />
+				</p>
 
-			<!-- one line of meta: facts separated by · -->
-			<div
-				class="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground [&>*+*]:before:mr-1.5 [&>*+*]:before:content-['·']"
-			>
-				{#if item.type === 'LOOP' && open}
-					<span class="font-medium text-warning">Question</span>
-				{/if}
-				{#if !isNote && !open}
-					<span class={cn(item.status === 'DONE' && 'font-medium text-success')}>
-						{statusLabel}{#if item.closedAt}&nbsp;{timeAgo(item.closedAt)}{/if}
-					</span>
-				{/if}
-				{#if showProject && item.thread}
-					<a
-						href={resolve('/(app)/projects/[slug]', { slug: item.thread.slug })}
-						class="hover:text-foreground hover:underline"
-					>
-						{item.thread.title}
-					</a>
-				{/if}
-				{#if isNote}
-					<time datetime={item.createdAt.toISOString()} title={item.createdAt.toLocaleString()}>
-						{timeAgo(item.createdAt)}
-					</time>
-				{:else if open}
-					{#if carried && day}
-						<span class="font-medium text-warning" title="Not done on the day it was for">
-							from {dayLabel(day, today)}
-						</span>
-					{:else if day && day !== today}
-						<span>{dayLabel(day, today)}</span>
-					{:else if !day}
-						<span>Someday</span>
+				<!-- one line of meta: facts separated by · -->
+				<div
+					class="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground [&>*+*]:before:mr-1.5 [&>*+*]:before:content-['·']"
+				>
+					{#if item.type === 'LOOP' && open}
+						<span class="font-medium text-warning">Question</span>
 					{/if}
-				{/if}
-				{#if steps.length}
-					<span class="tabular-nums">{stepsDone}/{steps.length} steps</span>
-				{/if}
-				{#if item.closedByDecision}
-					<a
-						href={resolve('/(app)/decisions/[id]', { id: item.closedByDecision.id })}
-						class="inline-flex items-center gap-1 text-success hover:underline"
-					>
-						<Scale class="size-3" /> settled by: {item.closedByDecision.title}
-					</a>
-				{/if}
-			</div>
+					{#if !isNote && !open}
+						<span class={cn(item.status === 'DONE' && 'font-medium text-success')}>
+							{statusLabel}{#if item.closedAt}&nbsp;{timeAgo(item.closedAt)}{/if}
+						</span>
+					{/if}
+					{#if showProject && item.thread}
+						<a
+							href={resolve('/(app)/projects/[slug]', { slug: item.thread.slug })}
+							class="hover:text-foreground hover:underline"
+						>
+							{item.thread.title}
+						</a>
+					{/if}
+					{#if isNote}
+						<time datetime={item.createdAt.toISOString()} title={item.createdAt.toLocaleString()}>
+							{timeAgo(item.createdAt)}
+						</time>
+					{:else if open}
+						{#if carried && day}
+							<span class="font-medium text-warning" title="Not done on the day it was for">
+								from {dayLabel(day, today)}
+							</span>
+						{:else if day && day !== today}
+							<span>{dayLabel(day, today)}</span>
+						{:else if !day}
+							<span>Someday</span>
+						{/if}
+					{/if}
+					{#if steps.length}
+						<span class="tabular-nums">{stepsDone}/{steps.length} steps</span>
+					{/if}
+					{#if item.closedByDecision}
+						<a
+							href={resolve('/(app)/decisions/[id]', { id: item.closedByDecision.id })}
+							class="inline-flex items-center gap-1 text-success hover:underline"
+						>
+							<Scale class="size-3" /> settled by: {item.closedByDecision.title}
+						</a>
+					{/if}
+				</div>
 
-			{#if item.resolution}
-				<p class="mt-1 text-sm text-muted-foreground">
-					<span class="font-medium text-foreground/80">Outcome:</span>
-					{item.resolution}
-				</p>
-			{/if}
-
-			<!-- checklist steps -->
-			{#if steps.length || addingStep}
-				<ul class="mt-2 grid gap-1">
-					{#each steps as s (s.id)}
-						{@const done = s.status === 'DONE'}
-						<li class="flex items-center gap-2">
-							<button
-								type="button"
-								onclick={() =>
-									run('status', { id: s.id, status: done ? 'OPEN' : 'DONE', resolution: '' })}
-								class={cn(
-									'grid size-4 shrink-0 place-items-center rounded border transition',
-									done
-										? 'border-success bg-success text-white'
-										: 'border-input bg-background hover:border-success'
-								)}
-								aria-label={done ? `Untick ${s.body}` : `Tick ${s.body}`}
-							>
-								{#if done}<Check class="size-3" />{/if}
-							</button>
-							<span class={cn(done && 'text-muted-foreground line-through')}>{s.body}</span>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-			{#if addingStep}
-				<form class="mt-2 flex gap-1.5" onsubmit={submitStep}>
-					<Input
-						bind:value={stepText}
-						placeholder="Add a step, e.g. passport photo"
-						aria-label="New step"
-						class="h-7 text-xs"
-						onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && (addingStep = false)}
-						autofocus
-					/>
-					<Button type="submit" size="sm" variant="outline">Add</Button>
-					<Button size="sm" variant="ghost" onclick={() => (addingStep = false)}>Close</Button>
-				</form>
-			{/if}
-
-			{#if suggesting}
-				<p class="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-					<LoaderCircle class="size-4 animate-spin" /> Thinking of steps…
-				</p>
-			{:else if suggested}
-				<div class="mt-2 rounded-lg border border-primary/25 bg-primary/5 p-3">
-					<p class="mb-2 flex items-center gap-1.5 text-xs font-medium text-primary">
-						<Sparkles class="size-3.5" /> Suggested steps: untick any you don't want
+				{#if item.resolution}
+					<p class="mt-1 text-sm text-muted-foreground">
+						<span class="font-medium text-foreground/80">Outcome:</span>
+						{item.resolution}
 					</p>
-					<ul class="grid gap-1">
-						{#each suggested as step (step)}
-							<li>
-								<label class="flex cursor-pointer items-center gap-2">
-									<Checkbox
-										bind:checked={
-											() => picked.includes(step),
-											(on) => (picked = on ? [...picked, step] : picked.filter((x) => x !== step))
-										}
-									/>
-									{step}
-								</label>
+				{/if}
+
+				<!-- checklist steps -->
+				{#if steps.length || addingStep}
+					<ul class="mt-2 grid gap-1">
+						{#each steps as s (s.id)}
+							{@const done = s.status === 'DONE'}
+							<li class="flex items-center gap-2">
+								<button
+									type="button"
+									onclick={() =>
+										run('status', { id: s.id, status: done ? 'OPEN' : 'DONE', resolution: '' })}
+									class={cn(
+										'grid size-4 shrink-0 place-items-center rounded border transition',
+										done
+											? 'border-success bg-success text-white'
+											: 'border-input bg-background hover:border-success'
+									)}
+									aria-label={done ? `Untick ${s.body}` : `Tick ${s.body}`}
+								>
+									{#if done}<Check class="size-3" />{/if}
+								</button>
+								<span class={cn(done && 'text-muted-foreground line-through')}>{s.body}</span>
 							</li>
 						{/each}
 					</ul>
-					<div class="mt-3 flex gap-2">
-						<Button size="sm" disabled={!picked.length} onclick={addPicked}>
-							Add {picked.length} step{picked.length === 1 ? '' : 's'}
-						</Button>
-						<Button size="sm" variant="ghost" onclick={() => (suggested = null)}>Dismiss</Button>
-					</div>
-				</div>
-			{/if}
-
-			<!-- replies: later thoughts on this line, kept with it -->
-			{#if replies.length}
-				<ul class="mt-2 grid gap-2 border-l-2 pl-3" aria-label="Replies">
-					{#each replies as reply (reply.id)}
-						<li>
-							<p class="leading-6 break-words whitespace-pre-wrap"><Linkify text={reply.body} /></p>
-							<time
-								class="text-xs text-muted-foreground"
-								datetime={reply.createdAt.toISOString()}
-								title={reply.createdAt.toLocaleString()}
-							>
-								{timeAgo(reply.createdAt)}
-							</time>
-						</li>
-					{/each}
-				</ul>
-			{/if}
-			{#if replying}
-				<form class="mt-2 flex gap-1.5" onsubmit={submitReply}>
-					<Input
-						bind:value={replyText}
-						placeholder="Add an update or a thought"
-						aria-label="Reply"
-						class="h-7 text-xs"
-						onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && (replying = false)}
-						autofocus
-					/>
-					<Button type="submit" size="sm" variant="outline">Reply</Button>
-					<Button size="sm" variant="ghost" onclick={() => (replying = false)}>Cancel</Button>
-				</form>
-			{/if}
-
-			{#if noting}
-				<form class="mt-2 flex gap-1.5" onsubmit={finishWithNote}>
-					<Input
-						bind:value={outcome}
-						placeholder={item.type === 'LOOP' ? 'What is the answer?' : 'What was the outcome?'}
-						aria-label="Outcome"
-						class="h-7 text-xs"
-						autofocus
-					/>
-					<Button type="submit" size="sm" variant="outline">{doneWord}</Button>
-					<Button size="sm" variant="ghost" onclick={() => (noting = false)}>Cancel</Button>
-				</form>
-			{/if}
-		</div>
-
-		<!-- everything else lives in the menu -->
-		<DropdownMenu.Root>
-			<DropdownMenu.Trigger>
-				{#snippet child({ props })}
-					<Button
-						{...props}
-						variant="ghost"
-						size="icon-sm"
-						class="-my-0.5 shrink-0 text-muted-foreground opacity-0 group-hover/item:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100"
-						aria-label="More actions"
-					>
-						<Ellipsis />
-					</Button>
-				{/snippet}
-			</DropdownMenu.Trigger>
-			<DropdownMenu.Content align="end" class="w-56">
-				<DropdownMenu.Item onSelect={() => (replying = true)}>
-					<Reply /> Reply
-				</DropdownMenu.Item>
-				{#if isNote || open}
-					<DropdownMenu.Item onSelect={() => (deciding = true)}>
-						<Scale />
-						{item.type === 'LOOP' ? 'Answer with a decision' : 'Promote to decision'}
-					</DropdownMenu.Item>
 				{/if}
-				{#if isNote}
-					<DropdownMenu.Separator />
-					<DropdownMenu.Item onSelect={() => convert('TODO')}>
-						<Circle /> Turn into a to-do
-					</DropdownMenu.Item>
-					<DropdownMenu.Item onSelect={() => convert('LOOP')}>
-						<CircleHelp /> Turn into an open question
-					</DropdownMenu.Item>
+				{#if addingStep}
+					<form class="mt-2 flex gap-1.5" onsubmit={submitStep}>
+						<Input
+							bind:value={stepText}
+							placeholder="Add a step, e.g. passport photo"
+							aria-label="New step"
+							class="h-7 text-xs"
+							onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && (addingStep = false)}
+							autofocus
+						/>
+						<Button type="submit" size="sm" variant="outline">Add</Button>
+						<Button size="sm" variant="ghost" onclick={() => (addingStep = false)}>Close</Button>
+					</form>
 				{/if}
-				{#if !isNote && open}
-					<DropdownMenu.Separator />
-					<DropdownMenu.Item onSelect={() => (noting = true)}>
-						<MessageSquareText />
-						{doneWord}, with a note
-					</DropdownMenu.Item>
-					{#if item.type === 'TODO'}
-						<DropdownMenu.Item onSelect={() => (addingStep = true)}>
-							<Plus /> Add a step
-						</DropdownMenu.Item>
-						{#if aiEnabled}
-							<DropdownMenu.Item onSelect={suggestSteps}>
-								<Sparkles /> Suggest steps
-							</DropdownMenu.Item>
-						{/if}
-					{/if}
-					<DropdownMenu.Separator />
-					{#if day !== today}
-						<DropdownMenu.Item onSelect={() => moveTo(today, 'Moved to today')}>
-							<CalendarArrowUp /> Today
-						</DropdownMenu.Item>
-					{/if}
-					<DropdownMenu.Item onSelect={() => moveTo(addDays(today, 1), 'Moved to tomorrow')}>
-						<CalendarClock /> Tomorrow
-					</DropdownMenu.Item>
-					<DropdownMenu.Item onSelect={() => moveTo(addDays(today, 7), 'Moved to next week')}>
-						<CalendarDays /> Next week
-					</DropdownMenu.Item>
-					{#if day !== null}
-						<DropdownMenu.Item onSelect={() => moveTo('', 'Moved to someday')}>
-							<CalendarOff /> Someday
-						</DropdownMenu.Item>
-					{/if}
-					<DropdownMenu.Separator />
-					<DropdownMenu.Item onSelect={() => setStatus('DROPPED', '', 'Dropped')}>
-						<X /> Drop: no longer needed
-					</DropdownMenu.Item>
-				{:else if !isNote}
-					<DropdownMenu.Item onSelect={() => setStatus('OPEN', '', 'Reopened')}>
-						<Undo2 /> Reopen
-					</DropdownMenu.Item>
-				{/if}
-				{#if projects.length}
-					<DropdownMenu.Separator />
-					<DropdownMenu.Sub>
-						<DropdownMenu.SubTrigger>
-							<FolderInput />
-							{item.thread ? 'Move to project' : 'Add to project'}
-						</DropdownMenu.SubTrigger>
-						<DropdownMenu.SubContent class="max-h-72 w-56 overflow-y-auto">
-							{#each projects as p (p.id)}
-								<DropdownMenu.Item
-									disabled={item.thread?.id === p.id}
-									onSelect={() => fileInto(p.id, `Moved to ${p.title}`)}
-								>
-									<span class="truncate">{p.title}</span>
-								</DropdownMenu.Item>
+
+				{#if suggesting}
+					<p class="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+						<LoaderCircle class="size-4 animate-spin" /> Thinking of steps…
+					</p>
+				{:else if suggested}
+					<div class="mt-2 rounded-lg border border-primary/25 bg-primary/5 p-3">
+						<p class="mb-2 flex items-center gap-1.5 text-xs font-medium text-primary">
+							<Sparkles class="size-3.5" /> Suggested steps: untick any you don't want
+						</p>
+						<ul class="grid gap-1">
+							{#each suggested as step (step)}
+								<li>
+									<label class="flex cursor-pointer items-center gap-2">
+										<Checkbox
+											bind:checked={
+												() => picked.includes(step),
+												(on) => (picked = on ? [...picked, step] : picked.filter((x) => x !== step))
+											}
+										/>
+										{step}
+									</label>
+								</li>
 							{/each}
-							{#if item.thread}
-								<DropdownMenu.Separator />
-								<DropdownMenu.Item onSelect={() => fileInto('', 'Taken out of the project')}>
-									No project
+						</ul>
+						<div class="mt-3 flex gap-2">
+							<Button size="sm" disabled={!picked.length} onclick={addPicked}>
+								Add {picked.length} step{picked.length === 1 ? '' : 's'}
+							</Button>
+							<Button size="sm" variant="ghost" onclick={() => (suggested = null)}>Dismiss</Button>
+						</div>
+					</div>
+				{/if}
+
+				<!-- replies: later thoughts on this line, kept with it -->
+				{#if replies.length}
+					<ul class="mt-2 grid gap-2 border-l-2 pl-3" aria-label="Replies">
+						{#each replies as reply (reply.id)}
+							<li>
+								<p class="leading-6 break-words whitespace-pre-wrap">
+									<Linkify text={reply.body} />
+								</p>
+								<time
+									class="text-xs text-muted-foreground"
+									datetime={reply.createdAt.toISOString()}
+									title={reply.createdAt.toLocaleString()}
+								>
+									{timeAgo(reply.createdAt)}
+								</time>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+				{#if replying}
+					<form class="mt-2 flex gap-1.5" onsubmit={submitReply}>
+						<Input
+							bind:value={replyText}
+							placeholder="Add an update or a thought"
+							aria-label="Reply"
+							class="h-7 text-xs"
+							onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && (replying = false)}
+							autofocus
+						/>
+						<Button type="submit" size="sm" variant="outline">Reply</Button>
+						<Button size="sm" variant="ghost" onclick={() => (replying = false)}>Cancel</Button>
+					</form>
+				{/if}
+
+				{#if noting}
+					<form class="mt-2 flex gap-1.5" onsubmit={finishWithNote}>
+						<Input
+							bind:value={outcome}
+							placeholder={item.type === 'LOOP' ? 'What is the answer?' : 'What was the outcome?'}
+							aria-label="Outcome"
+							class="h-7 text-xs"
+							autofocus
+						/>
+						<Button type="submit" size="sm" variant="outline">{doneWord}</Button>
+						<Button size="sm" variant="ghost" onclick={() => (noting = false)}>Cancel</Button>
+					</form>
+				{/if}
+			</div>
+
+			<!-- everything else lives in the menu -->
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger>
+					{#snippet child({ props })}
+						<Button
+							{...props}
+							variant="ghost"
+							size="icon-sm"
+							class="-my-0.5 shrink-0 text-muted-foreground opacity-0 group-hover/item:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100"
+							aria-label="More actions"
+						>
+							<Ellipsis />
+						</Button>
+					{/snippet}
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content align="end" class="w-56">
+					<DropdownMenu.Item onSelect={() => (replying = true)}>
+						<Reply /> Reply
+					</DropdownMenu.Item>
+					{#if isNote || open}
+						<DropdownMenu.Item onSelect={() => (deciding = true)}>
+							<Scale />
+							{item.type === 'LOOP' ? 'Answer with a decision' : 'Promote to decision'}
+						</DropdownMenu.Item>
+					{/if}
+					{#if isNote}
+						<DropdownMenu.Separator />
+						<DropdownMenu.Item onSelect={() => convert('TODO')}>
+							<Circle /> Turn into a to-do
+						</DropdownMenu.Item>
+						<DropdownMenu.Item onSelect={() => convert('LOOP')}>
+							<CircleHelp /> Turn into an open question
+						</DropdownMenu.Item>
+					{/if}
+					{#if !isNote && open}
+						<DropdownMenu.Separator />
+						<DropdownMenu.Item onSelect={() => (noting = true)}>
+							<MessageSquareText />
+							{doneWord}, with a note
+						</DropdownMenu.Item>
+						{#if item.type === 'TODO'}
+							<DropdownMenu.Item onSelect={() => (addingStep = true)}>
+								<Plus /> Add a step
+							</DropdownMenu.Item>
+							{#if aiEnabled}
+								<DropdownMenu.Item onSelect={suggestSteps}>
+									<Sparkles /> Suggest steps
 								</DropdownMenu.Item>
 							{/if}
-						</DropdownMenu.SubContent>
-					</DropdownMenu.Sub>
-				{/if}
-				{#if isNote || !open}
-					<DropdownMenu.Separator />
-					<DropdownMenu.Item variant="destructive" onSelect={remove}>
-						<Trash2 /> Delete
-					</DropdownMenu.Item>
-				{/if}
-			</DropdownMenu.Content>
-		</DropdownMenu.Root>
-	</div>
-</li>
+						{/if}
+						<DropdownMenu.Separator />
+						{#if day !== today}
+							<DropdownMenu.Item onSelect={() => moveTo(today, 'Moved to today')}>
+								<CalendarArrowUp /> Today
+							</DropdownMenu.Item>
+						{/if}
+						<DropdownMenu.Item onSelect={() => moveTo(addDays(today, 1), 'Moved to tomorrow')}>
+							<CalendarClock /> Tomorrow
+						</DropdownMenu.Item>
+						<DropdownMenu.Item onSelect={() => moveTo(addDays(today, 7), 'Moved to next week')}>
+							<CalendarDays /> Next week
+						</DropdownMenu.Item>
+						{#if day !== null}
+							<DropdownMenu.Item onSelect={() => moveTo('', 'Moved to someday')}>
+								<CalendarOff /> Someday
+							</DropdownMenu.Item>
+						{/if}
+						<DropdownMenu.Separator />
+						<DropdownMenu.Item onSelect={() => setStatus('DROPPED', '', 'Dropped')}>
+							<X /> Drop: no longer needed
+						</DropdownMenu.Item>
+					{:else if !isNote}
+						<DropdownMenu.Item onSelect={() => setStatus('OPEN', '', 'Reopened')}>
+							<Undo2 /> Reopen
+						</DropdownMenu.Item>
+					{/if}
+					{#if projects.length}
+						<DropdownMenu.Separator />
+						<DropdownMenu.Sub>
+							<DropdownMenu.SubTrigger>
+								<FolderInput />
+								{item.thread ? 'Move to project' : 'Add to project'}
+							</DropdownMenu.SubTrigger>
+							<DropdownMenu.SubContent class="max-h-72 w-56 overflow-y-auto">
+								{#each projects as p (p.id)}
+									<DropdownMenu.Item
+										disabled={item.thread?.id === p.id}
+										onSelect={() => fileInto(p.id, `Moved to ${p.title}`)}
+									>
+										<span class="truncate">{p.title}</span>
+									</DropdownMenu.Item>
+								{/each}
+								{#if item.thread}
+									<DropdownMenu.Separator />
+									<DropdownMenu.Item onSelect={() => fileInto('', 'Taken out of the project')}>
+										No project
+									</DropdownMenu.Item>
+								{/if}
+							</DropdownMenu.SubContent>
+						</DropdownMenu.Sub>
+					{/if}
+					{#if isNote || !open}
+						<DropdownMenu.Separator />
+						<DropdownMenu.Item variant="destructive" onSelect={remove}>
+							<Trash2 /> Delete
+						</DropdownMenu.Item>
+					{/if}
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
+		</div>
+	</li>
+{/if}
 
 {#if deciding}
 	<DecisionDialog

@@ -195,7 +195,8 @@
 					<ConfirmAction
 						action="?/reverse"
 						label="Mark as reversed"
-						question="Reverse this decision? It stays in your history."
+						question="Reverse this decision?"
+						description="It stays in your history, marked as reversed."
 						confirmLabel="Reverse"
 						success="Decision reversed"
 					/>

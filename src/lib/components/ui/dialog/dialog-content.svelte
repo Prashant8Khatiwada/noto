@@ -1,3 +1,32 @@
+<script lang="ts" module>
+	import { tv } from 'tailwind-variants';
+
+	// One look for every popup. On phones, modals and panels open as a bottom sheet.
+	export const dialogPanel = tv({
+		base: 'fixed z-50 flex flex-col gap-5 bg-popover text-sm text-popover-foreground shadow-2xl ring-1 ring-foreground/10 outline-none duration-200 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
+		variants: {
+			variant: {
+				modal:
+					'inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-sm:data-open:slide-in-from-bottom max-sm:data-closed:slide-out-to-bottom sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[85dvh] sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-6 sm:data-open:zoom-in-95 sm:data-closed:zoom-out-95',
+				panel:
+					'inset-x-0 bottom-0 max-h-[85dvh] overflow-hidden rounded-t-2xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-sm:data-open:slide-in-from-bottom max-sm:data-closed:slide-out-to-bottom sm:inset-x-auto sm:top-4 sm:right-4 sm:bottom-auto sm:max-h-[calc(100dvh-2rem)] sm:w-[28rem] sm:rounded-2xl sm:pb-5 sm:data-open:slide-in-from-right-4 sm:data-closed:slide-out-to-right-4',
+				drawer:
+					'inset-y-0 left-0 w-72 max-w-[85vw] gap-0 rounded-r-2xl p-0 data-open:slide-in-from-left data-closed:slide-out-to-left'
+			},
+			size: {
+				sm: 'sm:max-w-sm',
+				default: 'sm:max-w-lg',
+				lg: 'sm:max-w-2xl'
+			}
+		},
+		compoundVariants: [
+			{ variant: 'panel', size: ['sm', 'default', 'lg'], class: 'sm:max-w-[calc(100vw-2rem)]' },
+			{ variant: 'drawer', size: ['sm', 'default', 'lg'], class: 'sm:max-w-[85vw]' }
+		],
+		defaultVariants: { variant: 'modal', size: 'default' }
+	});
+</script>
+
 <script lang="ts">
 	import { Dialog as DialogPrimitive } from 'bits-ui';
 	import XIcon from '@lucide/svelte/icons/x';
@@ -14,11 +43,15 @@
 		portalProps,
 		children,
 		showCloseButton = true,
+		variant = 'modal',
+		size = 'default',
 		...restProps
 	}: WithoutChildrenOrChild<DialogPrimitive.ContentProps> & {
 		portalProps?: WithoutChildrenOrChild<ComponentProps<typeof DialogPortal>>;
 		children: Snippet;
 		showCloseButton?: boolean;
+		variant?: 'modal' | 'panel' | 'drawer';
+		size?: 'sm' | 'default' | 'lg';
 	} = $props();
 </script>
 
@@ -27,17 +60,26 @@
 	<DialogPrimitive.Content
 		bind:ref
 		data-slot="dialog-content"
-		class={cn(
-			'fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%_-_2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95',
-			className
-		)}
+		data-variant={variant}
+		class={cn(dialogPanel({ variant, size }), className)}
 		{...restProps}
 	>
+		{#if variant !== 'drawer'}
+			<div
+				class="mx-auto -mt-2 h-1 w-10 shrink-0 rounded-full bg-muted sm:hidden"
+				aria-hidden="true"
+			></div>
+		{/if}
 		{@render children?.()}
 		{#if showCloseButton}
 			<DialogPrimitive.Close data-slot="dialog-close">
 				{#snippet child({ props })}
-					<Button variant="ghost" class="absolute top-2 right-2" size="icon-sm" {...props}>
+					<Button
+						variant="ghost"
+						class="absolute top-4 right-4 text-muted-foreground"
+						size="icon-sm"
+						{...props}
+					>
 						<XIcon />
 						<span class="sr-only">Close</span>
 					</Button>

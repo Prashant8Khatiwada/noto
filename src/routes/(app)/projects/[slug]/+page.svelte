@@ -191,11 +191,11 @@
 <DecisionDialog bind:open={deciding} threadId={project.id} />
 
 <Dialog.Root bind:open={editing}>
-	<Dialog.Content class="sm:max-w-lg">
+	<Dialog.Content>
 		<Dialog.Header>
 			<Dialog.Title>Edit project</Dialog.Title>
 		</Dialog.Header>
-		<Form action="?/edit" success="Saved" class="grid gap-4">
+		<Form id="edit-project" action="?/edit" success="Saved" class="grid gap-4">
 			<label class="grid gap-1.5 text-sm font-medium">
 				Name
 				<Input name="title" required maxlength={120} value={project.title} />
@@ -213,18 +213,19 @@
 					placeholder="What is this project about?"
 				/>
 			</label>
-			<div class="flex flex-wrap items-center gap-2">
-				<SubmitButton>Save</SubmitButton>
-				<Button variant="outline" onclick={() => (editing = false)}>Cancel</Button>
-			</div>
 		</Form>
-		<div class="border-t pt-4">
-			<ConfirmAction
-				action="?/delete"
-				label="Delete project"
-				question="Delete it? Its notes, to-dos and decisions are kept, just not in a project."
-				confirmLabel="Delete"
-			/>
-		</div>
+		<Dialog.Footer>
+			<div class="sm:mr-auto">
+				<ConfirmAction
+					action="?/delete"
+					label="Delete project"
+					question="Delete this project?"
+					description="Its notes, to-dos and decisions are kept, just no longer in a project."
+					confirmLabel="Delete"
+				/>
+			</div>
+			<Button variant="outline" onclick={() => (editing = false)}>Cancel</Button>
+			<Button type="submit" form="edit-project">Save</Button>
+		</Dialog.Footer>
 	</Dialog.Content>
 </Dialog.Root>
