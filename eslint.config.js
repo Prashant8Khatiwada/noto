@@ -20,7 +20,7 @@ export default defineConfig(
 		languageOptions: {
 			parserOptions: {
 				// prisma.config.ts sits outside tsconfig's include list
-				projectService: { allowDefaultProject: ['prisma.config.ts'] }
+				projectService: { allowDefaultProject: ['prisma.config.ts', 'tests/smoke/*.mjs'] }
 			},
 			globals: { ...globals.browser, ...globals.node }
 		},
