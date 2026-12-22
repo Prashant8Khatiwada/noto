@@ -10,7 +10,8 @@
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import * as NativeSelect from '#lib/components/ui/native-select/index.js';
+	import Picker from '#lib/components/app/Picker.svelte';
+	import ComboField from '#lib/components/app/ComboField.svelte';
 	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import { AI_PROVIDERS, providerInfo, type AiProviderName } from '#lib/ai/providers.js';
@@ -95,11 +96,12 @@
 		>
 			<label class="grid gap-1.5 text-sm font-medium">
 				Provider
-				<NativeSelect.Root name="provider" bind:value={() => provider, changeProvider}>
-					{#each AI_PROVIDERS as p (p)}
-						<NativeSelect.Option value={p}>{providerInfo[p].label}</NativeSelect.Option>
-					{/each}
-				</NativeSelect.Root>
+				<Picker
+					name="provider"
+					class="w-full sm:w-64"
+					bind:value={() => provider, changeProvider}
+					options={AI_PROVIDERS.map((p) => ({ value: p, label: providerInfo[p].label }))}
+				/>
 			</label>
 
 			<label class="grid gap-1.5 text-sm font-medium">
@@ -139,20 +141,15 @@
 
 			<label class="grid gap-1.5 text-sm font-medium">
 				Model
-				<Input
+				<ComboField
 					name="model"
 					bind:value={model}
-					list="ai-models"
-					autocomplete="off"
-					spellcheck="false"
-					class="font-mono"
+					suggestions={models}
+					inputClass="font-mono"
 					placeholder={info.suggested.length
 						? info.suggested[0]
 						: 'Press “Check key” to list your models'}
 				/>
-				<datalist id="ai-models">
-					{#each models as m (m)}<option value={m}></option>{/each}
-				</datalist>
 			</label>
 
 			{#if form && 'ai' in form && form.ai}

@@ -51,6 +51,9 @@ Small events (a next step set, a project started) are quieter rows:
 | Toolbars, section actions, inside rows  | `ghost`       | `sm` / `icon-sm` |
 | Deleting (only inside a confirm step)   | `destructive` | `sm`             |
 
+Sizes: `default` and every field are 36px tall, `sm` 32px, `xs` 28px,
+`lg` 40px; `icon`, `icon-sm`, `icon-xs` match them. Never set a height by hand.
+
 Icons go before the label at `size-4` (the button styles handle it).
 Labels are verbs: "Save", "Record a decision", not "OK" or "Submit".
 
@@ -67,8 +70,24 @@ Labels are verbs: "Save", "Record a decision", not "OK" or "Submit".
 `EmptyState` with an icon, a short title and one sentence. In side columns use
 `size="sm"`: a single muted line, no box.
 
+## Controls
+
+Use the shared controls, never the browser's own:
+
+| Need                       | Component                      |
+| -------------------------- | ------------------------------ |
+| Choose one of a few values | `Picker` (`app/Picker.svelte`) |
+| A date                     | `DateField` (calendar popover) |
+| Free text with suggestions | `ComboField`                   |
+| Tick something             | `Checkbox` (`ui/checkbox`)     |
+| Text                       | `Input` / `Textarea`           |
+
+Each one takes `name` and posts as a normal form field. All of them are on
+the development page `/dev/ui`, in light and dark.
+
 ## Forms
 
-Labels above inputs, `grid gap-1.5`. Optional fields say "optional" next to
+Wrap each field in `Field` (label above, "optional" hint, first error
+under it). Labels above inputs, `grid gap-1.5`. Optional fields say "optional" next to
 the label. Errors show under the field in `text-destructive`. Save buttons
 appear at the end of the form, primary first.

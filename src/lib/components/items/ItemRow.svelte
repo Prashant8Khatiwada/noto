@@ -21,6 +21,7 @@
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import { toast } from 'svelte-sonner';
 	import { askAi } from '#lib/components/ai/ask.js';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
@@ -296,11 +297,11 @@
 						{#each suggested as step (step)}
 							<li>
 								<label class="flex cursor-pointer items-center gap-2">
-									<input
-										type="checkbox"
-										value={step}
-										bind:group={picked}
-										class="size-4 accent-primary"
+									<Checkbox
+										bind:checked={
+											() => picked.includes(step),
+											(on) => (picked = on ? [...picked, step] : picked.filter((x) => x !== step))
+										}
 									/>
 									{step}
 								</label>

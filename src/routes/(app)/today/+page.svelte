@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { goto } from '$app/navigation';
+	import DateField from '#lib/components/app/DateField.svelte';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
@@ -22,6 +24,14 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	function goToDay(day: string) {
+		if (!day) return;
+		const url =
+			day === data.today ? resolve('/(app)/today') : `${resolve('/(app)/today')}?day=${day}`;
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- the path is resolved above
+		void goto(url);
+	}
 
 	const isToday = $derived(data.day === data.today);
 	const offset = $derived(daysBetween(data.today, data.day));
@@ -89,17 +99,13 @@
 			>
 				<ChevronLeft />
 			</Button>
-			<form method="GET" action={resolve('/(app)/today')}>
-				<input
-					type="date"
-					name="day"
-					value={data.day}
-					aria-label="Go to a day"
-					title="Go to a day"
-					class="h-8 rounded-md border border-input bg-background px-2 text-sm text-muted-foreground"
-					onchange={(e) => e.currentTarget.form?.requestSubmit()}
-				/>
-			</form>
+			<DateField
+				size="sm"
+				label="Go to a day"
+				clearable={false}
+				value={data.day}
+				onchange={goToDay}
+			/>
 			<Button
 				variant="ghost"
 				size="icon-sm"

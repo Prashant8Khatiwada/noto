@@ -8,7 +8,9 @@
 	import List from '#lib/components/app/List.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import * as NativeSelect from '#lib/components/ui/native-select/index.js';
+	import { tick } from 'svelte';
+	import Picker from '#lib/components/app/Picker.svelte';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
@@ -17,8 +19,7 @@
 
 	let { data }: PageProps = $props();
 
-	const submit = (e: Event & { currentTarget: HTMLElement }) =>
-		e.currentTarget.closest('form')?.requestSubmit();
+	let formEl = $state<HTMLFormElement>();
 	const filtered = $derived(!!(data.filters.q || data.filters.project || data.filters.links));
 	const r = $derived(data.results);
 	const total = $derived(
@@ -28,7 +29,12 @@
 
 <PageHeader title={terms.knowledge.label} description={terms.knowledge.hint} />
 
-<form method="GET" class="flex flex-wrap items-center gap-2" data-sveltekit-keepfocus>
+<form
+	method="GET"
+	bind:this={formEl}
+	class="flex flex-wrap items-center gap-2"
+	data-sveltekit-keepfocus
+>
 	<div class="relative min-w-56 flex-1">
 		<Search
 			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
@@ -42,22 +48,23 @@
 			class="pl-8"
 		/>
 	</div>
-	<NativeSelect.Root name="project" aria-label="Filter by project" onchange={submit}>
-		<NativeSelect.Option value="">All projects</NativeSelect.Option>
-		{#each data.projects as p (p.id)}
-			<NativeSelect.Option value={p.id} selected={data.filters.project === p.id}>
-				{p.title}
-			</NativeSelect.Option>
-		{/each}
-	</NativeSelect.Root>
+	<Picker
+		name="project"
+		label="Filter by project"
+		class="w-56"
+		value={data.filters.project ?? ''}
+		options={[
+			{ value: '', label: 'All projects' },
+			...data.projects.map((p) => ({ value: p.id, label: p.title }))
+		]}
+		onchange={() => tick().then(() => formEl?.requestSubmit())}
+	/>
 	<label class="flex items-center gap-2 text-sm text-muted-foreground">
-		<input
-			type="checkbox"
+		<Checkbox
 			name="links"
 			value="1"
 			checked={data.filters.links}
-			onchange={submit}
-			class="size-4 accent-primary"
+			onCheckedChange={() => tick().then(() => formEl?.requestSubmit())}
 		/>
 		Links only
 	</label>

@@ -3,7 +3,8 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import Scale from '@lucide/svelte/icons/scale';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as NativeSelect from '#lib/components/ui/native-select/index.js';
+	import { goto } from '$app/navigation';
+	import Picker from '#lib/components/app/Picker.svelte';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import List from '#lib/components/app/List.svelte';
@@ -17,6 +18,12 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	function filterProject(thread: string) {
+		const q = thread ? `&thread=${thread}` : '';
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- the path is resolved here
+		void goto(`${resolve('/(app)/decisions')}?status=${data.filters.status}${q}`);
+	}
 
 	const statuses = [...DECISION_STATUSES, 'ALL'] as const;
 	// keep the project filter when switching status
@@ -40,23 +47,16 @@
 			href: `${resolve('/(app)/decisions')}?status=${s}${threadParam}`
 		}))}
 	/>
-	<form method="GET">
-		<input type="hidden" name="status" value={data.filters.status} />
-		<NativeSelect.Root
-			name="thread"
-			aria-label="Filter by project"
-			onchange={(e: Event & { currentTarget: HTMLSelectElement }) =>
-				e.currentTarget.form?.requestSubmit()}
-		>
-			<NativeSelect.Option value="">All projects</NativeSelect.Option>
-			{#each data.threads as t (t.id)}
-				<NativeSelect.Option value={t.id} selected={data.filters.thread === t.id}>
-					{t.title}
-				</NativeSelect.Option>
-			{/each}
-		</NativeSelect.Root>
-		<noscript><Button type="submit" size="sm" variant="outline">Filter</Button></noscript>
-	</form>
+	<Picker
+		label="Filter by project"
+		class="w-56"
+		value={data.filters.thread ?? ''}
+		options={[
+			{ value: '', label: 'All projects' },
+			...data.threads.map((t) => ({ value: t.id, label: t.title }))
+		]}
+		onchange={filterProject}
+	/>
 </div>
 
 {#if data.decisions.length}

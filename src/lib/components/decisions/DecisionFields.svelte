@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
-	import * as NativeSelect from '#lib/components/ui/native-select/index.js';
+	import Picker from '#lib/components/app/Picker.svelte';
+	import DateField from '#lib/components/app/DateField.svelte';
 	import Field from '#lib/components/app/Field.svelte';
 
 	type Props = {
@@ -59,18 +60,18 @@
 		<div class="grid gap-3 sm:grid-cols-2">
 			{#if threads}
 				<Field label="Project" hint="optional" errors={errors.threadId}>
-					<NativeSelect.Root name="threadId" class="w-full">
-						<NativeSelect.Option value="">No project</NativeSelect.Option>
-						{#each threads as t (t.id)}
-							<NativeSelect.Option value={t.id} selected={values.threadId === t.id}>
-								{t.title}
-							</NativeSelect.Option>
-						{/each}
-					</NativeSelect.Root>
+					<Picker
+						name="threadId"
+						value={values.threadId ?? ''}
+						options={[
+							{ value: '', label: 'No project' },
+							...threads.map((t) => ({ value: t.id, label: t.title }))
+						]}
+					/>
 				</Field>
 			{/if}
 			<Field label="Revisit on" hint="optional" errors={errors.revisitAt}>
-				<Input type="date" name="revisitAt" value={values.revisitAt ?? ''} />
+				<DateField name="revisitAt" value={values.revisitAt ?? ''} class="w-full" />
 			</Field>
 		</div>
 	{/if}

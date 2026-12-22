@@ -13,7 +13,9 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import * as NativeSelect from '#lib/components/ui/native-select/index.js';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import Picker from '#lib/components/app/Picker.svelte';
+	import DateField from '#lib/components/app/DateField.svelte';
 	import Field from '#lib/components/app/Field.svelte';
 	import { postItem } from './post.js';
 
@@ -42,6 +44,7 @@
 
 	let decisionText = $state('');
 	let reasoning = $state('');
+	let revisit = $state('');
 	let more = $state(false);
 	let pending = $state(false);
 	let errors = $state<Partial<Record<string, string[]>>>({});
@@ -54,6 +57,7 @@
 		untrack(() => {
 			decisionText = decision;
 			reasoning = '';
+			revisit = '';
 			more = false;
 			errors = {};
 			picked = threadId ?? '';
@@ -132,12 +136,13 @@
 
 			{#if chooseProject && projects.length}
 				<Field label="Project" hint="optional">
-					<NativeSelect.Root bind:value={picked} aria-label="Project">
-						<NativeSelect.Option value="">No project</NativeSelect.Option>
-						{#each projects as p (p.id)}
-							<NativeSelect.Option value={p.id}>{p.title}</NativeSelect.Option>
-						{/each}
-					</NativeSelect.Root>
+					<Picker
+						bind:value={picked}
+						options={[
+							{ value: '', label: 'No project' },
+							...projects.map((p) => ({ value: p.id, label: p.title }))
+						]}
+					/>
 				</Field>
 			{/if}
 
@@ -148,12 +153,15 @@
 						<label
 							class="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
 						>
-							<input
-								type="checkbox"
+							<Checkbox
 								name="closes"
 								value={item.id}
-								bind:group={ticked}
-								class="mt-0.5 size-4 accent-primary"
+								class="mt-0.5"
+								bind:checked={
+									() => ticked.includes(item.id),
+									(on) =>
+										(ticked = on ? [...ticked, item.id] : ticked.filter((id) => id !== item.id))
+								}
 							/>
 							{#if item.type === 'LOOP'}
 								<CircleHelp class="mt-0.5 size-3.5 shrink-0 text-warning" />
@@ -201,7 +209,7 @@
 						hint="optional: it shows on Today then"
 						errors={errors.revisitAt}
 					>
-						<Input type="date" name="revisitAt" class="w-auto" />
+						<DateField name="revisitAt" bind:value={revisit} />
 					</Field>
 				</div>
 			</div>
