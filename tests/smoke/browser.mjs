@@ -30,11 +30,13 @@ const bar = page
 	.getByRole('main')
 	.getByRole('textbox', { name: 'Capture a note, to-do or question' });
 // saved = the bar clears (toasts from earlier saves may still be on screen)
+// what the bar will save (the editor's text, in its hidden field)
+const barText = () => page.getByRole('main').locator('input[name=text]').first().inputValue();
 /** @param {string} text */
 const capture = async (text) => {
 	await bar.fill(text);
 	await bar.press('Enter');
-	await page.waitForFunction(() => !document.querySelector('textarea[name=text]')?.value);
+	await page.waitForFunction(() => !document.querySelector('input[name=text]')?.value);
 	await settle();
 };
 
@@ -103,7 +105,7 @@ await page.getByRole('listbox', { name: 'Projects' }).waitFor();
 await page.keyboard.press('Enter');
 check(
 	'Enter picks the #project suggestion',
-	(await bar.inputValue()).endsWith('#example-move-to-a-new-city ')
+	(await barText()).endsWith('#example-move-to-a-new-city')
 );
 await page.keyboard.type('@fri');
 for (const step of ['plates', 'glasses']) {
@@ -119,7 +121,7 @@ check(
 );
 await shot('03-preview', false);
 await page.keyboard.press('Enter');
-await page.waitForFunction(() => !document.querySelector('textarea[name=text]')?.value);
+await page.waitForFunction(() => !document.querySelector('input[name=text]')?.value);
 await settle();
 
 await capture('? Is parking included in the rent');
@@ -131,7 +133,7 @@ check(
 await bar.fill('x #nosuchproject');
 await bar.press('Enter');
 await page.getByRole('main').getByRole('alert').waitFor();
-check('unknown project: inline error, text kept', (await bar.inputValue()) === 'x #nosuchproject');
+check('unknown project: inline error, text kept', (await barText()) === 'x #nosuchproject');
 await bar.fill('');
 await shot('04-today');
 
@@ -142,7 +144,9 @@ await settle();
 check('next day page', await page.getByText('Tomorrow', { exact: true }).isVisible());
 check(
 	'bar says it adds to that day',
-	(await bar.getAttribute('placeholder'))?.includes('Tomorrow')
+	(await bar.locator('[data-placeholder]').first().getAttribute('data-placeholder'))?.includes(
+		'Tomorrow'
+	)
 );
 await capture('Bring the spare keys');
 check(
@@ -302,7 +306,7 @@ await settle();
 // ---- focusing the writing box must not move the page
 await page.goto(`${B}/today`);
 await settle();
-const boxForm = page.getByRole('main').locator('form:has(textarea[name=text])').first();
+const boxForm = page.getByRole('main').locator('form:has(input[name=text])').first();
 const before = await boxForm.boundingBox();
 await bar.focus();
 await page.waitForTimeout(250);
@@ -326,7 +330,12 @@ await page.keyboard.press('Enter'); // under a heading, Enter adds a line
 await bar.pressSequentially('- book hotel');
 await page.keyboard.press('Enter'); // continues the list
 await bar.pressSequentially('pack');
-check('lists continue on Enter', (await bar.inputValue()) === '# Trip plan\n- book hotel\n- pack');
+check('lists continue on Enter', (await barText()) === '# Trip plan\n- book hotel\n- pack');
+check(
+	'heading and list show formatted while typing',
+	(await bar.locator('h1').isVisible()) && (await bar.locator('ul li').count()) === 2
+);
+await shot('29-editor-formatting', false);
 await page.keyboard.press('Control+Enter');
 await page.getByRole('main').getByRole('heading', { name: 'Trip plan' }).waitFor();
 check(
@@ -404,10 +413,10 @@ const png = Buffer.from(
 );
 await page
 	.getByRole('main')
-	.locator('form:has(textarea[name=text]) input[type=file]')
+	.locator('form:has(input[name=text]) input[type=file]')
 	.first()
 	.setInputFiles({ name: 'floor-plan.png', mimeType: 'image/png', buffer: png });
-for (let i = 0; i < 50 && !(await bar.inputValue()).includes('![floor-plan.png](/files/'); i++)
+for (let i = 0; i < 50 && !(await barText()).includes('![floor-plan.png](/files/'); i++)
 	await page.waitForTimeout(100);
 await bar.press('End');
 await bar.pressSequentially('Floor plan');
@@ -418,8 +427,10 @@ check('attached image shows in the line', true);
 // ---- "[" at the start of a line becomes a to-do box
 await bar.fill('');
 await bar.press('[');
-await bar.pressSequentially('Call mom');
-check('[ becomes a to-do box', (await bar.inputValue()) === '[ ] Call mom');
+await bar.pressSequentially('] Call mom'); // a "]" typed out of habit is dropped
+check('[ becomes a to-do box', (await barText()) === '[ ] Call mom');
+check('the box shows as a checkbox', await bar.locator('li.task-item').isVisible());
+await shot('28-editor-todo', false);
 await bar.fill('');
 
 // ---- +tags become chips that open Knowledge filtered by that tag
@@ -589,10 +600,7 @@ await settle();
 await bar.fill('buy milk tmrw');
 await page.getByRole('button', { name: 'Tidy up with AI' }).click();
 await page.getByText('Tidied up').waitFor();
-check(
-	'AI rewrites the line for review, not saved',
-	(await bar.inputValue()) === '[] Buy milk @tomorrow'
-);
+check('AI rewrites the line for review, not saved', (await barText()) === '[] Buy milk @tomorrow');
 await bar.fill('');
 
 await page.goto(`${B}/projects/example-move-to-a-new-city`);

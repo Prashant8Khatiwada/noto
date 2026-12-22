@@ -65,7 +65,9 @@
 		}
 		waitingForG = key === 'g' ? Date.now() : 0;
 		if (key === 'c') {
-			const box = document.querySelector<HTMLTextAreaElement>('main textarea[name=text]');
+			const box = document.querySelector<HTMLElement>(
+				'main [role=textbox][aria-label="Capture a note, to-do or question"]'
+			);
 			if (box) {
 				e.preventDefault();
 				box.focus();

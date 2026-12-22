@@ -1,0 +1,364 @@
+<script lang="ts">
+	// The one writing box: formatting shows as you type (like Notion), and what
+	// it gives back is Noto's plain line text, so saving and reading don't change.
+	//   [  at the start of a line -> a to-do checkbox     /  -> headings, lists, code…
+	//   #  projects and @ dates when the page offers them  Tab in a to-do -> a step
+	//   Enter on a plain line -> onsubmit                  Shift+Enter -> a new line
+	import { untrack } from 'svelte';
+	import { Editor } from '@tiptap/core';
+	import CalendarDays from '@lucide/svelte/icons/calendar-days';
+	import Hash from '@lucide/svelte/icons/hash';
+	import { findTrigger, matchCommands, type Trigger } from '#lib/capture/editor.js';
+	import { docToText, inlineNodes, textToDoc } from '#lib/editor/doc.js';
+	import { extensions } from '#lib/editor/extensions.js';
+	import type { MenuItem, RichTextApi, Suggest } from '#lib/editor/types.js';
+	import { filesOf, uploadAsMarkdown } from '#lib/components/items/upload.js';
+	import { cn } from '#lib/utils.js';
+
+	type Props = {
+		value?: string;
+		/** submitted with the form, as a hidden field */
+		name?: string;
+		label: string;
+		placeholder?: string;
+		describedby?: string;
+		autofocus?: boolean;
+		/** classes for the writing area (padding, size, min and max height) */
+		class?: string;
+		/** Enter on a plain line, or Cmd/Ctrl+Enter anywhere */
+		onsubmit?: () => void;
+		oncancel?: () => void;
+		oninput?: () => void;
+		suggest?: Suggest;
+		uploading?: number;
+		api?: RichTextApi;
+	};
+	let {
+		value = $bindable(''),
+		name,
+		label,
+		placeholder = '',
+		describedby,
+		autofocus = false,
+		class: className,
+		onsubmit,
+		oncancel,
+		oninput,
+		suggest,
+		uploading = $bindable(0),
+		api = $bindable()
+	}: Props = $props();
+
+	let wrap = $state<HTMLDivElement>();
+	let host = $state<HTMLDivElement>();
+	let editor = $state.raw<Editor | null>(null);
+	// the text we last gave out, to tell our own updates from the page's
+	let emitted = '';
+
+	// ---- the menu at the caret
+	let trigger = $state<Trigger | null>(null);
+	let from = 0;
+	let active = $state(0);
+	let pos = $state({ left: 0, top: 0 });
+	const menu = $derived.by((): MenuItem[] => {
+		if (!trigger) return [];
+		if (trigger.kind !== 'command') return suggest?.(trigger) ?? [];
+		return matchCommands(trigger.query).map((c) => ({
+			key: c.key,
+			label: c.label,
+			hint: c.hint,
+			insert: c.insert
+		}));
+	});
+	const menuLabel = $derived(
+		trigger?.kind === 'project' ? 'Projects' : trigger?.kind === 'date' ? 'Dates' : 'Commands'
+	);
+
+	function refresh() {
+		const ed = editor;
+		if (!ed || !wrap) return;
+		const sel = ed.state.selection;
+		const { empty } = sel;
+		const at = sel.$from;
+		const parent = at.parent;
+		if (!empty || !parent.isTextblock || parent.type.name === 'codeBlock' || ed.isActive('code')) {
+			trigger = null;
+			return;
+		}
+		const t = findTrigger(parent.textBetween(0, at.parentOffset, undefined, '\ufffc'));
+		trigger = t && (t.kind === 'command' || suggest) ? t : null;
+		active = 0;
+		if (!trigger) return;
+		from = at.start() + trigger.start;
+		const c = ed.view.coordsAtPos(at.pos);
+		const r = wrap.getBoundingClientRect();
+		pos = {
+			left: Math.max(0, Math.min(c.left - r.left, r.width - 288)),
+			top: c.bottom - r.top + 6
+		};
+	}
+
+	function command(key: string) {
+		const c = editor!.chain().focus();
+		if (key === 'h1' || key === 'h2' || key === 'h3')
+			c.setHeading({ level: Number(key[1]) as 1 | 2 | 3 });
+		else if (key === 'todo') c.toggleTaskList();
+		else if (key === 'question') c.insertContent({ type: 'text', text: '? ' });
+		else if (key === 'ul') c.toggleBulletList();
+		else if (key === 'ol') c.toggleOrderedList();
+		else if (key === 'quote') c.toggleBlockquote();
+		else if (key === 'code') c.toggleCodeBlock();
+		else if (key === 'hr') c.setHorizontalRule();
+		c.run();
+	}
+
+	function pick(item: MenuItem) {
+		const ed = editor;
+		if (!ed || !trigger) return;
+		const kind = trigger.kind;
+		const to = ed.state.selection.from;
+		trigger = null;
+		if (kind === 'command') {
+			ed.chain().focus().deleteRange({ from, to }).run();
+			command(item.key);
+		} else {
+			const t = item.insert.replace('|', '');
+			ed.chain().focus().insertContentAt({ from, to }, { type: 'text', text: t }).run();
+		}
+	}
+
+	/** Inside a bullet or numbered list or a quote (where Enter goes on writing). */
+	const inList = (ed: Editor, kinds = ['listItem', 'blockquote']) => {
+		const at = ed.state.selection.$from;
+		for (let d = at.depth; d > 0; d--) if (kinds.includes(at.node(d).type.name)) return true;
+		return false;
+	};
+	// right after "[" made a box, "]" and spaces typed out of habit are dropped
+	let justBoxed = false;
+
+	function keydown(e: KeyboardEvent): boolean {
+		const ed = editor;
+		if (!ed || e.isComposing) return false;
+		const boxed = justBoxed;
+		justBoxed = false;
+		if (boxed && (e.key === ']' || e.key === ' ')) {
+			const p = ed.state.selection.$from.parent;
+			if (p.type.name === 'paragraph' && p.content.size === 0) {
+				justBoxed = true;
+				return true;
+			}
+		}
+		if (menu.length) {
+			if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+				active = (active + (e.key === 'ArrowDown' ? 1 : menu.length - 1)) % menu.length;
+				return true;
+			}
+			if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab') {
+				pick(menu[active]);
+				return true;
+			}
+			if (e.key === 'Escape') {
+				trigger = null;
+				return true;
+			}
+		}
+		// steps go one level deep: Tab in a step does nothing more
+		if (e.key === 'Tab' && !e.shiftKey) {
+			const at = ed.state.selection.$from;
+			let tasks = 0;
+			for (let d = at.depth; d > 0; d--) if (at.node(d).type.name === 'taskItem') tasks++;
+			if (tasks >= 2) return true;
+		}
+		if (e.key === 'Escape') {
+			if (oncancel) oncancel();
+			else ed.commands.blur();
+			return true;
+		}
+		const sel = ed.state.selection;
+		const { empty } = sel;
+		const at = sel.$from;
+		const inCode = at.parent.type.name === 'codeBlock';
+		if (e.key === 'Enter') {
+			if (e.metaKey || e.ctrlKey) {
+				if (!onsubmit) return false;
+				onsubmit();
+				return true;
+			}
+			if (e.shiftKey) {
+				// a new line, never a save
+				if (inCode) return false;
+				ed.commands.first(({ commands }) => [
+					() => commands.splitListItem('taskItem'),
+					() => commands.splitListItem('listItem'),
+					() => commands.liftEmptyBlock(),
+					() => commands.splitBlock()
+				]);
+				return true;
+			}
+			// lists, quotes, headings and code: Enter goes on writing; a to-do line saves
+			if (onsubmit && at.parent.type.name === 'paragraph' && !inList(ed)) {
+				onsubmit();
+				return true;
+			}
+			return false;
+		}
+		// "[" on an empty line: a to-do box at once (Cmd+Z gives the bracket back)
+		if (
+			e.key === '[' &&
+			!e.metaKey &&
+			!e.ctrlKey &&
+			!e.altKey &&
+			empty &&
+			at.parent.type.name === 'paragraph' &&
+			at.parent.content.size === 0 &&
+			!inList(ed, ['listItem', 'taskItem', 'blockquote'])
+		) {
+			ed.chain().toggleTaskList().run();
+			justBoxed = true;
+			return true;
+		}
+		return false;
+	}
+
+	async function insertFiles(files: File[]) {
+		if (!files.length) return;
+		uploading += files.length;
+		for (const file of files) {
+			const md = await uploadAsMarkdown(file);
+			uploading--;
+			if (!md || !editor) continue;
+			editor
+				.chain()
+				.focus()
+				.insertContent([...inlineNodes(md), { type: 'text', text: ' ' }])
+				.run();
+		}
+	}
+	function takeFiles(e: ClipboardEvent | DragEvent) {
+		const files = filesOf(e);
+		if (!files.length) return false;
+		e.preventDefault();
+		void insertFiles(files);
+		return true;
+	}
+
+	// ---- the editor itself, made once the element exists
+	$effect(() => {
+		if (!host) return;
+		const el = host;
+		const ed = untrack(
+			() =>
+				new Editor({
+					element: el,
+					extensions: extensions(() => placeholder),
+					content: textToDoc(value),
+					editorProps: {
+						attributes: {
+							role: 'textbox',
+							'aria-multiline': 'true',
+							'aria-label': label,
+							...(describedby && { 'aria-describedby': describedby }),
+							spellcheck: 'true',
+							class: cn('rich outline-none', className)
+						},
+						handleKeyDown: (_view, e) => keydown(e),
+						handlePaste: (_view, e) => takeFiles(e),
+						handleDrop: (_view, e) => takeFiles(e)
+					},
+					onUpdate: ({ editor: e }) => {
+						emitted = docToText(e.getJSON());
+						value = emitted;
+						oninput?.();
+						refresh();
+					},
+					onSelectionUpdate: refresh,
+					onBlur: () => setTimeout(() => (trigger = null), 150)
+				})
+		);
+		emitted = docToText(ed.getJSON());
+		editor = ed;
+		if (untrack(() => autofocus)) ed.commands.focus('end');
+		return () => {
+			ed.destroy();
+			editor = null;
+		};
+	});
+
+	// the page set new text (cleared after saving, or tidied up by AI)
+	$effect(() => {
+		const v = value;
+		const ed = editor;
+		if (!ed || v === emitted) return;
+		untrack(() => {
+			emitted = v;
+			ed.commands.setContent(textToDoc(v), { emitUpdate: false });
+			if (v) ed.commands.focus('end');
+		});
+	});
+	// a new placeholder shows at once
+	$effect(() => {
+		void placeholder;
+		const ed = untrack(() => editor);
+		if (ed && !ed.isDestroyed) ed.view.dispatch(ed.state.tr.setMeta('placeholder', true));
+	});
+	$effect(() => {
+		if (autofocus && editor) editor.commands.focus('end');
+	});
+
+	api = {
+		focus: () => editor?.commands.focus('end'),
+		insertFiles
+	};
+</script>
+
+<div class="relative" bind:this={wrap}>
+	{#if name}<input type="hidden" {name} {value} />{/if}
+	<div bind:this={host}></div>
+	{#if !editor}
+		<!-- the same size before the editor loads, so nothing jumps -->
+		<div class={cn('rich text-muted-foreground', className)} aria-hidden="true">
+			<p>{value || placeholder}</p>
+		</div>
+	{/if}
+	{#if menu.length}
+		<ul
+			class="absolute z-50 max-h-72 w-72 overflow-y-auto rounded-lg border bg-popover p-1 text-sm text-popover-foreground shadow-md"
+			style:left="{pos.left}px"
+			style:top="{pos.top}px"
+			role="listbox"
+			aria-label={menuLabel}
+		>
+			{#each menu as item, i (item.key)}
+				<li role="option" aria-selected={i === active}>
+					<button
+						type="button"
+						class={cn(
+							'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left',
+							i === active ? 'bg-accent text-accent-foreground' : 'hover:bg-muted'
+						)}
+						onmousedown={(e) => {
+							e.preventDefault();
+							pick(item);
+						}}
+					>
+						{#if trigger?.kind === 'project'}
+							<Hash class="size-3.5 text-muted-foreground" />
+						{:else if trigger?.kind === 'date'}
+							<CalendarDays class="size-3.5 text-muted-foreground" />
+						{:else}
+							<span
+								class="grid h-5 min-w-6 place-items-center rounded border bg-muted px-1 font-mono text-[11px] text-muted-foreground"
+							>
+								{item.hint}
+							</span>
+						{/if}
+						<span class="truncate">{item.label}</span>
+						{#if item.hint && trigger?.kind !== 'command'}
+							<span class="ml-auto truncate text-xs text-muted-foreground">{item.hint}</span>
+						{/if}
+					</button>
+				</li>
+			{/each}
+		</ul>
+	{/if}
+</div>

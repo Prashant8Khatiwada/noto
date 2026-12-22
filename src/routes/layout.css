@@ -137,3 +137,100 @@
 		@apply bg-primary/20;
 	}
 }
+
+/* The writing box (RichText): formatting shows while you type */
+@layer components {
+	.rich {
+		@apply leading-relaxed break-words whitespace-pre-wrap;
+	}
+	.rich > * + * {
+		@apply mt-1;
+	}
+	.rich h1 {
+		@apply mt-2 text-xl font-semibold tracking-tight first:mt-0;
+	}
+	.rich h2 {
+		@apply mt-2 text-lg font-semibold first:mt-0;
+	}
+	.rich h3 {
+		@apply mt-1.5 font-semibold first:mt-0;
+	}
+	.rich ul:not(.task-list) {
+		@apply list-disc pl-5;
+	}
+	.rich ol {
+		@apply list-decimal pl-5;
+	}
+	.rich li > p {
+		@apply m-0;
+	}
+	.rich blockquote {
+		@apply border-l-2 border-border pl-3 text-muted-foreground;
+	}
+	.rich pre {
+		@apply rounded-md bg-muted px-3 py-2 font-mono text-[13px] leading-normal whitespace-pre;
+		overflow-x: auto;
+	}
+	.rich code {
+		@apply rounded bg-muted px-1 py-0.5 font-mono text-[0.9em];
+	}
+	.rich pre code {
+		@apply bg-transparent p-0;
+	}
+	.rich hr {
+		@apply my-3 border-border;
+	}
+	.rich a {
+		@apply text-primary underline underline-offset-2;
+	}
+	.rich img {
+		@apply inline-block max-h-40 rounded-md border align-middle;
+	}
+	.rich img.ProseMirror-selectednode {
+		@apply ring-2 ring-primary;
+	}
+	/* to-dos: a round box like the lists, steps indented under them */
+	.rich .task-list {
+		@apply m-0 list-none p-0;
+	}
+	.rich li.task-item {
+		@apply flex items-start gap-2;
+	}
+	.rich li.task-item > label {
+		@apply pointer-events-none mt-[0.3em] shrink-0 select-none;
+	}
+	.rich li.task-item > label input {
+		@apply size-3.5 appearance-none rounded-full border-[1.5px] border-muted-foreground/60 align-top;
+	}
+	.rich li.task-item > div {
+		@apply min-w-0 flex-1;
+	}
+	.rich li.task-item .task-list {
+		@apply mt-0.5;
+	}
+	.rich li.task-item li.task-item > label input {
+		@apply rounded-sm;
+	}
+	/* #project, @date, +tag */
+	.rich .tok {
+		@apply rounded px-0.5 font-medium;
+	}
+	.rich .tok-project {
+		@apply bg-primary/10 text-primary;
+	}
+	.rich .tok-date {
+		@apply bg-warning/15 text-foreground;
+	}
+	.rich .tok-tag {
+		@apply bg-muted text-muted-foreground;
+	}
+	/* placeholders: the box's own when empty, a hint on an empty line */
+	.rich .is-empty::before {
+		@apply pointer-events-none float-left h-0 text-muted-foreground;
+		content: attr(data-placeholder);
+	}
+	.rich li .is-empty::before,
+	.rich pre.is-empty::before {
+		content: none;
+	}
+}

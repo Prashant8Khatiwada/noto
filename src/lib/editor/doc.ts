@@ -1,0 +1,192 @@
+// The rich editor shows formatting as you type, but what it saves is the same
+// plain text as before: one line per item, "[ ] " for to-dos, indented steps,
+// "# " headings, ``` code blocks. These two functions convert between the
+// editor's document and that text. Pure, so they run in tests.
+
+import type { JSONContent } from '@tiptap/core';
+import { parseInline, type Inline } from '#lib/markdown.js';
+
+type Mark = { type: string; attrs?: Record<string, unknown> };
+
+// ---- document -> text
+
+function wrap(text: string, marks: Mark[]): string {
+	if (!text) return '';
+	// spaces stay outside the marks ("** a **" would not read as bold)
+	const [, lead, core, trail] = /^(\s*)(.*?)(\s*)$/s.exec(text)!;
+	if (!core) return text;
+	let s = core;
+	const has = (t: string) => marks.some((m) => m.type === t);
+	if (has('code')) s = `\`${s}\``;
+	else {
+		if (has('italic')) s = `*${s}*`;
+		if (has('bold')) s = `**${s}**`;
+	}
+	const link = marks.find((m) => m.type === 'link');
+	const href = typeof link?.attrs?.href === 'string' ? link.attrs.href : '';
+	if (href) s = href === core ? href : `[${s}](${href})`;
+	return lead + s + trail;
+}
+
+function inline(nodes: JSONContent[] = []): string {
+	return nodes
+		.map((n) => {
+			if (n.type === 'text') return wrap(n.text ?? '', n.marks ?? []);
+			if (n.type === 'image') {
+				const alt = String(n.attrs?.alt ?? '');
+				return n.attrs?.src ? `![${alt}](${String(n.attrs.src)})` : '';
+			}
+			if (n.type === 'hardBreak') return ' ';
+			return inline(n.content);
+		})
+		.join('');
+}
+
+/** The text of a list item: its first paragraph, then nested lines indented. */
+function itemLines(item: JSONContent, prefix: string, nested: (n: JSONContent) => string[]) {
+	const [first, ...rest] = item.content ?? [];
+	const lines = [prefix + (first?.type === 'paragraph' ? inline(first.content) : '')];
+	for (const child of first?.type === 'paragraph' ? rest : (item.content ?? []))
+		for (const l of nested(child)) lines.push(`  ${l}`);
+	return lines;
+}
+
+function block(n: JSONContent, inTask = false): string[] {
+	switch (n.type) {
+		case 'paragraph':
+			return [inline(n.content)];
+		case 'heading':
+			return [`${'#'.repeat(Number(n.attrs?.level ?? 1))} ${inline(n.content)}`];
+		case 'codeBlock': {
+			const lang = typeof n.attrs?.language === 'string' ? n.attrs.language : '';
+			const code = (n.content ?? []).map((c) => c.text ?? '').join('');
+			return ['```' + lang, ...code.split('\n'), '```'];
+		}
+		case 'horizontalRule':
+			return ['---'];
+		case 'blockquote':
+			return (n.content ?? []).flatMap((c) => block(c)).map((l) => `> ${l}`);
+		case 'bulletList':
+			return (n.content ?? []).flatMap((li) => itemLines(li, '- ', (c) => block(c)));
+		case 'orderedList': {
+			const start = Number(n.attrs?.start ?? 1);
+			return (n.content ?? []).flatMap((li, i) => itemLines(li, `${start + i}. `, (c) => block(c)));
+		}
+		case 'taskList':
+			// a to-do at the top; inside a to-do, its steps (plain indented lines)
+			return (n.content ?? []).flatMap((li) =>
+				itemLines(li, inTask ? '' : '[ ] ', (c) => block(c, true))
+			);
+		default:
+			return n.content ? n.content.flatMap((c) => block(c, inTask)) : [];
+	}
+}
+
+/** The editor's document as Noto's line text. */
+export function docToText(doc: JSONContent): string {
+	const lines = (doc.content ?? []).flatMap((n) => block(n));
+	return lines
+		.join('\n')
+		.replace(/[ \t]+$/gm, '')
+		.replace(/\n+$/, '');
+}
+
+// ---- text -> document
+
+const text = (t: string, marks: Mark[] = []): JSONContent =>
+	marks.length ? { type: 'text', text: t, marks } : { type: 'text', text: t };
+
+function toNodes(parts: Inline[], marks: Mark[] = []): JSONContent[] {
+	const out: JSONContent[] = [];
+	for (const p of parts) {
+		if (p.t === 'text' && p.v) out.push(text(p.v, marks));
+		else if (p.t === 'code' && p.v) out.push(text(p.v, [...marks, { type: 'code' }]));
+		else if (p.t === 'b') out.push(...toNodes(p.c, [...marks, { type: 'bold' }]));
+		else if (p.t === 'i') out.push(...toNodes(p.c, [...marks, { type: 'italic' }]));
+		else if (p.t === 'link')
+			out.push(...toNodes(p.c, [...marks, { type: 'link', attrs: { href: p.href } }]));
+		else if (p.t === 'img') out.push({ type: 'image', attrs: { src: p.src, alt: p.alt } });
+		else if (p.t === 'tag') out.push(text(`+${p.v}`, marks));
+	}
+	return out;
+}
+
+/** One line of Markdown as editor nodes (text with marks, images). */
+export function inlineNodes(md: string): JSONContent[] {
+	return toNodes(parseInline(md));
+}
+
+const para = (md: string): JSONContent => {
+	const content = inlineNodes(md);
+	return content.length ? { type: 'paragraph', content } : { type: 'paragraph' };
+};
+const item = (type: string, md: string, extra: JSONContent[] = []): JSONContent => ({
+	type,
+	...(type === 'taskItem' && { attrs: { checked: false } }),
+	content: [para(md), ...extra]
+});
+
+const FENCE = /^\s*```\s*([\w+-]*)\s*$/;
+const HEAD = /^(#{1,3})\s+(.*)$/;
+const HR = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/;
+const TASK = /^(?:[-*]\s*)?\[\s?\]\s*(.*)$/;
+const UL = /^\s*[-*•]\s+(.*)$/;
+const OL = /^\s*(\d+)[.)]\s+(.*)$/;
+const QUOTE = /^\s*>\s?(.*)$/;
+const INDENTED = /^[ \t]+\S/;
+const STEP = /^(?:[-*•]\s+|\[\s?\]\s*)/;
+
+/** Noto's line text as an editor document. */
+export function textToDoc(input: string): JSONContent {
+	const lines = input.replace(/\r\n?/g, '\n').split('\n');
+	const out: JSONContent[] = [];
+	const last = () => out.at(-1);
+	for (let i = 0; i < lines.length; i++) {
+		const line = lines[i];
+		const prev = last();
+		let m: RegExpExecArray | null;
+		if ((m = FENCE.exec(line))) {
+			const body: string[] = [];
+			for (i++; i < lines.length && !/^\s*```\s*$/.test(lines[i]); i++) body.push(lines[i]);
+			const code = body.join('\n');
+			out.push({
+				type: 'codeBlock',
+				attrs: { language: m[1] || null },
+				...(code && { content: [text(code)] })
+			});
+		} else if (INDENTED.test(line) && prev?.type === 'taskList') {
+			// a step of the to-do above
+			const todo = prev.content!.at(-1)!;
+			const steps = todo.content![1] ?? { type: 'taskList', content: [] };
+			steps.content!.push(item('taskItem', line.trim().replace(STEP, '')));
+			todo.content![1] = steps;
+		} else if ((m = HEAD.exec(line))) {
+			const content = inlineNodes(m[2]);
+			out.push({ type: 'heading', attrs: { level: m[1].length }, content });
+		} else if (HR.test(line)) {
+			out.push({ type: 'horizontalRule' });
+		} else if ((m = TASK.exec(line))) {
+			if (prev?.type === 'taskList') prev.content!.push(item('taskItem', m[1]));
+			else out.push({ type: 'taskList', content: [item('taskItem', m[1])] });
+		} else if ((m = UL.exec(line))) {
+			if (prev?.type === 'bulletList') prev.content!.push(item('listItem', m[1]));
+			else out.push({ type: 'bulletList', content: [item('listItem', m[1])] });
+		} else if ((m = OL.exec(line))) {
+			if (prev?.type === 'orderedList') prev.content!.push(item('listItem', m[2]));
+			else
+				out.push({
+					type: 'orderedList',
+					attrs: { start: Number(m[1]) },
+					content: [item('listItem', m[2])]
+				});
+		} else if ((m = QUOTE.exec(line))) {
+			if (prev?.type === 'blockquote') prev.content!.push(para(m[1]));
+			else out.push({ type: 'blockquote', content: [para(m[1])] });
+		} else {
+			out.push(para(line.trim()));
+		}
+	}
+	// drop the empty last line an empty text would otherwise leave
+	if (out.length > 1 && last()?.type === 'paragraph' && !last()?.content) out.pop();
+	return { type: 'doc', content: out.length ? out : [{ type: 'paragraph' }] };
+}

@@ -11,18 +11,10 @@
 	import PenLine from '@lucide/svelte/icons/pen-line';
 	import Circle from '@lucide/svelte/icons/circle';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
-	import Hash from '@lucide/svelte/icons/hash';
 	import Paperclip from '@lucide/svelte/icons/paperclip';
-	import { filesOf, uploadAsMarkdown } from './upload.js';
-	import CalendarDays from '@lucide/svelte/icons/calendar-days';
-	import {
-		autoBox,
-		dateOptions,
-		enterAction,
-		findTrigger,
-		matchCommands,
-		type Trigger
-	} from '#lib/capture/editor.js';
+	import { dateOptions } from '#lib/capture/editor.js';
+	import RichText from '#lib/components/editor/RichText.svelte';
+	import type { RichTextApi, Suggest } from '#lib/editor/types.js';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import StickyNote from '@lucide/svelte/icons/sticky-note';
 	import X from '@lucide/svelte/icons/x';
@@ -64,7 +56,8 @@
 	let text = $state('');
 	let pending = $state(false);
 	let error = $state('');
-	let textarea = $state<HTMLTextAreaElement>();
+	let box = $state<RichTextApi>();
+	let form = $state<HTMLFormElement>();
 	// the user can take the default project off for this capture
 	let dismissedDefault = $state<string | null>(null);
 	const target = $derived(
@@ -105,7 +98,7 @@
 		}
 		text = res.text;
 		await tick();
-		textarea?.focus();
+		box?.focus();
 		toast.success('Tidied up. Check it, then press Enter to save.');
 	}
 	const bySlug = $derived(new Map(projects.map((p) => [p.slug, p])));
@@ -116,173 +109,29 @@
 		LOOP: CircleHelp
 	};
 
-	// ---- one menu at the caret: #project, @date or /command
-	type MenuItem = { key: string; label: string; hint?: string; insert: string };
-	let trigger = $state<Trigger | null>(null);
-	let active = $state(0);
-	const menu = $derived.by((): MenuItem[] => {
-		if (!trigger) return [];
-		const q = trigger.query;
-		if (trigger.kind === 'project')
+	// ---- #project and @date suggestions at the caret ("/" commands are the editor's own)
+	const suggest: Suggest = (t) => {
+		const q = t.query;
+		if (t.kind === 'project')
 			return projects
 				.filter((p) => p.slug.includes(q) || p.title.toLowerCase().includes(q))
 				.slice(0, 6)
 				.map((p) => ({ key: p.id, label: p.title, hint: p.slug, insert: `${p.slug} |` }));
-		if (trigger.kind === 'date')
-			return dateOptions(baseDay, q).map((o) => ({
-				key: o.word,
-				label: o.label,
-				hint: o.hint,
-				insert: `${o.word} |`
-			}));
-		return matchCommands(q).map((c) => ({
-			key: c.key,
-			label: c.label,
-			hint: c.hint,
-			insert: c.insert
+		return dateOptions(baseDay, q).map((o) => ({
+			key: o.word,
+			label: o.label,
+			hint: o.hint,
+			insert: `${o.word} |`
 		}));
-	});
-	const menuLabel = $derived(
-		trigger?.kind === 'project' ? 'Projects' : trigger?.kind === 'date' ? 'Dates' : 'Commands'
-	);
-
-	function updateQuery() {
-		if (!textarea) return;
-		trigger = findTrigger(text.slice(0, textarea.selectionStart));
-		active = 0;
-	}
-
-	/** Replaces text[from..caret] with `insert` ("|" marks where the caret goes). */
-	async function replaceAtCaret(from: number, insert: string) {
-		if (!textarea) return;
-		const caret = textarea.selectionStart;
-		const at = insert.indexOf('|');
-		const clean = insert.replace('|', '');
-		text = text.slice(0, from) + clean + text.slice(caret);
-		await tick();
-		const pos = from + (at < 0 ? clean.length : at);
-		textarea.setSelectionRange(pos, pos);
-		textarea.focus();
-	}
+	};
 
 	// ---- files: paste, drop or the paperclip; each becomes an image or a link in the text
 	let uploading = $state(0);
 	let fileInput = $state<HTMLInputElement>();
-	async function addFiles(files: File[]) {
-		if (!files.length || !textarea) return;
-		uploading += files.length;
-		for (const file of files) {
-			const md = await uploadAsMarkdown(file);
-			uploading--;
-			if (!md) continue;
-			const caret = textarea.selectionStart;
-			const lead = caret > 0 && !/\s$/.test(text.slice(0, caret)) ? ' ' : '';
-			await replaceAtCaret(caret, `${lead}${md} |`);
-		}
-	}
-	function onpaste(e: ClipboardEvent) {
-		const files = filesOf(e);
-		if (!files.length) return;
-		e.preventDefault();
-		void addFiles(files);
-	}
-	function ondrop(e: DragEvent) {
-		const files = filesOf(e);
-		if (!files.length) return;
-		e.preventDefault();
-		void addFiles(files);
-	}
 
-	async function pick(item: MenuItem) {
-		if (!trigger) return;
-		const t = trigger;
-		trigger = null;
-		await replaceAtCaret(t.start, item.insert);
+	function save() {
+		if (!uploading && parsed.length) form?.requestSubmit();
 	}
-
-	// ---- keyboard
-	function lineStart(pos: number) {
-		return text.lastIndexOf('\n', pos - 1) + 1;
-	}
-
-	async function indent(outdent: boolean) {
-		if (!textarea) return;
-		const caret = textarea.selectionStart;
-		const start = lineStart(caret);
-		if (outdent) {
-			const lead = /^[ \t]{1,2}/.exec(text.slice(start))?.[0] ?? '';
-			if (!lead) return;
-			text = text.slice(0, start) + text.slice(start + lead.length);
-			await tick();
-			textarea.setSelectionRange(caret - lead.length, caret - lead.length);
-		} else {
-			text = `${text.slice(0, start)}  ${text.slice(start)}`;
-			await tick();
-			textarea.setSelectionRange(caret + 2, caret + 2);
-		}
-	}
-
-	function onkeydown(e: KeyboardEvent) {
-		if (e.isComposing) return;
-		if (e.key === '[' && textarea && textarea.selectionStart === textarea.selectionEnd) {
-			const caret = textarea.selectionStart;
-			if (autoBox(text.slice(0, caret))) {
-				e.preventDefault();
-				void replaceAtCaret(caret, '[ ] |');
-				return;
-			}
-		}
-		if (menu.length) {
-			if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-				e.preventDefault();
-				const n = menu.length;
-				active = (active + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
-				return;
-			}
-			if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab') {
-				e.preventDefault();
-				void pick(menu[active]);
-				return;
-			}
-			if (e.key === 'Escape') {
-				e.preventDefault();
-				trigger = null;
-				return;
-			}
-		}
-		if (e.key === 'Enter' && !e.shiftKey && textarea) {
-			// Cmd/Ctrl+Enter always saves; plain Enter continues lists and code blocks
-			const action = e.metaKey || e.ctrlKey ? 'save' : enterAction(text, textarea.selectionStart);
-			if (action === 'newline') return;
-			e.preventDefault();
-			if (action === 'save') {
-				if (!uploading) textarea.form?.requestSubmit();
-			} else if ('insert' in action) void replaceAtCaret(textarea.selectionStart, action.insert);
-			else void replaceAtCaret(textarea.selectionStart - action.endList, '');
-			return;
-		}
-		// Tab indents (making checklist steps), but only below the first line,
-		// so Tab on a single line still moves focus as usual
-		if (e.key === 'Tab' && textarea && lineStart(textarea.selectionStart) > 0) {
-			e.preventDefault();
-			void indent(e.shiftKey);
-			return;
-		}
-		if (e.key === 'Escape') textarea?.blur();
-	}
-
-	// focus on appear when asked (e.g. opening the sticky notes panel)
-	$effect(() => {
-		if (autofocus) textarea?.focus();
-	});
-
-	// grow with the text, up to a point
-	$effect(() => {
-		void text;
-		if (!textarea) return;
-		textarea.style.height = 'auto';
-		textarea.style.height = `${Math.min(textarea.scrollHeight, 420)}px`;
-	});
 
 	function summary(count: number, names: string[]) {
 		const what = count === 1 ? 'Saved' : `Saved ${count} items`;
@@ -291,6 +140,7 @@
 </script>
 
 <form
+	bind:this={form}
 	method="POST"
 	action="{resolve('/(app)/items')}?/capture"
 	class={cn(
@@ -311,7 +161,7 @@
 				text = '';
 				toast.success(summary(d.captured, d.projects));
 				await invalidateAll();
-				textarea?.focus();
+				box?.focus();
 			} else if (result.type === 'failure') {
 				const msg = result.data?.captureError;
 				error = typeof msg === 'string' ? msg : 'Could not save that';
@@ -326,31 +176,26 @@
 	<input type="hidden" name="threadId" value={target?.id ?? ''} />
 	<input type="hidden" name="day" value={defaultDay ?? ''} />
 	<div class="relative">
-		<textarea
-			bind:this={textarea}
+		<RichText
 			bind:value={text}
+			bind:uploading
+			bind:api={box}
 			name="text"
-			rows="1"
+			label="Capture a note, to-do or question"
+			describedby={helpId}
+			{autofocus}
+			{suggest}
 			placeholder={placeholder ??
 				(target
 					? `Add to ${target.title}…`
 					: defaultDay
 						? `Add to ${dayLabel(defaultDay, today)}…`
 						: "What's on your mind?")}
-			aria-label="Capture a note, to-do or question"
-			aria-describedby={helpId}
-			autocomplete="off"
-			spellcheck="true"
-			class="block max-h-[420px] min-h-12 w-full resize-none bg-transparent py-3.5 pr-30 pl-11 text-[15px] outline-none placeholder:text-muted-foreground"
-			{onkeydown}
-			{onpaste}
-			{ondrop}
-			oninput={() => {
-				error = '';
-				updateQuery();
-			}}
-			onclick={updateQuery}
-			onblur={() => setTimeout(() => (trigger = null), 150)}></textarea>
+			class="max-h-[420px] min-h-12 overflow-y-auto py-3 pr-30 pl-11 text-[15px]"
+			onsubmit={save}
+			oninput={() => (error = '')}
+			oncancel={() => (document.activeElement as HTMLElement | null)?.blur()}
+		/>
 		<PenLine
 			class="pointer-events-none absolute top-4 left-4 size-4 text-muted-foreground"
 			aria-hidden="true"
@@ -363,7 +208,7 @@
 				hidden
 				accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain"
 				onchange={(e) => {
-					void addFiles([...(e.currentTarget.files ?? [])]);
+					void box?.insertFiles([...(e.currentTarget.files ?? [])]);
 					e.currentTarget.value = '';
 				}}
 			/>
@@ -403,46 +248,6 @@
 				{#if pending}<LoaderCircle class="animate-spin" />{:else}<CornerDownLeft />{/if}
 			</Button>
 		</div>
-
-		{#if menu.length}
-			<ul
-				class="absolute top-full left-3 z-50 mt-1 max-h-72 w-72 overflow-y-auto rounded-lg border bg-popover p-1 text-sm text-popover-foreground shadow-md"
-				role="listbox"
-				aria-label={menuLabel}
-			>
-				{#each menu as item, i (item.key)}
-					<li role="option" aria-selected={i === active}>
-						<button
-							type="button"
-							class={cn(
-								'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left',
-								i === active ? 'bg-accent text-accent-foreground' : 'hover:bg-muted'
-							)}
-							onmousedown={(e) => {
-								e.preventDefault();
-								void pick(item);
-							}}
-						>
-							{#if trigger?.kind === 'project'}
-								<Hash class="size-3.5 text-muted-foreground" />
-							{:else if trigger?.kind === 'date'}
-								<CalendarDays class="size-3.5 text-muted-foreground" />
-							{:else}
-								<span
-									class="grid h-5 min-w-6 place-items-center rounded border bg-muted px-1 font-mono text-[11px] text-muted-foreground"
-								>
-									{item.hint}
-								</span>
-							{/if}
-							<span class="truncate">{item.label}</span>
-							{#if item.hint && trigger?.kind !== 'command'}
-								<span class="ml-auto truncate text-xs text-muted-foreground">{item.hint}</span>
-							{/if}
-						</button>
-					</li>
-				{/each}
-			</ul>
-		{/if}
 	</div>
 
 	<!-- What will be saved, or how to use it: only while writing, to keep the page calm -->

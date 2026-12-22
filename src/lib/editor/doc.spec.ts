@@ -1,0 +1,60 @@
+import { describe, expect, it } from 'vitest';
+import { docToText, textToDoc } from './doc.js';
+
+const round = (t: string) => docToText(textToDoc(t));
+
+describe('editor text', () => {
+	it('keeps Noto syntax through a round trip', () => {
+		for (const t of [
+			'Buy milk',
+			'[ ] Renew passport @fri #move +urgent',
+			'? Does the lease allow pets',
+			'# Trip plan\n- book hotel\n- pack',
+			'1. one\n2. two',
+			'> a quote\n> more',
+			'```js\nconst a = 1;\n\nlet b;\n```',
+			'---',
+			'**bold** and *italic* and `code`',
+			'[a link](https://example.com) and https://example.com/x',
+			'![plan.png](/files/0b6f2d61-3a5c-4f0e-9a1d-2b3c4d5e6f70) Floor plan',
+			'First\n\nSecond'
+		])
+			expect(round(t)).toBe(t);
+	});
+
+	it('writes to-do steps as indented lines', () => {
+		expect(round('[ ] Pack @fri\n  plates\n  glasses\nNext')).toBe(
+			'[ ] Pack @fri\n  plates\n  glasses\nNext'
+		);
+		expect(round('[] Pack\n  - plates')).toBe('[ ] Pack\n  plates');
+	});
+
+	it('makes to-do lines into checkboxes', () => {
+		const doc = textToDoc('[ ] a\n[ ] b');
+		expect(doc.content?.[0].type).toBe('taskList');
+		expect(doc.content?.[0].content).toHaveLength(2);
+	});
+
+	it('an empty text is one empty paragraph', () => {
+		expect(textToDoc('')).toEqual({ type: 'doc', content: [{ type: 'paragraph' }] });
+		expect(docToText(textToDoc(''))).toBe('');
+	});
+
+	it('moves spaces outside marks', () => {
+		expect(
+			docToText({
+				type: 'doc',
+				content: [
+					{
+						type: 'paragraph',
+						content: [
+							{ type: 'text', text: 'a ' },
+							{ type: 'text', text: 'bold ', marks: [{ type: 'bold' }] },
+							{ type: 'text', text: 'b' }
+						]
+					}
+				]
+			})
+		).toBe('a **bold** b');
+	});
+});
