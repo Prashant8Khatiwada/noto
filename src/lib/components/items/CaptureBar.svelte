@@ -3,6 +3,9 @@
 	import { applyAction, enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import Sparkles from '@lucide/svelte/icons/sparkles';
+	import { askAi } from '#lib/components/ai/ask.js';
 	import { toast } from 'svelte-sonner';
 	import CornerDownLeft from '@lucide/svelte/icons/corner-down-left';
 	import PenLine from '@lucide/svelte/icons/pen-line';
@@ -59,6 +62,27 @@
 	);
 
 	const parsed = $derived(parseCapture(text, today));
+
+	// optional AI: rewrites the text in capture syntax; the user checks it, then saves
+	const aiEnabled = $derived(page.data.aiEnabled === true);
+	let tidying = $state(false);
+	async function tidy() {
+		tidying = true;
+		const res = await askAi<{ text: string }>(resolve('/(app)/ai/capture'), {
+			text,
+			...(defaultDay && { day: defaultDay })
+		});
+		tidying = false;
+		if (!res) return;
+		if (!res.text.trim()) {
+			toast.info('Nothing to tidy up there.');
+			return;
+		}
+		text = res.text;
+		await tick();
+		textarea?.focus();
+		toast.success('Tidied up. Check it, then press Enter to save.');
+	}
 	const bySlug = $derived(new Map(projects.map((p) => [p.slug, p])));
 
 	const typeIcon: Record<ItemKind, typeof Circle> = {
@@ -228,7 +252,7 @@
 			aria-describedby={helpId}
 			autocomplete="off"
 			spellcheck="true"
-			class="block max-h-60 min-h-12 w-full resize-none bg-transparent py-3.5 pr-14 pl-11 text-[15px] outline-none placeholder:text-muted-foreground"
+			class="block max-h-60 min-h-12 w-full resize-none bg-transparent py-3.5 pr-22 pl-11 text-[15px] outline-none placeholder:text-muted-foreground"
 			{onkeydown}
 			oninput={() => {
 				error = '';
@@ -241,6 +265,20 @@
 			aria-hidden="true"
 		/>
 		<div class="absolute top-2.5 right-2.5 flex items-center gap-1">
+			{#if aiEnabled && text.trim()}
+				<Button
+					type="button"
+					size="icon-sm"
+					variant="ghost"
+					class="text-primary"
+					disabled={tidying || pending}
+					aria-label="Tidy up with AI"
+					title="Tidy up with AI: you check it before saving"
+					onclick={tidy}
+				>
+					{#if tidying}<LoaderCircle class="animate-spin" />{:else}<Sparkles />{/if}
+				</Button>
+			{/if}
 			<Button
 				type="submit"
 				size="icon-sm"

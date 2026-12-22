@@ -17,6 +17,10 @@
 	import Reply from '@lucide/svelte/icons/reply';
 	import Scale from '@lucide/svelte/icons/scale';
 	import Circle from '@lucide/svelte/icons/circle';
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import Sparkles from '@lucide/svelte/icons/sparkles';
+	import { toast } from 'svelte-sonner';
+	import { askAi } from '#lib/components/ai/ask.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
@@ -87,6 +91,34 @@
 			replyText = '';
 			replying = false;
 		}
+	}
+
+	// optional AI: suggested checklist steps, added only once the user picks them
+	const aiEnabled = $derived(page.data.aiEnabled === true);
+	let suggesting = $state(false);
+	let suggested = $state<string[] | null>(null);
+	let picked = $state<string[]>([]);
+	async function suggestSteps() {
+		suggesting = true;
+		const res = await askAi<{ steps: string[] }>(resolve('/(app)/ai/steps'), { id: item.id });
+		suggesting = false;
+		if (!res) return;
+		if (!res.steps.length) {
+			toast.info('No more steps to suggest.');
+			return;
+		}
+		suggested = res.steps;
+		picked = [...res.steps];
+	}
+	async function addPicked() {
+		const list = picked;
+		busy = true;
+		for (const body of list) {
+			await postItem('addStep', { parentId: item.id, body });
+		}
+		busy = false;
+		toast.success(`Added ${list.length} step${list.length === 1 ? '' : 's'}`);
+		suggested = null;
 	}
 
 	const convert = (type: 'TODO' | 'LOOP') =>
@@ -251,6 +283,39 @@
 				</form>
 			{/if}
 
+			{#if suggesting}
+				<p class="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+					<LoaderCircle class="size-4 animate-spin" /> Thinking of steps…
+				</p>
+			{:else if suggested}
+				<div class="mt-2 rounded-lg border border-primary/25 bg-primary/5 p-3">
+					<p class="mb-2 flex items-center gap-1.5 text-xs font-medium text-primary">
+						<Sparkles class="size-3.5" /> Suggested steps: untick any you don't want
+					</p>
+					<ul class="grid gap-1">
+						{#each suggested as step (step)}
+							<li>
+								<label class="flex cursor-pointer items-center gap-2">
+									<input
+										type="checkbox"
+										value={step}
+										bind:group={picked}
+										class="size-4 accent-primary"
+									/>
+									{step}
+								</label>
+							</li>
+						{/each}
+					</ul>
+					<div class="mt-3 flex gap-2">
+						<Button size="sm" disabled={!picked.length} onclick={addPicked}>
+							Add {picked.length} step{picked.length === 1 ? '' : 's'}
+						</Button>
+						<Button size="sm" variant="ghost" onclick={() => (suggested = null)}>Dismiss</Button>
+					</div>
+				</div>
+			{/if}
+
 			<!-- replies: later thoughts on this line, kept with it -->
 			{#if replies.length}
 				<ul class="mt-2 grid gap-2 border-l-2 pl-3" aria-label="Replies">
@@ -342,6 +407,11 @@
 						<DropdownMenu.Item onSelect={() => (addingStep = true)}>
 							<Plus /> Add a step
 						</DropdownMenu.Item>
+						{#if aiEnabled}
+							<DropdownMenu.Item onSelect={suggestSteps}>
+								<Sparkles /> Suggest steps
+							</DropdownMenu.Item>
+						{/if}
 					{/if}
 					<DropdownMenu.Separator />
 					{#if day !== today}

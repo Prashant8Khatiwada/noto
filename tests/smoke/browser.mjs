@@ -287,6 +287,68 @@ await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }
 await page.waitForURL(/example-move-to-a-new-city/);
 await settle();
 
+// ---- AI with your own key (endpoints mocked: no provider is ever called)
+await page.goto(`${B}/settings`);
+await settle();
+check('AI is off by default', !(await page.getByText('key ending').isVisible()));
+await page.getByLabel('API key').fill('sk-ant-browser-test-key-WXYZ');
+await page.getByRole('button', { name: 'Save', exact: true }).click();
+await page.getByText('AI settings saved').waitFor();
+await settle();
+check('settings show only the last 4', await page.getByText('key ending WXYZ').isVisible());
+check('the key is not in the page', !(await page.content()).includes('browser-test-key'));
+await shot('16-settings-ai');
+
+await page.route('**/ai/capture', (r) => r.fulfill({ json: { text: '[] Buy milk @tomorrow' } }));
+await page.route('**/ai/steps', (r) =>
+	r.fulfill({ json: { steps: ['Utility bill', 'Bank statement'] } })
+);
+await page.route('**/ai/summary', (r) =>
+	r.fulfill({
+		json: {
+			lines: [
+				'You chose the flat near the office.',
+				'Still open: the moving van and the address registration documents.',
+				'Next: email the landlord to confirm the move-in date.'
+			]
+		}
+	})
+);
+
+await page.goto(`${B}/today`);
+await settle();
+await bar.fill('buy milk tmrw');
+await page.getByRole('button', { name: 'Tidy up with AI' }).click();
+await page.getByText('Tidied up').waitFor();
+check(
+	'AI rewrites the line for review, not saved',
+	(await bar.inputValue()) === '[] Buy milk @tomorrow'
+);
+await bar.fill('');
+
+await page.goto(`${B}/projects/example-move-to-a-new-city`);
+await settle();
+await page.getByRole('button', { name: 'Where was I?' }).click();
+await page.getByText('You chose the flat near the office.').waitFor();
+check('"Where was I?" shows a summary', true);
+const docs = page
+	.getByRole('main')
+	.locator('li', { hasText: 'Documents for the address registration' })
+	.first();
+await docs.getByRole('button', { name: 'More actions' }).click();
+await page.getByRole('menuitem', { name: 'Suggest steps' }).click();
+await docs.getByText('Suggested steps').waitFor();
+check('suggested steps are offered, not added', await docs.getByLabel('Utility bill').isChecked());
+await shot('17-project-ai');
+await docs.getByRole('button', { name: 'Dismiss' }).click();
+
+await page.goto(`${B}/settings`);
+await settle();
+await page.getByRole('button', { name: 'Remove key' }).click();
+await page.getByRole('button', { name: 'Remove', exact: true }).click();
+await page.getByText('Key removed').waitFor();
+await page.unrouteAll();
+
 // ---- dark and mobile
 await page.emulateMedia({ colorScheme: 'dark' });
 await page.goto(`${B}/today`);

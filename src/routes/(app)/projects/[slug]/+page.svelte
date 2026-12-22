@@ -21,6 +21,7 @@
 	import DecisionDialog from '#lib/components/items/DecisionDialog.svelte';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
 	import Timeline from '#lib/components/items/Timeline.svelte';
+	import ProjectAiTools from '#lib/components/ai/ProjectAiTools.svelte';
 	import { terms } from '#lib/terms.js';
 	import { cn } from '#lib/utils.js';
 	import { formatDay, isOverdue, timeAgo } from '#lib/utils/time.js';
@@ -132,6 +133,7 @@
 	</Section>
 
 	<aside class="grid content-start gap-10">
+		{#if data.aiEnabled}<ProjectAiTools threadId={project.id} />{/if}
 		<Section title={terms.loops.label} count={data.open.length}>
 			{#if data.open.length}
 				<List>
