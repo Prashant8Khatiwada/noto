@@ -69,6 +69,11 @@ export type Attachment = Prisma.AttachmentModel
  */
 export type SavedSearch = Prisma.SavedSearchModel
 /**
+ * Model ReminderSetting
+ * 
+ */
+export type ReminderSetting = Prisma.ReminderSettingModel
+/**
  * Model AiSetting
  * 
  */

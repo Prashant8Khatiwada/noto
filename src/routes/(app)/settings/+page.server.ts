@@ -12,7 +12,10 @@ import {
 } from '#lib/server/repositories/ai-settings.js';
 import { parseCapture, tagsOf, type ParsedItem } from '#lib/capture/parse.js';
 import { captureItems } from '#lib/server/repositories/items.js';
-import { userToday } from '#lib/server/user-day.js';
+import { userTimeZone, userToday } from '#lib/server/user-day.js';
+import { buildDigest, renderDigest } from '#lib/server/digest.js';
+import { emailReady, sendEmail } from '#lib/server/mailer.js';
+import { reminderSettings, saveReminderSettings } from '#lib/server/repositories/reminders.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const aiSchema = z.object({
@@ -41,13 +44,48 @@ function requireUser(locals: App.Locals) {
 
 export const load: PageServerLoad = async ({ parent }) => {
 	const { user } = await parent();
-	return { ai: await aiStatus(user.id), encryptionReady: encryptionReady() };
+	const [ai, reminders] = await Promise.all([aiStatus(user.id), reminderSettings(user.id)]);
+	return { ai, encryptionReady: encryptionReady(), reminders, emailReady: emailReady() };
 };
+
+const validZone = (tz: string) => {
+	try {
+		new Intl.DateTimeFormat('en', { timeZone: tz });
+		return true;
+	} catch {
+		return false;
+	}
+};
+const remindersSchema = z.object({
+	emailDigest: z
+		.literal('on')
+		.optional()
+		.transform((v) => v === 'on'),
+	digestHour: z.coerce.number().int().min(0).max(23)
+});
 
 const MAX_FILES = 20;
 const MAX_BYTES = 1_000_000;
 
 export const actions = {
+	saveReminders: async ({ request, locals, cookies }) => {
+		const user = requireUser(locals);
+		const parsed = remindersSchema.safeParse(Object.fromEntries(await request.formData()));
+		if (!parsed.success) return fail(400, { remindersError: 'Pick an hour for the digest.' });
+		const tz = userTimeZone(cookies);
+		await saveReminderSettings(user.id, { ...parsed.data, timeZone: validZone(tz) ? tz : 'UTC' });
+		return { remindersSaved: true };
+	},
+
+	// sends today's digest to yourself now, to see what it looks like
+	sendDigest: async ({ locals, cookies }) => {
+		const user = requireUser(locals);
+		const digest = await buildDigest(user.id, userToday(cookies));
+		const sent = await sendEmail({ to: user.email, ...renderDigest(digest, user.name ?? null) });
+		if (!sent.ok) return fail(400, { remindersError: sent.error });
+		return { digestSent: true };
+	},
+
 	// Imports .md / .txt files: each file as one note, or each line as its own item
 	importNotes: async ({ request, locals, cookies }) => {
 		const user = requireUser(locals);

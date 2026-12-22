@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Notifier from '#lib/components/app/Notifier.svelte';
 	import Pin from '@lucide/svelte/icons/pin';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -263,6 +264,7 @@
 </div>
 
 <HowItWorks bind:open={helpOpen} />
+<Notifier hour={data.reminderHour} />
 <CommandPalette />
 <Shortcuts />
 {#if ui.deciding}

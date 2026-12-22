@@ -15,16 +15,17 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  sessions      Session[]
-  threads       Thread[]
-  entries       Entry[] // legacy: replaced by Item, kept until a later cleanup migration
-  openLoops     OpenLoop[] // legacy: replaced by Item
-  decisions     Decision[]
-  items         Item[]
-  threadEvents  ThreadEvent[]
-  aiSetting     AiSetting?
-  attachments   Attachment[]
-  savedSearches SavedSearch[]
+  sessions        Session[]
+  threads         Thread[]
+  entries         Entry[] // legacy: replaced by Item, kept until a later cleanup migration
+  openLoops       OpenLoop[] // legacy: replaced by Item
+  decisions       Decision[]
+  items           Item[]
+  threadEvents    ThreadEvent[]
+  aiSetting       AiSetting?
+  attachments     Attachment[]
+  savedSearches   SavedSearch[]
+  reminderSetting ReminderSetting?
 }
 
 model Session {
@@ -272,6 +273,22 @@ model SavedSearch {
   createdAt DateTime @default(now())
 
   @@index([userId, createdAt])
+}
+
+// Daily digest by email. The server checks every so often (POST /cron/digest)
+// and sends it once a day at the chosen hour in the user's own time zone.
+model ReminderSetting {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @unique @db.Uuid
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  emailDigest  Boolean   @default(false)
+  digestHour   Int       @default(8) // 0-23, local time
+  timeZone     String    @default("UTC")
+  lastDigestOn DateTime? @db.Date // the local day the last digest went out
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([emailDigest, digestHour])
 }
 
 model AiSetting {

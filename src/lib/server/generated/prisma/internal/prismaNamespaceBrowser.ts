@@ -61,6 +61,7 @@ export const ModelName = {
   ThreadEvent: 'ThreadEvent',
   Attachment: 'Attachment',
   SavedSearch: 'SavedSearch',
+  ReminderSetting: 'ReminderSetting',
   AiSetting: 'AiSetting'
 } as const
 
@@ -228,6 +229,20 @@ export const SavedSearchScalarFieldEnum = {
 } as const
 
 export type SavedSearchScalarFieldEnum = (typeof SavedSearchScalarFieldEnum)[keyof typeof SavedSearchScalarFieldEnum]
+
+
+export const ReminderSettingScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  emailDigest: 'emailDigest',
+  digestHour: 'digestHour',
+  timeZone: 'timeZone',
+  lastDigestOn: 'lastDigestOn',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ReminderSettingScalarFieldEnum = (typeof ReminderSettingScalarFieldEnum)[keyof typeof ReminderSettingScalarFieldEnum]
 
 
 export const AiSettingScalarFieldEnum = {

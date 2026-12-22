@@ -470,7 +470,10 @@ await page.goto(`${B}/settings`);
 await settle();
 check('AI is off by default', !(await page.getByText('key ending').isVisible()));
 await page.getByLabel('API key').fill('sk-ant-browser-test-key-WXYZ');
-await page.getByRole('button', { name: 'Save', exact: true }).click();
+await page
+	.locator('section[aria-labelledby=ai-title]')
+	.getByRole('button', { name: 'Save', exact: true })
+	.click();
 await page.getByText('AI settings saved').waitFor();
 await settle();
 await page.getByText('key ending WXYZ').waitFor();

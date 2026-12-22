@@ -19,6 +19,13 @@
 	import FileText from '@lucide/svelte/icons/file-text';
 	import FileJson from '@lucide/svelte/icons/file-json';
 	import Upload from '@lucide/svelte/icons/upload';
+	import Bell from '@lucide/svelte/icons/bell';
+	import BellOff from '@lucide/svelte/icons/bell-off';
+	import Eye from '@lucide/svelte/icons/eye';
+	import Send from '@lucide/svelte/icons/send';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import { loadNotify, notify, setNotify } from '#lib/components/app/notify.svelte.js';
+	import { onMount } from 'svelte';
 	import ComboField from '#lib/components/app/ComboField.svelte';
 	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
@@ -45,6 +52,12 @@
 		tested = null;
 		model = p === data.ai?.provider ? data.ai.model : (providerInfo[p].suggested[0] ?? '');
 	}
+
+	const hours = Array.from({ length: 24 }, (_, h) => ({
+		value: String(h),
+		label: new Date(2026, 0, 1, h).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+	}));
+	onMount(loadNotify);
 </script>
 
 <svelte:head><title>Settings · Noto</title></svelte:head>
@@ -202,6 +215,83 @@
 				</div>
 			{/if}
 		{/if}
+	</section>
+
+	<section class="rounded-xl border bg-card" aria-labelledby="reminders-title">
+		<div class="border-b p-5">
+			<h2 id="reminders-title" class="flex items-center gap-2 font-semibold">
+				<Bell class="size-4 text-primary" /> Reminders
+			</h2>
+			<p class="mt-1 text-sm text-muted-foreground">
+				A short morning note with what's on today, what slipped, and decisions to look at again.
+				Nothing is sent on empty days.
+			</p>
+		</div>
+		<Form action="?/saveReminders" success="Reminders saved" class="grid gap-4 border-b p-5">
+			<label class="flex items-start gap-3 text-sm">
+				<Checkbox name="emailDigest" checked={data.reminders.emailDigest} class="mt-0.5" />
+				<span>
+					<span class="font-medium">Email me a daily digest</span>
+					<span class="block text-muted-foreground">
+						{#if data.emailReady}
+							Sent to {data.user.email}.
+						{:else}
+							Email isn't set up on this server yet, so nothing will be sent. The browser nudge
+							below works without it.
+						{/if}
+					</span>
+				</span>
+			</label>
+			<Field label="At" hint="your time, {data.reminders.timeZone}">
+				<Picker
+					name="digestHour"
+					class="w-40"
+					value={String(data.reminders.digestHour)}
+					options={hours}
+				/>
+			</Field>
+			{#if form && 'remindersError' in form}
+				<p class="text-sm text-destructive" role="alert">{form.remindersError}</p>
+			{:else if form && 'digestSent' in form}
+				<p class="text-sm text-success" role="status">Sent. Check your inbox.</p>
+			{/if}
+			<div class="flex flex-wrap gap-2">
+				<SubmitButton>Save</SubmitButton>
+				<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- a file, resolved -->
+				<Button variant="outline" href={resolve('/(app)/settings/digest')} target="_blank">
+					<Eye /> Preview today's digest
+				</Button>
+				{#if data.emailReady}
+					<Button variant="ghost" type="submit" formaction="?/sendDigest">
+						<Send /> Send it to me now
+					</Button>
+				{/if}
+			</div>
+		</Form>
+		<div class="flex flex-wrap items-center gap-3 p-5 text-sm">
+			<span class="min-w-0 flex-1">
+				<span class="font-medium">Browser nudge</span>
+				<span class="block text-muted-foreground">
+					{#if notify.permission === 'unsupported'}
+						This browser can't show notifications.
+					{:else if notify.permission === 'denied'}
+						Notifications are blocked for this site in your browser settings.
+					{:else}
+						While Noto is open in a tab, a notification at the same hour if anything is due. Only in
+						this browser.
+					{/if}
+				</span>
+			</span>
+			{#if notify.permission !== 'unsupported' && notify.permission !== 'denied'}
+				<Button
+					variant={notify.enabled ? 'outline' : 'default'}
+					onclick={() => setNotify(!notify.enabled)}
+					aria-pressed={notify.enabled}
+				>
+					{#if notify.enabled}<BellOff /> Turn off{:else}<Bell /> Turn on{/if}
+				</Button>
+			{/if}
+		</div>
 	</section>
 
 	<section class="rounded-xl border bg-card" aria-labelledby="data-title">
