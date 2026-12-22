@@ -29,13 +29,25 @@ model User {
 }
 
 model Session {
-  id        String   @id // SHA-256 hash of the session token
-  userId    String   @db.Uuid
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  expiresAt DateTime
-  createdAt DateTime @default(now())
+  id         String    @id // SHA-256 hash of the session token
+  userId     String    @db.Uuid
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+  userAgent  String? // shown as the device in Account → Sessions
+  lastSeenAt DateTime?
 
   @@index([userId])
+}
+
+// Fixed-window counters for rate limits and daily usage, e.g. "login:ip:1.2.3.4".
+// Kept in the database so limits hold across restarts and servers.
+model RateLimit {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
 }
 
 enum ThreadKind {

@@ -6,15 +6,21 @@ const DAY = 24 * 60 * 60 * 1000;
 const SESSION_DAYS = 7;
 export const SESSION_COOKIE = 'session';
 
-const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
+export const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
 export function generateToken() {
 	return randomBytes(32).toString('base64url');
 }
 
-export async function createSession(token: string, userId: string) {
+export async function createSession(token: string, userId: string, userAgent?: string | null) {
 	return db.session.create({
-		data: { id: hashToken(token), userId, expiresAt: new Date(Date.now() + SESSION_DAYS * DAY) }
+		data: {
+			id: hashToken(token),
+			userId,
+			expiresAt: new Date(Date.now() + SESSION_DAYS * DAY),
+			userAgent: userAgent?.slice(0, 300) ?? null,
+			lastSeenAt: new Date()
+		}
 	});
 }
 
@@ -31,13 +37,27 @@ export async function validateSession(token: string) {
 		return null;
 	}
 
-	// Sliding expiry: extend if less than half the lifetime remains
-	if (session.expiresAt.getTime() - Date.now() < (SESSION_DAYS / 2) * DAY) {
-		session.expiresAt = new Date(Date.now() + SESSION_DAYS * DAY);
-		await db.session.update({ where: { id }, data: { expiresAt: session.expiresAt } });
+	// Sliding expiry: extend if less than half the lifetime remains.
+	// "Last seen" (Account → Sessions) is refreshed at most every 5 minutes.
+	const extend = session.expiresAt.getTime() - Date.now() < (SESSION_DAYS / 2) * DAY;
+	const stale = !session.lastSeenAt || Date.now() - session.lastSeenAt.getTime() > 5 * 60_000;
+	if (extend || stale) {
+		if (extend) session.expiresAt = new Date(Date.now() + SESSION_DAYS * DAY);
+		await db.session.update({
+			where: { id },
+			data: { expiresAt: session.expiresAt, lastSeenAt: new Date() }
+		});
 	}
 
 	return session;
+}
+
+/** Every other session of this user (after a password change, or "sign out everywhere else"). */
+export async function invalidateOtherSessions(userId: string, keepToken: string) {
+	const { count } = await db.session.deleteMany({
+		where: { userId, id: { not: hashToken(keepToken) } }
+	});
+	return count;
 }
 
 export async function invalidateSession(token: string) {

@@ -14,6 +14,7 @@
 	import Scale from '@lucide/svelte/icons/scale';
 	import Search from '@lucide/svelte/icons/search';
 	import Settings from '@lucide/svelte/icons/settings';
+	import UserRound from '@lucide/svelte/icons/user-round';
 	import StickyNote from '@lucide/svelte/icons/sticky-note';
 	import Sun from '@lucide/svelte/icons/sun';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -60,7 +61,8 @@
 		{ label: terms.projects.label, href: resolve('/(app)/projects'), icon: Layers, keys: 'G P' },
 		{ label: terms.decisions.label, href: resolve('/(app)/decisions'), icon: Scale, keys: 'G D' },
 		{ label: terms.knowledge.label, href: resolve('/(app)/knowledge'), icon: Library, keys: 'G K' },
-		{ label: 'Settings', href: resolve('/(app)/settings'), icon: Settings, keys: '' }
+		{ label: 'Settings', href: resolve('/(app)/settings'), icon: Settings, keys: '' },
+		{ label: 'Account', href: resolve('/(app)/account'), icon: UserRound, keys: '' }
 	];
 </script>
 

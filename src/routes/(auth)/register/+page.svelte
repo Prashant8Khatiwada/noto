@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import Field from '#lib/components/app/Field.svelte';
 	import Form from '#lib/components/app/Form.svelte';
@@ -11,6 +12,12 @@
 </script>
 
 <svelte:head><title>Create an account · Noto</title></svelte:head>
+
+{#if page.url.searchParams.has('deleted')}
+	<p class="mb-5 rounded-lg bg-muted px-3 py-2 text-sm" role="status">
+		Your account and everything in it has been deleted.
+	</p>
+{/if}
 
 <h1 class="text-lg font-semibold">Create your account</h1>
 <p class="mb-5 text-sm text-muted-foreground">Free, and it takes ten seconds.</p>

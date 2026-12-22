@@ -751,14 +751,6 @@ export type ItemUncheckedCreateNestedManyWithoutParentInput = {
   connect?: Prisma.ItemWhereUniqueInput | Prisma.ItemWhereUniqueInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type EnumItemTypeFieldUpdateOperationsInput = {
   set?: $Enums.ItemType
 }

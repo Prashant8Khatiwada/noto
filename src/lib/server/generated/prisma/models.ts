@@ -10,6 +10,7 @@
  */
 export type * from './models/User.ts'
 export type * from './models/Session.ts'
+export type * from './models/RateLimit.ts'
 export type * from './models/Thread.ts'
 export type * from './models/Entry.ts'
 export type * from './models/OpenLoop.ts'

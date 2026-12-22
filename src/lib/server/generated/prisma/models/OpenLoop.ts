@@ -543,10 +543,6 @@ export type EnumOpenLoopStatusFieldUpdateOperationsInput = {
   set?: $Enums.OpenLoopStatus
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type OpenLoopCreateWithoutUserInput = {
   id?: string
   title: string

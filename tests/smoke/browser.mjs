@@ -427,6 +427,13 @@ await settle();
 check('filter kept after saving', page.url().includes('tag=money'));
 await shot('22-knowledge-tags');
 
+// ---- account page
+await page.goto(`${B}/account`);
+await page.getByText('This device').waitFor();
+check('account page lists this device', true);
+await settle();
+await shot('23-account');
+
 // ---- pin a project: it shows in the sidebar
 await page.goto(`${B}/projects/example-move-to-a-new-city`);
 await page.getByRole('button', { name: 'Pin to the sidebar' }).click();

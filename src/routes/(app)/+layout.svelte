@@ -1,4 +1,5 @@
 <script lang="ts">
+	import UserRound from '@lucide/svelte/icons/user-round';
 	import Notifier from '#lib/components/app/Notifier.svelte';
 	import Pin from '@lucide/svelte/icons/pin';
 	import { afterNavigate, goto } from '$app/navigation';
@@ -198,6 +199,9 @@
 				<DropdownMenu.Content align="start" class="w-56">
 					<DropdownMenu.Label class="truncate">{data.user.email}</DropdownMenu.Label>
 					<DropdownMenu.Separator />
+					<DropdownMenu.Item onSelect={() => goto(resolve('/(app)/account'))}>
+						<UserRound /> Account
+					</DropdownMenu.Item>
 					<DropdownMenu.Item onSelect={() => goto(resolve('/(app)/settings'))}>
 						<Settings /> Settings
 					</DropdownMenu.Item>

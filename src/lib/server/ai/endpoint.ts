@@ -1,20 +1,17 @@
 import { error, json, type RequestEvent } from '@sveltejs/kit';
 import type { z } from 'zod';
 import { aiConfig } from '#lib/server/repositories/ai-settings.js';
+import { AI_LIMITS, aiDayKey, DAY, hit } from '#lib/server/rate-limit.js';
 import { AiError, type AiConfig } from './client.js';
 
-// A guard against runaway clicks: it's the user's key and the user's money.
-const WINDOW_MS = 5 * 60_000;
-const MAX_CALLS = 30;
-const calls = new Map<string, number[]>();
-
-function rateLimited(userId: string) {
-	const now = Date.now();
-	const recent = (calls.get(userId) ?? []).filter((t) => now - t < WINDOW_MS);
-	if (recent.length >= MAX_CALLS) return true;
-	recent.push(now);
-	calls.set(userId, recent);
-	return false;
+/** A burst limit and a daily limit, both kept in the database. Null when allowed. */
+async function rateLimited(userId: string) {
+	const burst = await hit(`ai:burst:${userId}`, AI_LIMITS.burst, AI_LIMITS.burstWindow);
+	if (!burst.ok) return 'Too many AI requests. Wait a few minutes.';
+	const day = new Date().toISOString().slice(0, 10);
+	const daily = await hit(aiDayKey(userId, day), AI_LIMITS.daily, DAY);
+	if (!daily.ok) return `That's the daily limit of ${AI_LIMITS.daily} AI requests. More tomorrow.`;
+	return null;
 }
 
 type Ctx<T> = { userId: string; cfg: AiConfig; body: T; event: RequestEvent };
@@ -32,9 +29,8 @@ export function aiEndpoint<S extends z.ZodType>(
 
 		const parsed = schema.safeParse(await event.request.json().catch(() => null));
 		if (!parsed.success) return json({ message: 'Bad request' }, { status: 400 });
-		if (rateLimited(user.id)) {
-			return json({ message: 'Too many AI requests. Wait a few minutes.' }, { status: 429 });
-		}
+		const limited = await rateLimited(user.id);
+		if (limited) return json({ message: limited }, { status: 429 });
 		try {
 			return json(await run({ userId: user.id, cfg, body: parsed.data, event }));
 		} catch (e) {

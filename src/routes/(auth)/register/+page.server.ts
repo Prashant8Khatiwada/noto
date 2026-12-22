@@ -1,4 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
+import { HOUR, hit, perIp, waitMessage } from '#lib/server/rate-limit.js';
 import type { Actions, PageServerLoad } from './$types';
 import { db } from '#lib/server/db/client.js';
 import { registerSchema } from '#lib/schemas/auth.js';
@@ -10,8 +11,20 @@ export const load: PageServerLoad = ({ locals }) => {
 };
 
 export const actions = {
-	default: async ({ request, cookies }) => {
+	default: async ({ request, cookies, getClientAddress }) => {
 		const form = Object.fromEntries(await request.formData());
+		const ip = await hit(`register:ip:${getClientAddress()}`, perIp(10), HOUR);
+		if (!ip.ok) {
+			return fail(429, {
+				name: '',
+				email: '',
+				errors: {
+					name: undefined as string[] | undefined,
+					email: [`Too many new accounts from here. ${waitMessage(ip.retryAfter)}`],
+					password: undefined as string[] | undefined
+				}
+			});
+		}
 		const parsed = registerSchema.safeParse(form);
 		if (!parsed.success) {
 			return fail(400, {
@@ -38,7 +51,7 @@ export const actions = {
 			data: { name, email, passwordHash: await hashPassword(password) }
 		});
 		const token = generateToken();
-		const session = await createSession(token, user.id);
+		const session = await createSession(token, user.id, request.headers.get('user-agent'));
 		setSessionCookie(cookies, token, session.expiresAt);
 
 		redirect(303, '/today');

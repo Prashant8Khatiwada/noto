@@ -33,6 +33,8 @@
 				return [{ label: terms.knowledge.label }];
 			case '/(app)/settings':
 				return [{ label: 'Settings' }];
+			case '/(app)/account':
+				return [{ label: 'Account' }];
 			case '/(app)/dev/ui':
 				return [{ label: 'UI kit' }];
 			default:
