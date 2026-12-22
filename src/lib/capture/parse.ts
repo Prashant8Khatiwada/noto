@@ -5,6 +5,7 @@
 //   [] Renew passport @fri        -> a to-do on Friday
 //   ? Does the lease allow pets   -> a question (stays open until answered)
 //   #move-to-berlin               -> files it into that project
+//   +urgent                       -> a tag (stays in the text, collected in `tags`)
 //   indented lines under a to-do  -> its checklist steps
 
 import { addDays, isDay, type Day } from '#lib/utils/day.js';
@@ -19,7 +20,17 @@ export type ParsedItem = {
 	/** undefined = no @date given (use the default); null = @someday */
 	day: Day | null | undefined;
 	steps: string[];
+	/** +tags written anywhere in the text, lowercased, unique */
+	tags: string[];
 };
+
+const TAG = /(?<![\w+])\+([a-z][a-z0-9-]{0,39})(?![\w+])/gi;
+
+/** The +tags in a piece of text (outside code), lowercased and unique. */
+export function tagsOf(text: string): string[] {
+	const plain = text.replace(/```[\s\S]*?(```|$)/g, '').replace(/`[^`\n]*`/g, '');
+	return [...new Set([...plain.matchAll(TAG)].map((m) => m[1].toLowerCase()))];
+}
 
 const TODO_PREFIX = /^(?:[-*]\s*)?\[\s?\]\s*/;
 const LOOP_PREFIX = /^\?\s+/;
@@ -102,7 +113,7 @@ function takeDate(text: string, today: Day) {
 	return { text: text.replace(used, lead), day };
 }
 
-function parseLine(line: string, today: Day): Omit<ParsedItem, 'steps'> {
+function parseLine(line: string, today: Day): Omit<ParsedItem, 'steps' | 'tags'> {
 	let text = line.trim();
 	let type: ItemKind = 'NOTE';
 	if (TODO_PREFIX.test(text)) {
@@ -159,7 +170,15 @@ export function parseCapture(input: string, today: Day): ParsedItem[] {
 			inFence = true;
 			if (parent && parent.type === 'NOTE' && (docOpen || joinable))
 				parent.body += `\n${raw.trimEnd()}`;
-			else items.push({ type: 'NOTE', body: raw.trim(), project: null, day: undefined, steps: [] });
+			else
+				items.push({
+					type: 'NOTE',
+					body: raw.trim(),
+					project: null,
+					day: undefined,
+					steps: [],
+					tags: []
+				});
 			joinable = true;
 			continue;
 		}
@@ -186,8 +205,9 @@ export function parseCapture(input: string, today: Day): ParsedItem[] {
 			item.type = 'NOTE';
 			docOpen = true;
 		}
-		items.push({ ...item, steps: [] });
+		items.push({ ...item, steps: [], tags: [] });
 		joinable = item.type === 'NOTE';
 	}
+	for (const item of items) item.tags = tagsOf(item.body);
 	return items;
 }

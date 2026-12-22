@@ -7,7 +7,8 @@ export type Inline =
 	| { t: 'code'; v: string }
 	| { t: 'b' | 'i'; c: Inline[] }
 	| { t: 'link'; href: string; c: Inline[] }
-	| { t: 'img'; src: string; alt: string };
+	| { t: 'img'; src: string; alt: string }
+	| { t: 'tag'; v: string };
 
 export type Block =
 	| { t: 'h'; level: 1 | 2 | 3; c: Inline[] }
@@ -20,7 +21,7 @@ export type Block =
 
 // images only from our own /files/ (uploaded by the user); links to http(s) or /files/
 const INLINE =
-	/!\[([^\]\n]*)\]\((\/files\/[0-9a-f-]{36})\)|(`[^`\n]+`)|\[([^\]\n]+)\]\(((?:https?:\/\/|\/files\/)[^)\s]+)\)|(\*\*[^*\n]+\*\*)|(?<![\w*])\*([^*\s][^*\n]*?)\*(?![\w*])|(?<!\w)_([^_\s][^_\n]*?)_(?!\w)|(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]])/g;
+	/!\[([^\]\n]*)\]\((\/files\/[0-9a-f-]{36})\)|(`[^`\n]+`)|\[([^\]\n]+)\]\(((?:https?:\/\/|\/files\/)[^)\s]+)\)|(\*\*[^*\n]+\*\*)|(?<![\w*])\*([^*\s][^*\n]*?)\*(?![\w*])|(?<!\w)_([^_\s][^_\n]*?)_(?!\w)|(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]])|(?<![\w+])\+([a-z][a-z0-9-]{0,39})(?![\w+])/gi;
 
 export function parseInline(text: string): Inline[] {
 	const out: Inline[] = [];
@@ -28,13 +29,14 @@ export function parseInline(text: string): Inline[] {
 	for (const m of text.matchAll(INLINE)) {
 		const at = m.index;
 		if (at > last) out.push({ t: 'text', v: text.slice(last, at) });
-		const [whole, imgAlt, imgSrc, code, linkText, linkHref, bold, star, under, url] = m;
+		const [whole, imgAlt, imgSrc, code, linkText, linkHref, bold, star, under, url, tag] = m;
 		if (imgSrc) out.push({ t: 'img', src: imgSrc, alt: imgAlt });
 		else if (code) out.push({ t: 'code', v: code.slice(1, -1) });
 		else if (linkText) out.push({ t: 'link', href: linkHref, c: parseInline(linkText) });
 		else if (bold) out.push({ t: 'b', c: parseInline(bold.slice(2, -2)) });
 		else if (star ?? under) out.push({ t: 'i', c: parseInline(star ?? under) });
 		else if (url) out.push({ t: 'link', href: url, c: [{ t: 'text', v: url }] });
+		else if (tag) out.push({ t: 'tag', v: tag.toLowerCase() });
 		last = at + whole.length;
 	}
 	if (last < text.length) out.push({ t: 'text', v: text.slice(last) });

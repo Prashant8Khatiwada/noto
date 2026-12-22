@@ -2,11 +2,12 @@ import { db } from '#lib/server/db/client.js';
 import { slugify } from '#lib/utils/slug.js';
 import type { ThreadKind } from '#lib/server/generated/prisma/client.js';
 
-export async function listThreads(userId: string) {
+/** Projects for the list page: pinned first, then by activity; or only the archived ones. */
+export async function listThreads(userId: string, archived = false) {
 	const [threads, notes, open] = await Promise.all([
 		db.thread.findMany({
-			where: { userId, status: { not: 'ARCHIVED' } },
-			orderBy: { lastActivityAt: 'desc' }
+			where: { userId, status: archived ? 'ARCHIVED' : { not: 'ARCHIVED' } },
+			orderBy: [{ pinned: 'desc' }, { lastActivityAt: 'desc' }]
 		}),
 		db.item.groupBy({
 			by: ['threadId'],
@@ -38,13 +39,31 @@ export function getThreadBySlug(userId: string, slug: string) {
 	return db.thread.findUnique({ where: { userId_slug: { userId, slug } } });
 }
 
-/** For project pickers and #tag autocomplete. */
+/** For project pickers, #tag autocomplete and the pinned list in the sidebar. */
 export function threadOptions(userId: string) {
 	return db.thread.findMany({
 		where: { userId, status: { not: 'ARCHIVED' } },
-		orderBy: { lastActivityAt: 'desc' },
-		select: { id: true, title: true, slug: true }
+		orderBy: [{ pinned: 'desc' }, { lastActivityAt: 'desc' }],
+		select: { id: true, title: true, slug: true, pinned: true }
 	});
+}
+
+export function countArchived(userId: string) {
+	return db.thread.count({ where: { userId, status: 'ARCHIVED' } });
+}
+
+export async function setPinned(userId: string, id: string, pinned: boolean) {
+	const { count } = await db.thread.updateMany({ where: { id, userId }, data: { pinned } });
+	return count > 0;
+}
+
+/** Archived projects leave the lists and pickers; nothing in them is deleted. */
+export async function setArchived(userId: string, id: string, archived: boolean) {
+	const { count } = await db.thread.updateMany({
+		where: { id, userId },
+		data: archived ? { status: 'ARCHIVED', pinned: false } : { status: 'ACTIVE' }
+	});
+	return count > 0;
 }
 
 async function uniqueSlug(userId: string, title: string) {
@@ -58,7 +77,7 @@ async function uniqueSlug(userId: string, title: string) {
 
 export async function createThread(
 	userId: string,
-	data: { title: string; kind: ThreadKind; description?: string }
+	data: { title: string; kind: ThreadKind; description?: string; nextStep?: string }
 ) {
 	return db.thread.create({
 		data: { ...data, userId, slug: await uniqueSlug(userId, data.title) }

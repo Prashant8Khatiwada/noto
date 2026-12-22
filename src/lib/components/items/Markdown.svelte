@@ -4,6 +4,7 @@
 	import Copy from '@lucide/svelte/icons/copy';
 	import { isSimple, parseMarkdown, type Inline } from '#lib/markdown.js';
 	import { cn } from '#lib/utils.js';
+	import { resolve } from '$app/paths';
 
 	let { text, class: className }: { text: string; class?: string } = $props();
 	const blocks = $derived(parseMarkdown(text));
@@ -46,6 +47,12 @@
 					loading="lazy"
 					class="max-h-80 max-w-full rounded-lg border object-contain"
 				/>
+			</a>{:else if n.t === 'tag'}<a
+				href="{resolve('/(app)/knowledge')}?tag={n.v}"
+				class="rounded-md bg-primary/10 px-1.5 py-0.5 text-[0.85em] font-medium text-primary hover:bg-primary/15"
+				onclick={(e) => e.stopPropagation()}
+			>
+				+{n.v}
 			</a>{/if}{/each}{/snippet}
 
 {#snippet lines(rows: Inline[][])}{#each rows as row, i (i)}{#if i}<br />{/if}{@render inline(

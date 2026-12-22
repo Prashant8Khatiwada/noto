@@ -88,6 +88,11 @@ export type ThreadEvent = Prisma.ThreadEventModel
  */
 export type Attachment = Prisma.AttachmentModel
 /**
+ * Model SavedSearch
+ * 
+ */
+export type SavedSearch = Prisma.SavedSearchModel
+/**
  * Model AiSetting
  * 
  */

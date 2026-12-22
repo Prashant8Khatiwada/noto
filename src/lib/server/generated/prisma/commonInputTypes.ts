@@ -151,6 +151,11 @@ export type EnumThreadStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumThreadStatusFilter<$PrismaModel> | $Enums.ThreadStatus
 }
 
+export type BoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
 export type EnumThreadKindWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.ThreadKind | Prisma.EnumThreadKindFieldRefInput<$PrismaModel>
   in?: $Enums.ThreadKind[] | Prisma.ListEnumThreadKindFieldRefInput<$PrismaModel>
@@ -169,6 +174,14 @@ export type EnumThreadStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumThreadStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumThreadStatusFilter<$PrismaModel>
+}
+
+export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
 export type UuidNullableFilter<$PrismaModel = never> = {
@@ -551,6 +564,11 @@ export type NestedEnumThreadStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumThreadStatusFilter<$PrismaModel> | $Enums.ThreadStatus
 }
 
+export type NestedBoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
 export type NestedEnumThreadKindWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.ThreadKind | Prisma.EnumThreadKindFieldRefInput<$PrismaModel>
   in?: $Enums.ThreadKind[] | Prisma.ListEnumThreadKindFieldRefInput<$PrismaModel>
@@ -569,6 +587,14 @@ export type NestedEnumThreadStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumThreadStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumThreadStatusFilter<$PrismaModel>
+}
+
+export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
 export type NestedUuidNullableFilter<$PrismaModel = never> = {

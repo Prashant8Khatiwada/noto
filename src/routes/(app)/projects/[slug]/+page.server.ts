@@ -2,6 +2,8 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import {
 	deleteThread,
 	getThreadBySlug,
+	setArchived,
+	setPinned,
 	updateNextStep,
 	updateThread
 } from '#lib/server/repositories/thread.js';
@@ -62,6 +64,22 @@ export const actions = {
 		const updated = await updateThread(user.id, thread.id, parsed.data);
 		if (updated && updated.slug !== thread.slug) redirect(303, `/projects/${updated.slug}`);
 		return { form: 'edit', saved: true };
+	},
+
+	pin: async ({ request, locals, params }) => {
+		const user = requireUser(locals);
+		const thread = await requireThread(user.id, params.slug);
+		const pinned = (await request.formData()).get('pinned') === '1';
+		await setPinned(user.id, thread.id, pinned);
+		return { pinned };
+	},
+
+	archive: async ({ request, locals, params }) => {
+		const user = requireUser(locals);
+		const thread = await requireThread(user.id, params.slug);
+		const archived = (await request.formData()).get('archived') === '1';
+		await setArchived(user.id, thread.id, archived);
+		return { archived };
 	},
 
 	delete: async ({ request, locals, params }) => {

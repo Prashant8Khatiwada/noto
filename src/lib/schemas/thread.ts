@@ -4,6 +4,12 @@ export const createThreadSchema = z.object({
 	title: z.string().trim().min(1, 'Title is required').max(120),
 	// kinds are no longer asked for; the column stays for old projects
 	kind: z.enum(['LEARNING', 'PROJECT', 'CAREER', 'RESEARCH', 'PERSONAL']).default('PROJECT'),
+	// a starting point from lib/templates.ts; empty = blank
+	template: z
+		.string()
+		.max(40)
+		.optional()
+		.transform((v) => v || undefined),
 	description: z
 		.string()
 		.trim()

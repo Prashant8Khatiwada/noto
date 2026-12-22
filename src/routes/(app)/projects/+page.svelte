@@ -10,6 +10,10 @@
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import { terms } from '#lib/terms.js';
+	import Picker from '#lib/components/app/Picker.svelte';
+	import { PROJECT_TEMPLATES } from '#lib/templates.js';
+	import Pin from '@lucide/svelte/icons/pin';
+	import Archive from '@lucide/svelte/icons/archive';
 	import { timeAgo } from '#lib/utils/time.js';
 	import type { PageProps } from './$types';
 
@@ -31,17 +35,47 @@
 		value={form?.values?.title ?? ''}
 		class="flex-1"
 	/>
+	<Picker
+		name="template"
+		label="Start from"
+		class="sm:w-52"
+		value=""
+		options={[
+			{ value: '', label: 'Blank project' },
+			...PROJECT_TEMPLATES.map((t) => ({ value: t.id, label: t.label }))
+		]}
+	/>
 	<SubmitButton><Plus /> Create project</SubmitButton>
 </Form>
 {#if form?.errors?.title}<p class="-mt-8 mb-8 text-sm text-destructive">
 		{form.errors.title[0]}
 	</p>{/if}
 
+{#if data.archived || data.archivedCount}
+	<div class="-mt-4 mb-4 flex items-center gap-2 text-sm">
+		{#if data.archived}
+			<a href={resolve('/(app)/projects')} class="text-primary hover:underline">
+				← Active projects
+			</a>
+			<span class="text-muted-foreground">· Archived</span>
+		{:else}
+			<a
+				href="{resolve('/(app)/projects')}?archived=1"
+				class="ml-auto inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground"
+			>
+				<Archive class="size-3.5" /> Archived ({data.archivedCount})
+			</a>
+		{/if}
+	</div>
+{/if}
+
 {#if data.threads.length === 0}
 	<EmptyState
-		icon={Layers}
-		title="No projects yet"
-		description="Anything you'll come back to over days or weeks is a good project."
+		icon={data.archived ? Archive : Layers}
+		title={data.archived ? 'Nothing archived' : 'No projects yet'}
+		description={data.archived
+			? 'Archive a project from its Edit menu when you are done with it.'
+			: "Anything you'll come back to over days or weeks is a good project."}
 	/>
 {:else}
 	<List>
@@ -51,7 +85,11 @@
 					href={resolve('/(app)/projects/[slug]', { slug: t.slug })}
 					class="flex items-start gap-3 px-4 py-3 text-sm transition hover:bg-muted/30"
 				>
-					<Layers class="mt-1 size-4 shrink-0 text-muted-foreground" />
+					{#if t.pinned}
+						<Pin class="mt-1 size-4 shrink-0 text-primary" aria-label="Pinned" />
+					{:else}
+						<Layers class="mt-1 size-4 shrink-0 text-muted-foreground" />
+					{/if}
 					<span class="min-w-0 flex-1">
 						<span class="block text-[15px] leading-6 font-medium">{t.title}</span>
 						{#if t.nextStep}

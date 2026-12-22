@@ -77,6 +77,7 @@ export type ItemCountAggregateOutputType = {
   type: number
   status: number
   body: number
+  tags: number
   day: number
   resolution: number
   closedAt: number
@@ -138,6 +139,7 @@ export type ItemCountAggregateInputType = {
   type?: true
   status?: true
   body?: true
+  tags?: true
   day?: true
   resolution?: true
   closedAt?: true
@@ -242,6 +244,7 @@ export type ItemGroupByOutputType = {
   type: $Enums.ItemType
   status: $Enums.ItemStatus | null
   body: string
+  tags: string[]
   day: Date | null
   resolution: string | null
   closedAt: Date | null
@@ -282,6 +285,7 @@ export type ItemWhereInput = {
   type?: Prisma.EnumItemTypeFilter<"Item"> | $Enums.ItemType
   status?: Prisma.EnumItemStatusNullableFilter<"Item"> | $Enums.ItemStatus | null
   body?: Prisma.StringFilter<"Item"> | string
+  tags?: Prisma.StringNullableListFilter<"Item">
   day?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
   resolution?: Prisma.StringNullableFilter<"Item"> | string | null
   closedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
@@ -304,6 +308,7 @@ export type ItemOrderByWithRelationInput = {
   type?: Prisma.SortOrder
   status?: Prisma.SortOrderInput | Prisma.SortOrder
   body?: Prisma.SortOrder
+  tags?: Prisma.SortOrder
   day?: Prisma.SortOrderInput | Prisma.SortOrder
   resolution?: Prisma.SortOrderInput | Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -329,6 +334,7 @@ export type ItemWhereUniqueInput = Prisma.AtLeast<{
   type?: Prisma.EnumItemTypeFilter<"Item"> | $Enums.ItemType
   status?: Prisma.EnumItemStatusNullableFilter<"Item"> | $Enums.ItemStatus | null
   body?: Prisma.StringFilter<"Item"> | string
+  tags?: Prisma.StringNullableListFilter<"Item">
   day?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
   resolution?: Prisma.StringNullableFilter<"Item"> | string | null
   closedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
@@ -351,6 +357,7 @@ export type ItemOrderByWithAggregationInput = {
   type?: Prisma.SortOrder
   status?: Prisma.SortOrderInput | Prisma.SortOrder
   body?: Prisma.SortOrder
+  tags?: Prisma.SortOrder
   day?: Prisma.SortOrderInput | Prisma.SortOrder
   resolution?: Prisma.SortOrderInput | Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -376,6 +383,7 @@ export type ItemScalarWhereWithAggregatesInput = {
   type?: Prisma.EnumItemTypeWithAggregatesFilter<"Item"> | $Enums.ItemType
   status?: Prisma.EnumItemStatusNullableWithAggregatesFilter<"Item"> | $Enums.ItemStatus | null
   body?: Prisma.StringWithAggregatesFilter<"Item"> | string
+  tags?: Prisma.StringNullableListFilter<"Item">
   day?: Prisma.DateTimeNullableWithAggregatesFilter<"Item"> | Date | string | null
   resolution?: Prisma.StringNullableWithAggregatesFilter<"Item"> | string | null
   closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Item"> | Date | string | null
@@ -390,6 +398,7 @@ export type ItemCreateInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -411,6 +420,7 @@ export type ItemUncheckedCreateInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -426,6 +436,7 @@ export type ItemUpdateInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -447,6 +458,7 @@ export type ItemUncheckedUpdateInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -465,6 +477,7 @@ export type ItemCreateManyInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -479,6 +492,7 @@ export type ItemUpdateManyMutationInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -495,6 +509,7 @@ export type ItemUncheckedUpdateManyInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -513,6 +528,14 @@ export type ItemOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
+}
+
 export type ItemNullableScalarRelationFilter = {
   is?: Prisma.ItemWhereInput | null
   isNot?: Prisma.ItemWhereInput | null
@@ -527,6 +550,7 @@ export type ItemCountOrderByAggregateInput = {
   type?: Prisma.SortOrder
   status?: Prisma.SortOrder
   body?: Prisma.SortOrder
+  tags?: Prisma.SortOrder
   day?: Prisma.SortOrder
   resolution?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
@@ -703,6 +727,10 @@ export type ItemUncheckedUpdateManyWithoutClosedByDecisionNestedInput = {
   deleteMany?: Prisma.ItemScalarWhereInput | Prisma.ItemScalarWhereInput[]
 }
 
+export type ItemCreatetagsInput = {
+  set: string[]
+}
+
 export type ItemCreateNestedOneWithoutChildrenInput = {
   create?: Prisma.XOR<Prisma.ItemCreateWithoutChildrenInput, Prisma.ItemUncheckedCreateWithoutChildrenInput>
   connectOrCreate?: Prisma.ItemCreateOrConnectWithoutChildrenInput
@@ -737,6 +765,11 @@ export type EnumItemTypeFieldUpdateOperationsInput = {
 
 export type NullableEnumItemStatusFieldUpdateOperationsInput = {
   set?: $Enums.ItemStatus | null
+}
+
+export type ItemUpdatetagsInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type ItemUpdateOneWithoutChildrenNestedInput = {
@@ -783,6 +816,7 @@ export type ItemCreateWithoutUserInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -802,6 +836,7 @@ export type ItemUncheckedCreateWithoutUserInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -849,6 +884,7 @@ export type ItemScalarWhereInput = {
   type?: Prisma.EnumItemTypeFilter<"Item"> | $Enums.ItemType
   status?: Prisma.EnumItemStatusNullableFilter<"Item"> | $Enums.ItemStatus | null
   body?: Prisma.StringFilter<"Item"> | string
+  tags?: Prisma.StringNullableListFilter<"Item">
   day?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
   resolution?: Prisma.StringNullableFilter<"Item"> | string | null
   closedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
@@ -863,6 +899,7 @@ export type ItemCreateWithoutThreadInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -882,6 +919,7 @@ export type ItemUncheckedCreateWithoutThreadInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -923,6 +961,7 @@ export type ItemCreateWithoutClosedByDecisionInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -943,6 +982,7 @@ export type ItemUncheckedCreateWithoutClosedByDecisionInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -983,6 +1023,7 @@ export type ItemCreateWithoutChildrenInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1003,6 +1044,7 @@ export type ItemUncheckedCreateWithoutChildrenInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1022,6 +1064,7 @@ export type ItemCreateWithoutParentInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1041,6 +1084,7 @@ export type ItemUncheckedCreateWithoutParentInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1077,6 +1121,7 @@ export type ItemUpdateWithoutChildrenInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1097,6 +1142,7 @@ export type ItemUncheckedUpdateWithoutChildrenInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1129,6 +1175,7 @@ export type ItemCreateManyUserInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1143,6 +1190,7 @@ export type ItemUpdateWithoutUserInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1162,6 +1210,7 @@ export type ItemUncheckedUpdateWithoutUserInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1179,6 +1228,7 @@ export type ItemUncheckedUpdateManyWithoutUserInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1195,6 +1245,7 @@ export type ItemCreateManyThreadInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1209,6 +1260,7 @@ export type ItemUpdateWithoutThreadInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1228,6 +1280,7 @@ export type ItemUncheckedUpdateWithoutThreadInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1245,6 +1298,7 @@ export type ItemUncheckedUpdateManyWithoutThreadInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1262,6 +1316,7 @@ export type ItemCreateManyClosedByDecisionInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1275,6 +1330,7 @@ export type ItemUpdateWithoutClosedByDecisionInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1295,6 +1351,7 @@ export type ItemUncheckedUpdateWithoutClosedByDecisionInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1312,6 +1369,7 @@ export type ItemUncheckedUpdateManyWithoutClosedByDecisionInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1327,6 +1385,7 @@ export type ItemCreateManyParentInput = {
   type: $Enums.ItemType
   status?: $Enums.ItemStatus | null
   body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1341,6 +1400,7 @@ export type ItemUpdateWithoutParentInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1360,6 +1420,7 @@ export type ItemUncheckedUpdateWithoutParentInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1377,6 +1438,7 @@ export type ItemUncheckedUpdateManyWithoutParentInput = {
   type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
   status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
   body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1425,6 +1487,7 @@ export type ItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   type?: boolean
   status?: boolean
   body?: boolean
+  tags?: boolean
   day?: boolean
   resolution?: boolean
   closedAt?: boolean
@@ -1448,6 +1511,7 @@ export type ItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   type?: boolean
   status?: boolean
   body?: boolean
+  tags?: boolean
   day?: boolean
   resolution?: boolean
   closedAt?: boolean
@@ -1469,6 +1533,7 @@ export type ItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   type?: boolean
   status?: boolean
   body?: boolean
+  tags?: boolean
   day?: boolean
   resolution?: boolean
   closedAt?: boolean
@@ -1490,6 +1555,7 @@ export type ItemSelectScalar = {
   type?: boolean
   status?: boolean
   body?: boolean
+  tags?: boolean
   day?: boolean
   resolution?: boolean
   closedAt?: boolean
@@ -1498,7 +1564,7 @@ export type ItemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "threadId" | "parentId" | "position" | "type" | "status" | "body" | "day" | "resolution" | "closedAt" | "closedByDecisionId" | "createdAt" | "updatedAt", ExtArgs["result"]["item"]>
+export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "threadId" | "parentId" | "position" | "type" | "status" | "body" | "tags" | "day" | "resolution" | "closedAt" | "closedByDecisionId" | "createdAt" | "updatedAt", ExtArgs["result"]["item"]>
 export type ItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   thread?: boolean | Prisma.Item$threadArgs<ExtArgs>
@@ -1538,6 +1604,7 @@ export type $ItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     type: $Enums.ItemType
     status: $Enums.ItemStatus | null
     body: string
+    tags: string[]
     day: Date | null
     resolution: string | null
     closedAt: Date | null
@@ -1980,6 +2047,7 @@ export interface ItemFieldRefs {
   readonly type: Prisma.FieldRef<"Item", 'ItemType'>
   readonly status: Prisma.FieldRef<"Item", 'ItemStatus'>
   readonly body: Prisma.FieldRef<"Item", 'String'>
+  readonly tags: Prisma.FieldRef<"Item", 'String[]'>
   readonly day: Prisma.FieldRef<"Item", 'DateTime'>
   readonly resolution: Prisma.FieldRef<"Item", 'String'>
   readonly closedAt: Prisma.FieldRef<"Item", 'DateTime'>

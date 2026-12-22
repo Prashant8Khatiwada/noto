@@ -6,6 +6,10 @@
 	import Scale from '@lucide/svelte/icons/scale';
 	import PenLine from '@lucide/svelte/icons/pen-line';
 	import Pencil from '@lucide/svelte/icons/pencil';
+	import Pin from '@lucide/svelte/icons/pin';
+	import PinOff from '@lucide/svelte/icons/pin-off';
+	import Archive from '@lucide/svelte/icons/archive';
+	import ArchiveRestore from '@lucide/svelte/icons/archive-restore';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
@@ -37,7 +41,7 @@
 	const editErrors = $derived(form && 'errors' in form ? form.errors : null);
 	$effect(() => {
 		if (editErrors) editing = true;
-		else if (form && 'saved' in form) editing = false;
+		else if (form && ('saved' in form || 'archived' in form)) editing = false;
 	});
 
 	// next step: edited in place, Save shows once it changes
@@ -61,12 +65,44 @@
 		<span>{plural(data.decisions.length, 'decision')}</span>
 	{/snippet}
 	{#snippet actions()}
+		{#if project.status !== 'ARCHIVED'}
+			<!-- the toast shows after the page has updated, so it reads the new state -->
+			<Form action="?/pin" success={project.pinned ? 'Pinned to the sidebar' : 'Unpinned'}>
+				<input type="hidden" name="pinned" value={project.pinned ? '' : '1'} />
+				<Button
+					type="submit"
+					variant="ghost"
+					size="icon"
+					aria-pressed={project.pinned}
+					aria-label={project.pinned ? 'Unpin project' : 'Pin to the sidebar'}
+					title={project.pinned ? 'Unpin' : 'Pin to the sidebar'}
+					class={project.pinned ? 'text-primary' : 'text-muted-foreground'}
+				>
+					{#if project.pinned}<PinOff />{:else}<Pin />{/if}
+				</Button>
+			</Form>
+		{/if}
 		<Button variant="ghost" onclick={() => (editing = true)}><Pencil /> Edit</Button>
 		<Button variant="outline" onclick={() => (deciding = true)}>
 			<Scale /> Record a decision
 		</Button>
 	{/snippet}
 </PageHeader>
+
+{#if project.status === 'ARCHIVED'}
+	<div
+		class="mb-8 flex flex-wrap items-center gap-3 rounded-xl border border-dashed bg-muted/40 px-4 py-3 text-sm"
+		role="status"
+	>
+		<Archive class="size-4 text-muted-foreground" />
+		<span class="flex-1 text-muted-foreground">
+			This project is archived. It's hidden from your lists, but everything in it is kept.
+		</span>
+		<Form action="?/archive" success="Project restored">
+			<SubmitButton size="sm" variant="outline"><ArchiveRestore /> Restore</SubmitButton>
+		</Form>
+	</div>
+{/if}
 
 <!-- Next step: the first thing you see when you come back -->
 <Form
@@ -216,7 +252,15 @@
 			</label>
 		</Form>
 		<Dialog.Footer>
-			<div class="sm:mr-auto">
+			<div class="flex flex-wrap gap-1 sm:mr-auto">
+				{#if project.status !== 'ARCHIVED'}
+					<Form action="?/archive" success="Project archived">
+						<input type="hidden" name="archived" value="1" />
+						<Button type="submit" variant="ghost" class="text-muted-foreground">
+							<Archive /> Archive
+						</Button>
+					</Form>
+				{/if}
 				<ConfirmAction
 					action="?/delete"
 					label="Delete project"

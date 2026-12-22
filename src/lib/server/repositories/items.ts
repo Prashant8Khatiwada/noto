@@ -92,7 +92,8 @@ export async function captureItems(
 					...base,
 					type: item.type,
 					status: item.type === 'NOTE' ? null : 'OPEN',
-					body: item.body
+					body: item.body,
+					tags: item.tags
 				}
 			});
 			if (item.steps.length) {
@@ -345,14 +346,19 @@ export function stickyNotes(userId: string) {
 }
 
 /** Notes, newest first, for Knowledge. */
-export function listNotes(userId: string, f: { q?: string; project?: string; links?: boolean }) {
+/** Notes for Knowledge; with a tag, every line carrying it (to-dos and questions too). */
+export function listNotes(
+	userId: string,
+	f: { q?: string; project?: string; links?: boolean; tag?: string }
+) {
 	const and: Prisma.ItemWhereInput[] = [];
 	if (f.q) and.push({ body: { contains: f.q, mode: 'insensitive' } });
 	if (f.links) and.push({ body: { contains: 'http' } });
+	if (f.tag) and.push({ tags: { has: f.tag } });
 	return db.item.findMany({
 		where: {
 			userId,
-			type: 'NOTE',
+			...(!f.tag && { type: 'NOTE' as const }),
 			...topLevel,
 			...(f.project && { threadId: f.project }),
 			AND: and
@@ -364,6 +370,14 @@ export function listNotes(userId: string, f: { q?: string; project?: string; lin
 }
 
 /** A project's recent notes, for AI to look through. */
+/** The user's tags, most used first. */
+export async function tagCounts(userId: string) {
+	const rows = await db.$queryRaw<{ tag: string; n: bigint }[]>`
+		SELECT t.tag, count(*) AS n FROM "Item", unnest(tags) AS t(tag)
+		WHERE "userId" = ${userId}::uuid GROUP BY t.tag ORDER BY n DESC, t.tag LIMIT 40`;
+	return rows.map((r) => ({ tag: r.tag, count: Number(r.n) }));
+}
+
 export function projectNotes(userId: string, threadId: string) {
 	return db.item.findMany({
 		where: { userId, threadId, type: 'NOTE', ...topLevel },

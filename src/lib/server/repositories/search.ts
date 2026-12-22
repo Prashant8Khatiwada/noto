@@ -1,13 +1,13 @@
 import { db } from '#lib/server/db/client.js';
 import { itemSelect } from './items.js';
 
-export type SearchFilters = { q: string; project?: string };
+export type SearchFilters = { q: string; project?: string; tag?: string };
 
 /**
  * Search everything a user has written. A match inside a reply or a step
  * returns the line it belongs to, so results always read in context.
  */
-export async function searchEverything(userId: string, { q, project }: SearchFilters) {
+export async function searchEverything(userId: string, { q, project, tag }: SearchFilters) {
 	const has = { contains: q, mode: 'insensitive' } as const;
 	const inProject = project ? { threadId: project } : {};
 
@@ -17,6 +17,7 @@ export async function searchEverything(userId: string, { q, project }: SearchFil
 				userId,
 				parentId: null,
 				...inProject,
+				...(tag && { tags: { has: tag } }),
 				OR: [{ body: has }, { resolution: has }, { children: { some: { body: has } } }]
 			},
 			orderBy: { createdAt: 'desc' },

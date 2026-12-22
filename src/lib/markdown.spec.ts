@@ -45,6 +45,16 @@ describe('images and files', () => {
 	});
 });
 
+describe('tags', () => {
+	it('turns +tags into chips', () => {
+		expect(parseInline('pay rent +Money')).toEqual([
+			{ t: 'text', v: 'pay rent ' },
+			{ t: 'tag', v: 'money' }
+		]);
+		expect(parseInline('C++ and 1+1')).toEqual([{ t: 'text', v: 'C++ and 1+1' }]);
+	});
+});
+
 describe('blocks', () => {
 	it('reads headings, lists, quotes, code and dividers', () => {
 		const md =

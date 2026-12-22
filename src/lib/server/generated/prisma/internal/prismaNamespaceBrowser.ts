@@ -60,6 +60,7 @@ export const ModelName = {
   Item: 'Item',
   ThreadEvent: 'ThreadEvent',
   Attachment: 'Attachment',
+  SavedSearch: 'SavedSearch',
   AiSetting: 'AiSetting'
 } as const
 
@@ -110,6 +111,7 @@ export const ThreadScalarFieldEnum = {
   kind: 'kind',
   status: 'status',
   nextStep: 'nextStep',
+  pinned: 'pinned',
   lastActivityAt: 'lastActivityAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -180,6 +182,7 @@ export const ItemScalarFieldEnum = {
   type: 'type',
   status: 'status',
   body: 'body',
+  tags: 'tags',
   day: 'day',
   resolution: 'resolution',
   closedAt: 'closedAt',
@@ -214,6 +217,17 @@ export const AttachmentScalarFieldEnum = {
 } as const
 
 export type AttachmentScalarFieldEnum = (typeof AttachmentScalarFieldEnum)[keyof typeof AttachmentScalarFieldEnum]
+
+
+export const SavedSearchScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  query: 'query',
+  createdAt: 'createdAt'
+} as const
+
+export type SavedSearchScalarFieldEnum = (typeof SavedSearchScalarFieldEnum)[keyof typeof SavedSearchScalarFieldEnum]
 
 
 export const AiSettingScalarFieldEnum = {

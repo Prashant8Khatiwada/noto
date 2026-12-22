@@ -405,6 +405,36 @@ await bar.press('Enter');
 await page.getByRole('main').getByRole('img', { name: 'floor-plan.png' }).waitFor();
 check('attached image shows in the line', true);
 
+// ---- +tags become chips that open Knowledge filtered by that tag
+await bar.fill('[] Renew insurance +money');
+await bar.press('Enter');
+await page.getByRole('main').getByRole('link', { name: '+money' }).first().click();
+await page.waitForURL('**/knowledge?tag=money');
+await page.getByText('Renew insurance').first().waitFor();
+check('tag chip opens Knowledge filtered', true);
+await settle();
+const nameField = page.locator('input[name=name]');
+for (let i = 0; i < 3 && !(await nameField.isVisible()); i++) {
+	await page.getByRole('button', { name: 'Save search' }).click();
+	await nameField.waitFor({ timeout: 2000 }).catch(() => {});
+}
+await page.getByRole('button', { name: 'Save', exact: true }).click();
+await page
+	.getByRole('link', { name: /^\+money$/ })
+	.first()
+	.waitFor();
+await settle();
+check('filter kept after saving', page.url().includes('tag=money'));
+await shot('22-knowledge-tags');
+
+// ---- pin a project: it shows in the sidebar
+await page.goto(`${B}/projects/example-move-to-a-new-city`);
+await page.getByRole('button', { name: 'Pin to the sidebar' }).click();
+await page.getByRole('navigation', { name: 'Pinned' }).getByText('Example: Move').waitFor();
+check('pinned project in the sidebar', true);
+await page.getByRole('button', { name: 'Unpin project' }).click();
+await page.getByRole('navigation', { name: 'Pinned' }).waitFor({ state: 'detached' });
+
 // ---- deleting offers Undo; without it the line is gone for good
 await page.goto(`${B}/today`);
 await settle();

@@ -122,6 +122,10 @@ Every place you write uses the same tools (`CaptureBar` for new lines,
 
 - `#` suggests projects, `@` suggests dates, `/` at the start of a line opens
   headings, lists, to-do, question, quote, code block and divider.
+- `+word` is a tag: it stays in the text, shows as a chip linking to
+  Knowledge filtered by it, and is stored in `Item.tags`.
+- Paste, drop or the paperclip adds an image or file (`/files/:id`, owner
+  only); images show inline, other files as links.
 - Enter saves a plain line; it continues a list, and adds lines inside a code
   block or a note that starts with a heading. Shift+Enter is always a new
   line, ⌘/Ctrl+Enter always saves.

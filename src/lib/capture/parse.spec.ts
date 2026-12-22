@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseCapture, parseDateWord } from './parse.js';
+import { parseCapture, parseDateWord, tagsOf } from './parse.js';
 
 // 2026-12-21 is a Monday
 const today = '2026-12-21';
@@ -153,5 +153,17 @@ describe('blocks that stay together', () => {
 	it('to-dos are still their own lines', () => {
 		const items = parseCapture('Shopping\n[] milk\n- [ ] eggs', today);
 		expect(items.map((i) => i.type)).toEqual(['NOTE', 'TODO', 'TODO']);
+	});
+});
+
+describe('+tags', () => {
+	it('collects tags and keeps them in the text', () => {
+		const [item] = parseCapture('[] Call the bank +money +Urgent +money', today);
+		expect(item.body).toBe('Call the bank +money +Urgent +money');
+		expect(item.tags).toEqual(['money', 'urgent']);
+	});
+	it('ignores numbers, C++ and code', () => {
+		expect(parseCapture('C++ is +1 harder `+notag`', today)[0].tags).toEqual([]);
+		expect(tagsOf('# Doc +real\n```\n+inside\n```')).toEqual(['real']);
 	});
 });

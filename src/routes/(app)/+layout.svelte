@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Pin from '@lucide/svelte/icons/pin';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -64,6 +65,8 @@
 		}
 	] as const);
 
+	const pinned = $derived(data.projects.filter((p) => p.pinned).slice(0, 8));
+
 	// On a project page, captured lines go into that project unless they say otherwise
 	const initial = $derived((data.user.name ?? data.user.email).charAt(0).toUpperCase());
 
@@ -125,6 +128,34 @@
 			</a>
 		{/each}
 	</nav>
+
+	{#if pinned.length}
+		<nav class="mt-6 grid gap-0.5" aria-labelledby="pinned-title">
+			<h2
+				id="pinned-title"
+				class="px-2.5 pb-1 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase"
+			>
+				Pinned
+			</h2>
+			{#each pinned as p (p.id)}
+				{@const href = resolve('/(app)/projects/[slug]', { slug: p.slug })}
+				{@const active = page.url.pathname === href}
+				<a
+					{href}
+					aria-current={active ? 'page' : undefined}
+					class={cn(
+						'flex min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors',
+						active
+							? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground'
+							: 'text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground'
+					)}
+				>
+					<Pin class="size-3.5 shrink-0 text-muted-foreground" />
+					<span class="truncate">{p.title}</span>
+				</a>
+			{/each}
+		</nav>
+	{/if}
 
 	<div class="mt-auto flex min-w-0 flex-col gap-1">
 		<Button

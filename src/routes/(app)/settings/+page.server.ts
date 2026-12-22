@@ -10,7 +10,7 @@ import {
 	removeAiSetting,
 	saveAiSetting
 } from '#lib/server/repositories/ai-settings.js';
-import { parseCapture, type ParsedItem } from '#lib/capture/parse.js';
+import { parseCapture, tagsOf, type ParsedItem } from '#lib/capture/parse.js';
 import { captureItems } from '#lib/server/repositories/items.js';
 import { userToday } from '#lib/server/user-day.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -75,7 +75,9 @@ export const actions = {
 				// one note per file, titled with the file name unless it starts with a heading
 				const title = file.name.replace(/\.(md|markdown|txt)$/i, '');
 				const body = /^#{1,3}\s/.test(text) ? text : `# ${title}\n${text}`;
-				items = [{ type: 'NOTE', body, project: null, day: undefined, steps: [] }];
+				items = [
+					{ type: 'NOTE', body, project: null, day: undefined, steps: [], tags: tagsOf(body) }
+				];
 			}
 			for (let i = 0; i < items.length; i += 100) {
 				const result = await captureItems(user.id, items.slice(i, i + 100), today, threadId);
