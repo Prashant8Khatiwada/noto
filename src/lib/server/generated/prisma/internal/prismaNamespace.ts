@@ -404,7 +404,8 @@ export const ModelName = {
   OpenLoop: 'OpenLoop',
   Decision: 'Decision',
   Item: 'Item',
-  ThreadEvent: 'ThreadEvent'
+  ThreadEvent: 'ThreadEvent',
+  AiSetting: 'AiSetting'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -420,7 +421,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent"
+    modelProps: "user" | "session" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "aiSetting"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1016,6 +1017,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AiSetting: {
+      payload: Prisma.$AiSettingPayload<ExtArgs>
+      fields: Prisma.AiSettingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AiSettingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSettingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AiSettingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSettingPayload>
+        }
+        findFirst: {
+          args: Prisma.AiSettingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSettingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AiSettingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSettingPayload>
+        }
+        findMany: {
+          args: Prisma.AiSettingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSettingPayload>[]
+        }
+        create: {
+          args: Prisma.AiSettingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSettingPayload>
+        }
+        createMany: {
+          args: Prisma.AiSettingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AiSettingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSettingPayload>[]
+        }
+        delete: {
+          args: Prisma.AiSettingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSettingPayload>
+        }
+        update: {
+          args: Prisma.AiSettingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSettingPayload>
+        }
+        deleteMany: {
+          args: Prisma.AiSettingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AiSettingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AiSettingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSettingPayload>[]
+        }
+        upsert: {
+          args: Prisma.AiSettingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AiSettingPayload>
+        }
+        aggregate: {
+          args: Prisma.AiSettingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAiSetting>
+        }
+        groupBy: {
+          args: Prisma.AiSettingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiSettingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AiSettingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AiSettingCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1177,6 +1252,19 @@ export const ThreadEventScalarFieldEnum = {
 } as const
 
 export type ThreadEventScalarFieldEnum = (typeof ThreadEventScalarFieldEnum)[keyof typeof ThreadEventScalarFieldEnum]
+
+
+export const AiSettingScalarFieldEnum = {
+  userId: 'userId',
+  provider: 'provider',
+  model: 'model',
+  keyCipher: 'keyCipher',
+  keyLast4: 'keyLast4',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AiSettingScalarFieldEnum = (typeof AiSettingScalarFieldEnum)[keyof typeof AiSettingScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1378,6 +1466,20 @@ export type ListEnumThreadEventTypeFieldRefInput<$PrismaModel> = FieldRefInputTy
 
 
 /**
+ * Reference to a field of type 'AiProvider'
+ */
+export type EnumAiProviderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AiProvider'>
+    
+
+
+/**
+ * Reference to a field of type 'AiProvider[]'
+ */
+export type ListEnumAiProviderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AiProvider[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -1549,6 +1651,7 @@ export type GlobalOmitConfig = {
   decision?: Prisma.DecisionOmit
   item?: Prisma.ItemOmit
   threadEvent?: Prisma.ThreadEventOmit
+  aiSetting?: Prisma.AiSettingOmit
 }
 
 /* Types for Logging */

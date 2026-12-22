@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { MediaQuery } from 'svelte/reactivity';
-	import { afterNavigate } from '$app/navigation';
+	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Sun from '@lucide/svelte/icons/sun';
@@ -9,6 +9,7 @@
 	import Scale from '@lucide/svelte/icons/scale';
 	import Library from '@lucide/svelte/icons/library';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
+	import Settings from '@lucide/svelte/icons/settings';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import Menu from '@lucide/svelte/icons/menu';
 	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
@@ -120,6 +121,16 @@
 		>
 			<CircleHelp /> How Noto works
 		</Button>
+		<Button
+			variant="ghost"
+			href={resolve('/(app)/settings')}
+			class={cn(
+				'justify-start text-muted-foreground',
+				page.url.pathname === '/settings' && 'bg-sidebar-accent text-foreground'
+			)}
+		>
+			<Settings /> Settings
+		</Button>
 
 		<div class="flex min-w-0 items-center gap-1 border-t border-sidebar-border pt-3">
 			<DropdownMenu.Root>
@@ -142,6 +153,9 @@
 				<DropdownMenu.Content align="start" class="w-56">
 					<DropdownMenu.Label class="truncate">{data.user.email}</DropdownMenu.Label>
 					<DropdownMenu.Separator />
+					<DropdownMenu.Item onSelect={() => goto(resolve('/(app)/settings'))}>
+						<Settings /> Settings
+					</DropdownMenu.Item>
 					<DropdownMenu.Item onSelect={() => logoutForm?.requestSubmit()}>
 						<LogOut /> Log out
 					</DropdownMenu.Item>

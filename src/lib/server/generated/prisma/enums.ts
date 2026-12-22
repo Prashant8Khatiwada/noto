@@ -89,3 +89,12 @@ export const ThreadEventType = {
 } as const
 
 export type ThreadEventType = (typeof ThreadEventType)[keyof typeof ThreadEventType]
+
+
+export const AiProvider = {
+  ANTHROPIC: 'ANTHROPIC',
+  OPENAI: 'OPENAI',
+  GEMINI: 'GEMINI'
+} as const
+
+export type AiProvider = (typeof AiProvider)[keyof typeof AiProvider]

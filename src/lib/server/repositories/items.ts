@@ -363,6 +363,24 @@ export function listNotes(userId: string, f: { q?: string; project?: string; lin
 	});
 }
 
+/** A project's recent notes, for AI to look through. */
+export function projectNotes(userId: string, threadId: string) {
+	return db.item.findMany({
+		where: { userId, threadId, type: 'NOTE', ...topLevel },
+		orderBy: { createdAt: 'desc' },
+		take: 60,
+		select: { id: true, body: true }
+	});
+}
+
+/** A to-do and its steps, for suggesting more steps. */
+export function todoWithSteps(userId: string, id: string) {
+	return db.item.findFirst({
+		where: { id, userId, type: 'TODO', ...topLevel },
+		select: { body: true, children: { where: { type: 'TODO' }, select: { body: true } } }
+	});
+}
+
 /** A project's open to-dos and questions, for the side column. */
 export function projectOpenItems(userId: string, threadId: string) {
 	return db.item.findMany({
