@@ -5,7 +5,8 @@
 	import Layers from '@lucide/svelte/icons/layers';
 	import { resolve } from '$app/paths';
 	import Highlight from '#lib/components/app/Highlight.svelte';
-	import KindBadge from '#lib/components/app/KindBadge.svelte';
+	import List from '#lib/components/app/List.svelte';
+	import Section from '#lib/components/app/Section.svelte';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import * as NativeSelect from '#lib/components/ui/native-select/index.js';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
@@ -62,12 +63,6 @@
 	</label>
 </form>
 
-{#snippet heading(title: string, n: number)}
-	<h2 class="mb-2 text-sm font-semibold">
-		{title} <span class="font-normal text-muted-foreground">{n}</span>
-	</h2>
-{/snippet}
-
 {#if r}
 	<p class="mt-4 text-sm text-muted-foreground" aria-live="polite">
 		{total === 0 ? 'Nothing matches' : `${total} ${total === 1 ? 'result' : 'results'}`} for “{data
@@ -82,16 +77,15 @@
 			/>
 		</div>
 	{/if}
-	<div class="mt-4 grid gap-8">
+	<div class="mt-6 grid gap-10">
 		{#if r.projects.length}
-			<section>
-				{@render heading(terms.projects.label, r.projects.length)}
-				<ul class="grid gap-2 sm:grid-cols-2">
+			<Section title={terms.projects.label} count={r.projects.length}>
+				<List>
 					{#each r.projects as p (p.id)}
 						<li>
 							<a
 								href={resolve('/(app)/projects/[slug]', { slug: p.slug })}
-								class="flex h-full items-start gap-3 rounded-xl border bg-card p-3 text-sm transition hover:shadow-md"
+								class="flex items-start gap-3 px-4 py-3 text-sm transition hover:bg-muted/30"
 							>
 								<Layers class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
 								<span class="min-w-0">
@@ -112,26 +106,24 @@
 							</a>
 						</li>
 					{/each}
-				</ul>
-			</section>
+				</List>
+			</Section>
 		{/if}
 		{#if r.loops.length}
-			<section>
-				{@render heading('To-dos and questions', r.loops.length)}
-				<ul class="grid gap-2">
+			<Section title="To-dos and questions" count={r.loops.length}>
+				<List>
 					{#each r.loops as item (item.id)}<ItemRow {item} today={data.today} />{/each}
-				</ul>
-			</section>
+				</List>
+			</Section>
 		{/if}
 		{#if r.decisions.length}
-			<section>
-				{@render heading(terms.decisions.label, r.decisions.length)}
-				<ul class="grid gap-2">
+			<Section title={terms.decisions.label} count={r.decisions.length}>
+				<List>
 					{#each r.decisions as d (d.id)}
 						<li>
 							<a
 								href={resolve('/(app)/decisions/[id]', { id: d.id })}
-								class="flex items-start gap-3 rounded-xl border bg-card p-3 text-sm transition hover:shadow-md"
+								class="flex items-start gap-3 px-4 py-3 text-sm transition hover:bg-muted/30"
 							>
 								<Scale class="mt-0.5 size-4 shrink-0 text-success" />
 								<span class="min-w-0 flex-1">
@@ -139,7 +131,9 @@
 										<span class="font-medium">
 											<Highlight text={d.title} q={data.filters.q ?? ''} />
 										</span>
-										{#if d.status !== 'ACTIVE'}<KindBadge value={d.status} />{/if}
+										{#if d.status !== 'ACTIVE'}<span class="text-xs text-muted-foreground">
+												{d.status === 'SUPERSEDED' ? 'Superseded' : 'Reversed'}
+											</span>{/if}
 									</span>
 									{#if d.decision !== d.title}
 										<span class="block">
@@ -157,32 +151,31 @@
 							</a>
 						</li>
 					{/each}
-				</ul>
-			</section>
+				</List>
+			</Section>
 		{/if}
 		{#if r.notes.length}
-			<section>
-				{@render heading('Notes', r.notes.length)}
-				<ul class="grid gap-2">
+			<Section title="Notes" count={r.notes.length}>
+				<List>
 					{#each r.notes as item (item.id)}<ItemRow {item} today={data.today} />{/each}
-				</ul>
-			</section>
+				</List>
+			</Section>
 		{/if}
 	</div>
 {:else}
-	<ul class="mt-4 grid gap-2">
-		{#each data.notes as item (item.id)}
-			<ItemRow {item} today={data.today} />
+	<div class="mt-6">
+		{#if data.notes.length}
+			<List>
+				{#each data.notes as item (item.id)}<ItemRow {item} today={data.today} />{/each}
+			</List>
 		{:else}
-			<li>
-				<EmptyState
-					icon={Library}
-					title={filtered ? 'No notes match' : 'No notes yet'}
-					description={filtered
-						? 'Try other words, or clear the filters.'
-						: 'Anything you write on Today, in a project or as a sticky note is a note. It all collects here.'}
-				/>
-			</li>
-		{/each}
-	</ul>
+			<EmptyState
+				icon={Library}
+				title={filtered ? 'No notes match' : 'No notes yet'}
+				description={filtered
+					? 'Try other words, or clear the filters.'
+					: 'Anything you write on Today, in a project or as a sticky note collects here.'}
+			/>
+		{/if}
+	</div>
 {/if}

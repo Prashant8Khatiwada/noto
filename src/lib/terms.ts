@@ -9,22 +9,22 @@ export const terms = {
 	loops: {
 		label: 'Open loops',
 		one: 'open loop',
-		hint: 'Everything still unfinished: to-dos and open questions, from every project. They stay here until you close them.'
+		hint: 'Every unfinished to-do and open question, from every project.'
 	},
 	projects: {
 		label: 'Projects',
 		one: 'project',
-		hint: 'Anything you work on over days or weeks: a move, a course, a job search. Each one collects its own notes, to-dos and decisions.'
+		hint: 'Anything you work on over days or weeks, with its own timeline.'
 	},
 	decisions: {
 		label: 'Decisions',
 		one: 'decision',
-		hint: 'What you decided and why, plus what you rejected. Set a revisit date to check later whether it still holds.'
+		hint: 'What you decided, and why.'
 	},
 	knowledge: {
 		label: 'Knowledge',
 		one: 'note',
-		hint: 'Every note and link you have written. Search finds anything: notes, to-dos, questions, decisions and projects.'
+		hint: 'Everything you’ve written, searchable.'
 	}
 } as const;
 

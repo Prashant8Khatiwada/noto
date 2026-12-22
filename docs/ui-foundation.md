@@ -1,0 +1,74 @@
+# Noto UI foundation
+
+One set of rules so every page looks and behaves the same. When in doubt, use
+less: fewer boxes, fewer words, one clear action.
+
+## Page
+
+Every page starts with `PageHeader`:
+
+- **Breadcrumbs** (`crumbs`) on pages below the top level: `Projects / Flat hunt`.
+  Only parents are links; the current page is the title. No "← Back" links.
+- **Title**: `text-2xl font-semibold tracking-tight`.
+- **Description**: at most one short sentence, only on top-level pages.
+- **Meta** (optional): small facts joined by `·` (e.g. "Last active 2h ago · 3 open").
+- **Actions** (optional) on the right: at most one primary button.
+
+Content width is `max-w-5xl`; pages with a side column use
+`lg:grid-cols-[minmax(0,1fr)_18rem]` with `gap-10`.
+
+## Sections
+
+Use `Section` for every titled block: a `text-sm font-semibold` heading, an
+optional muted count, and an optional action on the right (a ghost `sm`
+button or a small link). **No helper sentences under headings**: if something
+needs explaining, it goes in the empty state or a tooltip.
+
+Space between sections: `gap-10`. Heading to content: `mb-3`.
+
+## Lists
+
+Rows live inside `List`: one rounded, bordered card with dividers between
+rows. A row is `px-4 py-3`; it never has its own border or background.
+
+A row reads as: leading control → text → one line of meta → actions.
+
+- **Leading control**: circle = to-do, dashed square = question, dot = note.
+  Done items are struck through and muted; the control turns into a check.
+- **Meta**: `text-xs text-muted-foreground`, facts separated by `·`.
+  No pill badges for type or status: the control and a word in the meta say it.
+- **Actions**: the `⋯` menu, shown on hover or focus (always on touch screens).
+
+Small events (a next step set, a project started) are quieter rows:
+`py-2`, muted text, a small icon.
+
+## Buttons
+
+| Use                                     | Variant       | Size             |
+| --------------------------------------- | ------------- | ---------------- |
+| The one main action of a page or dialog | `default`     | default          |
+| Other actions next to it                | `outline`     | default          |
+| Toolbars, section actions, inside rows  | `ghost`       | `sm` / `icon-sm` |
+| Deleting (only inside a confirm step)   | `destructive` | `sm`             |
+
+Icons go before the label at `size-4` (the button styles handle it).
+Labels are verbs: "Save", "Record a decision", not "OK" or "Submit".
+
+## Text and colour
+
+- Body `text-sm` (lines of writing `text-[15px]`), meta `text-xs`, both on
+  `text-foreground` / `text-muted-foreground`. Nothing smaller than `text-xs`.
+- Colour means something: `primary` = interactive or current, `success` =
+  done or decided, `warning` = overdue or going quiet, `destructive` = delete
+  or an error. Everything else is neutral.
+
+## Empty states
+
+`EmptyState` with an icon, a short title and one sentence. In side columns use
+`size="sm"`: a single muted line, no box.
+
+## Forms
+
+Labels above inputs, `grid gap-1.5`. Optional fields say "optional" next to
+the label. Errors show under the field in `text-destructive`. Save buttons
+appear at the end of the form, primary first.

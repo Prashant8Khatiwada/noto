@@ -274,7 +274,7 @@ await page.goto(`${B}/projects/example-move-to-a-new-city`);
 await settle();
 await page.getByRole('button', { name: 'Edit' }).click();
 await page.getByLabel('Name').fill('Example: Move to Lisbon');
-await page.getByRole('button', { name: 'Save' }).first().click();
+await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
 await page.waitForURL(/example-move-to-lisbon/);
 await settle();
 check(
@@ -283,7 +283,7 @@ check(
 );
 await page.getByRole('button', { name: 'Edit' }).click();
 await page.getByLabel('Name').fill('Example: Move to a new city');
-await page.getByRole('button', { name: 'Save' }).first().click();
+await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
 await page.waitForURL(/example-move-to-a-new-city/);
 await settle();
 

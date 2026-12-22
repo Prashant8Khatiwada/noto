@@ -15,7 +15,6 @@ export type TimelineDecision = {
 
 export type TimelineEntry =
 	| { kind: 'item'; key: string; at: Date; item: ItemRowData }
-	| { kind: 'closed'; key: string; at: Date; item: ItemRowData }
 	| { kind: 'decision'; key: string; at: Date; decision: TimelineDecision }
 	| { kind: 'nextStep'; key: string; at: Date; text: string | null }
 	| { kind: 'started'; key: string; at: Date };
@@ -24,7 +23,7 @@ export type TimelineDay = { day: Day; entries: TimelineEntry[] };
 
 /**
  * Everything that happened in a project, in time order, grouped by the user's
- * calendar day: lines written, loops closed, decisions made, next steps set.
+ * calendar day: lines written, decisions made, next steps set.
  * Replies and checklist steps stay inside their item rather than as entries.
  */
 export async function projectTimeline(
@@ -64,11 +63,8 @@ export async function projectTimeline(
 
 	const entries: TimelineEntry[] = [];
 	for (const item of items) {
+		// shown once, where it was written; the row itself says if and when it was closed
 		entries.push({ kind: 'item', key: `i-${item.id}`, at: item.createdAt, item });
-		// a loop closed by a decision shows as part of that decision instead
-		if (item.closedAt && item.status !== 'OPEN' && !item.closedByDecision) {
-			entries.push({ kind: 'closed', key: `c-${item.id}`, at: item.closedAt, item });
-		}
 	}
 	for (const d of decisions) {
 		const { decidedAt, closedItems, ...rest } = d;

@@ -19,7 +19,7 @@ get "$A" /today >/dev/null
 ! has 'Welcome to Noto' && ok "welcome gone once something is written" || bad "welcome stays" ""
 a=$(pos 'First thing today'); b=$(pos 'Second thing today')
 [[ -n $a && -n $b && $a -lt $b ]] && ok "today's lines in the order written" || bad "order" "$a $b"
-has '1 note · 1 open' && ok "day summary" || bad "summary" "$(text | grep -oE '[0-9]+ notes?[^A-Z]{0,30}' | head -1)"
+shows '1 note · 1 open' && ok "day summary" || bad "summary" "$(text | grep -oE '[0-9]+ notes?[^A-Z]{0,30}' | head -1)"
 ! has 'Still open from earlier days' && ok "no carry-over section when nothing is carried" || bad "empty carried" "shown"
 
 echo "== rollover"
@@ -92,6 +92,6 @@ has 'quiet since' && ok "quiet project marked on Projects" || bad "quiet" ""
 echo "== revisit decisions"
 post "$A" '/decisions?/create' "title=Old call" "decision=X over Y" "reasoning=because" "revisitAt=$YESTERDAY" >/dev/null
 get "$A" /today >/dev/null
-has '1 decision to revisit' && has 'Old call' && ok "decision to revisit shown on Today" || bad "revisit" "$(text | grep -oE '[0-9]+ decisions? to revisit' | head -1)"
+shows 'Decisions to revisit 1' && shows 'Old call' && ok "decision to revisit shown on Today" || bad "revisit" "$(text | grep -oE '[0-9]+ decisions? to revisit' | head -1)"
 
 summary

@@ -117,7 +117,8 @@ first=$(pos 'Project started'); dec=$(pos 'Rent in Kreuzberg')
 [[ -n $first && -n $dec && $first -lt $dec ]] && ok "?order=asc reads from the start" || bad "asc order" "$first $dec"
 act "$A" '/items?/status' "id=$Q2" "status=DONE" "resolution=Yes, standard in Berlin" >/dev/null
 get "$A" /projects/flat-hunt >/dev/null
-shows 'Answered: Is a deposit of 3 months normal' && shows 'Outcome: Yes, standard in Berlin' && ok "answered without a decision shows as its own event" || bad "answered event" ""
+n=$(text | grep -o 'Is a deposit of 3 months normal' | wc -l | tr -d ' ')
+[[ $n == 1 ]] && shows 'Answered' && shows 'Outcome: Yes, standard in Berlin' && ok "an answered line shows once, with its outcome" || bad "answered line" "$n times"
 get "$Bj" /projects/flat-hunt >/dev/null
 r=$(get "$Bj" /projects/flat-hunt); [[ $r == 404* ]] && ok "B gets 404 for A's project" || bad "B project" "$r"
 

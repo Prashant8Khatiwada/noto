@@ -100,16 +100,13 @@ export function timelineText(days: TimelineDay[], limit = 80): string {
 				const it = e.item;
 				const what = it.type === 'TODO' ? 'To-do' : it.type === 'LOOP' ? 'Open question' : 'Note';
 				const state = it.status && it.status !== 'OPEN' ? ` [${it.status.toLowerCase()}]` : '';
-				lines.push(`${d.day} ${what}${state}: ${it.body}`);
+				const outcome = it.resolution ? ` (outcome: ${it.resolution})` : '';
+				lines.push(`${d.day} ${what}${state}: ${it.body}${outcome}`);
 				for (const c of it.children) {
 					lines.push(
 						`${d.day}   ${c.type === 'TODO' ? `step${c.status === 'DONE' ? ' [done]' : ''}` : 'reply'}: ${c.body}`
 					);
 				}
-			} else if (e.kind === 'closed') {
-				lines.push(
-					`${d.day} Closed: ${e.item.body}${e.item.resolution ? ` (outcome: ${e.item.resolution})` : ''}`
-				);
 			} else if (e.kind === 'decision') {
 				lines.push(`${d.day} Decided: ${e.decision.decision}. Why: ${e.decision.reasoning}`);
 			} else if (e.kind === 'nextStep') {

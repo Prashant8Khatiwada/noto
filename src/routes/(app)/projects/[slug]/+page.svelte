@@ -1,168 +1,126 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
 	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
 	import Scale from '@lucide/svelte/icons/scale';
 	import PenLine from '@lucide/svelte/icons/pen-line';
 	import Pencil from '@lucide/svelte/icons/pencil';
-	import { Textarea } from '#lib/components/ui/textarea/index.js';
-	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
+	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import Form from '#lib/components/app/Form.svelte';
+	import List from '#lib/components/app/List.svelte';
+	import PageHeader from '#lib/components/app/PageHeader.svelte';
+	import Section from '#lib/components/app/Section.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
+	import CaptureBar from '#lib/components/items/CaptureBar.svelte';
 	import DecisionDialog from '#lib/components/items/DecisionDialog.svelte';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
 	import Timeline from '#lib/components/items/Timeline.svelte';
-	import CaptureBar from '#lib/components/items/CaptureBar.svelte';
 	import { terms } from '#lib/terms.js';
 	import { cn } from '#lib/utils.js';
 	import { formatDay, isOverdue, timeAgo } from '#lib/utils/time.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+	const project = $derived(data.thread);
+
 	let editing = $state(false);
+	let deciding = $state(false);
 	// a rename moves to the new address, which reuses this component: start closed
 	afterNavigate(() => (editing = false));
 	const editErrors = $derived(form && 'errors' in form ? form.errors : null);
-	// a failed save keeps the form open with its message
 	$effect(() => {
 		if (editErrors) editing = true;
 		else if (form && 'saved' in form) editing = false;
 	});
-	let project = $derived(data.thread);
-	let deciding = $state(false);
+
+	// next step: edited in place, Save shows once it changes
+	// resets to the saved value whenever it changes on the server
+	let nextStep = $derived(project.nextStep ?? '');
+	const nextStepChanged = $derived(nextStep.trim() !== (project.nextStep ?? ''));
+
 	const empty = $derived(
 		data.timeline.days.every((d) => d.entries.every((e) => e.kind === 'started'))
 	);
+	const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+	const projectPath = $derived(resolve('/(app)/projects/[slug]', { slug: project.slug }));
 </script>
 
-<svelte:head><title>{project.title} · Noto</title></svelte:head>
-
-<a
-	href={resolve('/(app)/projects')}
-	class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+<PageHeader
+	title={project.title}
+	description={project.description ?? undefined}
+	crumbs={[{ label: terms.projects.label, href: resolve('/(app)/projects') }]}
 >
-	<ArrowLeft class="size-4" />
-	{terms.projects.label}
-</a>
+	{#snippet meta()}
+		<span>Active {timeAgo(project.lastActivityAt)}</span>
+		<span aria-hidden="true">·</span>
+		<span>{plural(data.open.length, 'open loop')}</span>
+		<span aria-hidden="true">·</span>
+		<span>{plural(data.decisions.length, 'decision')}</span>
+	{/snippet}
+	{#snippet actions()}
+		<Button variant="ghost" onclick={() => (editing = true)}><Pencil /> Edit</Button>
+		<Button variant="outline" onclick={() => (deciding = true)}>
+			<Scale /> Record a decision
+		</Button>
+	{/snippet}
+</PageHeader>
 
-<header class="mt-3 mb-6">
-	{#if editing}
-		<Form action="?/edit" success="Saved" class="grid max-w-xl gap-3 rounded-xl border bg-card p-4">
-			<label class="grid gap-1.5 text-sm font-medium">
-				Name
-				<Input name="title" required maxlength={120} value={project.title} />
-			</label>
-			{#if editErrors?.title}<p class="text-sm text-destructive">{editErrors.title[0]}</p>{/if}
-			<label class="grid gap-1.5 text-sm font-medium">
-				<span>Description <span class="font-normal text-muted-foreground">optional</span></span>
-				<Textarea
-					name="description"
-					maxlength={500}
-					rows={2}
-					value={project.description ?? ''}
-					placeholder="What is this project about?"
-				/>
-			</label>
-			<div class="flex flex-wrap items-center gap-2">
-				<SubmitButton>Save</SubmitButton>
-				<Button variant="ghost" onclick={() => (editing = false)}>Cancel</Button>
-				<div class="ml-auto">
-					<ConfirmAction
-						action="?/delete"
-						label="Delete project"
-						question="Delete it? Its notes, to-dos and decisions are kept, just not in a project."
-						confirmLabel="Delete"
-					/>
-				</div>
-			</div>
-		</Form>
-	{:else}
-		<div class="flex items-start justify-between gap-3">
-			<h1 class="text-2xl font-semibold tracking-tight">{project.title}</h1>
+<!-- Next step: the first thing you see when you come back -->
+<Form
+	action="?/setNextStep"
+	success="Next step saved"
+	class="mb-10 flex items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 py-2 pr-2 pl-4 focus-within:border-primary/50"
+>
+	<CornerDownRight class="size-4 shrink-0 text-primary" aria-hidden="true" />
+	<label for="next-step" class="shrink-0 text-sm font-semibold text-primary">Next step</label>
+	<input
+		id="next-step"
+		name="nextStep"
+		bind:value={nextStep}
+		maxlength={300}
+		autocomplete="off"
+		placeholder="What will you do next time?"
+		class="h-9 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
+	/>
+	{#if nextStepChanged}
+		<SubmitButton size="sm">Save</SubmitButton>
+	{/if}
+</Form>
+
+<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+	<Section title="Timeline">
+		{#snippet action()}
 			<Button
 				variant="ghost"
 				size="sm"
-				class="shrink-0 text-muted-foreground"
-				onclick={() => (editing = true)}
+				class="text-muted-foreground"
+				href={data.order === 'asc' ? projectPath : `${projectPath}?order=asc`}
 			>
-				<Pencil /> Edit
+				<ArrowDownUp />
+				{data.order === 'asc' ? 'Oldest first' : 'Newest first'}
 			</Button>
-		</div>
-		{#if project.description}<p class="mt-1 text-muted-foreground">{project.description}</p>{/if}
-		<p class="mt-1 text-sm text-muted-foreground">Last active {timeAgo(project.lastActivityAt)}</p>
-	{/if}
-</header>
-
-<!-- Next step: the first thing you see when you come back -->
-<section class="mb-8 rounded-xl border border-primary/20 bg-accent/60 p-4">
-	<h2 class="flex items-center gap-1.5 text-sm font-semibold text-accent-foreground">
-		<CornerDownRight class="size-4" /> Next step
-	</h2>
-	<p class="text-xs text-muted-foreground">
-		The one thing to do next time you open this project. It shows on Today, and every change is kept
-		in the timeline.
-	</p>
-	<Form action="?/setNextStep" success="Next step saved" class="mt-2 flex gap-2">
-		<Input
-			name="nextStep"
-			value={project.nextStep ?? ''}
-			placeholder="e.g. Email the landlord about the move-in date"
-			aria-label="Next step"
-			class="h-9 flex-1 bg-background"
-		/>
-		<SubmitButton size="lg" variant="outline">Save</SubmitButton>
-	</Form>
-</section>
-
-<div class="grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
-	<!-- The story so far -->
-	<section aria-labelledby="timeline-title" class="min-w-0">
-		<div class="mb-3 flex items-end justify-between gap-3">
-			<div>
-				<h2 id="timeline-title" class="text-sm font-semibold">Timeline</h2>
-				<p class="text-xs text-muted-foreground">Everything in this project, as it happened.</p>
-			</div>
-			<div class="flex shrink-0 items-center gap-1">
-				<!-- on phones the side column is far below, so offer this here too -->
-				<Button
-					variant="ghost"
-					size="sm"
-					class="text-muted-foreground lg:hidden"
-					onclick={() => (deciding = true)}
-				>
-					<Scale /> Decision
-				</Button>
-				<Button
-					variant="ghost"
-					size="sm"
-					class="text-muted-foreground"
-					href={data.order === 'asc'
-						? resolve('/(app)/projects/[slug]', { slug: project.slug })
-						: `${resolve('/(app)/projects/[slug]', { slug: project.slug })}?order=asc`}
-				>
-					<ArrowDownUp />
-					{data.order === 'asc' ? 'Oldest first' : 'Newest first'}
-				</Button>
-			</div>
-		</div>
+		{/snippet}
 
 		<CaptureBar
 			projects={data.projects}
 			today={data.today}
 			defaultProject={{ id: project.id, title: project.title, slug: project.slug }}
-			class="mb-6"
+			class="mb-8"
 		/>
 
 		{#if empty}
-			<div
-				class="mb-4 flex items-center gap-3 rounded-xl border border-dashed p-5 text-sm text-muted-foreground"
-			>
-				<PenLine class="size-5 shrink-0" />
-				<p>Nothing here yet. Your first line could be what you're about to do.</p>
+			<div class="mb-6">
+				<EmptyState
+					icon={PenLine}
+					title="Nothing here yet"
+					description="Write your first line above: what you're about to do, or what you just found out."
+				/>
 			</div>
 		{/if}
 		<Timeline days={data.timeline.days} today={data.today} />
@@ -171,67 +129,100 @@
 				Showing the latest 300 lines. Search older ones in {terms.knowledge.label}.
 			</p>
 		{/if}
-	</section>
+	</Section>
 
-	<aside class="grid content-start gap-8">
-		<section aria-labelledby="open-title">
-			<h2 id="open-title" class="mb-1 text-sm font-semibold">
-				{terms.loops.label}
-				<span class="font-normal text-muted-foreground">{data.open.length}</span>
-			</h2>
-			<p class="mb-3 text-xs text-muted-foreground">What this project is still waiting on.</p>
-			<ul class="grid gap-2">
-				{#each data.open as item (item.id)}
-					<ItemRow {item} today={data.today} showProject={false} />
-				{:else}
-					<li class="text-sm text-muted-foreground">Nothing open here.</li>
-				{/each}
-			</ul>
-		</section>
+	<aside class="grid content-start gap-10">
+		<Section title={terms.loops.label} count={data.open.length}>
+			{#if data.open.length}
+				<List>
+					{#each data.open as item (item.id)}
+						<ItemRow {item} today={data.today} showProject={false} />
+					{/each}
+				</List>
+			{:else}
+				<EmptyState size="sm" title="Nothing open." />
+			{/if}
+		</Section>
 
-		<section aria-labelledby="decisions-title">
-			<div class="mb-3 flex items-baseline justify-between">
-				<h2 id="decisions-title" class="text-sm font-semibold">{terms.decisions.label}</h2>
-				<a
-					href="{resolve('/(app)/decisions')}?status=ALL&thread={project.id}"
-					class="text-xs text-muted-foreground hover:text-foreground"
-				>
-					View all
-				</a>
-			</div>
-			<ul class="grid gap-2">
-				{#each data.decisions as d (d.id)}
-					<li class="rounded-xl border bg-card p-3 text-sm">
-						<a
-							href={resolve('/(app)/decisions/[id]', { id: d.id })}
-							class="font-medium hover:underline"
-						>
-							{d.title}
-						</a>
-						{#if d.decision !== d.title}<p class="mt-0.5 text-muted-foreground">
-								{d.decision}
-							</p>{/if}
-						<p class="mt-1 text-xs text-muted-foreground">
-							{d.decidedAt.toLocaleDateString()}
-							{#if d.revisitAt}
-								·
-								<span class={cn(isOverdue(d.revisitAt) && 'font-medium text-destructive')}>
-									revisit {formatDay(d.revisitAt)}
-								</span>
-							{/if}
-						</p>
-					</li>
-				{:else}
-					<li class="text-sm text-muted-foreground">
-						No decisions yet. Record one when you choose between options.
-					</li>
-				{/each}
-			</ul>
-			<Button variant="outline" class="mt-3 w-full" onclick={() => (deciding = true)}>
-				<Scale /> Record a decision
-			</Button>
-		</section>
+		<Section title={terms.decisions.label} count={data.decisions.length}>
+			{#snippet action()}
+				{#if data.decisions.length}
+					<Button
+						variant="ghost"
+						size="sm"
+						class="text-muted-foreground"
+						href="{resolve('/(app)/decisions')}?status=ALL&thread={project.id}"
+					>
+						View all
+					</Button>
+				{/if}
+			{/snippet}
+			{#if data.decisions.length}
+				<List>
+					{#each data.decisions as d (d.id)}
+						<li class="px-4 py-3 text-sm">
+							<a
+								href={resolve('/(app)/decisions/[id]', { id: d.id })}
+								class="font-medium hover:underline"
+							>
+								{d.title}
+							</a>
+							<p class="mt-0.5 text-xs text-muted-foreground">
+								{d.decidedAt.toLocaleDateString()}
+								{#if d.revisitAt}
+									·
+									<span class={cn(isOverdue(d.revisitAt) && 'font-medium text-destructive')}>
+										revisit {formatDay(d.revisitAt)}
+									</span>
+								{/if}
+							</p>
+						</li>
+					{/each}
+				</List>
+			{:else}
+				<EmptyState size="sm" title="No decisions yet." />
+			{/if}
+		</Section>
 	</aside>
 </div>
 
 <DecisionDialog bind:open={deciding} threadId={project.id} />
+
+<Dialog.Root bind:open={editing}>
+	<Dialog.Content class="sm:max-w-lg">
+		<Dialog.Header>
+			<Dialog.Title>Edit project</Dialog.Title>
+		</Dialog.Header>
+		<Form action="?/edit" success="Saved" class="grid gap-4">
+			<label class="grid gap-1.5 text-sm font-medium">
+				Name
+				<Input name="title" required maxlength={120} value={project.title} />
+				{#if editErrors?.title}
+					<span class="text-sm font-normal text-destructive">{editErrors.title[0]}</span>
+				{/if}
+			</label>
+			<label class="grid gap-1.5 text-sm font-medium">
+				<span>Description <span class="font-normal text-muted-foreground">optional</span></span>
+				<Textarea
+					name="description"
+					maxlength={500}
+					rows={3}
+					value={project.description ?? ''}
+					placeholder="What is this project about?"
+				/>
+			</label>
+			<div class="flex flex-wrap items-center gap-2">
+				<SubmitButton>Save</SubmitButton>
+				<Button variant="outline" onclick={() => (editing = false)}>Cancel</Button>
+			</div>
+		</Form>
+		<div class="border-t pt-4">
+			<ConfirmAction
+				action="?/delete"
+				label="Delete project"
+				question="Delete it? Its notes, to-dos and decisions are kept, just not in a project."
+				confirmLabel="Delete"
+			/>
+		</div>
+	</Dialog.Content>
+</Dialog.Root>

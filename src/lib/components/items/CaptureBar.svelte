@@ -27,6 +27,8 @@
 		/** lines without an @date go here (the day page you're on), instead of today */
 		defaultDay?: Day | null;
 		placeholder?: string;
+		/** no syntax hints, only the preview once something is typed (small spaces) */
+		compact?: boolean;
 		/** focus the box when it appears (e.g. in the sticky notes panel) */
 		autofocus?: boolean;
 		class?: string;
@@ -38,6 +40,7 @@
 		defaultDay = null,
 		placeholder,
 		autofocus = false,
+		compact = false,
 		class: className
 	}: Props = $props();
 	// unique per bar, so two on one page don't clash
@@ -283,7 +286,7 @@
 		id={helpId}
 		class={cn(
 			'flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-2 text-xs text-muted-foreground',
-			focused || text || error ? 'flex' : 'hidden'
+			text || error || (focused && !compact) ? 'flex' : 'hidden'
 		)}
 	>
 		{#if defaultDay}

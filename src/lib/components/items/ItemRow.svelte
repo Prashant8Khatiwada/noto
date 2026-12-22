@@ -20,7 +20,6 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import KindBadge from '#lib/components/app/KindBadge.svelte';
 	import Linkify from './Linkify.svelte';
 	import DecisionDialog from './DecisionDialog.svelte';
 	import { postItem } from './post.js';
@@ -99,29 +98,31 @@
 
 	const doneWord = $derived(item.type === 'LOOP' ? 'Answered' : 'Done');
 	const statusLabel = $derived(
-		item.status === 'DONE' ? doneWord.toLowerCase() : item.status === 'DROPPED' ? 'dropped' : ''
+		item.status === 'DONE' ? doneWord : item.status === 'DROPPED' ? 'Dropped' : ''
 	);
 </script>
 
 <li
 	class={cn(
-		'group/item rounded-xl border bg-card p-3 text-sm transition-opacity',
-		!isNote && !open && 'opacity-70',
+		'group/item px-4 py-3 text-sm transition-[opacity,background-color] hover:bg-muted/30',
 		busy && 'pointer-events-none opacity-60'
 	)}
 >
 	<div class="flex items-start gap-3">
 		<!-- the circle: click to finish (or reopen) -->
 		{#if isNote}
-			<span class="mt-2 size-1.5 shrink-0 rounded-full bg-muted-foreground/40" aria-hidden="true"
-			></span>
+			<span class="grid h-6 w-4.5 shrink-0 place-items-center" aria-hidden="true">
+				<span class="size-1.5 rounded-full bg-muted-foreground/50"></span>
+			</span>
 		{:else if open}
 			<button
 				type="button"
 				onclick={() => setStatus('DONE', '', doneWord)}
 				class={cn(
-					'group/check mt-0.5 grid size-4.5 shrink-0 place-items-center border border-input bg-background transition hover:border-success hover:bg-success/10',
-					item.type === 'LOOP' ? 'rounded-md border-dashed' : 'rounded-full'
+					'group/check mt-[3px] grid size-4.5 shrink-0 place-items-center border-[1.5px] bg-background transition hover:border-success hover:bg-success/10',
+					item.type === 'LOOP'
+						? 'rounded-md border-dashed border-warning/70'
+						: 'rounded-full border-muted-foreground/40'
 				)}
 				title={item.type === 'LOOP' ? 'Mark as answered' : 'Mark as done'}
 				aria-label={item.type === 'LOOP' ? 'Mark as answered' : 'Mark as done'}
@@ -132,7 +133,10 @@
 			<button
 				type="button"
 				onclick={() => setStatus('OPEN', '', 'Reopened')}
-				class="mt-0.5 grid size-4.5 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground hover:bg-muted/70"
+				class={cn(
+					'mt-[3px] grid size-4.5 shrink-0 place-items-center rounded-full transition hover:opacity-80',
+					item.status === 'DONE' ? 'bg-success/15 text-success' : 'bg-muted text-muted-foreground'
+				)}
 				title="Reopen"
 				aria-label="Reopen"
 			>
@@ -143,25 +147,31 @@
 		<div class="min-w-0 flex-1">
 			<p
 				class={cn(
-					'leading-relaxed whitespace-pre-wrap',
-					item.status === 'DONE' && 'text-muted-foreground line-through',
+					'text-[15px] leading-6 break-words whitespace-pre-wrap',
+					item.status === 'DONE' &&
+						'text-muted-foreground line-through decoration-muted-foreground/50',
 					item.status === 'DROPPED' && 'text-muted-foreground'
 				)}
 			>
 				<Linkify text={item.body} />
 			</p>
 
-			<div class="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
-				{#if item.type === 'LOOP'}
-					<KindBadge value="LOOP"><CircleHelp class="mr-1 size-3" /> question</KindBadge>
+			<!-- one line of meta: facts separated by · -->
+			<div
+				class="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-muted-foreground [&>*+*]:before:mr-1.5 [&>*+*]:before:content-['·']"
+			>
+				{#if item.type === 'LOOP' && open}
+					<span class="font-medium text-warning">Question</span>
 				{/if}
-				{#if !isNote && !open && item.status}
-					<KindBadge value={item.status}>{statusLabel}</KindBadge>
+				{#if !isNote && !open}
+					<span class={cn(item.status === 'DONE' && 'font-medium text-success')}>
+						{statusLabel}{#if item.closedAt}&nbsp;{timeAgo(item.closedAt)}{/if}
+					</span>
 				{/if}
 				{#if showProject && item.thread}
 					<a
 						href={resolve('/(app)/projects/[slug]', { slug: item.thread.slug })}
-						class="font-medium hover:text-foreground hover:underline"
+						class="hover:text-foreground hover:underline"
 					>
 						{item.thread.title}
 					</a>
@@ -178,10 +188,8 @@
 					{:else if day && day !== today}
 						<span>{dayLabel(day, today)}</span>
 					{:else if !day}
-						<span>someday</span>
+						<span>Someday</span>
 					{/if}
-				{:else if item.closedAt}
-					<span>{timeAgo(item.closedAt)}</span>
 				{/if}
 				{#if steps.length}
 					<span class="tabular-nums">{stepsDone}/{steps.length} steps</span>
@@ -189,7 +197,7 @@
 				{#if item.closedByDecision}
 					<a
 						href={resolve('/(app)/decisions/[id]', { id: item.closedByDecision.id })}
-						class="inline-flex items-center gap-1 font-medium text-success hover:underline"
+						class="inline-flex items-center gap-1 text-success hover:underline"
 					>
 						<Scale class="size-3" /> settled by: {item.closedByDecision.title}
 					</a>
@@ -197,8 +205,9 @@
 			</div>
 
 			{#if item.resolution}
-				<p class="mt-2 rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
-					Outcome: {item.resolution}
+				<p class="mt-1 text-sm text-muted-foreground">
+					<span class="font-medium text-foreground/80">Outcome:</span>
+					{item.resolution}
 				</p>
 			{/if}
 
@@ -244,10 +253,10 @@
 
 			<!-- replies: later thoughts on this line, kept with it -->
 			{#if replies.length}
-				<ul class="mt-2 grid gap-1.5 border-l-2 pl-3" aria-label="Replies">
+				<ul class="mt-2 grid gap-2 border-l-2 pl-3" aria-label="Replies">
 					{#each replies as reply (reply.id)}
 						<li>
-							<p class="leading-relaxed whitespace-pre-wrap"><Linkify text={reply.body} /></p>
+							<p class="leading-6 break-words whitespace-pre-wrap"><Linkify text={reply.body} /></p>
 							<time
 								class="text-xs text-muted-foreground"
 								datetime={reply.createdAt.toISOString()}
@@ -297,7 +306,7 @@
 						{...props}
 						variant="ghost"
 						size="icon-sm"
-						class="-my-1 shrink-0 text-muted-foreground opacity-60 group-hover/item:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
+						class="-my-0.5 shrink-0 text-muted-foreground opacity-0 group-hover/item:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100"
 						aria-label="More actions"
 					>
 						<Ellipsis />

@@ -1,5 +1,7 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -11,6 +13,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import * as NativeSelect from '#lib/components/ui/native-select/index.js';
 	import Field from '#lib/components/app/Field.svelte';
 	import { postItem } from './post.js';
 
@@ -23,8 +26,19 @@
 		decision?: string;
 		/** the open line being answered: always listed and ticked, even without a project */
 		source?: OpenItem | null;
+		/** show a project picker (when opened outside a project) */
+		chooseProject?: boolean;
 	};
-	let { open = $bindable(false), threadId = null, decision = '', source = null }: Props = $props();
+	let {
+		open = $bindable(false),
+		threadId = null,
+		decision = '',
+		source = null,
+		chooseProject = false
+	}: Props = $props();
+	const projects = $derived((page.data.projects ?? []) as { id: string; title: string }[]);
+	let picked = $state('');
+	const thread = $derived(chooseProject ? picked || null : threadId);
 
 	let decisionText = $state('');
 	let reasoning = $state('');
@@ -37,15 +51,25 @@
 	// fresh form each time it opens
 	$effect(() => {
 		if (!open) return;
-		decisionText = decision;
-		reasoning = '';
-		more = false;
-		errors = {};
-		ticked = source ? [source.id] : [];
+		untrack(() => {
+			decisionText = decision;
+			reasoning = '';
+			more = false;
+			errors = {};
+			picked = threadId ?? '';
+			ticked = source ? [source.id] : [];
+		});
+	});
+
+	// the project's open loops, which this decision may settle
+	$effect(() => {
+		if (!open) return;
+		const t = thread;
 		openItems = source ? [source] : [];
-		if (!threadId) return;
+		untrack(() => (ticked = ticked.filter((id) => id === source?.id)));
+		if (!t) return;
 		const ctrl = new AbortController();
-		fetch(`${resolve('/(app)/items/open')}?threadId=${threadId}`, { signal: ctrl.signal })
+		fetch(`${resolve('/(app)/items/open')}?threadId=${t}`, { signal: ctrl.signal })
 			.then((r) => (r.ok ? (r.json() as Promise<OpenItem[]>) : []))
 			.then((items) => (openItems = [...openItems, ...items.filter((i) => i.id !== source?.id)]))
 			.catch(() => {});
@@ -56,7 +80,7 @@
 		e.preventDefault();
 		pending = true;
 		const fd = new FormData(e.currentTarget);
-		if (threadId) fd.set('threadId', threadId);
+		if (thread) fd.set('threadId', thread);
 		const data = await postItem('decide', fd);
 		pending = false;
 		if (!data) return;
@@ -83,10 +107,7 @@
 			<Dialog.Title class="flex items-center gap-2">
 				<Scale class="size-4" /> Record a decision
 			</Dialog.Title>
-			<Dialog.Description>
-				It goes in your Decision log for good, with your reasons, so "why did I choose this?" has an
-				answer later.
-			</Dialog.Description>
+			<Dialog.Description>Kept in your decision log, with your reasons.</Dialog.Description>
 		</Dialog.Header>
 
 		<form class="grid gap-4" onsubmit={submit}>
@@ -108,6 +129,17 @@
 					placeholder="Your reasons. Future you will want to know."
 				/>
 			</Field>
+
+			{#if chooseProject && projects.length}
+				<Field label="Project" hint="optional">
+					<NativeSelect.Root bind:value={picked} aria-label="Project">
+						<NativeSelect.Option value="">No project</NativeSelect.Option>
+						{#each projects as p (p.id)}
+							<NativeSelect.Option value={p.id}>{p.title}</NativeSelect.Option>
+						{/each}
+					</NativeSelect.Root>
+				</Field>
+			{/if}
 
 			{#if openItems.length}
 				<fieldset class="grid gap-1.5">
@@ -175,7 +207,7 @@
 			</div>
 
 			<Dialog.Footer>
-				<Button variant="ghost" onclick={() => (open = false)}>Cancel</Button>
+				<Button variant="outline" onclick={() => (open = false)}>Cancel</Button>
 				<Button type="submit" disabled={pending}>
 					{#if pending}<LoaderCircle class="animate-spin" />{/if}
 					Record decision
