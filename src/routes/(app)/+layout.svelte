@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Code from '@lucide/svelte/icons/code';
 	import Users from '@lucide/svelte/icons/users';
 	import UserRound from '@lucide/svelte/icons/user-round';
 	import Notifier from '#lib/components/app/Notifier.svelte';
@@ -217,6 +218,9 @@
 					</DropdownMenu.Item>
 					<DropdownMenu.Item onSelect={() => goto(resolve('/(app)/settings'))}>
 						<Settings /> Settings
+					</DropdownMenu.Item>
+					<DropdownMenu.Item onSelect={() => goto(resolve('/(app)/developers'))}>
+						<Code /> API & webhooks
 					</DropdownMenu.Item>
 					<DropdownMenu.Item onSelect={() => logoutForm?.requestSubmit()}>
 						<LogOut /> Log out

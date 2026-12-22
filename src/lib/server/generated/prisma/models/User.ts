@@ -205,6 +205,8 @@ export type UserWhereInput = {
   memberships?: Prisma.ProjectMemberListRelationFilter
   invitations?: Prisma.ProjectMemberListRelationFilter
   comments?: Prisma.CommentListRelationFilter
+  apiTokens?: Prisma.ApiTokenListRelationFilter
+  webhooks?: Prisma.WebhookListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -229,6 +231,8 @@ export type UserOrderByWithRelationInput = {
   memberships?: Prisma.ProjectMemberOrderByRelationAggregateInput
   invitations?: Prisma.ProjectMemberOrderByRelationAggregateInput
   comments?: Prisma.CommentOrderByRelationAggregateInput
+  apiTokens?: Prisma.ApiTokenOrderByRelationAggregateInput
+  webhooks?: Prisma.WebhookOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -256,6 +260,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   memberships?: Prisma.ProjectMemberListRelationFilter
   invitations?: Prisma.ProjectMemberListRelationFilter
   comments?: Prisma.CommentListRelationFilter
+  apiTokens?: Prisma.ApiTokenListRelationFilter
+  webhooks?: Prisma.WebhookListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -304,6 +310,8 @@ export type UserCreateInput = {
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -328,6 +336,8 @@ export type UserUncheckedCreateInput = {
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -352,6 +362,8 @@ export type UserUpdateInput = {
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -376,6 +388,8 @@ export type UserUncheckedUpdateInput = {
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -659,6 +673,34 @@ export type UserUpdateOneRequiredWithoutAiSettingNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAiSettingInput, Prisma.UserUpdateWithoutAiSettingInput>, Prisma.UserUncheckedUpdateWithoutAiSettingInput>
 }
 
+export type UserCreateNestedOneWithoutApiTokensInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApiTokensInput, Prisma.UserUncheckedCreateWithoutApiTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApiTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutApiTokensNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutApiTokensInput, Prisma.UserUncheckedCreateWithoutApiTokensInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutApiTokensInput
+  upsert?: Prisma.UserUpsertWithoutApiTokensInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutApiTokensInput, Prisma.UserUpdateWithoutApiTokensInput>, Prisma.UserUncheckedUpdateWithoutApiTokensInput>
+}
+
+export type UserCreateNestedOneWithoutWebhooksInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWebhooksInput, Prisma.UserUncheckedCreateWithoutWebhooksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWebhooksInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutWebhooksNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutWebhooksInput, Prisma.UserUncheckedCreateWithoutWebhooksInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutWebhooksInput
+  upsert?: Prisma.UserUpsertWithoutWebhooksInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutWebhooksInput, Prisma.UserUpdateWithoutWebhooksInput>, Prisma.UserUncheckedUpdateWithoutWebhooksInput>
+}
+
 export type UserCreateWithoutSessionsInput = {
   id?: string
   email: string
@@ -680,6 +722,8 @@ export type UserCreateWithoutSessionsInput = {
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -703,6 +747,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -742,6 +788,8 @@ export type UserUpdateWithoutSessionsInput = {
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -765,6 +813,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutThreadsInput = {
@@ -788,6 +838,8 @@ export type UserCreateWithoutThreadsInput = {
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutThreadsInput = {
@@ -811,6 +863,8 @@ export type UserUncheckedCreateWithoutThreadsInput = {
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutThreadsInput = {
@@ -850,6 +904,8 @@ export type UserUpdateWithoutThreadsInput = {
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutThreadsInput = {
@@ -873,6 +929,8 @@ export type UserUncheckedUpdateWithoutThreadsInput = {
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEntriesInput = {
@@ -896,6 +954,8 @@ export type UserCreateWithoutEntriesInput = {
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEntriesInput = {
@@ -919,6 +979,8 @@ export type UserUncheckedCreateWithoutEntriesInput = {
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEntriesInput = {
@@ -958,6 +1020,8 @@ export type UserUpdateWithoutEntriesInput = {
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEntriesInput = {
@@ -981,6 +1045,8 @@ export type UserUncheckedUpdateWithoutEntriesInput = {
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOpenLoopsInput = {
@@ -1004,6 +1070,8 @@ export type UserCreateWithoutOpenLoopsInput = {
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOpenLoopsInput = {
@@ -1027,6 +1095,8 @@ export type UserUncheckedCreateWithoutOpenLoopsInput = {
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOpenLoopsInput = {
@@ -1066,6 +1136,8 @@ export type UserUpdateWithoutOpenLoopsInput = {
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpenLoopsInput = {
@@ -1089,6 +1161,8 @@ export type UserUncheckedUpdateWithoutOpenLoopsInput = {
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDecisionsInput = {
@@ -1112,6 +1186,8 @@ export type UserCreateWithoutDecisionsInput = {
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDecisionsInput = {
@@ -1135,6 +1211,8 @@ export type UserUncheckedCreateWithoutDecisionsInput = {
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDecisionsInput = {
@@ -1174,6 +1252,8 @@ export type UserUpdateWithoutDecisionsInput = {
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDecisionsInput = {
@@ -1197,6 +1277,8 @@ export type UserUncheckedUpdateWithoutDecisionsInput = {
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutItemsInput = {
@@ -1220,6 +1302,8 @@ export type UserCreateWithoutItemsInput = {
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutItemsInput = {
@@ -1243,6 +1327,8 @@ export type UserUncheckedCreateWithoutItemsInput = {
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutItemsInput = {
@@ -1282,6 +1368,8 @@ export type UserUpdateWithoutItemsInput = {
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutItemsInput = {
@@ -1305,6 +1393,8 @@ export type UserUncheckedUpdateWithoutItemsInput = {
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutThreadEventsInput = {
@@ -1328,6 +1418,8 @@ export type UserCreateWithoutThreadEventsInput = {
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutThreadEventsInput = {
@@ -1351,6 +1443,8 @@ export type UserUncheckedCreateWithoutThreadEventsInput = {
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutThreadEventsInput = {
@@ -1390,6 +1484,8 @@ export type UserUpdateWithoutThreadEventsInput = {
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutThreadEventsInput = {
@@ -1413,6 +1509,8 @@ export type UserUncheckedUpdateWithoutThreadEventsInput = {
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAttachmentsInput = {
@@ -1436,6 +1534,8 @@ export type UserCreateWithoutAttachmentsInput = {
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAttachmentsInput = {
@@ -1459,6 +1559,8 @@ export type UserUncheckedCreateWithoutAttachmentsInput = {
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAttachmentsInput = {
@@ -1498,6 +1600,8 @@ export type UserUpdateWithoutAttachmentsInput = {
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAttachmentsInput = {
@@ -1521,6 +1625,8 @@ export type UserUncheckedUpdateWithoutAttachmentsInput = {
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSavedSearchesInput = {
@@ -1544,6 +1650,8 @@ export type UserCreateWithoutSavedSearchesInput = {
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSavedSearchesInput = {
@@ -1567,6 +1675,8 @@ export type UserUncheckedCreateWithoutSavedSearchesInput = {
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSavedSearchesInput = {
@@ -1606,6 +1716,8 @@ export type UserUpdateWithoutSavedSearchesInput = {
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSavedSearchesInput = {
@@ -1629,6 +1741,8 @@ export type UserUncheckedUpdateWithoutSavedSearchesInput = {
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReminderSettingInput = {
@@ -1652,6 +1766,8 @@ export type UserCreateWithoutReminderSettingInput = {
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReminderSettingInput = {
@@ -1675,6 +1791,8 @@ export type UserUncheckedCreateWithoutReminderSettingInput = {
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReminderSettingInput = {
@@ -1714,6 +1832,8 @@ export type UserUpdateWithoutReminderSettingInput = {
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReminderSettingInput = {
@@ -1737,6 +1857,8 @@ export type UserUncheckedUpdateWithoutReminderSettingInput = {
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutShareLinksInput = {
@@ -1760,6 +1882,8 @@ export type UserCreateWithoutShareLinksInput = {
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutShareLinksInput = {
@@ -1783,6 +1907,8 @@ export type UserUncheckedCreateWithoutShareLinksInput = {
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutShareLinksInput = {
@@ -1822,6 +1948,8 @@ export type UserUpdateWithoutShareLinksInput = {
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutShareLinksInput = {
@@ -1845,6 +1973,8 @@ export type UserUncheckedUpdateWithoutShareLinksInput = {
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMembershipsInput = {
@@ -1868,6 +1998,8 @@ export type UserCreateWithoutMembershipsInput = {
   shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -1891,6 +2023,8 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -1919,6 +2053,8 @@ export type UserCreateWithoutInvitationsInput = {
   shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutUserInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutInvitationsInput = {
@@ -1942,6 +2078,8 @@ export type UserUncheckedCreateWithoutInvitationsInput = {
   shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutUserInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutInvitationsInput = {
@@ -1981,6 +2119,8 @@ export type UserUpdateWithoutMembershipsInput = {
   shareLinks?: Prisma.ShareLinkUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -2004,6 +2144,8 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutInvitationsInput = {
@@ -2038,6 +2180,8 @@ export type UserUpdateWithoutInvitationsInput = {
   shareLinks?: Prisma.ShareLinkUpdateManyWithoutUserNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvitationsInput = {
@@ -2061,6 +2205,8 @@ export type UserUncheckedUpdateWithoutInvitationsInput = {
   shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutUserNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommentsInput = {
@@ -2084,6 +2230,8 @@ export type UserCreateWithoutCommentsInput = {
   shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutUserInput
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommentsInput = {
@@ -2107,6 +2255,8 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutUserInput
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommentsInput = {
@@ -2146,6 +2296,8 @@ export type UserUpdateWithoutCommentsInput = {
   shareLinks?: Prisma.ShareLinkUpdateManyWithoutUserNestedInput
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentsInput = {
@@ -2169,6 +2321,8 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutUserNestedInput
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAiSettingInput = {
@@ -2192,6 +2346,8 @@ export type UserCreateWithoutAiSettingInput = {
   memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAiSettingInput = {
@@ -2215,6 +2371,8 @@ export type UserUncheckedCreateWithoutAiSettingInput = {
   memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
   invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAiSettingInput = {
@@ -2254,6 +2412,8 @@ export type UserUpdateWithoutAiSettingInput = {
   memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiSettingInput = {
@@ -2277,6 +2437,240 @@ export type UserUncheckedUpdateWithoutAiSettingInput = {
   memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
   invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutApiTokensInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  threads?: Prisma.ThreadCreateNestedManyWithoutUserInput
+  entries?: Prisma.EntryCreateNestedManyWithoutUserInput
+  openLoops?: Prisma.OpenLoopCreateNestedManyWithoutUserInput
+  decisions?: Prisma.DecisionCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemCreateNestedManyWithoutUserInput
+  threadEvents?: Prisma.ThreadEventCreateNestedManyWithoutUserInput
+  aiSetting?: Prisma.AiSettingCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  reminderSetting?: Prisma.ReminderSettingCreateNestedOneWithoutUserInput
+  shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutApiTokensInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  threads?: Prisma.ThreadUncheckedCreateNestedManyWithoutUserInput
+  entries?: Prisma.EntryUncheckedCreateNestedManyWithoutUserInput
+  openLoops?: Prisma.OpenLoopUncheckedCreateNestedManyWithoutUserInput
+  decisions?: Prisma.DecisionUncheckedCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutUserInput
+  threadEvents?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutUserInput
+  aiSetting?: Prisma.AiSettingUncheckedCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  reminderSetting?: Prisma.ReminderSettingUncheckedCreateNestedOneWithoutUserInput
+  shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutApiTokensInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutApiTokensInput, Prisma.UserUncheckedCreateWithoutApiTokensInput>
+}
+
+export type UserUpsertWithoutApiTokensInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutApiTokensInput, Prisma.UserUncheckedUpdateWithoutApiTokensInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutApiTokensInput, Prisma.UserUncheckedCreateWithoutApiTokensInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutApiTokensInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutApiTokensInput, Prisma.UserUncheckedUpdateWithoutApiTokensInput>
+}
+
+export type UserUpdateWithoutApiTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  threads?: Prisma.ThreadUpdateManyWithoutUserNestedInput
+  entries?: Prisma.EntryUpdateManyWithoutUserNestedInput
+  openLoops?: Prisma.OpenLoopUpdateManyWithoutUserNestedInput
+  decisions?: Prisma.DecisionUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUpdateManyWithoutUserNestedInput
+  threadEvents?: Prisma.ThreadEventUpdateManyWithoutUserNestedInput
+  aiSetting?: Prisma.AiSettingUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  reminderSetting?: Prisma.ReminderSettingUpdateOneWithoutUserNestedInput
+  shareLinks?: Prisma.ShareLinkUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutApiTokensInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  threads?: Prisma.ThreadUncheckedUpdateManyWithoutUserNestedInput
+  entries?: Prisma.EntryUncheckedUpdateManyWithoutUserNestedInput
+  openLoops?: Prisma.OpenLoopUncheckedUpdateManyWithoutUserNestedInput
+  decisions?: Prisma.DecisionUncheckedUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutUserNestedInput
+  threadEvents?: Prisma.ThreadEventUncheckedUpdateManyWithoutUserNestedInput
+  aiSetting?: Prisma.AiSettingUncheckedUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  reminderSetting?: Prisma.ReminderSettingUncheckedUpdateOneWithoutUserNestedInput
+  shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutWebhooksInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  threads?: Prisma.ThreadCreateNestedManyWithoutUserInput
+  entries?: Prisma.EntryCreateNestedManyWithoutUserInput
+  openLoops?: Prisma.OpenLoopCreateNestedManyWithoutUserInput
+  decisions?: Prisma.DecisionCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemCreateNestedManyWithoutUserInput
+  threadEvents?: Prisma.ThreadEventCreateNestedManyWithoutUserInput
+  aiSetting?: Prisma.AiSettingCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  reminderSetting?: Prisma.ReminderSettingCreateNestedOneWithoutUserInput
+  shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutWebhooksInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  threads?: Prisma.ThreadUncheckedCreateNestedManyWithoutUserInput
+  entries?: Prisma.EntryUncheckedCreateNestedManyWithoutUserInput
+  openLoops?: Prisma.OpenLoopUncheckedCreateNestedManyWithoutUserInput
+  decisions?: Prisma.DecisionUncheckedCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutUserInput
+  threadEvents?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutUserInput
+  aiSetting?: Prisma.AiSettingUncheckedCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  reminderSetting?: Prisma.ReminderSettingUncheckedCreateNestedOneWithoutUserInput
+  shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutWebhooksInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutWebhooksInput, Prisma.UserUncheckedCreateWithoutWebhooksInput>
+}
+
+export type UserUpsertWithoutWebhooksInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutWebhooksInput, Prisma.UserUncheckedUpdateWithoutWebhooksInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutWebhooksInput, Prisma.UserUncheckedCreateWithoutWebhooksInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutWebhooksInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutWebhooksInput, Prisma.UserUncheckedUpdateWithoutWebhooksInput>
+}
+
+export type UserUpdateWithoutWebhooksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  threads?: Prisma.ThreadUpdateManyWithoutUserNestedInput
+  entries?: Prisma.EntryUpdateManyWithoutUserNestedInput
+  openLoops?: Prisma.OpenLoopUpdateManyWithoutUserNestedInput
+  decisions?: Prisma.DecisionUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUpdateManyWithoutUserNestedInput
+  threadEvents?: Prisma.ThreadEventUpdateManyWithoutUserNestedInput
+  aiSetting?: Prisma.AiSettingUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  reminderSetting?: Prisma.ReminderSettingUpdateOneWithoutUserNestedInput
+  shareLinks?: Prisma.ShareLinkUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutWebhooksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  threads?: Prisma.ThreadUncheckedUpdateManyWithoutUserNestedInput
+  entries?: Prisma.EntryUncheckedUpdateManyWithoutUserNestedInput
+  openLoops?: Prisma.OpenLoopUncheckedUpdateManyWithoutUserNestedInput
+  decisions?: Prisma.DecisionUncheckedUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutUserNestedInput
+  threadEvents?: Prisma.ThreadEventUncheckedUpdateManyWithoutUserNestedInput
+  aiSetting?: Prisma.AiSettingUncheckedUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  reminderSetting?: Prisma.ReminderSettingUncheckedUpdateOneWithoutUserNestedInput
+  shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -2298,6 +2692,8 @@ export type UserCountOutputType = {
   memberships: number
   invitations: number
   comments: number
+  apiTokens: number
+  webhooks: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2314,6 +2710,8 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   memberships?: boolean | UserCountOutputTypeCountMembershipsArgs
   invitations?: boolean | UserCountOutputTypeCountInvitationsArgs
   comments?: boolean | UserCountOutputTypeCountCommentsArgs
+  apiTokens?: boolean | UserCountOutputTypeCountApiTokensArgs
+  webhooks?: boolean | UserCountOutputTypeCountWebhooksArgs
 }
 
 /**
@@ -2417,6 +2815,20 @@ export type UserCountOutputTypeCountCommentsArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.CommentWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountApiTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ApiTokenWhereInput
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountWebhooksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WebhookWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2440,6 +2852,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   memberships?: boolean | Prisma.User$membershipsArgs<ExtArgs>
   invitations?: boolean | Prisma.User$invitationsArgs<ExtArgs>
   comments?: boolean | Prisma.User$commentsArgs<ExtArgs>
+  apiTokens?: boolean | Prisma.User$apiTokensArgs<ExtArgs>
+  webhooks?: boolean | Prisma.User$webhooksArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2487,6 +2901,8 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   memberships?: boolean | Prisma.User$membershipsArgs<ExtArgs>
   invitations?: boolean | Prisma.User$invitationsArgs<ExtArgs>
   comments?: boolean | Prisma.User$commentsArgs<ExtArgs>
+  apiTokens?: boolean | Prisma.User$apiTokensArgs<ExtArgs>
+  webhooks?: boolean | Prisma.User$webhooksArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2510,6 +2926,8 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     memberships: Prisma.$ProjectMemberPayload<ExtArgs>[]
     invitations: Prisma.$ProjectMemberPayload<ExtArgs>[]
     comments: Prisma.$CommentPayload<ExtArgs>[]
+    apiTokens: Prisma.$ApiTokenPayload<ExtArgs>[]
+    webhooks: Prisma.$WebhookPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2927,6 +3345,8 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   memberships<T extends Prisma.User$membershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$membershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invitations<T extends Prisma.User$invitationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$invitationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   comments<T extends Prisma.User$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  apiTokens<T extends Prisma.User$apiTokensArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$apiTokensArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApiTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  webhooks<T extends Prisma.User$webhooksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$webhooksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WebhookPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3702,6 +4122,54 @@ export type User$commentsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.CommentScalarFieldEnum | Prisma.CommentScalarFieldEnum[]
+}
+
+/**
+ * User.apiTokens
+ */
+export type User$apiTokensArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ApiToken
+   */
+  select?: Prisma.ApiTokenSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ApiToken
+   */
+  omit?: Prisma.ApiTokenOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ApiTokenInclude<ExtArgs> | null
+  where?: Prisma.ApiTokenWhereInput
+  orderBy?: Prisma.ApiTokenOrderByWithRelationInput | Prisma.ApiTokenOrderByWithRelationInput[]
+  cursor?: Prisma.ApiTokenWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ApiTokenScalarFieldEnum | Prisma.ApiTokenScalarFieldEnum[]
+}
+
+/**
+ * User.webhooks
+ */
+export type User$webhooksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Webhook
+   */
+  select?: Prisma.WebhookSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Webhook
+   */
+  omit?: Prisma.WebhookOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WebhookInclude<ExtArgs> | null
+  where?: Prisma.WebhookWhereInput
+  orderBy?: Prisma.WebhookOrderByWithRelationInput | Prisma.WebhookOrderByWithRelationInput[]
+  cursor?: Prisma.WebhookWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WebhookScalarFieldEnum | Prisma.WebhookScalarFieldEnum[]
 }
 
 /**

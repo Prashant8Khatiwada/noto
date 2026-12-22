@@ -1,3 +1,4 @@
+import { emit } from '#lib/server/repositories/webhooks.js';
 import { db } from '#lib/server/db/client.js';
 import type { DecisionStatus, Prisma } from '#lib/server/generated/prisma/client.js';
 import type { DecisionInput } from '#lib/schemas/decision.js';
@@ -86,7 +87,7 @@ export async function getSupersessionChain(userId: string, id: string) {
  */
 export async function createDecision(userId: string, data: DecisionInput, closes: string[] = []) {
 	if (!(await ownsThread(userId, data.threadId))) return null;
-	return db.$transaction(async (tx) => {
+	const made = await db.$transaction(async (tx) => {
 		const decision = await tx.decision.create({ data: { ...data, userId } });
 		let closed = 0;
 		if (closes.length) {
@@ -109,6 +110,18 @@ export async function createDecision(userId: string, data: DecisionInput, closes
 		await touchThread(tx, data.threadId);
 		return { ...decision, closed };
 	});
+	await emit(userId, 'decision.created', [
+		{
+			id: made.id,
+			title: made.title,
+			decision: made.decision,
+			reasoning: made.reasoning,
+			threadId: made.threadId,
+			decidedAt: made.decidedAt.toISOString(),
+			closed: made.closed
+		}
+	]);
+	return made;
 }
 
 /** Returns false if the decision or the new thread isn't this user's. */

@@ -1,5 +1,8 @@
 <script lang="ts">
 	import Gauge from '@lucide/svelte/icons/gauge';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Code from '@lucide/svelte/icons/code';
+	import { resolve } from '$app/paths';
 	import KeyRound from '@lucide/svelte/icons/key-round';
 	import LaptopMinimal from '@lucide/svelte/icons/laptop-minimal';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -154,6 +157,20 @@
 			</div>
 		{/if}
 	</section>
+
+	<a
+		href={resolve('/(app)/developers')}
+		class="flex items-center gap-3 rounded-xl border bg-card p-5 transition-colors hover:border-primary/40"
+	>
+		<Code class="size-4 text-primary" />
+		<span class="flex-1">
+			<span class="block font-semibold">API & webhooks</span>
+			<span class="block text-sm text-muted-foreground">
+				Tokens for your own scripts, and webhooks for other apps.
+			</span>
+		</span>
+		<ChevronRight class="size-4 text-muted-foreground" />
+	</a>
 
 	<section class="rounded-xl border bg-card" aria-labelledby="usage-title">
 		{@render card('usage-title', 'Usage', Gauge)}

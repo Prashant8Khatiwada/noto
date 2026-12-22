@@ -108,3 +108,13 @@ export type ErrorLog = Prisma.ErrorLogModel
  * 
  */
 export type AiSetting = Prisma.AiSettingModel
+/**
+ * Model ApiToken
+ * 
+ */
+export type ApiToken = Prisma.ApiTokenModel
+/**
+ * Model Webhook
+ * 
+ */
+export type Webhook = Prisma.WebhookModel

@@ -2,6 +2,7 @@ import { db } from '#lib/server/db/client.js';
 import { buildDigest, isEmpty, renderDigest } from '#lib/server/digest.js';
 import { sendEmail } from '#lib/server/mailer.js';
 import { inviteEmail } from '#lib/server/emails.js';
+import { deliver, type WebhookJob } from '#lib/server/webhook-delivery.js';
 
 // A small job queue in Postgres. enqueue() adds work; runDueJobs() claims due
 // jobs with FOR UPDATE SKIP LOCKED (safe with several runners), runs them, and
@@ -10,6 +11,7 @@ import { inviteEmail } from '#lib/server/emails.js';
 type Handlers = {
 	digest: { userId: string; day: string };
 	'invite-email': { to: string; inviter: string; project: string };
+	webhook: WebhookJob;
 };
 export type JobType = keyof Handlers;
 
@@ -28,7 +30,8 @@ const handlers: { [K in JobType]: (p: Handlers[K]) => Promise<void> } = {
 	async 'invite-email'(p) {
 		const sent = await sendEmail({ to: p.to, ...inviteEmail(p.inviter, p.project) });
 		if (!sent.ok) throw new Error(sent.error);
-	}
+	},
+	webhook: deliver
 };
 
 export function enqueue<K extends JobType>(type: K, payload: Handlers[K], runAt = new Date()) {

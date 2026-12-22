@@ -1,3 +1,5 @@
+import { emit } from '#lib/server/repositories/webhooks.js';
+import type { Json } from '#lib/server/webhook-delivery.js';
 import { db } from '#lib/server/db/client.js';
 import type { ItemStatus, ItemType, Prisma } from '#lib/server/generated/prisma/client.js';
 import type { ParsedItem } from '#lib/capture/parse.js';
@@ -41,7 +43,7 @@ const touchThreads = (tx: Tx, ids: Iterable<string>) =>
 // ---------------------------------------------------------------- capture
 
 export type CaptureResult =
-	{ ok: true; count: number; projects: string[] } | { ok: false; error: string };
+	{ ok: true; count: number; projects: string[]; ids: string[] } | { ok: false; error: string };
 
 /**
  * Saves parsed capture lines. #tags must name one of the user's projects;
@@ -76,6 +78,8 @@ export async function captureItems(
 	}
 
 	const used = new Map<string, string>(); // id -> title, for the toast
+	const created: Json[] = []; // for webhooks
+	const ids: string[] = [];
 	await db.$transaction(async (tx) => {
 		for (const item of items) {
 			const thread = item.project
@@ -87,7 +91,7 @@ export async function captureItems(
 				threadId: thread?.id ?? null,
 				day: day ? dayToDate(day) : null
 			};
-			const created = await tx.item.create({
+			const createdItem = await tx.item.create({
 				data: {
 					...base,
 					type: item.type,
@@ -100,7 +104,7 @@ export async function captureItems(
 				await tx.item.createMany({
 					data: item.steps.map((body, position) => ({
 						...base,
-						parentId: created.id,
+						parentId: createdItem.id,
 						position,
 						type: 'TODO' as const,
 						status: 'OPEN' as const,
@@ -109,10 +113,21 @@ export async function captureItems(
 				});
 			}
 			if (thread) used.set(thread.id, thread.title);
+			ids.push(createdItem.id);
+			created.push({
+				id: createdItem.id,
+				type: item.type,
+				body: item.body,
+				project: thread?.slug ?? null,
+				day: day ?? null,
+				tags: item.tags,
+				steps: item.steps
+			});
 		}
 		await touchThreads(tx, used.keys());
 	});
-	return { ok: true, count: items.length, projects: [...used.values()] };
+	await emit(userId, 'item.created', created);
+	return { ok: true, count: items.length, projects: [...used.values()], ids };
 }
 
 // ---------------------------------------------------------------- changes
@@ -128,7 +143,7 @@ export async function setItemStatus(
 	status: ItemStatus,
 	resolution: string | null = null
 ) {
-	return db.$transaction(async (tx) => {
+	const ok = await db.$transaction(async (tx) => {
 		const item = await threadOf(tx, userId, id);
 		if (!item || item.type === 'NOTE') return false;
 		const open = status === 'OPEN';
@@ -144,6 +159,8 @@ export async function setItemStatus(
 		if (item.threadId) await touchThreads(tx, [item.threadId]);
 		return true;
 	});
+	if (ok && status !== 'OPEN') await emit(userId, 'item.closed', [{ id, status, resolution }]);
+	return ok;
 }
 
 /** Puts an open item on another day, or on no day (someday). Steps move with it. */

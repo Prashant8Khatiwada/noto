@@ -43,6 +43,8 @@
 				];
 			case '/(app)/account':
 				return [{ label: 'Account' }];
+			case '/(app)/developers':
+				return [{ label: 'Account', href: resolve('/(app)/account') }, { label: 'API & webhooks' }];
 			case '/(app)/dev/ui':
 				return [{ label: 'UI kit' }];
 			default:

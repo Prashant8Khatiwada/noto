@@ -30,6 +30,8 @@ model User {
   memberships     ProjectMember[]  @relation("Membership")
   invitations     ProjectMember[]  @relation("Invited")
   comments        Comment[]
+  apiTokens       ApiToken[]
+  webhooks        Webhook[]
 }
 
 model Session {
@@ -410,4 +412,35 @@ model AiSetting {
   keyLast4  String
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
+}
+
+// Personal access tokens for the public API (/api/v1). Only a hash is stored;
+// the token is shown once when it's made.
+model ApiToken {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  tokenHash  String    @unique
+  last4      String
+  lastUsedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// A URL that gets a signed POST when something happens (sent by the job queue).
+model Webhook {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @db.Uuid
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  url        String
+  secret     String
+  events     String[]
+  active     Boolean   @default(true)
+  lastStatus Int?
+  lastAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([userId])
 }

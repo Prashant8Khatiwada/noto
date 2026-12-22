@@ -68,7 +68,9 @@ export const ModelName = {
   Comment: 'Comment',
   Job: 'Job',
   ErrorLog: 'ErrorLog',
-  AiSetting: 'AiSetting'
+  AiSetting: 'AiSetting',
+  ApiToken: 'ApiToken',
+  Webhook: 'Webhook'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -339,6 +341,34 @@ export const AiSettingScalarFieldEnum = {
 } as const
 
 export type AiSettingScalarFieldEnum = (typeof AiSettingScalarFieldEnum)[keyof typeof AiSettingScalarFieldEnum]
+
+
+export const ApiTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  tokenHash: 'tokenHash',
+  last4: 'last4',
+  lastUsedAt: 'lastUsedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ApiTokenScalarFieldEnum = (typeof ApiTokenScalarFieldEnum)[keyof typeof ApiTokenScalarFieldEnum]
+
+
+export const WebhookScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  url: 'url',
+  secret: 'secret',
+  events: 'events',
+  active: 'active',
+  lastStatus: 'lastStatus',
+  lastAt: 'lastAt',
+  createdAt: 'createdAt'
+} as const
+
+export type WebhookScalarFieldEnum = (typeof WebhookScalarFieldEnum)[keyof typeof WebhookScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Code from '@lucide/svelte/icons/code';
 	// ⌘K: jump anywhere, open a project, or run an action, from the keyboard.
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -62,7 +63,8 @@
 		{ label: terms.decisions.label, href: resolve('/(app)/decisions'), icon: Scale, keys: 'G D' },
 		{ label: terms.knowledge.label, href: resolve('/(app)/knowledge'), icon: Library, keys: 'G K' },
 		{ label: 'Settings', href: resolve('/(app)/settings'), icon: Settings, keys: '' },
-		{ label: 'Account', href: resolve('/(app)/account'), icon: UserRound, keys: '' }
+		{ label: 'Account', href: resolve('/(app)/account'), icon: UserRound, keys: '' },
+		{ label: 'API & webhooks', href: resolve('/(app)/developers'), icon: Code, keys: '' }
 	];
 </script>
 
