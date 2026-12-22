@@ -120,3 +120,38 @@ describe('several lines', () => {
 		expect(parseCapture('#move @fri', today)).toEqual([]);
 	});
 });
+
+describe('blocks that stay together', () => {
+	it('a heading starts a note that runs until an empty line', () => {
+		const items = parseCapture('# Trip plan\nFly on Friday\n- book hotel\n\nBuy milk', today);
+		expect(items).toHaveLength(2);
+		expect(items[0]).toMatchObject({
+			type: 'NOTE',
+			body: '# Trip plan\nFly on Friday\n- book hotel'
+		});
+		expect(items[1].body).toBe('Buy milk');
+	});
+	it('a heading line can still carry a #project and @date', () => {
+		expect(one('## Packing #move @fri\nboxes')).toMatchObject({
+			body: '## Packing\nboxes',
+			project: 'move',
+			day: '2026-12-25'
+		});
+	});
+	it('a code block stays whole, and tags inside it are left alone', () => {
+		const code = '```js\nconst x = 1; // #not-a-tag @fri\n\nconsole.log(x)\n```';
+		expect(one(code)).toMatchObject({ type: 'NOTE', body: code, project: null, day: undefined });
+	});
+	it('a code block joins the note just above it', () => {
+		expect(one('The fix:\n```\nnpm ci\n```').body).toBe('The fix:\n```\nnpm ci\n```');
+	});
+	it('list and quote lines join the note above', () => {
+		expect(one('Shopping\n- milk\n- eggs\n1. first\n> quoted').body).toBe(
+			'Shopping\n- milk\n- eggs\n1. first\n> quoted'
+		);
+	});
+	it('to-dos are still their own lines', () => {
+		const items = parseCapture('Shopping\n[] milk\n- [ ] eggs', today);
+		expect(items.map((i) => i.type)).toEqual(['NOTE', 'TODO', 'TODO']);
+	});
+});

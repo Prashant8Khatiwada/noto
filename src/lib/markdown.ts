@@ -1,0 +1,91 @@
+// A small Markdown reader for notes: headings, lists, quotes, code blocks,
+// dividers, **bold**, *italic*, `code` and links. It returns a tree that
+// Markdown.svelte renders as elements, never as raw HTML.
+
+export type Inline =
+	| { t: 'text'; v: string }
+	| { t: 'code'; v: string }
+	| { t: 'b' | 'i'; c: Inline[] }
+	| { t: 'link'; href: string; c: Inline[] };
+
+export type Block =
+	| { t: 'h'; level: 1 | 2 | 3; c: Inline[] }
+	| { t: 'p'; lines: Inline[][] }
+	| { t: 'ul'; items: Inline[][] }
+	| { t: 'ol'; start: number; items: Inline[][] }
+	| { t: 'quote'; lines: Inline[][] }
+	| { t: 'code'; lang: string; v: string }
+	| { t: 'hr' };
+
+const INLINE =
+	/(`[^`\n]+`)|\[([^\]\n]+)\]\((https?:\/\/[^)\s]+)\)|(\*\*[^*\n]+\*\*)|(?<![\w*])\*([^*\s][^*\n]*?)\*(?![\w*])|(?<!\w)_([^_\s][^_\n]*?)_(?!\w)|(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]])/g;
+
+export function parseInline(text: string): Inline[] {
+	const out: Inline[] = [];
+	let last = 0;
+	for (const m of text.matchAll(INLINE)) {
+		const at = m.index;
+		if (at > last) out.push({ t: 'text', v: text.slice(last, at) });
+		const [whole, code, linkText, linkHref, bold, star, under, url] = m;
+		if (code) out.push({ t: 'code', v: code.slice(1, -1) });
+		else if (linkText) out.push({ t: 'link', href: linkHref, c: parseInline(linkText) });
+		else if (bold) out.push({ t: 'b', c: parseInline(bold.slice(2, -2)) });
+		else if (star ?? under) out.push({ t: 'i', c: parseInline(star ?? under) });
+		else if (url) out.push({ t: 'link', href: url, c: [{ t: 'text', v: url }] });
+		last = at + whole.length;
+	}
+	if (last < text.length) out.push({ t: 'text', v: text.slice(last) });
+	return out;
+}
+
+const UL = /^\s*[-*•]\s+(.*)$/;
+const OL = /^\s*(\d+)[.)]\s+(.*)$/;
+const QUOTE = /^\s*>\s?(.*)$/;
+const HEAD = /^(#{1,3})\s+(.*)$/;
+const HR = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/;
+const FENCE = /^\s*```\s*([\w+-]*)\s*$/;
+
+export function parseMarkdown(text: string): Block[] {
+	const lines = text.replace(/\r\n?/g, '\n').split('\n');
+	const blocks: Block[] = [];
+	const lastBlock = () => blocks.at(-1);
+	for (let i = 0; i < lines.length; i++) {
+		const line = lines[i];
+		const fence = FENCE.exec(line);
+		if (fence) {
+			const body: string[] = [];
+			for (i++; i < lines.length && !/^\s*```\s*$/.test(lines[i]); i++) body.push(lines[i]);
+			blocks.push({ t: 'code', lang: fence[1], v: body.join('\n') });
+			continue;
+		}
+		if (!line.trim()) {
+			blocks.push({ t: 'p', lines: [] }); // a break; empty paragraphs are dropped below
+			continue;
+		}
+		let m: RegExpExecArray | null;
+		const prev = lastBlock();
+		if ((m = HEAD.exec(line))) {
+			blocks.push({ t: 'h', level: m[1].length as 1 | 2 | 3, c: parseInline(m[2]) });
+		} else if (HR.test(line)) {
+			blocks.push({ t: 'hr' });
+		} else if ((m = UL.exec(line))) {
+			if (prev?.t === 'ul') prev.items.push(parseInline(m[1]));
+			else blocks.push({ t: 'ul', items: [parseInline(m[1])] });
+		} else if ((m = OL.exec(line))) {
+			if (prev?.t === 'ol') prev.items.push(parseInline(m[2]));
+			else blocks.push({ t: 'ol', start: Number(m[1]), items: [parseInline(m[2])] });
+		} else if ((m = QUOTE.exec(line))) {
+			if (prev?.t === 'quote') prev.lines.push(parseInline(m[1]));
+			else blocks.push({ t: 'quote', lines: [parseInline(m[1])] });
+		} else if (prev?.t === 'p' && prev.lines.length) {
+			prev.lines.push(parseInline(line));
+		} else {
+			blocks.push({ t: 'p', lines: [parseInline(line)] });
+		}
+	}
+	return blocks.filter((b) => b.t !== 'p' || b.lines.length);
+}
+
+/** True when the text is one plain line (rendered inline, without block spacing). */
+export const isSimple = (blocks: Block[]) =>
+	blocks.length === 1 && blocks[0].t === 'p' && blocks[0].lines.length === 1;

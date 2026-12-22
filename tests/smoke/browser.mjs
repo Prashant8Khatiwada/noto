@@ -289,6 +289,51 @@ await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }
 await page.waitForURL(/example-move-to-a-new-city/);
 await settle();
 
+// ---- the editor: / commands, headings and code stay one note, @ dates
+await page.goto(`${B}/today`);
+await settle();
+await bar.click();
+await bar.pressSequentially('/head');
+await page.getByRole('listbox', { name: 'Commands' }).waitFor();
+check(
+	'/ opens the command menu',
+	await page.getByRole('option', { name: /Heading 1/ }).isVisible()
+);
+await page.keyboard.press('Enter');
+await bar.pressSequentially('Trip plan');
+await page.keyboard.press('Enter'); // under a heading, Enter adds a line
+await bar.pressSequentially('- book hotel');
+await page.keyboard.press('Enter'); // continues the list
+await bar.pressSequentially('pack');
+check('lists continue on Enter', (await bar.inputValue()) === '# Trip plan\n- book hotel\n- pack');
+await page.keyboard.press('Control+Enter');
+await page.getByRole('main').getByRole('heading', { name: 'Trip plan' }).waitFor();
+check(
+	'a heading note is saved as one formatted note',
+	await page.getByRole('main').getByText('book hotel').isVisible()
+);
+await bar.click();
+await bar.pressSequentially('/code');
+await page.keyboard.press('Enter');
+await bar.pressSequentially('npm run build');
+await page.keyboard.press('Enter'); // inside the code block: a new line, not save
+await bar.pressSequentially('#not-a-tag');
+await page.keyboard.press('Control+Enter');
+await page.getByRole('main').getByText('npm run build').waitFor();
+check(
+	'code block saved whole',
+	await page.getByRole('main').locator('pre', { hasText: '#not-a-tag' }).isVisible()
+);
+await bar.click();
+await bar.pressSequentially('Call mum @to');
+check(
+	'@ offers dates',
+	await page.getByRole('listbox', { name: 'Dates' }).getByText('Tomorrow').isVisible()
+);
+await page.keyboard.press('Escape');
+await bar.fill('');
+await shot('20-editor');
+
 // ---- deleting offers Undo; without it the line is gone for good
 await page.goto(`${B}/today`);
 await settle();

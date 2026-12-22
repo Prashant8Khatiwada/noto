@@ -18,6 +18,7 @@
 	import DateField from '#lib/components/app/DateField.svelte';
 	import Field from '#lib/components/app/Field.svelte';
 	import { postItem } from './post.js';
+	import TextEditor from './TextEditor.svelte';
 
 	type OpenItem = { id: string; type: 'NOTE' | 'TODO' | 'LOOP'; body: string };
 	type Props = {
@@ -125,12 +126,12 @@
 				/>
 			</Field>
 			<Field label="Why?" errors={errors.reasoning}>
-				<Textarea
+				<TextEditor
 					name="reasoning"
+					label="Why?"
 					bind:value={reasoning}
-					required
 					rows={3}
-					placeholder="Your reasons. Future you will want to know."
+					placeholder="Your reasons. Future you will want to know. / for lists"
 				/>
 			</Field>
 

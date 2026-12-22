@@ -26,7 +26,8 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import Linkify from './Linkify.svelte';
+	import Markdown from './Markdown.svelte';
+	import TextEditor from './TextEditor.svelte';
 	import DecisionDialog from './DecisionDialog.svelte';
 	import { postItem } from './post.js';
 	import { cn } from '#lib/utils.js';
@@ -57,6 +58,7 @@
 	let stepText = $state('');
 	let replying = $state(false);
 	let replyText = $state('');
+	let replyForm = $state<HTMLFormElement>();
 	let deciding = $state(false);
 
 	async function run(...args: Parameters<typeof postItem>) {
@@ -182,16 +184,15 @@
 			{/if}
 
 			<div class="min-w-0 flex-1">
-				<p
+				<Markdown
+					text={item.body}
 					class={cn(
-						'text-[15px] leading-6 break-words whitespace-pre-wrap',
+						'text-[15px] leading-6',
 						item.status === 'DONE' &&
 							'text-muted-foreground line-through decoration-muted-foreground/50',
 						item.status === 'DROPPED' && 'text-muted-foreground'
 					)}
-				>
-					<Linkify text={item.body} />
-				</p>
+				/>
 
 				<!-- one line of meta: facts separated by · -->
 				<div
@@ -326,9 +327,7 @@
 					<ul class="mt-2 grid gap-2 border-l-2 pl-3" aria-label="Replies">
 						{#each replies as reply (reply.id)}
 							<li>
-								<p class="leading-6 break-words whitespace-pre-wrap">
-									<Linkify text={reply.body} />
-								</p>
+								<Markdown text={reply.body} class="leading-6" />
 								<time
 									class="text-xs text-muted-foreground"
 									datetime={reply.createdAt.toISOString()}
@@ -341,17 +340,19 @@
 					</ul>
 				{/if}
 				{#if replying}
-					<form class="mt-2 flex gap-1.5" onsubmit={submitReply}>
-						<Input
+					<form class="mt-2 grid gap-2" onsubmit={submitReply} bind:this={replyForm}>
+						<TextEditor
 							bind:value={replyText}
-							placeholder="Add an update or a thought"
-							aria-label="Reply"
-							class="h-7 text-xs"
-							onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && (replying = false)}
+							label="Reply"
+							placeholder="Add an update or a thought. / for formatting"
 							autofocus
+							onsubmit={() => replyForm?.requestSubmit()}
+							oncancel={() => (replying = false)}
 						/>
-						<Button type="submit" size="sm" variant="outline">Reply</Button>
-						<Button size="sm" variant="ghost" onclick={() => (replying = false)}>Cancel</Button>
+						<div class="flex gap-1.5">
+							<Button type="submit" size="sm" variant="outline">Reply</Button>
+							<Button size="sm" variant="ghost" onclick={() => (replying = false)}>Cancel</Button>
+						</div>
 					</form>
 				{/if}
 

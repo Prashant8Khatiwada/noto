@@ -7,6 +7,7 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
 	import Form from '#lib/components/app/Form.svelte';
+	import Markdown from '#lib/components/items/Markdown.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import { humanize } from '#lib/components/app/tones.js';
@@ -126,28 +127,25 @@
 			<article class="divide-y rounded-xl border bg-card shadow-xs">
 				<section class="px-5 py-4">
 					<h2 class="text-sm font-semibold">Decision</h2>
-					<p class="mt-1.5 text-[15px] leading-6 whitespace-pre-wrap">{d.decision}</p>
+					<Markdown text={d.decision} class="mt-1.5 text-[15px] leading-6" />
 				</section>
 				<section class="px-5 py-4">
 					<h2 class="text-sm font-semibold">Why</h2>
-					<p class="mt-1.5 text-sm leading-6 whitespace-pre-wrap text-muted-foreground">
-						{d.reasoning}
-					</p>
+					<Markdown text={d.reasoning} class="mt-1.5 text-sm leading-6 text-muted-foreground" />
 				</section>
 				{#if d.context}
 					<section class="px-5 py-4">
 						<h2 class="text-sm font-semibold">Context</h2>
-						<p class="mt-1.5 text-sm leading-6 whitespace-pre-wrap text-muted-foreground">
-							{d.context}
-						</p>
+						<Markdown text={d.context} class="mt-1.5 text-sm leading-6 text-muted-foreground" />
 					</section>
 				{/if}
 				{#if d.alternatives}
 					<section class="px-5 py-4">
 						<h2 class="text-sm font-semibold">Rejected options</h2>
-						<p class="mt-1.5 text-sm leading-6 whitespace-pre-wrap text-muted-foreground">
-							{d.alternatives}
-						</p>
+						<Markdown
+							text={d.alternatives}
+							class="mt-1.5 text-sm leading-6 text-muted-foreground"
+						/>
 					</section>
 				{/if}
 				{#if d.closedItems.length}

@@ -11,7 +11,7 @@
 	import CaptureBar from './CaptureBar.svelte';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import List from '#lib/components/app/List.svelte';
-	import Linkify from './Linkify.svelte';
+	import Markdown from './Markdown.svelte';
 	import { postItem } from './post.js';
 	import { cn } from '#lib/utils.js';
 	import { timeAgo } from '#lib/utils/time.js';
@@ -89,9 +89,7 @@
 								<span class="size-1.5 rounded-full bg-amber-500"></span>
 							</span>
 							<div class="min-w-0 flex-1">
-								<p class="line-clamp-4 text-[15px] leading-6 break-words whitespace-pre-wrap">
-									<Linkify text={note.body} />
-								</p>
+								<Markdown text={note.body} class="line-clamp-6 text-[15px] leading-6" />
 								<div class="-mb-1 flex h-7 items-center gap-1">
 									<time
 										class="text-xs text-muted-foreground"

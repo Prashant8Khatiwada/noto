@@ -12,6 +12,14 @@
 	import Circle from '@lucide/svelte/icons/circle';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import Hash from '@lucide/svelte/icons/hash';
+	import CalendarDays from '@lucide/svelte/icons/calendar-days';
+	import {
+		dateOptions,
+		enterAction,
+		findTrigger,
+		matchCommands,
+		type Trigger
+	} from '#lib/capture/editor.js';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import StickyNote from '@lucide/svelte/icons/sticky-note';
 	import X from '@lucide/svelte/icons/x';
@@ -91,35 +99,60 @@
 		LOOP: CircleHelp
 	};
 
-	// ---- #project autocomplete
-	let query = $state<string | null>(null); // text after # at the caret, or null when not typing a tag
+	// ---- one menu at the caret: #project, @date or /command
+	type MenuItem = { key: string; label: string; hint?: string; insert: string };
+	let trigger = $state<Trigger | null>(null);
 	let active = $state(0);
-	const suggestions = $derived(
-		query === null
-			? []
-			: projects
-					.filter((p) => p.slug.includes(query!) || p.title.toLowerCase().includes(query!))
-					.slice(0, 6)
+	const menu = $derived.by((): MenuItem[] => {
+		if (!trigger) return [];
+		const q = trigger.query;
+		if (trigger.kind === 'project')
+			return projects
+				.filter((p) => p.slug.includes(q) || p.title.toLowerCase().includes(q))
+				.slice(0, 6)
+				.map((p) => ({ key: p.id, label: p.title, hint: p.slug, insert: `${p.slug} |` }));
+		if (trigger.kind === 'date')
+			return dateOptions(baseDay, q).map((o) => ({
+				key: o.word,
+				label: o.label,
+				hint: o.hint,
+				insert: `${o.word} |`
+			}));
+		return matchCommands(q).map((c) => ({
+			key: c.key,
+			label: c.label,
+			hint: c.hint,
+			insert: c.insert
+		}));
+	});
+	const menuLabel = $derived(
+		trigger?.kind === 'project' ? 'Projects' : trigger?.kind === 'date' ? 'Dates' : 'Commands'
 	);
 
 	function updateQuery() {
 		if (!textarea) return;
-		const before = text.slice(0, textarea.selectionStart);
-		const m = /(?:^|\s)#([a-z0-9-]*)$/i.exec(before);
-		query = m ? m[1].toLowerCase() : null;
+		trigger = findTrigger(text.slice(0, textarea.selectionStart));
 		active = 0;
 	}
 
-	async function pick(p: Project) {
-		if (!textarea || query === null) return;
+	/** Replaces text[from..caret] with `insert` ("|" marks where the caret goes). */
+	async function replaceAtCaret(from: number, insert: string) {
+		if (!textarea) return;
 		const caret = textarea.selectionStart;
-		const start = caret - query.length; // just after the #
-		text = `${text.slice(0, start)}${p.slug} ${text.slice(caret)}`;
-		query = null;
+		const at = insert.indexOf('|');
+		const clean = insert.replace('|', '');
+		text = text.slice(0, from) + clean + text.slice(caret);
 		await tick();
-		const pos = start + p.slug.length + 1;
+		const pos = from + (at < 0 ? clean.length : at);
 		textarea.setSelectionRange(pos, pos);
 		textarea.focus();
+	}
+
+	async function pick(item: MenuItem) {
+		if (!trigger) return;
+		const t = trigger;
+		trigger = null;
+		await replaceAtCaret(t.start, item.insert);
 	}
 
 	// ---- keyboard
@@ -146,27 +179,32 @@
 
 	function onkeydown(e: KeyboardEvent) {
 		if (e.isComposing) return;
-		if (suggestions.length) {
+		if (menu.length) {
 			if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 				e.preventDefault();
-				const n = suggestions.length;
+				const n = menu.length;
 				active = (active + (e.key === 'ArrowDown' ? 1 : n - 1)) % n;
 				return;
 			}
-			if (e.key === 'Enter' || e.key === 'Tab') {
+			if ((e.key === 'Enter' && !e.shiftKey) || e.key === 'Tab') {
 				e.preventDefault();
-				void pick(suggestions[active]);
+				void pick(menu[active]);
 				return;
 			}
 			if (e.key === 'Escape') {
 				e.preventDefault();
-				query = null;
+				trigger = null;
 				return;
 			}
 		}
-		if (e.key === 'Enter' && !e.shiftKey) {
+		if (e.key === 'Enter' && !e.shiftKey && textarea) {
+			// Cmd/Ctrl+Enter always saves; plain Enter continues lists and code blocks
+			const action = e.metaKey || e.ctrlKey ? 'save' : enterAction(text, textarea.selectionStart);
+			if (action === 'newline') return;
 			e.preventDefault();
-			textarea?.form?.requestSubmit();
+			if (action === 'save') textarea.form?.requestSubmit();
+			else if ('insert' in action) void replaceAtCaret(textarea.selectionStart, action.insert);
+			else void replaceAtCaret(textarea.selectionStart - action.endList, '');
 			return;
 		}
 		// Tab indents (making checklist steps), but only below the first line,
@@ -189,7 +227,7 @@
 		void text;
 		if (!textarea) return;
 		textarea.style.height = 'auto';
-		textarea.style.height = `${Math.min(textarea.scrollHeight, 240)}px`;
+		textarea.style.height = `${Math.min(textarea.scrollHeight, 420)}px`;
 	});
 
 	function summary(count: number, names: string[]) {
@@ -252,14 +290,14 @@
 			aria-describedby={helpId}
 			autocomplete="off"
 			spellcheck="true"
-			class="block max-h-60 min-h-12 w-full resize-none bg-transparent py-3.5 pr-22 pl-11 text-[15px] outline-none placeholder:text-muted-foreground"
+			class="block max-h-[420px] min-h-12 w-full resize-none bg-transparent py-3.5 pr-22 pl-11 text-[15px] outline-none placeholder:text-muted-foreground"
 			{onkeydown}
 			oninput={() => {
 				error = '';
 				updateQuery();
 			}}
 			onclick={updateQuery}
-			onblur={() => setTimeout(() => (query = null), 150)}></textarea>
+			onblur={() => setTimeout(() => (trigger = null), 150)}></textarea>
 		<PenLine
 			class="pointer-events-none absolute top-4 left-4 size-4 text-muted-foreground"
 			aria-hidden="true"
@@ -290,13 +328,13 @@
 			</Button>
 		</div>
 
-		{#if suggestions.length}
+		{#if menu.length}
 			<ul
-				class="absolute top-full left-3 z-50 mt-1 w-72 overflow-hidden rounded-lg border bg-popover p-1 text-sm text-popover-foreground shadow-md"
+				class="absolute top-full left-3 z-50 mt-1 max-h-72 w-72 overflow-y-auto rounded-lg border bg-popover p-1 text-sm text-popover-foreground shadow-md"
 				role="listbox"
-				aria-label="Projects"
+				aria-label={menuLabel}
 			>
-				{#each suggestions as p, i (p.id)}
+				{#each menu as item, i (item.key)}
 					<li role="option" aria-selected={i === active}>
 						<button
 							type="button"
@@ -306,12 +344,24 @@
 							)}
 							onmousedown={(e) => {
 								e.preventDefault();
-								void pick(p);
+								void pick(item);
 							}}
 						>
-							<Hash class="size-3.5 text-muted-foreground" />
-							<span class="truncate">{p.title}</span>
-							<span class="ml-auto truncate text-xs text-muted-foreground">{p.slug}</span>
+							{#if trigger?.kind === 'project'}
+								<Hash class="size-3.5 text-muted-foreground" />
+							{:else if trigger?.kind === 'date'}
+								<CalendarDays class="size-3.5 text-muted-foreground" />
+							{:else}
+								<span
+									class="grid h-5 min-w-6 place-items-center rounded border bg-muted px-1 font-mono text-[11px] text-muted-foreground"
+								>
+									{item.hint}
+								</span>
+							{/if}
+							<span class="truncate">{item.label}</span>
+							{#if item.hint && trigger?.kind !== 'command'}
+								<span class="ml-auto truncate text-xs text-muted-foreground">{item.hint}</span>
+							{/if}
 						</button>
 					</li>
 				{/each}
@@ -355,8 +405,9 @@
 			<span><b class="font-medium text-foreground">[]</b> to-do</span>
 			<span><b class="font-medium text-foreground">?</b> question</span>
 			<span><b class="font-medium text-foreground">#project</b></span>
-			<span><b class="font-medium text-foreground">@tomorrow</b> · @fri · @jan 5</span>
-			<span class="hidden md:inline"> Shift+Enter new line · Tab under a to-do adds steps </span>
+			<span><b class="font-medium text-foreground">@date</b></span>
+			<span><b class="font-medium text-foreground">/</b> headings, lists, code</span>
+			<span class="hidden md:inline">Shift+Enter new line · ⌘/Ctrl+Enter save</span>
 		{:else}
 			{#each parsed.slice(0, 4) as p, i (i)}
 				{@const Icon = typeIcon[p.type]}

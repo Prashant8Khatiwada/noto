@@ -127,12 +127,46 @@ function parseLine(line: string, today: Day): Omit<ParsedItem, 'steps'> {
 }
 
 const isIndented = (line: string) => /^[ \t]+\S/.test(line);
+const FENCE = /^\s*```/;
+const HEADING = /^#{1,3}\s+\S/;
+const LIST_LINE = /^\s*(?:[-*•]\s+(?!\[\s?\])|\d+[.)]\s+|>\s?)/;
 
+/**
+ * Splits the text into items: usually one per line, but some lines belong together.
+ *   - indented lines: steps of the to-do above, or more lines of the note above
+ *   - a heading ("# Title") starts a note that runs until an empty line
+ *   - a ``` code block stays whole, and nothing inside it is read as #tags or @dates
+ *   - list and quote lines ("- ", "1. ", "> ") right under a note join that note
+ */
 export function parseCapture(input: string, today: Day): ParsedItem[] {
 	const items: ParsedItem[] = [];
+	let inFence = false;
+	let docOpen = false; // the last item takes following lines (after a heading)
+	let joinable = false; // the last item is a note that list lines may join
 	for (const raw of input.replace(/\r\n?/g, '\n').split('\n')) {
-		if (!raw.trim()) continue;
 		const parent = items.at(-1);
+		if (inFence && parent) {
+			parent.body += `\n${raw}`;
+			if (FENCE.test(raw)) inFence = false;
+			continue;
+		}
+		if (!raw.trim()) {
+			docOpen = false;
+			joinable = false;
+			continue;
+		}
+		if (FENCE.test(raw)) {
+			inFence = true;
+			if (parent && parent.type === 'NOTE' && (docOpen || joinable))
+				parent.body += `\n${raw.trimEnd()}`;
+			else items.push({ type: 'NOTE', body: raw.trim(), project: null, day: undefined, steps: [] });
+			joinable = true;
+			continue;
+		}
+		if (parent && docOpen) {
+			parent.body += `\n${raw.trimEnd()}`;
+			continue;
+		}
 		if (parent && isIndented(raw)) {
 			const text = raw.trim().replace(BULLET, '').trim();
 			if (!text) continue;
@@ -141,8 +175,19 @@ export function parseCapture(input: string, today: Day): ParsedItem[] {
 			else parent.body += `\n${raw.trim()}`;
 			continue;
 		}
+		if (parent && parent.type === 'NOTE' && joinable && LIST_LINE.test(raw)) {
+			parent.body += `\n${raw.trimEnd()}`;
+			continue;
+		}
 		const item = parseLine(raw, today);
-		if (item.body) items.push({ ...item, steps: [] });
+		if (!item.body) continue;
+		if (HEADING.test(raw.trim())) {
+			// keep the heading marks; tags and dates on the heading line still count
+			item.type = 'NOTE';
+			docOpen = true;
+		}
+		items.push({ ...item, steps: [] });
+		joinable = item.type === 'NOTE';
 	}
 	return items;
 }

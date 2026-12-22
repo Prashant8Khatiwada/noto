@@ -113,3 +113,17 @@ Wrap each field in `Field` (label above, "optional" hint, first error
 under it). Labels above inputs, `grid gap-1.5`. Optional fields say "optional" next to
 the label. Errors show under the field in `text-destructive`. Save buttons
 appear at the end of the form, primary first.
+
+## Writing
+
+Every place you write uses the same tools (`CaptureBar` for new lines,
+`TextEditor` for replies and longer fields; the logic is in
+`#lib/capture/editor.ts`):
+
+- `#` suggests projects, `@` suggests dates, `/` at the start of a line opens
+  headings, lists, to-do, question, quote, code block and divider.
+- Enter saves a plain line; it continues a list, and adds lines inside a code
+  block or a note that starts with a heading. Shift+Enter is always a new
+  line, ⌘/Ctrl+Enter always saves.
+- Text is stored as Markdown and shown with `Markdown.svelte` (elements only,
+  never raw HTML; links only http/https).
