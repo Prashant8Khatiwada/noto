@@ -274,8 +274,13 @@ await shot('12-knowledge-search');
 // ---- rename a project (its address follows), then put it back
 await page.goto(`${B}/projects/example-move-to-a-new-city`);
 await settle();
-await page.getByRole('button', { name: 'Edit' }).click();
-await page.getByLabel('Name').fill('Example: Move to Lisbon');
+await page
+	.getByRole('main')
+	.getByRole('button', { name: /^More for / })
+	.first()
+	.click();
+await page.getByRole('menuitem', { name: /Rename/ }).click();
+await page.getByRole('dialog').getByLabel('Name').fill('Example: Move to Lisbon');
 await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
 await page.waitForURL(/example-move-to-lisbon/);
 await settle();
@@ -283,8 +288,13 @@ check(
 	'rename moves the page',
 	await page.getByRole('heading', { name: 'Example: Move to Lisbon' }).isVisible()
 );
-await page.getByRole('button', { name: 'Edit' }).click();
-await page.getByLabel('Name').fill('Example: Move to a new city');
+await page
+	.getByRole('main')
+	.getByRole('button', { name: /^More for / })
+	.first()
+	.click();
+await page.getByRole('menuitem', { name: /Rename/ }).click();
+await page.getByRole('dialog').getByLabel('Name').fill('Example: Move to a new city');
 await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }).click();
 await page.waitForURL(/example-move-to-a-new-city/);
 await settle();
@@ -463,12 +473,49 @@ await page.getByRole('button', { name: 'Turn off' }).click();
 await page.getByRole('button', { name: 'Create link' }).waitFor();
 await page.keyboard.press('Escape');
 
+// ---- projects list: new project from a template, cards with a menu
+await page.goto(`${B}/projects`);
+await settle();
+await page.getByRole('button', { name: 'New project' }).first().click();
+await page.getByRole('dialog').getByLabel('Name').fill('Weekend trip');
+await page.getByRole('radio', { name: /Planning a trip/ }).click();
+await shot('26-new-project', false);
+await page.getByRole('dialog').getByRole('button', { name: 'Create project' }).click();
+await page.waitForURL('**/projects/weekend-trip');
+await page.getByText('Pick the dates').first().waitFor();
+check('new project from a template', true);
+await page.goto(`${B}/projects`);
+await settle();
+await shot('27-projects');
+await page.getByRole('button', { name: 'More for Weekend trip' }).click();
+await page.getByRole('menuitem', { name: 'Archive' }).click();
+await page.getByRole('link', { name: 'Weekend trip' }).waitFor({ state: 'detached' });
+check('archive from the card menu', true);
+await page.goto(`${B}/projects?archived=1`);
+await settle();
+await page.getByRole('button', { name: 'More for Weekend trip' }).click();
+await page.getByRole('menuitem', { name: /Delete/ }).click();
+await page.getByRole('alertdialog').getByRole('button', { name: 'Delete project' }).click();
+await page.getByText('Nothing archived').waitFor();
+check('delete from the card menu', true);
+
 // ---- pin a project: it shows in the sidebar
 await page.goto(`${B}/projects/example-move-to-a-new-city`);
-await page.getByRole('button', { name: 'Pin to the sidebar' }).click();
+await settle();
+await page
+	.getByRole('main')
+	.getByRole('button', { name: /^More for / })
+	.first()
+	.click();
+await page.getByRole('menuitem', { name: 'Pin to sidebar' }).click();
 await page.getByRole('navigation', { name: 'Pinned' }).getByText('Example: Move').waitFor();
 check('pinned project in the sidebar', true);
-await page.getByRole('button', { name: 'Unpin project' }).click();
+await page
+	.getByRole('main')
+	.getByRole('button', { name: /^More for / })
+	.first()
+	.click();
+await page.getByRole('menuitem', { name: 'Unpin' }).click();
 await page.getByRole('navigation', { name: 'Pinned' }).waitFor({ state: 'detached' });
 
 // ---- deleting offers Undo; without it the line is gone for good
@@ -491,9 +538,13 @@ check('without Undo it is deleted', (await doomed().count()) === 0);
 // ---- confirmations use the shared dialog
 await page.goto(`${B}/projects/example-move-to-a-new-city`);
 await settle();
-await page.getByRole('button', { name: 'Edit' }).click();
-await page.getByRole('button', { name: 'Delete project' }).click();
-const ask = page.getByRole('alertdialog', { name: 'Delete this project?' });
+await page
+	.getByRole('main')
+	.getByRole('button', { name: /^More for / })
+	.first()
+	.click();
+await page.getByRole('menuitem', { name: /Delete/ }).click();
+const ask = page.getByRole('alertdialog', { name: /^Delete “Example/ });
 await ask.waitFor();
 await page.waitForTimeout(300);
 await shot('18-confirm', false);

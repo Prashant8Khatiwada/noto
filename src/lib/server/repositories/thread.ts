@@ -4,7 +4,7 @@ import type { ThreadKind } from '#lib/server/generated/prisma/client.js';
 
 /** Projects for the list page: pinned first, then by activity; or only the archived ones. */
 export async function listThreads(userId: string, archived = false) {
-	const [threads, notes, open] = await Promise.all([
+	const [threads, notes, open, todos] = await Promise.all([
 		db.thread.findMany({
 			where: { userId, status: archived ? 'ARCHIVED' : { not: 'ARCHIVED' } },
 			orderBy: [{ pinned: 'desc' }, { lastActivityAt: 'desc' }]
@@ -24,15 +24,36 @@ export async function listThreads(userId: string, archived = false) {
 				threadId: { not: null }
 			},
 			_count: true
+		}),
+		// to-dos (and their steps) by status, for the progress bar
+		db.item.groupBy({
+			by: ['threadId', 'status'],
+			where: { userId, type: 'TODO', threadId: { not: null }, status: { in: ['OPEN', 'DONE'] } },
+			_count: true
 		})
 	]);
 	const count = (rows: { threadId: string | null; _count: number }[], id: string) =>
 		rows.find((r) => r.threadId === id)?._count ?? 0;
+	const todo = (id: string, status: string) =>
+		todos.find((r) => r.threadId === id && r.status === status)?._count ?? 0;
 	return threads.map((t) => ({
 		...t,
 		noteCount: count(notes, t.id),
-		openCount: count(open, t.id)
+		openCount: count(open, t.id),
+		todoDone: todo(t.id, 'DONE'),
+		todoTotal: todo(t.id, 'DONE') + todo(t.id, 'OPEN')
 	}));
+}
+
+/** Done and total to-dos (steps included) in one project. */
+export async function threadProgress(threadId: string) {
+	const rows = await db.item.groupBy({
+		by: ['status'],
+		where: { threadId, type: 'TODO', status: { in: ['OPEN', 'DONE'] } },
+		_count: true
+	});
+	const done = rows.find((r) => r.status === 'DONE')?._count ?? 0;
+	return { done, total: done + (rows.find((r) => r.status === 'OPEN')?._count ?? 0) };
 }
 
 export function getThreadBySlug(userId: string, slug: string) {

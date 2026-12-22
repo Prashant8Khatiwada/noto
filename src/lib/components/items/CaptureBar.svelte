@@ -448,7 +448,7 @@
 	<!-- What will be saved, or how to use it: only while writing, to keep the page calm -->
 	<div
 		id={helpId}
-		class="flex h-9 items-center gap-3 overflow-hidden border-t border-border/60 px-4 text-xs whitespace-nowrap text-muted-foreground"
+		class="@container flex h-9 items-center gap-3 overflow-hidden border-t border-border/60 px-4 text-xs whitespace-nowrap text-muted-foreground"
 	>
 		{#if defaultDay}
 			<span class="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">
@@ -479,7 +479,7 @@
 				<span><span class="font-mono text-foreground/70">{mark}</span> {what}</span>
 			{/each}
 			{#if !compact}
-				<span class="ml-auto hidden text-muted-foreground/80 lg:inline">⇧↵ new line</span>
+				<span class="ml-auto hidden text-muted-foreground/80 @3xl:inline">⇧↵ new line</span>
 			{/if}
 		{:else}
 			{#each parsed.slice(0, 4) as p, i (i)}

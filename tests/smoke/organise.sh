@@ -32,7 +32,7 @@ echo "== archive"
 act "$A" '/projects/new-flat?/pin' "pinned=1" >/dev/null
 r=$(act "$A" '/projects/new-flat?/archive' "archived=1"); [[ $r == *'"type":"success"'* ]] && ok "archive" || bad "archive" "$r"
 [[ $(q "select status||','||pinned::text from \"Thread\" where id='$TID'") == 'ARCHIVED,false' ]] && ok "archived and unpinned" || bad "state" ""
-get "$A" /projects >/dev/null; ! shows 'New flat' && shows 'Archived (1)' && ok "gone from the list, counted" || bad "list" ""
+get "$A" /projects >/dev/null; ! shows 'New flat' && shows 'Archived 1' && ok "gone from the list, counted" || bad "list" ""
 get "$A" '/projects?archived=1' >/dev/null; shows 'New flat' && ok "in the archived list" || bad "archived list" ""
 get "$A" /projects/new-flat >/dev/null; shows 'This project is archived' && ok "page still opens, says archived" || bad "page" ""
 [[ $(q "select count(*) from \"Item\" where \"threadId\"='$TID'") == 8 ]] && ok "nothing deleted" || bad "kept" ""

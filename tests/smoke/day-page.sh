@@ -87,7 +87,7 @@ has 'Call the landlord' && ok "next step on Today" || bad "next step" "missing"
 ! text | grep -qF 'No next step here' && ok "projects without a next step left out" || bad "no-next-step project" "$(sed 's/<!--[^>]*-->//g' "$D/body" | grep -oE '.{120}No next step here.{40}' | head -1)"
 q "update \"Thread\" set \"lastActivityAt\"=now()-interval '10 days' where id='$PA'" >/dev/null
 get "$A" /projects >/dev/null
-has 'quiet since' && ok "quiet project marked on Projects" || bad "quiet" ""
+{ has 'quiet since' || has 'Quiet since'; } && ok "quiet project marked on Projects" || bad "quiet" ""
 
 echo "== revisit decisions"
 post "$A" '/decisions?/create' "title=Old call" "decision=X over Y" "reasoning=because" "revisitAt=$YESTERDAY" >/dev/null

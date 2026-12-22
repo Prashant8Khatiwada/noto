@@ -133,7 +133,7 @@ get "$A" '/projects/move-to-berlin' >/dev/null
 shows 'Visa documents' && shows 'Filed by page' && ok "project page shows its items" || bad "project page" ""
 ! shows 'Just a thought' && ok "project page hides other items" || bad "project page leak" "shown"
 get "$A" /projects >/dev/null
-shows '1 open loop · 1 note' && ok "project card counts" || bad "project counts" "$(text | grep -oE '[0-9]+ open loops?[^A-Z]{0,20}' | head -1)"
+shows '1 open' && shows '1 note' && ok "project card counts" || bad "project counts" "$(text | grep -oE '[0-9]+ open loops?[^A-Z]{0,20}' | head -1)"
 
 act "$A" '/items?/capture' "text=Docs at https://example.com/guide." >/dev/null
 get "$A" '/knowledge?q=THOUGHT' >/dev/null

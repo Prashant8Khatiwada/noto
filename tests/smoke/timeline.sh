@@ -40,7 +40,7 @@ n=$(text | grep -o 'Landlord called back' | wc -l | tr -d ' ')
 get "$A" /projects/flat-hunt >/dev/null
 shows 'Landlord called back: available from March' && ok "reply shown under its line on the project" || bad "reply on project" ""
 get "$A" /projects >/dev/null
-shows '3 open loops · 1 note' && ok "replies don't count as notes" || bad "counts" "$(text | grep -oE '[0-9]+ open loops?[^A-Z]{0,20}' | head -1)"
+shows '3 open' && shows '1 note' && ok "replies don't count as notes" || bad "counts" "$(text | grep -oE '[0-9]+ open loops?[^A-Z]{0,20}' | head -1)"
 
 echo "== turn a note into a to-do or question"
 act "$A" '/items?/capture' "text=Maybe check the energy rating" "threadId=$PA" >/dev/null

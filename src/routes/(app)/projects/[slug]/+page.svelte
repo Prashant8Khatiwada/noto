@@ -5,20 +5,19 @@
 	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
 	import Scale from '@lucide/svelte/icons/scale';
 	import PenLine from '@lucide/svelte/icons/pen-line';
-	import Pencil from '@lucide/svelte/icons/pencil';
 	import Share2 from '@lucide/svelte/icons/share-2';
 	import { toast } from 'svelte-sonner';
+	import ProjectMenu from '#lib/components/projects/ProjectMenu.svelte';
+	import Progress from '#lib/components/projects/Progress.svelte';
 	import ShareDialog from '#lib/components/share/ShareDialog.svelte';
 	import Comments from '#lib/components/share/Comments.svelte';
 	import Pin from '@lucide/svelte/icons/pin';
-	import PinOff from '@lucide/svelte/icons/pin-off';
 	import Archive from '@lucide/svelte/icons/archive';
 	import ArchiveRestore from '@lucide/svelte/icons/archive-restore';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import Form from '#lib/components/app/Form.svelte';
 	import List from '#lib/components/app/List.svelte';
@@ -66,6 +65,12 @@
 
 <PageHeader title={project.title} description={project.description ?? undefined}>
 	{#snippet meta()}
+		{#if project.pinned}
+			<span class="inline-flex items-center gap-1 font-medium text-primary">
+				<Pin class="size-3.5" /> Pinned
+			</span>
+			<span aria-hidden="true">·</span>
+		{/if}
 		<span>Active {timeAgo(project.lastActivityAt)}</span>
 		<span aria-hidden="true">·</span>
 		<span>{plural(data.open.length, 'open loop')}</span>
@@ -73,33 +78,21 @@
 		<span>{plural(data.decisions.length, 'decision')}</span>
 	{/snippet}
 	{#snippet actions()}
-		{#if project.status !== 'ARCHIVED'}
-			<!-- the toast shows after the page has updated, so it reads the new state -->
-			<Form action="?/pin" success={project.pinned ? 'Pinned to the sidebar' : 'Unpinned'}>
-				<input type="hidden" name="pinned" value={project.pinned ? '' : '1'} />
-				<Button
-					type="submit"
-					variant="ghost"
-					size="icon"
-					aria-pressed={project.pinned}
-					aria-label={project.pinned ? 'Unpin project' : 'Pin to the sidebar'}
-					title={project.pinned ? 'Unpin' : 'Pin to the sidebar'}
-					class={project.pinned ? 'text-primary' : 'text-muted-foreground'}
-				>
-					{#if project.pinned}<PinOff />{:else}<Pin />{/if}
-				</Button>
-			</Form>
-		{/if}
+		<Button variant="outline" onclick={() => (deciding = true)}>
+			<Scale /> Record a decision
+		</Button>
 		<Button variant="ghost" onclick={() => (sharing = true)}>
 			<Share2 /> Share
 			{#if data.sharing.link || data.sharing.members.length}
 				<span class="size-1.5 rounded-full bg-success" aria-label="(shared)"></span>
 			{/if}
 		</Button>
-		<Button variant="ghost" onclick={() => (editing = true)}><Pencil /> Edit</Button>
-		<Button variant="outline" onclick={() => (deciding = true)}>
-			<Scale /> Record a decision
-		</Button>
+		<ProjectMenu
+			{project}
+			onedit={() => (editing = true)}
+			onshare={() => (sharing = true)}
+			class="text-muted-foreground"
+		/>
 	{/snippet}
 </PageHeader>
 
@@ -116,6 +109,10 @@
 			<SubmitButton size="sm" variant="outline"><ArchiveRestore /> Restore</SubmitButton>
 		</Form>
 	</div>
+{/if}
+
+{#if data.progress.total}
+	<Progress done={data.progress.done} total={data.progress.total} class="-mt-4 mb-6 max-w-md" />
 {/if}
 
 <!-- Next step: the first thing you see when you come back -->
@@ -261,7 +258,7 @@
 <Dialog.Root bind:open={editing}>
 	<Dialog.Content>
 		<Dialog.Header>
-			<Dialog.Title>Edit project</Dialog.Title>
+			<Dialog.Title>Rename or describe</Dialog.Title>
 		</Dialog.Header>
 		<Form id="edit-project" action="?/edit" success="Saved" class="grid gap-4">
 			<label class="grid gap-1.5 text-sm font-medium">
@@ -283,23 +280,6 @@
 			</label>
 		</Form>
 		<Dialog.Footer>
-			<div class="flex flex-wrap gap-1 sm:mr-auto">
-				{#if project.status !== 'ARCHIVED'}
-					<Form action="?/archive" success="Project archived">
-						<input type="hidden" name="archived" value="1" />
-						<Button type="submit" variant="ghost" class="text-muted-foreground">
-							<Archive /> Archive
-						</Button>
-					</Form>
-				{/if}
-				<ConfirmAction
-					action="?/delete"
-					label="Delete project"
-					question="Delete this project?"
-					description="Its notes, to-dos and decisions are kept, just no longer in a project."
-					confirmLabel="Delete"
-				/>
-			</div>
 			<Button variant="outline" onclick={() => (editing = false)}>Cancel</Button>
 			<Button type="submit" form="edit-project">Save</Button>
 		</Dialog.Footer>

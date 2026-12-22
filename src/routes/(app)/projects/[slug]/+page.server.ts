@@ -2,6 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import {
 	deleteThread,
 	getThreadBySlug,
+	threadProgress,
 	setArchived,
 	setPinned,
 	updateNextStep,
@@ -52,14 +53,15 @@ export const load: PageServerLoad = async ({ parent, params, url, cookies }) => 
 	const thread = await requireThread(user.id, params.slug);
 	// newest first by default; ?order=asc reads the story from the beginning
 	const order = url.searchParams.get('order') === 'asc' ? 'asc' : 'desc';
-	const [timeline, open, decisions, sharing, comments] = await Promise.all([
+	const [timeline, open, decisions, sharing, comments, progress] = await Promise.all([
 		projectTimeline(user.id, thread, userTimeZone(cookies), order),
 		projectOpenItems(user.id, thread.id),
 		activeThreadDecisions(user.id, thread.id),
 		shareStatus(user.id, thread.id),
-		listComments(thread.id)
+		listComments(thread.id),
+		threadProgress(thread.id)
 	]);
-	return { thread, timeline, open, decisions, order, sharing, comments };
+	return { thread, timeline, open, decisions, order, sharing, comments, progress };
 };
 
 export const actions = {
