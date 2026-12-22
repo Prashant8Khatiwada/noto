@@ -251,6 +251,42 @@ await page.goto(`${B}/projects/example-move-to-a-new-city`);
 await settle();
 await shot('11-timeline');
 
+// ---- Knowledge searches everything
+await page.goto(`${B}/knowledge`);
+await settle();
+await page.getByRole('searchbox', { name: 'Search' }).fill('remote');
+await page.getByRole('searchbox', { name: 'Search' }).press('Enter');
+await page.waitForURL(/q=remote/);
+await settle();
+check(
+	'search finds the question',
+	await page.getByRole('heading', { name: /To-dos and questions/ }).isVisible()
+);
+check(
+	'search finds the decision',
+	await page.getByRole('heading', { name: /Decisions/ }).isVisible()
+);
+check('matches are highlighted', (await page.locator('mark').count()) > 0);
+await shot('12-knowledge-search');
+
+// ---- rename a project (its address follows), then put it back
+await page.goto(`${B}/projects/example-move-to-a-new-city`);
+await settle();
+await page.getByRole('button', { name: 'Edit' }).click();
+await page.getByLabel('Name').fill('Example: Move to Lisbon');
+await page.getByRole('button', { name: 'Save' }).first().click();
+await page.waitForURL(/example-move-to-lisbon/);
+await settle();
+check(
+	'rename moves the page',
+	await page.getByRole('heading', { name: 'Example: Move to Lisbon' }).isVisible()
+);
+await page.getByRole('button', { name: 'Edit' }).click();
+await page.getByLabel('Name').fill('Example: Move to a new city');
+await page.getByRole('button', { name: 'Save' }).first().click();
+await page.waitForURL(/example-move-to-a-new-city/);
+await settle();
+
 // ---- dark and mobile
 await page.emulateMedia({ colorScheme: 'dark' });
 await page.goto(`${B}/today`);
@@ -261,6 +297,16 @@ await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(`${B}/today`);
 await settle();
 await shot('08-today-mobile');
+await page.goto(`${B}/projects/example-move-to-a-new-city`);
+await settle();
+await shot('13-timeline-mobile');
+await page.goto(`${B}/knowledge?q=landlord`);
+await settle();
+await shot('14-knowledge-mobile');
+await page.getByRole('button', { name: 'Sticky notes' }).click();
+await page.getByRole('dialog', { name: 'Sticky notes' }).waitFor();
+await page.waitForTimeout(300);
+await shot('15-sticky-mobile', false);
 
 console.log(results.join('\n'));
 console.log(errors.length ? `ERRORS:\n${errors.join('\n')}` : 'no page errors');

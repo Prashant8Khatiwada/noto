@@ -1,14 +1,17 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
 	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
 	import Scale from '@lucide/svelte/icons/scale';
 	import PenLine from '@lucide/svelte/icons/pen-line';
+	import Pencil from '@lucide/svelte/icons/pencil';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import Form from '#lib/components/app/Form.svelte';
-	import KindBadge from '#lib/components/app/KindBadge.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import DecisionDialog from '#lib/components/items/DecisionDialog.svelte';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
@@ -19,7 +22,16 @@
 	import { formatDay, isOverdue, timeAgo } from '#lib/utils/time.js';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
+	let editing = $state(false);
+	// a rename moves to the new address, which reuses this component: start closed
+	afterNavigate(() => (editing = false));
+	const editErrors = $derived(form && 'errors' in form ? form.errors : null);
+	// a failed save keeps the form open with its message
+	$effect(() => {
+		if (editErrors) editing = true;
+		else if (form && 'saved' in form) editing = false;
+	});
 	let project = $derived(data.thread);
 	let deciding = $state(false);
 	const empty = $derived(
@@ -38,12 +50,51 @@
 </a>
 
 <header class="mt-3 mb-6">
-	<div class="flex flex-wrap items-center gap-3">
-		<h1 class="text-2xl font-semibold tracking-tight">{project.title}</h1>
-		<KindBadge value={project.kind} />
-	</div>
-	{#if project.description}<p class="mt-1 text-muted-foreground">{project.description}</p>{/if}
-	<p class="mt-1 text-sm text-muted-foreground">Last active {timeAgo(project.lastActivityAt)}</p>
+	{#if editing}
+		<Form action="?/edit" success="Saved" class="grid max-w-xl gap-3 rounded-xl border bg-card p-4">
+			<label class="grid gap-1.5 text-sm font-medium">
+				Name
+				<Input name="title" required maxlength={120} value={project.title} />
+			</label>
+			{#if editErrors?.title}<p class="text-sm text-destructive">{editErrors.title[0]}</p>{/if}
+			<label class="grid gap-1.5 text-sm font-medium">
+				<span>Description <span class="font-normal text-muted-foreground">optional</span></span>
+				<Textarea
+					name="description"
+					maxlength={500}
+					rows={2}
+					value={project.description ?? ''}
+					placeholder="What is this project about?"
+				/>
+			</label>
+			<div class="flex flex-wrap items-center gap-2">
+				<SubmitButton>Save</SubmitButton>
+				<Button variant="ghost" onclick={() => (editing = false)}>Cancel</Button>
+				<div class="ml-auto">
+					<ConfirmAction
+						action="?/delete"
+						label="Delete project"
+						question="Delete it? Its notes, to-dos and decisions are kept, just not in a project."
+						confirmLabel="Delete"
+					/>
+				</div>
+			</div>
+		</Form>
+	{:else}
+		<div class="flex items-start justify-between gap-3">
+			<h1 class="text-2xl font-semibold tracking-tight">{project.title}</h1>
+			<Button
+				variant="ghost"
+				size="sm"
+				class="shrink-0 text-muted-foreground"
+				onclick={() => (editing = true)}
+			>
+				<Pencil /> Edit
+			</Button>
+		</div>
+		{#if project.description}<p class="mt-1 text-muted-foreground">{project.description}</p>{/if}
+		<p class="mt-1 text-sm text-muted-foreground">Last active {timeAgo(project.lastActivityAt)}</p>
+	{/if}
 </header>
 
 <!-- Next step: the first thing you see when you come back -->
@@ -75,17 +126,28 @@
 				<h2 id="timeline-title" class="text-sm font-semibold">Timeline</h2>
 				<p class="text-xs text-muted-foreground">Everything in this project, as it happened.</p>
 			</div>
-			<Button
-				variant="ghost"
-				size="sm"
-				class="shrink-0 text-muted-foreground"
-				href={data.order === 'asc'
-					? resolve('/(app)/projects/[slug]', { slug: project.slug })
-					: `${resolve('/(app)/projects/[slug]', { slug: project.slug })}?order=asc`}
-			>
-				<ArrowDownUp />
-				{data.order === 'asc' ? 'Oldest first' : 'Newest first'}
-			</Button>
+			<div class="flex shrink-0 items-center gap-1">
+				<!-- on phones the side column is far below, so offer this here too -->
+				<Button
+					variant="ghost"
+					size="sm"
+					class="text-muted-foreground lg:hidden"
+					onclick={() => (deciding = true)}
+				>
+					<Scale /> Decision
+				</Button>
+				<Button
+					variant="ghost"
+					size="sm"
+					class="text-muted-foreground"
+					href={data.order === 'asc'
+						? resolve('/(app)/projects/[slug]', { slug: project.slug })
+						: `${resolve('/(app)/projects/[slug]', { slug: project.slug })}?order=asc`}
+				>
+					<ArrowDownUp />
+					{data.order === 'asc' ? 'Oldest first' : 'Newest first'}
+				</Button>
+			</div>
 		</div>
 
 		<CaptureBar

@@ -24,7 +24,7 @@ export const terms = {
 	knowledge: {
 		label: 'Knowledge',
 		one: 'note',
-		hint: 'Every note and link you have written, from every project. Search it.'
+		hint: 'Every note and link you have written. Search finds anything: notes, to-dos, questions, decisions and projects.'
 	}
 } as const;
 

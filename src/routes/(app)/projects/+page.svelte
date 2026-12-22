@@ -4,22 +4,16 @@
 	import Layers from '@lucide/svelte/icons/layers';
 	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import * as NativeSelect from '#lib/components/ui/native-select/index.js';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import Form from '#lib/components/app/Form.svelte';
-	import KindBadge from '#lib/components/app/KindBadge.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
-	import { humanize } from '#lib/components/app/tones.js';
-	import { createThreadSchema } from '#lib/schemas/thread.js';
 	import { terms } from '#lib/terms.js';
 	import { timeAgo } from '#lib/utils/time.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
 
-	// Single source of truth: the same list the server validates against
-	const kinds = createThreadSchema.shape.kind.options;
 	const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 	// no activity for a week: worth a nudge ("still on?")
 	const isQuiet = (d: Date) => Date.now() - d.getTime() > 7 * 864e5;
@@ -37,11 +31,6 @@
 			value={form?.values?.title ?? ''}
 			class="h-9 flex-1"
 		/>
-		<NativeSelect.Root name="kind" aria-label="Kind" class="h-9 sm:w-36">
-			{#each kinds as k (k)}<NativeSelect.Option value={k}>
-					{humanize(k)}
-				</NativeSelect.Option>{/each}
-		</NativeSelect.Root>
 		<SubmitButton size="lg"><Plus /> Create project</SubmitButton>
 	</div>
 	{#if form?.errors?.title}<p class="mt-2 text-sm text-destructive">{form.errors.title[0]}</p>{/if}
@@ -63,7 +52,6 @@
 				>
 					<div class="flex items-start justify-between gap-3">
 						<span class="font-medium">{t.title}</span>
-						<KindBadge value={t.kind} />
 					</div>
 					{#if t.nextStep}
 						<p class="mt-2 flex items-start gap-1.5 text-sm text-primary">

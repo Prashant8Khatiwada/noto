@@ -65,6 +65,31 @@ export async function createThread(
 	});
 }
 
+/** Renames a project (its address follows the new name) and/or changes its description. */
+export async function updateThread(
+	userId: string,
+	id: string,
+	data: { title: string; description: string | null }
+) {
+	const current = await db.thread.findFirst({ where: { id, userId }, select: { title: true } });
+	if (!current) return null;
+	const slug = current.title === data.title ? undefined : await uniqueSlug(userId, data.title);
+	return db.thread.update({
+		where: { id },
+		data: { ...data, ...(slug && { slug }) },
+		select: { slug: true }
+	});
+}
+
+/**
+ * Deletes a project. Its notes, to-dos and decisions are kept, just no longer
+ * in a project (onDelete: SetNull); its next-step history goes with it.
+ */
+export async function deleteThread(userId: string, id: string) {
+	const { count } = await db.thread.deleteMany({ where: { id, userId } });
+	return count > 0;
+}
+
 /** Sets the next step and, when it actually changed, records it in the project's history. */
 export function updateNextStep(userId: string, threadId: string, nextStep: string | null) {
 	return db.$transaction(async (tx) => {
