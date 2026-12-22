@@ -5,17 +5,23 @@ less: fewer boxes, fewer words, one clear action.
 
 ## Page
 
-Every page starts with `PageHeader`:
+A sticky top bar on every page holds the **breadcrumbs** on the left
+(Home icon › Projects › Flat hunt; parents are links, the last part is not
+and is shortened when long) and Search and Notes on the right. Breadcrumbs
+come from the route in `app/Breadcrumbs.svelte`: add new routes there. No
+"← Back" links.
 
-- **Breadcrumbs** (`crumbs`) on pages below the top level: `Projects / Flat hunt`.
-  Only parents are links; the current page is the title. No "← Back" links.
+Every page then starts with `PageHeader`:
+
 - **Title**: `text-2xl font-semibold tracking-tight`.
 - **Description**: at most one short sentence, only on top-level pages.
 - **Meta** (optional): small facts joined by `·` (e.g. "Last active 2h ago · 3 open").
 - **Actions** (optional) on the right: at most one primary button.
 
-Content width is `max-w-5xl`; pages with a side column use
-`lg:grid-cols-[minmax(0,1fr)_18rem]` with `gap-10`.
+Content uses the full width (padding `px-4 sm:px-6 lg:px-10`), never a
+narrow centred column. Pages with a side column use
+`lg:grid-cols-[minmax(0,1fr)_20rem]` with `gap-10`; the project page adds a
+third column on very wide screens (`2xl`).
 
 ## Sections
 

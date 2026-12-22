@@ -1,5 +1,4 @@
 <script lang="ts">
-	import { MediaQuery } from 'svelte/reactivity';
 	import { afterNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -12,6 +11,8 @@
 	import Settings from '@lucide/svelte/icons/settings';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import Menu from '@lucide/svelte/icons/menu';
+	import Search from '@lucide/svelte/icons/search';
+	import Breadcrumbs from '#lib/components/app/Breadcrumbs.svelte';
 	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -24,9 +25,6 @@
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
-
-	// one sticky-notes button, in the right place for the screen (desktop on the server)
-	const desktop = new MediaQuery('min-width: 768px', true);
 
 	const nav = $derived([
 		{ route: '/(app)/today', match: '/today', label: terms.today.label, icon: Sun, count: 0 },
@@ -174,19 +172,6 @@
 		{@render sidebar()}
 	</aside>
 
-	<!-- Mobile top bar -->
-	<header
-		class="sticky top-0 z-30 flex items-center justify-between border-b bg-background/90 px-4 py-3 backdrop-blur md:hidden"
-	>
-		{@render logo()}
-		<div class="flex items-center gap-1">
-			{#if !desktop.current}{@render notes()}{/if}
-			<Button variant="ghost" size="icon" aria-label="Open menu" onclick={() => (menuOpen = true)}>
-				<Menu class="size-5" />
-			</Button>
-		</div>
-	</header>
-
 	<Dialog.Root bind:open={menuOpen}>
 		<Dialog.Content variant="drawer" class="bg-sidebar px-3 py-5 text-sidebar-foreground md:hidden">
 			<Dialog.Title class="sr-only">Menu</Dialog.Title>
@@ -194,15 +179,39 @@
 		</Dialog.Content>
 	</Dialog.Root>
 
-	<main class="min-w-0 flex-1">
-		<!-- sticky notes, top right on every page (in the top bar on phones) -->
-		{#if desktop.current}
-			<div class="flex justify-end px-8 pt-5">{@render notes()}</div>
-		{/if}
-		<div class="mx-auto max-w-5xl px-4 py-6 sm:px-8 md:pt-2">
+	<div class="flex min-w-0 flex-1 flex-col">
+		<!-- one top bar on every page: where you are on the left, tools on the right -->
+		<header
+			class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-3 backdrop-blur sm:px-6 lg:px-10"
+		>
+			<Button
+				variant="ghost"
+				size="icon-sm"
+				class="md:hidden"
+				aria-label="Open menu"
+				onclick={() => (menuOpen = true)}
+			>
+				<Menu />
+			</Button>
+			<Breadcrumbs />
+			<div class="ml-auto flex shrink-0 items-center gap-1.5">
+				<Button
+					variant="ghost"
+					size="sm"
+					href={resolve('/(app)/knowledge')}
+					class="text-muted-foreground"
+					aria-label="Search"
+				>
+					<Search />
+					<span class="hidden lg:inline">Search</span>
+				</Button>
+				{@render notes()}
+			</div>
+		</header>
+		<main class="min-w-0 flex-1 px-4 pt-8 pb-16 sm:px-6 lg:px-10">
 			{@render children()}
-		</div>
-	</main>
+		</main>
+	</div>
 </div>
 
 <HowItWorks bind:open={helpOpen} />

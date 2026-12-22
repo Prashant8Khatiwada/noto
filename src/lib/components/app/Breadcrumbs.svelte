@@ -1,0 +1,79 @@
+<script lang="ts">
+	// The trail in the top bar, worked out from the current route, so it's the same on every page.
+	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import House from '@lucide/svelte/icons/house';
+	import { terms } from '#lib/terms.js';
+
+	type Crumb = { label: string; href?: string };
+
+	const crumbs = $derived.by((): Crumb[] => {
+		const id = page.route.id ?? '';
+		const d = page.data as {
+			thread?: { title: string };
+			decision?: { title: string };
+		};
+		const projects = { label: terms.projects.label, href: resolve('/(app)/projects') };
+		const decisions = { label: terms.decisions.label, href: resolve('/(app)/decisions') };
+		switch (id) {
+			case '/(app)/today':
+				return [{ label: terms.today.label }];
+			case '/(app)/open-loops':
+				return [{ label: terms.loops.label }];
+			case '/(app)/projects':
+				return [{ label: terms.projects.label }];
+			case '/(app)/projects/[slug]':
+				return [projects, { label: d.thread?.title ?? '' }];
+			case '/(app)/decisions':
+				return [{ label: terms.decisions.label }];
+			case '/(app)/decisions/[id]':
+				return [decisions, { label: d.decision?.title ?? '' }];
+			case '/(app)/knowledge':
+				return [{ label: terms.knowledge.label }];
+			case '/(app)/settings':
+				return [{ label: 'Settings' }];
+			case '/(app)/dev/ui':
+				return [{ label: 'UI kit' }];
+			default:
+				return [];
+		}
+	});
+</script>
+
+<!-- eslint-disable svelte/no-navigation-without-resolve -- every href is resolved above -->
+<nav aria-label="Breadcrumb" class="min-w-0">
+	<ol class="flex min-w-0 items-center gap-1 text-sm">
+		<li class="flex shrink-0 items-center">
+			<a
+				href={resolve('/(app)/today')}
+				class="grid size-7 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+				aria-label="Home"
+				title="Home"
+			>
+				<House class="size-4" />
+			</a>
+		</li>
+		{#each crumbs as c, i (i)}
+			<li class="flex min-w-0 items-center gap-1" class:shrink-0={i < crumbs.length - 1}>
+				<ChevronRight class="size-3.5 shrink-0 text-muted-foreground/60" aria-hidden="true" />
+				{#if c.href}
+					<a
+						href={c.href}
+						class="rounded-md px-1.5 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+					>
+						{c.label}
+					</a>
+				{:else}
+					<span
+						class="truncate px-1.5 py-1 font-medium text-foreground"
+						aria-current="page"
+						title={c.label}
+					>
+						{c.label}
+					</span>
+				{/if}
+			</li>
+		{/each}
+	</ol>
+</nav>

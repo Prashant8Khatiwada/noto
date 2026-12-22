@@ -12,7 +12,6 @@
 	import { humanize } from '#lib/components/app/tones.js';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import DecisionFields from '#lib/components/decisions/DecisionFields.svelte';
-	import { terms } from '#lib/terms.js';
 	import { cn } from '#lib/utils.js';
 	import { formatDay, isOverdue, toDateInput } from '#lib/utils/time.js';
 	import type { PageProps } from './$types';
@@ -46,10 +45,7 @@
 	});
 </script>
 
-<PageHeader
-	title={d.title}
-	crumbs={[{ label: terms.decisions.label, href: resolve('/(app)/decisions') }]}
->
+<PageHeader title={d.title}>
 	{#snippet meta()}
 		{#if d.status !== 'ACTIVE'}
 			<span class="font-medium text-foreground">{humanize(d.status)}</span>
@@ -89,7 +85,7 @@
 	{/snippet}
 </PageHeader>
 
-<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
 	<div class="grid min-w-0 content-start gap-10">
 		{#if mode === 'edit'}
 			<Form

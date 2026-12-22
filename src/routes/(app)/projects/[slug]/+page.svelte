@@ -52,11 +52,7 @@
 	const projectPath = $derived(resolve('/(app)/projects/[slug]', { slug: project.slug }));
 </script>
 
-<PageHeader
-	title={project.title}
-	description={project.description ?? undefined}
-	crumbs={[{ label: terms.projects.label, href: resolve('/(app)/projects') }]}
->
+<PageHeader title={project.title} description={project.description ?? undefined}>
 	{#snippet meta()}
 		<span>Active {timeAgo(project.lastActivityAt)}</span>
 		<span aria-hidden="true">·</span>
@@ -94,7 +90,9 @@
 	{/if}
 </Form>
 
-<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+<div
+	class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_20rem_20rem]"
+>
 	<Section title="Timeline">
 		{#snippet action()}
 			<Button
@@ -132,9 +130,9 @@
 		{/if}
 	</Section>
 
-	<aside class="grid content-start gap-10">
-		{#if data.aiEnabled}<ProjectAiTools threadId={project.id} />{/if}
-		<Section title={terms.loops.label} count={data.open.length}>
+	<!-- one side column on large screens, two on very wide ones -->
+	<aside class="grid content-start gap-10 2xl:col-span-2 2xl:grid-cols-2">
+		<Section title={terms.loops.label} count={data.open.length} class="content-start">
 			{#if data.open.length}
 				<List>
 					{#each data.open as item (item.id)}
@@ -146,45 +144,48 @@
 			{/if}
 		</Section>
 
-		<Section title={terms.decisions.label} count={data.decisions.length}>
-			{#snippet action()}
+		<div class="grid content-start gap-10">
+			{#if data.aiEnabled}<ProjectAiTools threadId={project.id} />{/if}
+			<Section title={terms.decisions.label} count={data.decisions.length}>
+				{#snippet action()}
+					{#if data.decisions.length}
+						<Button
+							variant="ghost"
+							size="sm"
+							class="text-muted-foreground"
+							href="{resolve('/(app)/decisions')}?status=ALL&thread={project.id}"
+						>
+							View all
+						</Button>
+					{/if}
+				{/snippet}
 				{#if data.decisions.length}
-					<Button
-						variant="ghost"
-						size="sm"
-						class="text-muted-foreground"
-						href="{resolve('/(app)/decisions')}?status=ALL&thread={project.id}"
-					>
-						View all
-					</Button>
+					<List>
+						{#each data.decisions as d (d.id)}
+							<li class="px-4 py-3 text-sm">
+								<a
+									href={resolve('/(app)/decisions/[id]', { id: d.id })}
+									class="font-medium hover:underline"
+								>
+									{d.title}
+								</a>
+								<p class="mt-0.5 text-xs text-muted-foreground">
+									{d.decidedAt.toLocaleDateString()}
+									{#if d.revisitAt}
+										·
+										<span class={cn(isOverdue(d.revisitAt) && 'font-medium text-destructive')}>
+											revisit {formatDay(d.revisitAt)}
+										</span>
+									{/if}
+								</p>
+							</li>
+						{/each}
+					</List>
+				{:else}
+					<EmptyState size="sm" title="No decisions yet." />
 				{/if}
-			{/snippet}
-			{#if data.decisions.length}
-				<List>
-					{#each data.decisions as d (d.id)}
-						<li class="px-4 py-3 text-sm">
-							<a
-								href={resolve('/(app)/decisions/[id]', { id: d.id })}
-								class="font-medium hover:underline"
-							>
-								{d.title}
-							</a>
-							<p class="mt-0.5 text-xs text-muted-foreground">
-								{d.decidedAt.toLocaleDateString()}
-								{#if d.revisitAt}
-									·
-									<span class={cn(isOverdue(d.revisitAt) && 'font-medium text-destructive')}>
-										revisit {formatDay(d.revisitAt)}
-									</span>
-								{/if}
-							</p>
-						</li>
-					{/each}
-				</List>
-			{:else}
-				<EmptyState size="sm" title="No decisions yet." />
-			{/if}
-		</Section>
+			</Section>
+		</div>
 	</aside>
 </div>
 

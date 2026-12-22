@@ -46,6 +46,7 @@
 
 <Button
 	variant="outline"
+	size="sm"
 	class={cn('gap-2', className)}
 	onclick={() => (open = true)}
 	aria-label="Sticky notes"

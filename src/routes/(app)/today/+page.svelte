@@ -162,7 +162,7 @@
 	</section>
 {/if}
 
-<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_18rem]">
+<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
 	<div class="grid min-w-0 content-start gap-10">
 		{#if data.revisitDecisions.length > 0}
 			<Section title="Decisions to revisit" count={data.revisitDecisions.length}>
