@@ -125,5 +125,14 @@ Every place you write uses the same tools (`CaptureBar` for new lines,
 - Enter saves a plain line; it continues a list, and adds lines inside a code
   block or a note that starts with a heading. Shift+Enter is always a new
   line, ⌘/Ctrl+Enter always saves.
+- Focus never changes a control's size (no rows appearing on focus): only
+  colour and a ring drawn as a shadow. The capture box's hint row is always
+  there, one line high.
 - Text is stored as Markdown and shown with `Markdown.svelte` (elements only,
   never raw HTML; links only http/https).
+
+## Keyboard
+
+`⌘K` command palette, `⌘J` sticky notes, `C` write, `/` search, `G` then a
+letter to jump, `?` lists them (`app/Shortcuts.svelte`). Shortcuts pause
+while typing or while a dialog is open.

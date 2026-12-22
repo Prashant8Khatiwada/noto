@@ -60,17 +60,17 @@ await capture('Landlord replied: move-in on the 3rd');
 check('capture on a project page stays there', page.url().includes('/projects/'));
 await shot('02-project');
 
-// ---- sticky notes: top right, ⌘K from anywhere
+// ---- sticky notes: top right, ⌘J from anywhere
 await page.goto(`${B}/open-loops`);
 await settle();
 check('no writing box on Open loops', (await bar.count()) === 0);
-await page.keyboard.press('Meta+k');
+await page.keyboard.press('Meta+j');
 const sticky = page.getByRole('dialog', { name: 'Sticky notes' });
 await sticky.waitFor();
 const stickyBox = sticky.getByRole('textbox', { name: 'Capture a note, to-do or question' });
 await page.waitForTimeout(300);
 check(
-	'⌘K opens sticky notes, box focused',
+	'⌘J opens sticky notes, box focused',
 	await stickyBox.evaluate((el) => el === document.activeElement)
 );
 await stickyBox.fill('Call the bank about the new card');
@@ -289,6 +289,17 @@ await page.getByRole('dialog').getByRole('button', { name: 'Save', exact: true }
 await page.waitForURL(/example-move-to-a-new-city/);
 await settle();
 
+// ---- focusing the writing box must not move the page
+await page.goto(`${B}/today`);
+await settle();
+const boxForm = page.getByRole('main').locator('form:has(textarea[name=text])').first();
+const before = await boxForm.boundingBox();
+await bar.focus();
+await page.waitForTimeout(250);
+const after = await boxForm.boundingBox();
+check('focus does not change the box size', before?.height === after?.height);
+await page.locator('h1').click();
+
 // ---- the editor: / commands, headings and code stay one note, @ dates
 await page.goto(`${B}/today`);
 await settle();
@@ -333,6 +344,46 @@ check(
 await page.keyboard.press('Escape');
 await bar.fill('');
 await shot('20-editor');
+
+// ---- ⌘K palette, shortcuts, recent
+await page.goto(`${B}/today`);
+await settle();
+await page.keyboard.press('Meta+k');
+const palette = page.getByRole('dialog', { name: 'Command palette' });
+await palette.waitFor();
+await page.keyboard.type('move to');
+await palette
+	.getByRole('option', { name: /Example: Move to a new city/ })
+	.first()
+	.waitFor();
+await page.waitForTimeout(200);
+await shot('21-palette', false);
+await palette
+	.getByRole('option', { name: /Example: Move to a new city/ })
+	.first()
+	.click();
+await page.waitForURL(/projects\/example-move/);
+check('palette opens a project', true);
+await page.keyboard.press('g');
+await page.keyboard.press('d');
+await page.waitForURL(/\/decisions/);
+check('g then d goes to Decisions', true);
+await page.keyboard.press('Meta+k');
+await palette.waitFor();
+check(
+	'recent shows the project',
+	await palette
+		.getByRole('group', { name: 'Recent' })
+		.getByText('Example: Move to a new city')
+		.isVisible()
+);
+await page.keyboard.press('Escape');
+await page.keyboard.press('?');
+check(
+	'? lists shortcuts',
+	await page.getByRole('dialog', { name: 'Keyboard shortcuts' }).isVisible()
+);
+await page.keyboard.press('Escape');
 
 // ---- deleting offers Undo; without it the line is gone for good
 await page.goto(`${B}/today`);

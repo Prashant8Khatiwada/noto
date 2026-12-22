@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { deleteWithUndo, isHidden } from './undo.svelte.js';
+	import { ui } from '#lib/components/app/ui-state.svelte.js';
 	import StickyNote from '@lucide/svelte/icons/sticky-note';
 	import Circle from '@lucide/svelte/icons/circle';
 	import FolderInput from '@lucide/svelte/icons/folder-input';
@@ -24,7 +25,6 @@
 	// lines being deleted (Undo still on offer) are hidden straight away
 	const notes = $derived(allNotes.filter((n) => !isHidden(n.id)));
 
-	let open = $state(false);
 	let busy = $state<string | null>(null);
 
 	async function run(id: string, ...args: Parameters<typeof postItem>) {
@@ -32,25 +32,15 @@
 		await postItem(...args);
 		busy = null;
 	}
-
-	// ⌘K / Ctrl+K from anywhere opens (or closes) the notes
-	function onkeydown(e: KeyboardEvent) {
-		if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-			e.preventDefault();
-			open = !open;
-		}
-	}
 </script>
-
-<svelte:window {onkeydown} />
 
 <Button
 	variant="outline"
 	size="sm"
 	class={cn('gap-2', className)}
-	onclick={() => (open = true)}
+	onclick={() => (ui.notes = true)}
 	aria-label="Sticky notes"
-	title="Sticky notes (⌘K)"
+	title="Sticky notes (⌘J)"
 >
 	<StickyNote class="size-4 text-amber-500" />
 	<span class="hidden sm:inline">Notes</span>
@@ -63,7 +53,7 @@
 	{/if}
 </Button>
 
-<Dialog.Root bind:open>
+<Dialog.Root bind:open={ui.notes}>
 	<!-- a panel pinned to the top right -->
 	<Dialog.Content variant="panel" class="gap-4">
 		<Dialog.Header class="pr-6">
@@ -168,7 +158,7 @@
 		</div>
 
 		<p class="hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
-			<Kbd>⌘</Kbd><Kbd>K</Kbd> opens this from anywhere
+			<Kbd>⌘</Kbd><Kbd>J</Kbd> opens this from anywhere
 		</p>
 	</Dialog.Content>
 </Dialog.Root>

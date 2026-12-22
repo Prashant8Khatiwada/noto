@@ -13,6 +13,12 @@
 	import Menu from '@lucide/svelte/icons/menu';
 	import Search from '@lucide/svelte/icons/search';
 	import Breadcrumbs from '#lib/components/app/Breadcrumbs.svelte';
+	import CommandPalette from '#lib/components/app/CommandPalette.svelte';
+	import Shortcuts from '#lib/components/app/Shortcuts.svelte';
+	import DecisionDialog from '#lib/components/items/DecisionDialog.svelte';
+	import { Kbd } from '#lib/components/ui/kbd/index.js';
+	import { recent } from '#lib/components/app/recent.svelte.js';
+	import { ui } from '#lib/components/app/ui-state.svelte.js';
 	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -64,7 +70,16 @@
 	let logoutForm = $state<HTMLFormElement>();
 	let menuOpen = $state(false);
 	let helpOpen = $state(false);
-	afterNavigate(() => (menuOpen = false));
+	afterNavigate(() => {
+		menuOpen = false;
+		// remember projects and decisions for "Recent" in the command palette
+		const d = page.data as { thread?: { title: string }; decision?: { title: string } };
+		if (page.route.id === '/(app)/projects/[slug]' && d.thread)
+			recent.add({ href: page.url.pathname, label: d.thread.title, kind: 'project' });
+		if (page.route.id === '/(app)/decisions/[id]' && d.decision)
+			recent.add({ href: page.url.pathname, label: d.decision.title, kind: 'decision' });
+	});
+	const currentProjectId = $derived((page.data as { thread?: { id: string } }).thread?.id ?? null);
 </script>
 
 {#snippet logo()}
@@ -196,14 +211,16 @@
 			<Breadcrumbs />
 			<div class="ml-auto flex shrink-0 items-center gap-1.5">
 				<Button
-					variant="ghost"
+					variant="outline"
 					size="sm"
-					href={resolve('/(app)/knowledge')}
-					class="text-muted-foreground"
-					aria-label="Search"
+					class="text-muted-foreground lg:w-56 lg:justify-start"
+					aria-label="Search and commands"
+					title="Search and commands (⌘K)"
+					onclick={() => (ui.palette = true)}
 				>
 					<Search />
-					<span class="hidden lg:inline">Search</span>
+					<span class="hidden lg:inline">Search or jump to…</span>
+					<Kbd class="ml-auto hidden lg:inline-flex">⌘K</Kbd>
 				</Button>
 				{@render notes()}
 			</div>
@@ -215,6 +232,15 @@
 </div>
 
 <HowItWorks bind:open={helpOpen} />
+<CommandPalette />
+<Shortcuts />
+{#if ui.deciding}
+	<DecisionDialog
+		bind:open={ui.deciding}
+		threadId={currentProjectId}
+		chooseProject={!currentProjectId}
+	/>
+{/if}
 
 <!-- Submitted from the account menu; logout must be a POST -->
 <form bind:this={logoutForm} method="POST" action={resolve('/logout')} hidden></form>

@@ -56,7 +56,6 @@
 	}: Props = $props();
 	// unique per bar, so two on one page don't clash
 	const helpId = $props.id();
-	let focused = $state(false);
 	const baseDay = $derived(defaultDay ?? today);
 
 	let text = $state('');
@@ -70,6 +69,21 @@
 	);
 
 	const parsed = $derived(parseCapture(text, today));
+	const hints = $derived(
+		(compact
+			? [
+					['[]', 'to-do'],
+					['?', 'question'],
+					['/', 'format']
+				]
+			: [
+					['[]', 'to-do'],
+					['?', 'question'],
+					['#', 'project'],
+					['@', 'date'],
+					['/', 'format']
+				]) as [string, string][]
+	);
 
 	// optional AI: rewrites the text in capture syntax; the user checks it, then saves
 	const aiEnabled = $derived(page.data.aiEnabled === true);
@@ -240,14 +254,11 @@
 	method="POST"
 	action="{resolve('/(app)/items')}?/capture"
 	class={cn(
-		'rounded-2xl border bg-card shadow-sm transition focus-within:border-ring focus-within:shadow-md focus-within:ring-3 focus-within:ring-ring/15',
+		// focus only changes colour (border + a soft ring drawn as a shadow), never size
+		'rounded-xl border bg-card shadow-xs transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10',
 		error && 'border-destructive/50',
 		className
 	)}
-	onfocusin={() => (focused = true)}
-	onfocusout={(e) => {
-		if (!e.currentTarget.contains(e.relatedTarget as Node | null)) focused = false;
-	}}
 	use:enhance={() => {
 		pending = true;
 		error = '';
@@ -372,10 +383,7 @@
 	<!-- What will be saved, or how to use it: only while writing, to keep the page calm -->
 	<div
 		id={helpId}
-		class={cn(
-			'flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-2 text-xs text-muted-foreground',
-			text || error || (focused && !compact) ? 'flex' : 'hidden'
-		)}
+		class="flex h-9 items-center gap-3 overflow-hidden border-t border-border/60 px-4 text-xs whitespace-nowrap text-muted-foreground"
 	>
 		{#if defaultDay}
 			<span class="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">
@@ -402,17 +410,17 @@
 		{#if error}
 			<span class="font-medium text-destructive" role="alert">{error}</span>
 		{:else if parsed.length === 0}
-			<span><b class="font-medium text-foreground">[]</b> to-do</span>
-			<span><b class="font-medium text-foreground">?</b> question</span>
-			<span><b class="font-medium text-foreground">#project</b></span>
-			<span><b class="font-medium text-foreground">@date</b></span>
-			<span><b class="font-medium text-foreground">/</b> headings, lists, code</span>
-			<span class="hidden md:inline">Shift+Enter new line · ⌘/Ctrl+Enter save</span>
+			{#each hints as [mark, what] (mark)}
+				<span><span class="font-mono text-foreground/70">{mark}</span> {what}</span>
+			{/each}
+			{#if !compact}
+				<span class="ml-auto hidden text-muted-foreground/80 lg:inline">⇧↵ new line</span>
+			{/if}
 		{:else}
 			{#each parsed.slice(0, 4) as p, i (i)}
 				{@const Icon = typeIcon[p.type]}
 				{@const proj = p.project ? bySlug.get(p.project) : target}
-				<span class="inline-flex max-w-full items-center gap-1.5">
+				<span class="inline-flex min-w-0 shrink-0 items-center gap-1.5">
 					<Icon class="size-3.5 shrink-0" />
 					<span class="font-medium text-foreground">{itemNames[p.type]}</span>
 					{#if p.project && !proj}
