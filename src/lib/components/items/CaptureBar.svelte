@@ -24,8 +24,11 @@
 		today: Day;
 		/** lines without a #tag go here (the project page you're on) */
 		defaultProject?: Project | null;
+		/** lines without an @date go here (the day page you're on), instead of today */
+		defaultDay?: Day | null;
 	};
-	let { projects, today, defaultProject = null }: Props = $props();
+	let { projects, today, defaultProject = null, defaultDay = null }: Props = $props();
+	const baseDay = $derived(defaultDay ?? today);
 
 	let text = $state('');
 	let pending = $state(false);
@@ -191,6 +194,7 @@
 	}}
 >
 	<input type="hidden" name="threadId" value={target?.id ?? ''} />
+	<input type="hidden" name="day" value={defaultDay ?? ''} />
 	<div class="relative">
 		<textarea
 			bind:this={textarea}
@@ -199,7 +203,9 @@
 			rows="1"
 			placeholder={target
 				? `Add to ${target.title}…`
-				: 'Write it down… a note, "[] a to-do", or "? a question"'}
+				: defaultDay
+					? `Add to ${dayLabel(defaultDay, today)}…`
+					: 'Write it down… a note, "[] a to-do", or "? a question"'}
 			aria-label="Capture a note, to-do or question"
 			aria-describedby="capture-help"
 			autocomplete="off"
@@ -263,6 +269,11 @@
 		id="capture-help"
 		class="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-2 text-xs text-muted-foreground"
 	>
+		{#if defaultDay}
+			<span class="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">
+				on {dayLabel(defaultDay, today)}
+			</span>
+		{/if}
 		{#if target}
 			<span
 				class="inline-flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pr-1 pl-2 font-medium text-primary"
@@ -301,9 +312,9 @@
 						<span>· {proj.title}</span>
 					{/if}
 					{#if p.type !== 'NOTE'}
-						<span>· {p.day === null ? 'someday' : dayLabel(p.day ?? today, today)}</span>
-					{:else if p.day && p.day !== today}
-						<span>· {dayLabel(p.day, today)}</span>
+						<span>· {p.day === null ? 'someday' : dayLabel(p.day ?? baseDay, today)}</span>
+					{:else if (p.day ?? baseDay) !== today}
+						<span>· {dayLabel(p.day ?? baseDay, today)}</span>
 					{/if}
 					{#if p.steps.length}<span>· {p.steps.length} steps</span>{/if}
 				</span>

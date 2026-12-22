@@ -43,13 +43,15 @@ export type CaptureResult =
 /**
  * Saves parsed capture lines. #tags must name one of the user's projects;
  * defaultThreadId (the project page you're on) applies to lines without one.
- * Lines without an @date go on `today`.
+ * Lines without an @date go on `defaultDay` (today unless you're on another day's page).
  */
 export async function captureItems(
 	userId: string,
 	items: ParsedItem[],
 	today: Day,
-	defaultThreadId?: string
+	defaultThreadId?: string,
+	/** the day page you're on, if not today: lines without an @date go there */
+	defaultDay: Day = today
 ): Promise<CaptureResult> {
 	if (items.length === 0) return { ok: false, error: 'Write something first' };
 	if (items.length > 100)
@@ -76,7 +78,7 @@ export async function captureItems(
 			const thread = item.project
 				? bySlug.get(item.project)
 				: threads.find((t) => t.id === defaultThreadId);
-			const day = item.day === undefined ? today : item.day;
+			const day = item.day === undefined ? defaultDay : item.day;
 			const base = {
 				userId,
 				threadId: thread?.id ?? null,
@@ -175,6 +177,21 @@ export async function addStep(userId: string, parentId: string, body: string) {
 	});
 }
 
+/** Files an item (and its steps) into a project, or takes it out of one (null). */
+export async function fileItem(userId: string, id: string, threadId: string | null) {
+	if (threadId && !(await db.thread.count({ where: { id: threadId, userId } }))) return false;
+	return db.$transaction(async (tx) => {
+		const { count } = await tx.item.updateMany({
+			where: { id, userId, parentId: null },
+			data: { threadId }
+		});
+		if (!count) return false;
+		await tx.item.updateMany({ where: { parentId: id, userId }, data: { threadId } });
+		if (threadId) await touchThreads(tx, [threadId]);
+		return true;
+	});
+}
+
 export async function deleteItem(userId: string, id: string) {
 	// steps go with it (onDelete: Cascade)
 	const { count } = await db.item.deleteMany({ where: { id, userId } });
@@ -242,12 +259,22 @@ export async function itemCounts(userId: string, type: OpenFilter) {
 	return { OPEN: n('OPEN'), DONE: n('DONE'), DROPPED: n('DROPPED') };
 }
 
-/** Open items on or before today: what Today and the sidebar badge show. */
-export function dueItems(userId: string, today: Day) {
+/** Everything written for one day, in the order it was written: the day page. */
+export function dayItems(userId: string, day: Day) {
 	return db.item.findMany({
-		where: { userId, ...topLevel, ...unfinished, day: { lte: dayToDate(today) } },
+		where: { userId, ...topLevel, day: dayToDate(day) },
+		orderBy: { createdAt: 'asc' },
+		take: 500,
+		select: itemSelect
+	});
+}
+
+/** Open to-dos and questions from before `today`: they roll over until closed or moved. */
+export function carriedItems(userId: string, today: Day) {
+	return db.item.findMany({
+		where: { userId, ...topLevel, ...unfinished, day: { lt: dayToDate(today) } },
 		orderBy: [{ day: 'asc' }, { createdAt: 'asc' }],
-		take: 50,
+		take: 200,
 		select: itemSelect
 	});
 }

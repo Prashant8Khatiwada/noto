@@ -21,6 +21,8 @@
 	// Single source of truth: the same list the server validates against
 	const kinds = createThreadSchema.shape.kind.options;
 	const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+	// no activity for a week: worth a nudge ("still on?")
+	const isQuiet = (d: Date) => Date.now() - d.getTime() > 7 * 864e5;
 </script>
 
 <PageHeader title={terms.projects.label} description={terms.projects.hint} />
@@ -73,7 +75,14 @@
 							t.noteCount,
 							'note',
 							'notes'
-						)} · active {timeAgo(t.lastActivityAt)}
+						)} ·
+						{#if isQuiet(t.lastActivityAt)}
+							<span class="font-medium text-warning" title="No activity for over a week. Still on?">
+								quiet since {timeAgo(t.lastActivityAt)}
+							</span>
+						{:else}
+							active {timeAgo(t.lastActivityAt)}
+						{/if}
 					</p>
 				</a>
 			</li>

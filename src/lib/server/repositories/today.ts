@@ -1,46 +1,27 @@
 import { db } from '#lib/server/db/client.js';
 import { decisionsToRevisit } from '#lib/server/repositories/decisions.js';
-import { countOpen, dueItems } from '#lib/server/repositories/items.js';
+import { carriedItems, dayItems } from '#lib/server/repositories/items.js';
 import type { Day } from '#lib/utils/day.js';
 
-const STALE_DAYS = 7;
-
-export async function getTodayOverview(userId: string, today: Day) {
-	const staleBefore = new Date(Date.now() - STALE_DAYS * 24 * 60 * 60 * 1000);
-
-	const [activeCount, openCount, itemCount, recentThreads, due, staleThreads, revisitDecisions] =
-		await Promise.all([
-			db.thread.count({ where: { userId, status: 'ACTIVE' } }),
-			countOpen(userId),
-			db.item.count({ where: { userId } }),
-			db.thread.findMany({
-				where: { userId, status: 'ACTIVE' },
-				orderBy: { lastActivityAt: 'desc' },
-				take: 5,
-				select: {
-					id: true,
-					title: true,
-					slug: true,
-					kind: true,
-					nextStep: true,
-					lastActivityAt: true,
-					items: {
-						where: { type: 'NOTE', parentId: null },
-						orderBy: { createdAt: 'desc' },
-						take: 1,
-						select: { body: true, createdAt: true }
-					}
-				}
-			}),
-			dueItems(userId, today),
-			db.thread.findMany({
-				where: { userId, status: 'ACTIVE', lastActivityAt: { lt: staleBefore } },
-				orderBy: { lastActivityAt: 'asc' },
-				take: 5,
-				select: { id: true, title: true, slug: true, lastActivityAt: true }
-			}),
-			decisionsToRevisit(userId)
-		]);
-
-	return { activeCount, openCount, itemCount, recentThreads, due, staleThreads, revisitDecisions };
+/**
+ * The day page. `day` is the page being viewed; `today` is the user's actual
+ * today. Unfinished items from earlier days only roll over onto today itself.
+ */
+export async function getDay(userId: string, day: Day, today: Day) {
+	const isToday = day === today;
+	const [items, carried, nextSteps, revisitDecisions, hasAnything] = await Promise.all([
+		dayItems(userId, day),
+		isToday ? carriedItems(userId, today) : [],
+		isToday
+			? db.thread.findMany({
+					where: { userId, status: 'ACTIVE', nextStep: { not: null } },
+					orderBy: { lastActivityAt: 'desc' },
+					take: 8,
+					select: { id: true, title: true, slug: true, nextStep: true }
+				})
+			: [],
+		isToday ? decisionsToRevisit(userId) : [],
+		db.item.findFirst({ where: { userId }, select: { id: true } }).then(Boolean)
+	]);
+	return { items, carried, nextSteps, revisitDecisions, hasAnything };
 }

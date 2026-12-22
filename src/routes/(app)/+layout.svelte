@@ -19,6 +19,7 @@
 	import ThemeToggle from '#lib/components/app/ThemeToggle.svelte';
 	import { terms } from '#lib/terms.js';
 	import { cn } from '#lib/utils.js';
+	import { isDay } from '#lib/utils/day.js';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
@@ -56,6 +57,13 @@
 	] as const);
 
 	// On a project page, captured lines go into that project unless they say otherwise
+	// On another day's page, captured lines go on that day
+	const currentDay = $derived.by(() => {
+		if (page.route.id !== '/(app)/today') return null;
+		const d = page.url.searchParams.get('day');
+		return d && isDay(d) && d !== data.today ? d : null;
+	});
+
 	const currentProject = $derived(
 		page.route.id === '/(app)/projects/[slug]'
 			? (data.projects.find((p) => p.slug === page.params.slug) ?? null)
@@ -180,7 +188,12 @@
 	<main class="min-w-0 flex-1">
 		<div class="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
 			<div class="mb-8">
-				<CaptureBar projects={data.projects} today={data.today} defaultProject={currentProject} />
+				<CaptureBar
+					projects={data.projects}
+					today={data.today}
+					defaultProject={currentProject}
+					defaultDay={currentDay}
+				/>
 			</div>
 			{@render children()}
 		</div>

@@ -10,7 +10,18 @@ const id = z.uuid('Missing item');
 export const captureSchema = z.object({
 	text: z.string().trim().min(1, 'Write something first').max(20000),
 	// the project the bar was opened in, used when the text has no #tag
-	threadId: z.union([z.literal('').transform(() => undefined), z.uuid()]).optional()
+	threadId: z.union([z.literal('').transform(() => undefined), z.uuid()]).optional(),
+	// the day page the bar was used on, when it isn't today
+	day: z
+		.string()
+		.optional()
+		.transform((v) => (v && isDay(v) ? v : undefined))
+});
+
+export const fileSchema = z.object({
+	id,
+	// '' = no project
+	threadId: z.union([z.literal('').transform(() => null), z.uuid()])
 });
 
 export const statusSchema = z.object({

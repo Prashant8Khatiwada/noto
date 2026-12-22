@@ -3,7 +3,7 @@ import { invalidateAll } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { toast } from 'svelte-sonner';
 
-export type ItemAction = 'status' | 'move' | 'addStep' | 'delete' | 'capture';
+export type ItemAction = 'status' | 'move' | 'file' | 'addStep' | 'delete' | 'capture';
 
 /**
  * Posts to one of the shared /items actions from anywhere (menus, checkboxes),

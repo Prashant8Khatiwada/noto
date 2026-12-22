@@ -1,16 +1,21 @@
 import { redirect } from '@sveltejs/kit';
-import { getTodayOverview } from '#lib/server/repositories/today.js';
+import { getDay } from '#lib/server/repositories/today.js';
 import { createExampleProject } from '#lib/server/repositories/onboarding.js';
 import { userToday } from '#lib/server/user-day.js';
+import { isDay } from '#lib/utils/day.js';
 import type { Actions, PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ parent }) => {
+export const load: PageServerLoad = async ({ parent, url }) => {
 	// parent() runs the (app) layout load, which redirects if logged out
-	const { user, today } = await parent();
-	const overview = await getTodayOverview(user.id, today);
-	// Nothing written yet: show the welcome screen instead of an empty page
-	const isNew = overview.activeCount === 0 && overview.itemCount === 0;
-	return { overview, isNew };
+	const { user, today, projects } = await parent();
+	// /today?day=2026-12-18 shows another day; anything else shows today
+	const param = url.searchParams.get('day');
+	const day = param && isDay(param) ? param : today;
+
+	const page = await getDay(user.id, day, today);
+	// Nothing written and no projects yet: show the welcome screen
+	const isNew = !page.hasAnything && projects.length === 0;
+	return { day, ...page, isNew };
 };
 
 export const actions = {

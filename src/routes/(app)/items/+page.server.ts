@@ -4,6 +4,7 @@ import { parseCapture } from '#lib/capture/parse.js';
 import {
 	addStepSchema,
 	captureSchema,
+	fileSchema,
 	idSchema,
 	moveSchema,
 	statusSchema
@@ -12,6 +13,7 @@ import {
 	addStep,
 	captureItems,
 	deleteItem,
+	fileItem,
 	moveItem,
 	setItemStatus
 } from '#lib/server/repositories/items.js';
@@ -45,7 +47,8 @@ export const actions = {
 			user.id,
 			parseCapture(parsed.data.text, today),
 			today,
-			parsed.data.threadId
+			parsed.data.threadId,
+			parsed.data.day
 		);
 		if (!result.ok) return fail(400, { captureError: result.error });
 		return { captured: result.count, projects: result.projects };
@@ -76,6 +79,15 @@ export const actions = {
 		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
 		if (!(await addStep(user.id, parsed.data.parentId, parsed.data.body))) {
 			return fail(404, { itemError: 'To-do not found' });
+		}
+	},
+
+	file: async ({ request, locals }) => {
+		const user = requireUser(locals);
+		const parsed = await parse(fileSchema, request);
+		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
+		if (!(await fileItem(user.id, parsed.data.id, parsed.data.threadId))) {
+			return fail(404, { itemError: 'Item or project not found' });
 		}
 	},
 

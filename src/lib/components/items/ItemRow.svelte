@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import FolderInput from '@lucide/svelte/icons/folder-input';
 	import Check from '@lucide/svelte/icons/check';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
@@ -53,6 +55,11 @@
 	const setStatus = (status: 'OPEN' | 'DONE' | 'DROPPED', resolution = '', msg?: string) =>
 		run('status', { id: item.id, status, resolution }, msg);
 	const moveTo = (d: string, msg: string) => run('move', { id: item.id, day: d }, msg);
+	const fileInto = (threadId: string, msg: string) => run('file', { id: item.id, threadId }, msg);
+	// every page under (app) has the project list from the layout
+	const projects = $derived(
+		(page.data.projects ?? []) as { id: string; title: string; slug: string }[]
+	);
 
 	async function finishWithNote(e: SubmitEvent) {
 		e.preventDefault();
@@ -70,6 +77,9 @@
 	}
 
 	const doneWord = $derived(item.type === 'LOOP' ? 'Answered' : 'Done');
+	const statusLabel = $derived(
+		item.status === 'DONE' ? doneWord.toLowerCase() : item.status === 'DROPPED' ? 'dropped' : ''
+	);
 </script>
 
 <li
@@ -124,7 +134,9 @@
 				{#if item.type === 'LOOP'}
 					<KindBadge value="LOOP"><CircleHelp class="mr-1 size-3" /> question</KindBadge>
 				{/if}
-				{#if !isNote && !open && item.status}<KindBadge value={item.status} />{/if}
+				{#if !isNote && !open && item.status}
+					<KindBadge value={item.status}>{statusLabel}</KindBadge>
+				{/if}
 				{#if showProject && item.thread}
 					<a
 						href={resolve('/(app)/projects/[slug]', { slug: item.thread.slug })}
@@ -268,7 +280,33 @@
 						<Undo2 /> Reopen
 					</DropdownMenu.Item>
 				{/if}
+				{#if projects.length}
+					<DropdownMenu.Separator />
+					<DropdownMenu.Sub>
+						<DropdownMenu.SubTrigger>
+							<FolderInput />
+							{item.thread ? 'Move to project' : 'Add to project'}
+						</DropdownMenu.SubTrigger>
+						<DropdownMenu.SubContent class="max-h-72 w-56 overflow-y-auto">
+							{#each projects as p (p.id)}
+								<DropdownMenu.Item
+									disabled={item.thread?.id === p.id}
+									onSelect={() => fileInto(p.id, `Moved to ${p.title}`)}
+								>
+									<span class="truncate">{p.title}</span>
+								</DropdownMenu.Item>
+							{/each}
+							{#if item.thread}
+								<DropdownMenu.Separator />
+								<DropdownMenu.Item onSelect={() => fileInto('', 'Taken out of the project')}>
+									No project
+								</DropdownMenu.Item>
+							{/if}
+						</DropdownMenu.SubContent>
+					</DropdownMenu.Sub>
+				{/if}
 				{#if isNote || !open}
+					<DropdownMenu.Separator />
 					<DropdownMenu.Item variant="destructive" onSelect={remove}>
 						<Trash2 /> Delete
 					</DropdownMenu.Item>
