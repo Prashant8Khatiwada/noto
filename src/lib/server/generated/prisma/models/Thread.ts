@@ -235,6 +235,7 @@ export type ThreadWhereInput = {
   openLoops?: Prisma.OpenLoopListRelationFilter
   decisions?: Prisma.DecisionListRelationFilter
   items?: Prisma.ItemListRelationFilter
+  events?: Prisma.ThreadEventListRelationFilter
 }
 
 export type ThreadOrderByWithRelationInput = {
@@ -254,6 +255,7 @@ export type ThreadOrderByWithRelationInput = {
   openLoops?: Prisma.OpenLoopOrderByRelationAggregateInput
   decisions?: Prisma.DecisionOrderByRelationAggregateInput
   items?: Prisma.ItemOrderByRelationAggregateInput
+  events?: Prisma.ThreadEventOrderByRelationAggregateInput
 }
 
 export type ThreadWhereUniqueInput = Prisma.AtLeast<{
@@ -277,6 +279,7 @@ export type ThreadWhereUniqueInput = Prisma.AtLeast<{
   openLoops?: Prisma.OpenLoopListRelationFilter
   decisions?: Prisma.DecisionListRelationFilter
   items?: Prisma.ItemListRelationFilter
+  events?: Prisma.ThreadEventListRelationFilter
 }, "id" | "userId_slug">
 
 export type ThreadOrderByWithAggregationInput = {
@@ -329,6 +332,7 @@ export type ThreadCreateInput = {
   openLoops?: Prisma.OpenLoopCreateNestedManyWithoutThreadInput
   decisions?: Prisma.DecisionCreateNestedManyWithoutThreadInput
   items?: Prisma.ItemCreateNestedManyWithoutThreadInput
+  events?: Prisma.ThreadEventCreateNestedManyWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateInput = {
@@ -347,6 +351,7 @@ export type ThreadUncheckedCreateInput = {
   openLoops?: Prisma.OpenLoopUncheckedCreateNestedManyWithoutThreadInput
   decisions?: Prisma.DecisionUncheckedCreateNestedManyWithoutThreadInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutThreadInput
+  events?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutThreadInput
 }
 
 export type ThreadUpdateInput = {
@@ -365,6 +370,7 @@ export type ThreadUpdateInput = {
   openLoops?: Prisma.OpenLoopUpdateManyWithoutThreadNestedInput
   decisions?: Prisma.DecisionUpdateManyWithoutThreadNestedInput
   items?: Prisma.ItemUpdateManyWithoutThreadNestedInput
+  events?: Prisma.ThreadEventUpdateManyWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateInput = {
@@ -383,6 +389,7 @@ export type ThreadUncheckedUpdateInput = {
   openLoops?: Prisma.OpenLoopUncheckedUpdateManyWithoutThreadNestedInput
   decisions?: Prisma.DecisionUncheckedUpdateManyWithoutThreadNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutThreadNestedInput
+  events?: Prisma.ThreadEventUncheckedUpdateManyWithoutThreadNestedInput
 }
 
 export type ThreadCreateManyInput = {
@@ -486,6 +493,11 @@ export type ThreadMinOrderByAggregateInput = {
 export type ThreadNullableScalarRelationFilter = {
   is?: Prisma.ThreadWhereInput | null
   isNot?: Prisma.ThreadWhereInput | null
+}
+
+export type ThreadScalarRelationFilter = {
+  is?: Prisma.ThreadWhereInput
+  isNot?: Prisma.ThreadWhereInput
 }
 
 export type ThreadCreateNestedManyWithoutUserInput = {
@@ -602,6 +614,20 @@ export type ThreadUpdateOneWithoutItemsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ThreadUpdateToOneWithWhereWithoutItemsInput, Prisma.ThreadUpdateWithoutItemsInput>, Prisma.ThreadUncheckedUpdateWithoutItemsInput>
 }
 
+export type ThreadCreateNestedOneWithoutEventsInput = {
+  create?: Prisma.XOR<Prisma.ThreadCreateWithoutEventsInput, Prisma.ThreadUncheckedCreateWithoutEventsInput>
+  connectOrCreate?: Prisma.ThreadCreateOrConnectWithoutEventsInput
+  connect?: Prisma.ThreadWhereUniqueInput
+}
+
+export type ThreadUpdateOneRequiredWithoutEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.ThreadCreateWithoutEventsInput, Prisma.ThreadUncheckedCreateWithoutEventsInput>
+  connectOrCreate?: Prisma.ThreadCreateOrConnectWithoutEventsInput
+  upsert?: Prisma.ThreadUpsertWithoutEventsInput
+  connect?: Prisma.ThreadWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ThreadUpdateToOneWithWhereWithoutEventsInput, Prisma.ThreadUpdateWithoutEventsInput>, Prisma.ThreadUncheckedUpdateWithoutEventsInput>
+}
+
 export type ThreadCreateWithoutUserInput = {
   id?: string
   title: string
@@ -617,6 +643,7 @@ export type ThreadCreateWithoutUserInput = {
   openLoops?: Prisma.OpenLoopCreateNestedManyWithoutThreadInput
   decisions?: Prisma.DecisionCreateNestedManyWithoutThreadInput
   items?: Prisma.ItemCreateNestedManyWithoutThreadInput
+  events?: Prisma.ThreadEventCreateNestedManyWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateWithoutUserInput = {
@@ -634,6 +661,7 @@ export type ThreadUncheckedCreateWithoutUserInput = {
   openLoops?: Prisma.OpenLoopUncheckedCreateNestedManyWithoutThreadInput
   decisions?: Prisma.DecisionUncheckedCreateNestedManyWithoutThreadInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutThreadInput
+  events?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutThreadInput
 }
 
 export type ThreadCreateOrConnectWithoutUserInput = {
@@ -694,6 +722,7 @@ export type ThreadCreateWithoutEntriesInput = {
   openLoops?: Prisma.OpenLoopCreateNestedManyWithoutThreadInput
   decisions?: Prisma.DecisionCreateNestedManyWithoutThreadInput
   items?: Prisma.ItemCreateNestedManyWithoutThreadInput
+  events?: Prisma.ThreadEventCreateNestedManyWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateWithoutEntriesInput = {
@@ -711,6 +740,7 @@ export type ThreadUncheckedCreateWithoutEntriesInput = {
   openLoops?: Prisma.OpenLoopUncheckedCreateNestedManyWithoutThreadInput
   decisions?: Prisma.DecisionUncheckedCreateNestedManyWithoutThreadInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutThreadInput
+  events?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutThreadInput
 }
 
 export type ThreadCreateOrConnectWithoutEntriesInput = {
@@ -744,6 +774,7 @@ export type ThreadUpdateWithoutEntriesInput = {
   openLoops?: Prisma.OpenLoopUpdateManyWithoutThreadNestedInput
   decisions?: Prisma.DecisionUpdateManyWithoutThreadNestedInput
   items?: Prisma.ItemUpdateManyWithoutThreadNestedInput
+  events?: Prisma.ThreadEventUpdateManyWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateWithoutEntriesInput = {
@@ -761,6 +792,7 @@ export type ThreadUncheckedUpdateWithoutEntriesInput = {
   openLoops?: Prisma.OpenLoopUncheckedUpdateManyWithoutThreadNestedInput
   decisions?: Prisma.DecisionUncheckedUpdateManyWithoutThreadNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutThreadNestedInput
+  events?: Prisma.ThreadEventUncheckedUpdateManyWithoutThreadNestedInput
 }
 
 export type ThreadCreateWithoutOpenLoopsInput = {
@@ -778,6 +810,7 @@ export type ThreadCreateWithoutOpenLoopsInput = {
   entries?: Prisma.EntryCreateNestedManyWithoutThreadInput
   decisions?: Prisma.DecisionCreateNestedManyWithoutThreadInput
   items?: Prisma.ItemCreateNestedManyWithoutThreadInput
+  events?: Prisma.ThreadEventCreateNestedManyWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateWithoutOpenLoopsInput = {
@@ -795,6 +828,7 @@ export type ThreadUncheckedCreateWithoutOpenLoopsInput = {
   entries?: Prisma.EntryUncheckedCreateNestedManyWithoutThreadInput
   decisions?: Prisma.DecisionUncheckedCreateNestedManyWithoutThreadInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutThreadInput
+  events?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutThreadInput
 }
 
 export type ThreadCreateOrConnectWithoutOpenLoopsInput = {
@@ -828,6 +862,7 @@ export type ThreadUpdateWithoutOpenLoopsInput = {
   entries?: Prisma.EntryUpdateManyWithoutThreadNestedInput
   decisions?: Prisma.DecisionUpdateManyWithoutThreadNestedInput
   items?: Prisma.ItemUpdateManyWithoutThreadNestedInput
+  events?: Prisma.ThreadEventUpdateManyWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateWithoutOpenLoopsInput = {
@@ -845,6 +880,7 @@ export type ThreadUncheckedUpdateWithoutOpenLoopsInput = {
   entries?: Prisma.EntryUncheckedUpdateManyWithoutThreadNestedInput
   decisions?: Prisma.DecisionUncheckedUpdateManyWithoutThreadNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutThreadNestedInput
+  events?: Prisma.ThreadEventUncheckedUpdateManyWithoutThreadNestedInput
 }
 
 export type ThreadCreateWithoutDecisionsInput = {
@@ -862,6 +898,7 @@ export type ThreadCreateWithoutDecisionsInput = {
   entries?: Prisma.EntryCreateNestedManyWithoutThreadInput
   openLoops?: Prisma.OpenLoopCreateNestedManyWithoutThreadInput
   items?: Prisma.ItemCreateNestedManyWithoutThreadInput
+  events?: Prisma.ThreadEventCreateNestedManyWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateWithoutDecisionsInput = {
@@ -879,6 +916,7 @@ export type ThreadUncheckedCreateWithoutDecisionsInput = {
   entries?: Prisma.EntryUncheckedCreateNestedManyWithoutThreadInput
   openLoops?: Prisma.OpenLoopUncheckedCreateNestedManyWithoutThreadInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutThreadInput
+  events?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutThreadInput
 }
 
 export type ThreadCreateOrConnectWithoutDecisionsInput = {
@@ -912,6 +950,7 @@ export type ThreadUpdateWithoutDecisionsInput = {
   entries?: Prisma.EntryUpdateManyWithoutThreadNestedInput
   openLoops?: Prisma.OpenLoopUpdateManyWithoutThreadNestedInput
   items?: Prisma.ItemUpdateManyWithoutThreadNestedInput
+  events?: Prisma.ThreadEventUpdateManyWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateWithoutDecisionsInput = {
@@ -929,6 +968,7 @@ export type ThreadUncheckedUpdateWithoutDecisionsInput = {
   entries?: Prisma.EntryUncheckedUpdateManyWithoutThreadNestedInput
   openLoops?: Prisma.OpenLoopUncheckedUpdateManyWithoutThreadNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutThreadNestedInput
+  events?: Prisma.ThreadEventUncheckedUpdateManyWithoutThreadNestedInput
 }
 
 export type ThreadCreateWithoutItemsInput = {
@@ -946,6 +986,7 @@ export type ThreadCreateWithoutItemsInput = {
   entries?: Prisma.EntryCreateNestedManyWithoutThreadInput
   openLoops?: Prisma.OpenLoopCreateNestedManyWithoutThreadInput
   decisions?: Prisma.DecisionCreateNestedManyWithoutThreadInput
+  events?: Prisma.ThreadEventCreateNestedManyWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateWithoutItemsInput = {
@@ -963,6 +1004,7 @@ export type ThreadUncheckedCreateWithoutItemsInput = {
   entries?: Prisma.EntryUncheckedCreateNestedManyWithoutThreadInput
   openLoops?: Prisma.OpenLoopUncheckedCreateNestedManyWithoutThreadInput
   decisions?: Prisma.DecisionUncheckedCreateNestedManyWithoutThreadInput
+  events?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutThreadInput
 }
 
 export type ThreadCreateOrConnectWithoutItemsInput = {
@@ -996,6 +1038,7 @@ export type ThreadUpdateWithoutItemsInput = {
   entries?: Prisma.EntryUpdateManyWithoutThreadNestedInput
   openLoops?: Prisma.OpenLoopUpdateManyWithoutThreadNestedInput
   decisions?: Prisma.DecisionUpdateManyWithoutThreadNestedInput
+  events?: Prisma.ThreadEventUpdateManyWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateWithoutItemsInput = {
@@ -1013,6 +1056,95 @@ export type ThreadUncheckedUpdateWithoutItemsInput = {
   entries?: Prisma.EntryUncheckedUpdateManyWithoutThreadNestedInput
   openLoops?: Prisma.OpenLoopUncheckedUpdateManyWithoutThreadNestedInput
   decisions?: Prisma.DecisionUncheckedUpdateManyWithoutThreadNestedInput
+  events?: Prisma.ThreadEventUncheckedUpdateManyWithoutThreadNestedInput
+}
+
+export type ThreadCreateWithoutEventsInput = {
+  id?: string
+  title: string
+  slug: string
+  description?: string | null
+  kind: $Enums.ThreadKind
+  status?: $Enums.ThreadStatus
+  nextStep?: string | null
+  lastActivityAt?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutThreadsInput
+  entries?: Prisma.EntryCreateNestedManyWithoutThreadInput
+  openLoops?: Prisma.OpenLoopCreateNestedManyWithoutThreadInput
+  decisions?: Prisma.DecisionCreateNestedManyWithoutThreadInput
+  items?: Prisma.ItemCreateNestedManyWithoutThreadInput
+}
+
+export type ThreadUncheckedCreateWithoutEventsInput = {
+  id?: string
+  userId: string
+  title: string
+  slug: string
+  description?: string | null
+  kind: $Enums.ThreadKind
+  status?: $Enums.ThreadStatus
+  nextStep?: string | null
+  lastActivityAt?: Date | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  entries?: Prisma.EntryUncheckedCreateNestedManyWithoutThreadInput
+  openLoops?: Prisma.OpenLoopUncheckedCreateNestedManyWithoutThreadInput
+  decisions?: Prisma.DecisionUncheckedCreateNestedManyWithoutThreadInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutThreadInput
+}
+
+export type ThreadCreateOrConnectWithoutEventsInput = {
+  where: Prisma.ThreadWhereUniqueInput
+  create: Prisma.XOR<Prisma.ThreadCreateWithoutEventsInput, Prisma.ThreadUncheckedCreateWithoutEventsInput>
+}
+
+export type ThreadUpsertWithoutEventsInput = {
+  update: Prisma.XOR<Prisma.ThreadUpdateWithoutEventsInput, Prisma.ThreadUncheckedUpdateWithoutEventsInput>
+  create: Prisma.XOR<Prisma.ThreadCreateWithoutEventsInput, Prisma.ThreadUncheckedCreateWithoutEventsInput>
+  where?: Prisma.ThreadWhereInput
+}
+
+export type ThreadUpdateToOneWithWhereWithoutEventsInput = {
+  where?: Prisma.ThreadWhereInput
+  data: Prisma.XOR<Prisma.ThreadUpdateWithoutEventsInput, Prisma.ThreadUncheckedUpdateWithoutEventsInput>
+}
+
+export type ThreadUpdateWithoutEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
+  nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutThreadsNestedInput
+  entries?: Prisma.EntryUpdateManyWithoutThreadNestedInput
+  openLoops?: Prisma.OpenLoopUpdateManyWithoutThreadNestedInput
+  decisions?: Prisma.DecisionUpdateManyWithoutThreadNestedInput
+  items?: Prisma.ItemUpdateManyWithoutThreadNestedInput
+}
+
+export type ThreadUncheckedUpdateWithoutEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
+  nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  entries?: Prisma.EntryUncheckedUpdateManyWithoutThreadNestedInput
+  openLoops?: Prisma.OpenLoopUncheckedUpdateManyWithoutThreadNestedInput
+  decisions?: Prisma.DecisionUncheckedUpdateManyWithoutThreadNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutThreadNestedInput
 }
 
 export type ThreadCreateManyUserInput = {
@@ -1043,6 +1175,7 @@ export type ThreadUpdateWithoutUserInput = {
   openLoops?: Prisma.OpenLoopUpdateManyWithoutThreadNestedInput
   decisions?: Prisma.DecisionUpdateManyWithoutThreadNestedInput
   items?: Prisma.ItemUpdateManyWithoutThreadNestedInput
+  events?: Prisma.ThreadEventUpdateManyWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateWithoutUserInput = {
@@ -1060,6 +1193,7 @@ export type ThreadUncheckedUpdateWithoutUserInput = {
   openLoops?: Prisma.OpenLoopUncheckedUpdateManyWithoutThreadNestedInput
   decisions?: Prisma.DecisionUncheckedUpdateManyWithoutThreadNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutThreadNestedInput
+  events?: Prisma.ThreadEventUncheckedUpdateManyWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateManyWithoutUserInput = {
@@ -1085,6 +1219,7 @@ export type ThreadCountOutputType = {
   openLoops: number
   decisions: number
   items: number
+  events: number
 }
 
 export type ThreadCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1092,6 +1227,7 @@ export type ThreadCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   openLoops?: boolean | ThreadCountOutputTypeCountOpenLoopsArgs
   decisions?: boolean | ThreadCountOutputTypeCountDecisionsArgs
   items?: boolean | ThreadCountOutputTypeCountItemsArgs
+  events?: boolean | ThreadCountOutputTypeCountEventsArgs
 }
 
 /**
@@ -1132,6 +1268,13 @@ export type ThreadCountOutputTypeCountItemsArgs<ExtArgs extends runtime.Types.Ex
   where?: Prisma.ItemWhereInput
 }
 
+/**
+ * ThreadCountOutputType without action
+ */
+export type ThreadCountOutputTypeCountEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ThreadEventWhereInput
+}
+
 
 export type ThreadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1150,6 +1293,7 @@ export type ThreadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   openLoops?: boolean | Prisma.Thread$openLoopsArgs<ExtArgs>
   decisions?: boolean | Prisma.Thread$decisionsArgs<ExtArgs>
   items?: boolean | Prisma.Thread$itemsArgs<ExtArgs>
+  events?: boolean | Prisma.Thread$eventsArgs<ExtArgs>
   _count?: boolean | Prisma.ThreadCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["thread"]>
 
@@ -1204,6 +1348,7 @@ export type ThreadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   openLoops?: boolean | Prisma.Thread$openLoopsArgs<ExtArgs>
   decisions?: boolean | Prisma.Thread$decisionsArgs<ExtArgs>
   items?: boolean | Prisma.Thread$itemsArgs<ExtArgs>
+  events?: boolean | Prisma.Thread$eventsArgs<ExtArgs>
   _count?: boolean | Prisma.ThreadCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ThreadIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1221,6 +1366,7 @@ export type $ThreadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     openLoops: Prisma.$OpenLoopPayload<ExtArgs>[]
     decisions: Prisma.$DecisionPayload<ExtArgs>[]
     items: Prisma.$ItemPayload<ExtArgs>[]
+    events: Prisma.$ThreadEventPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1633,6 +1779,7 @@ export interface Prisma__ThreadClient<T, Null = never, ExtArgs extends runtime.T
   openLoops<T extends Prisma.Thread$openLoopsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Thread$openLoopsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OpenLoopPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   decisions<T extends Prisma.Thread$decisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Thread$decisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DecisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   items<T extends Prisma.Thread$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Thread$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  events<T extends Prisma.Thread$eventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Thread$eventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ThreadEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2167,6 +2314,30 @@ export type Thread$itemsArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
   take?: number
   skip?: number
   distinct?: Prisma.ItemScalarFieldEnum | Prisma.ItemScalarFieldEnum[]
+}
+
+/**
+ * Thread.events
+ */
+export type Thread$eventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ThreadEvent
+   */
+  select?: Prisma.ThreadEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ThreadEvent
+   */
+  omit?: Prisma.ThreadEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ThreadEventInclude<ExtArgs> | null
+  where?: Prisma.ThreadEventWhereInput
+  orderBy?: Prisma.ThreadEventOrderByWithRelationInput | Prisma.ThreadEventOrderByWithRelationInput[]
+  cursor?: Prisma.ThreadEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ThreadEventScalarFieldEnum | Prisma.ThreadEventScalarFieldEnum[]
 }
 
 /**

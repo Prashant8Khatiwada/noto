@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { toast } from 'svelte-sonner';
 	import CornerDownLeft from '@lucide/svelte/icons/corner-down-left';
+	import PenLine from '@lucide/svelte/icons/pen-line';
 	import Circle from '@lucide/svelte/icons/circle';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import Hash from '@lucide/svelte/icons/hash';
@@ -12,7 +13,6 @@
 	import StickyNote from '@lucide/svelte/icons/sticky-note';
 	import X from '@lucide/svelte/icons/x';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { Kbd } from '#lib/components/ui/kbd/index.js';
 	import { parseCapture, type ItemKind } from '#lib/capture/parse.js';
 	import { itemNames } from '#lib/terms.js';
 	import { cn } from '#lib/utils.js';
@@ -26,8 +26,23 @@
 		defaultProject?: Project | null;
 		/** lines without an @date go here (the day page you're on), instead of today */
 		defaultDay?: Day | null;
+		placeholder?: string;
+		/** focus the box when it appears (e.g. in the sticky notes panel) */
+		autofocus?: boolean;
+		class?: string;
 	};
-	let { projects, today, defaultProject = null, defaultDay = null }: Props = $props();
+	let {
+		projects,
+		today,
+		defaultProject = null,
+		defaultDay = null,
+		placeholder,
+		autofocus = false,
+		class: className
+	}: Props = $props();
+	// unique per bar, so two on one page don't clash
+	const helpId = $props.id();
+	let focused = $state(false);
 	const baseDay = $derived(defaultDay ?? today);
 
 	let text = $state('');
@@ -137,6 +152,11 @@
 		if (e.key === 'Escape') textarea?.blur();
 	}
 
+	// focus on appear when asked (e.g. opening the sticky notes panel)
+	$effect(() => {
+		if (autofocus) textarea?.focus();
+	});
+
 	// grow with the text, up to a point
 	$effect(() => {
 		void text;
@@ -145,30 +165,24 @@
 		textarea.style.height = `${Math.min(textarea.scrollHeight, 240)}px`;
 	});
 
-	// ⌘K / Ctrl+K from anywhere focuses the bar
-	function onWindowKeydown(e: KeyboardEvent) {
-		if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-			e.preventDefault();
-			textarea?.focus();
-			textarea?.scrollIntoView({ block: 'nearest' });
-		}
-	}
-
 	function summary(count: number, names: string[]) {
 		const what = count === 1 ? 'Saved' : `Saved ${count} items`;
 		return names.length ? `${what} to ${names.join(', ')}` : what;
 	}
 </script>
 
-<svelte:window onkeydown={onWindowKeydown} />
-
 <form
 	method="POST"
 	action="{resolve('/(app)/items')}?/capture"
 	class={cn(
-		'rounded-xl border bg-card shadow-xs transition focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/20',
-		error && 'border-destructive/50'
+		'rounded-2xl border bg-card shadow-sm transition focus-within:border-ring focus-within:shadow-md focus-within:ring-3 focus-within:ring-ring/15',
+		error && 'border-destructive/50',
+		className
 	)}
+	onfocusin={() => (focused = true)}
+	onfocusout={(e) => {
+		if (!e.currentTarget.contains(e.relatedTarget as Node | null)) focused = false;
+	}}
 	use:enhance={() => {
 		pending = true;
 		error = '';
@@ -201,16 +215,17 @@
 			bind:value={text}
 			name="text"
 			rows="1"
-			placeholder={target
-				? `Add to ${target.title}…`
-				: defaultDay
-					? `Add to ${dayLabel(defaultDay, today)}…`
-					: 'Write it down… a note, "[] a to-do", or "? a question"'}
+			placeholder={placeholder ??
+				(target
+					? `Add to ${target.title}…`
+					: defaultDay
+						? `Add to ${dayLabel(defaultDay, today)}…`
+						: "What's on your mind?")}
 			aria-label="Capture a note, to-do or question"
-			aria-describedby="capture-help"
+			aria-describedby={helpId}
 			autocomplete="off"
 			spellcheck="true"
-			class="block max-h-60 min-h-11 w-full resize-none bg-transparent px-4 py-3 pr-24 text-[15px] outline-none placeholder:text-muted-foreground"
+			class="block max-h-60 min-h-12 w-full resize-none bg-transparent py-3.5 pr-14 pl-11 text-[15px] outline-none placeholder:text-muted-foreground"
 			{onkeydown}
 			oninput={() => {
 				error = '';
@@ -218,12 +233,11 @@
 			}}
 			onclick={updateQuery}
 			onblur={() => setTimeout(() => (query = null), 150)}></textarea>
-		<div class="absolute top-2 right-2 flex items-center gap-1">
-			{#if !text}
-				<span class="hidden items-center gap-0.5 text-muted-foreground sm:flex">
-					<Kbd>⌘</Kbd><Kbd>K</Kbd>
-				</span>
-			{/if}
+		<PenLine
+			class="pointer-events-none absolute top-4 left-4 size-4 text-muted-foreground"
+			aria-hidden="true"
+		/>
+		<div class="absolute top-2.5 right-2.5 flex items-center gap-1">
 			<Button
 				type="submit"
 				size="icon-sm"
@@ -264,10 +278,13 @@
 		{/if}
 	</div>
 
-	<!-- What will be saved, or how to use it -->
+	<!-- What will be saved, or how to use it: only while writing, to keep the page calm -->
 	<div
-		id="capture-help"
-		class="flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-2 text-xs text-muted-foreground"
+		id={helpId}
+		class={cn(
+			'flex-wrap items-center gap-x-3 gap-y-1 border-t px-4 py-2 text-xs text-muted-foreground',
+			focused || text || error ? 'flex' : 'hidden'
+		)}
 	>
 		{#if defaultDay}
 			<span class="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">

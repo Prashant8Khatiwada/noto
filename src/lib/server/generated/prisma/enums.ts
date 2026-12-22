@@ -82,3 +82,10 @@ export const ItemStatus = {
 } as const
 
 export type ItemStatus = (typeof ItemStatus)[keyof typeof ItemStatus]
+
+
+export const ThreadEventType = {
+  NEXT_STEP: 'NEXT_STEP'
+} as const
+
+export type ThreadEventType = (typeof ThreadEventType)[keyof typeof ThreadEventType]

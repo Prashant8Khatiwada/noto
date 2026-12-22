@@ -16,8 +16,8 @@
 </script>
 
 <div class="grid gap-3">
-	<Field label="Title" errors={errors.title}>
-		<Input name="title" required value={values.title ?? ''} placeholder="e.g. Where to live" />
+	<Field label="Title" hint="optional" errors={errors.title}>
+		<Input name="title" value={values.title ?? ''} placeholder="Taken from the decision if empty" />
 	</Field>
 	<Field label="Decision" errors={errors.decision}>
 		<Input

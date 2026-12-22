@@ -57,7 +57,8 @@ export const ModelName = {
   Entry: 'Entry',
   OpenLoop: 'OpenLoop',
   Decision: 'Decision',
-  Item: 'Item'
+  Item: 'Item',
+  ThreadEvent: 'ThreadEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -186,6 +187,18 @@ export const ItemScalarFieldEnum = {
 } as const
 
 export type ItemScalarFieldEnum = (typeof ItemScalarFieldEnum)[keyof typeof ItemScalarFieldEnum]
+
+
+export const ThreadEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  threadId: 'threadId',
+  type: 'type',
+  text: 'text',
+  createdAt: 'createdAt'
+} as const
+
+export type ThreadEventScalarFieldEnum = (typeof ThreadEventScalarFieldEnum)[keyof typeof ThreadEventScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -97,7 +97,7 @@
 			<EmptyState
 				icon={CircleDashed}
 				title="Nothing open"
-				description="Type “[] something to do” or “? something to find out” in the bar above."
+				description="On Today or in a project, type “[] something to do” or “? something to find out”."
 			/>
 		</div>
 	{/each}

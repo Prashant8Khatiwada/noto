@@ -352,6 +352,23 @@ export type EnumItemStatusNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumItemStatusNullableFilter<$PrismaModel>
 }
 
+export type EnumThreadEventTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ThreadEventType | Prisma.EnumThreadEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ThreadEventType[] | Prisma.ListEnumThreadEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ThreadEventType[] | Prisma.ListEnumThreadEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumThreadEventTypeFilter<$PrismaModel> | $Enums.ThreadEventType
+}
+
+export type EnumThreadEventTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ThreadEventType | Prisma.EnumThreadEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ThreadEventType[] | Prisma.ListEnumThreadEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ThreadEventType[] | Prisma.ListEnumThreadEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumThreadEventTypeWithAggregatesFilter<$PrismaModel> | $Enums.ThreadEventType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumThreadEventTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumThreadEventTypeFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -697,6 +714,23 @@ export type NestedEnumItemStatusNullableWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
   _min?: Prisma.NestedEnumItemStatusNullableFilter<$PrismaModel>
   _max?: Prisma.NestedEnumItemStatusNullableFilter<$PrismaModel>
+}
+
+export type NestedEnumThreadEventTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.ThreadEventType | Prisma.EnumThreadEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ThreadEventType[] | Prisma.ListEnumThreadEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ThreadEventType[] | Prisma.ListEnumThreadEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumThreadEventTypeFilter<$PrismaModel> | $Enums.ThreadEventType
+}
+
+export type NestedEnumThreadEventTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ThreadEventType | Prisma.EnumThreadEventTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.ThreadEventType[] | Prisma.ListEnumThreadEventTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ThreadEventType[] | Prisma.ListEnumThreadEventTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumThreadEventTypeWithAggregatesFilter<$PrismaModel> | $Enums.ThreadEventType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumThreadEventTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumThreadEventTypeFilter<$PrismaModel>
 }
 
 

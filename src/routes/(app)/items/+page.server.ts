@@ -4,14 +4,22 @@ import { parseCapture } from '#lib/capture/parse.js';
 import {
 	addStepSchema,
 	captureSchema,
+	closesSchema,
+	convertSchema,
 	fileSchema,
 	idSchema,
 	moveSchema,
+	replySchema,
 	statusSchema
 } from '#lib/schemas/item.js';
+import { decisionInputSchema } from '#lib/schemas/decision.js';
+import { createDecision } from '#lib/server/repositories/decisions.js';
+import { formValues } from '#lib/utils/form.js';
 import {
+	addReply,
 	addStep,
 	captureItems,
+	convertNote,
 	deleteItem,
 	fileItem,
 	moveItem,
@@ -80,6 +88,43 @@ export const actions = {
 		if (!(await addStep(user.id, parsed.data.parentId, parsed.data.body))) {
 			return fail(404, { itemError: 'To-do not found' });
 		}
+	},
+
+	reply: async ({ request, locals, cookies }) => {
+		const user = requireUser(locals);
+		const parsed = await parse(replySchema, request);
+		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
+		const { parentId, body } = parsed.data;
+		if (!(await addReply(user.id, parentId, body, userToday(cookies)))) {
+			return fail(404, { itemError: 'Item not found' });
+		}
+	},
+
+	convert: async ({ request, locals }) => {
+		const user = requireUser(locals);
+		const parsed = await parse(convertSchema, request);
+		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
+		if (!(await convertNote(user.id, parsed.data.id, parsed.data.type))) {
+			return fail(404, { itemError: 'Only notes can be turned into a to-do or question' });
+		}
+	},
+
+	/** Records a decision, optionally closing the open loops it settles. */
+	decide: async ({ request, locals }) => {
+		const user = requireUser(locals);
+		const fd = await request.formData();
+		const parsed = decisionInputSchema.safeParse(formValues(fd));
+		if (!parsed.success) {
+			return fail(400, {
+				itemError: firstError(parsed.error),
+				decisionErrors: z.flattenError(parsed.error).fieldErrors
+			});
+		}
+		const closes = closesSchema.safeParse(fd.getAll('closes'));
+		if (!closes.success) return fail(400, { itemError: 'Invalid open loops' });
+		const decision = await createDecision(user.id, parsed.data, closes.data);
+		if (!decision) return fail(404, { itemError: 'Project not found' });
+		return { decisionId: decision.id, closed: decision.closed };
 	},
 
 	file: async ({ request, locals }) => {

@@ -25,7 +25,10 @@ page.on('console', (m) => {
 });
 const shot = (name, fullPage = true) => page.screenshot({ path: `${out}/${name}.png`, fullPage });
 const settle = () => page.waitForLoadState('networkidle');
-const bar = page.getByRole('textbox', { name: 'Capture a note, to-do or question' });
+// the writing box on Today / a project page (the sticky notes panel has its own)
+const bar = page
+	.getByRole('main')
+	.getByRole('textbox', { name: 'Capture a note, to-do or question' });
 // saved = the bar clears (toasts from earlier saves may still be on screen)
 /** @param {string} text */
 const capture = async (text) => {
@@ -51,17 +54,50 @@ await page.waitForURL('**/projects/**');
 await settle();
 check(
 	'project page shows the checklist',
-	await page.getByText('Documents for the address registration').isVisible()
+	await page.getByText('Documents for the address registration').first().isVisible()
 );
 await capture('Landlord replied: move-in on the 3rd');
 check('capture on a project page stays there', page.url().includes('/projects/'));
 await shot('02-project');
 
-// ---- capture bar details
+// ---- sticky notes: top right, ⌘K from anywhere
+await page.goto(`${B}/open-loops`);
+await settle();
+check('no writing box on Open loops', (await bar.count()) === 0);
+await page.keyboard.press('Meta+k');
+const sticky = page.getByRole('dialog', { name: 'Sticky notes' });
+await sticky.waitFor();
+const stickyBox = sticky.getByRole('textbox', { name: 'Capture a note, to-do or question' });
+await page.waitForTimeout(300);
+check(
+	'⌘K opens sticky notes, box focused',
+	await stickyBox.evaluate((el) => el === document.activeElement)
+);
+await stickyBox.fill('Call the bank about the new card');
+await stickyBox.press('Enter');
+await sticky.getByText('Call the bank about the new card').waitFor();
+check('new sticky note appears as a card', true);
+await shot('03a-sticky-notes', false);
+await sticky.getByRole('button', { name: 'Add to project' }).first().click();
+await page.getByRole('menuitem', { name: 'Example: Move to a new city' }).click();
+await page.getByText('Added to Example').waitFor();
+await settle();
+check(
+	'filed note leaves the sticky notes',
+	!(await sticky.getByText('Call the bank about the new card').isVisible())
+);
+await page.keyboard.press('Escape');
+await sticky.waitFor({ state: 'hidden' });
+await page.getByRole('button', { name: 'Sticky notes' }).click();
+await sticky.waitFor();
+check('button at the top right opens it too', true);
+await page.keyboard.press('Escape');
+await sticky.waitFor({ state: 'hidden' });
+
+// ---- writing box details (on Today)
 await page.goto(`${B}/today`);
 await settle();
-await page.keyboard.press('Meta+k');
-check('⌘K focuses the bar', await bar.evaluate((el) => el === document.activeElement));
+await bar.click();
 await page.keyboard.type('[] Pack the kitchen #exa');
 await page.getByRole('listbox', { name: 'Projects' }).waitFor();
 await page.keyboard.press('Enter');
@@ -77,7 +113,9 @@ for (const step of ['plates', 'glasses']) {
 }
 check(
 	'preview shows to-do, project, day, steps',
-	/to-do.*Example.*Fri.*2 steps/s.test(await page.locator('#capture-help').innerText())
+	/to-do.*Example.*Fri.*2 steps/s.test(
+		await page.locator(`[id="${await bar.getAttribute('aria-describedby')}"]`).innerText()
+	)
 );
 await shot('03-preview', false);
 await page.keyboard.press('Enter');
@@ -92,7 +130,7 @@ check(
 );
 await bar.fill('x #nosuchproject');
 await bar.press('Enter');
-await page.locator('#capture-help [role=alert]').waitFor();
+await page.getByRole('main').getByRole('alert').waitFor();
 check('unknown project: inline error, text kept', (await bar.inputValue()) === 'x #nosuchproject');
 await bar.fill('');
 await shot('04-today');
@@ -140,6 +178,7 @@ check(
 await page.goto(`${B}/open-loops`);
 await settle();
 const visa = page.locator('li', { hasText: 'Documents for the address registration' }).first();
+await visa.waitFor();
 await visa.getByRole('button', { name: 'Tick passport' }).click();
 await visa.getByText('1/3 steps').waitFor();
 check('ticking a step updates progress', true);
@@ -160,6 +199,57 @@ await parking.getByRole('button', { name: 'Answered', exact: true }).click();
 await page.getByText('Is parking included').waitFor({ state: 'hidden' });
 check('answered question leaves the open list', true);
 await shot('06-open-loops');
+
+// ---- project timeline: reply, promote a note, answer a question with a decision
+await page.goto(`${B}/projects/example-move-to-a-new-city`);
+await settle();
+const viewed = page.locator('li', { hasText: 'Viewed 3 flats' }).first();
+await viewed.getByRole('button', { name: 'More actions' }).click();
+await page.getByRole('menuitem', { name: 'Reply' }).click();
+await viewed.getByLabel('Reply').fill('Second viewing booked for Saturday');
+await viewed.getByRole('button', { name: 'Reply', exact: true }).click();
+await page.getByText('Reply added').waitFor();
+await settle();
+check(
+	'reply shows under its line',
+	await viewed.getByText('Second viewing booked for Saturday').first().isVisible()
+);
+
+const remote = page.locator('li', { hasText: 'Does my contract allow remote work' }).first();
+await remote.getByRole('button', { name: 'More actions' }).click();
+await page.getByRole('menuitem', { name: 'Answer with a decision' }).click();
+const dialog = page.getByRole('dialog');
+await dialog.getByLabel('What did you decide?').fill('Work from the office for the first month');
+await dialog.getByLabel('Why?').fill('The contract says remote work starts after probation');
+await dialog.getByText('Book a moving van').waitFor();
+check(
+	'dialog pre-ticks the question it answers',
+	await dialog.getByRole('checkbox', { name: /remote work/ }).isChecked()
+);
+check(
+	'other open loops listed, unticked',
+	!(await dialog.getByRole('checkbox', { name: /Book a moving van/ }).isChecked())
+);
+await shot('09-decision-dialog', false);
+await dialog.getByRole('button', { name: 'Record decision' }).click();
+await page.getByText('Closed 1 open loop').waitFor();
+await settle();
+check(
+	'timeline shows the decision and what it settled',
+	await page
+		.getByText('Settled: Does my contract allow remote work in the first month?')
+		.first()
+		.isVisible()
+);
+
+await page.getByRole('link', { name: 'Newest first' }).click();
+await page.waitForURL(/order=asc/);
+await settle();
+check('order toggle', await page.getByRole('link', { name: 'Oldest first' }).isVisible());
+await shot('10-timeline-oldest-first');
+await page.goto(`${B}/projects/example-move-to-a-new-city`);
+await settle();
+await shot('11-timeline');
 
 // ---- dark and mobile
 await page.emulateMedia({ colorScheme: 'dark' });

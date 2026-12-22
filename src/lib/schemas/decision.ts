@@ -25,16 +25,27 @@ const optionalThreadId = z
 	.optional()
 	.transform((v) => v ?? null);
 
-// Used for create, edit and supersede
-export const decisionInputSchema = z.object({
-	title: z.string().trim().min(1, 'Title is required').max(200),
-	decision: z.string().trim().min(1, 'What did you decide?').max(2000),
-	reasoning: z.string().trim().min(1, 'Why did you decide it?').max(5000),
-	context: optionalText(5000),
-	alternatives: optionalText(5000),
-	threadId: optionalThreadId,
-	revisitAt: optionalDate
-});
+/** A short title from the decision text, when none is given: first line, up to ~80 chars. */
+export function titleFrom(decision: string) {
+	const line = decision.split('\n')[0].trim();
+	if (line.length <= 80) return line;
+	const cut = line.slice(0, 80);
+	return `${cut.slice(0, cut.lastIndexOf(' ') > 40 ? cut.lastIndexOf(' ') : 80)}…`;
+}
+
+// Used for create, edit and supersede. The title is optional: without one, the
+// decision text gives it one.
+export const decisionInputSchema = z
+	.object({
+		title: z.string().trim().max(200).optional(),
+		decision: z.string().trim().min(1, 'What did you decide?').max(2000),
+		reasoning: z.string().trim().min(1, 'Why did you decide it?').max(5000),
+		context: optionalText(5000),
+		alternatives: optionalText(5000),
+		threadId: optionalThreadId,
+		revisitAt: optionalDate
+	})
+	.transform(({ title, ...d }) => ({ ...d, title: title || titleFrom(d.decision) }));
 export type DecisionInput = z.infer<typeof decisionInputSchema>;
 
 export const consequencesSchema = z.object({

@@ -36,7 +36,15 @@ export function listDecisions(userId: string, f: Filters) {
 export function getDecision(userId: string, id: string) {
 	return db.decision.findFirst({
 		where: { id, userId },
-		include: { thread: threadLink, supersededBy: chainLink, supersedes: chainLink }
+		include: {
+			thread: threadLink,
+			supersededBy: chainLink,
+			supersedes: chainLink,
+			closedItems: {
+				select: { id: true, type: true, body: true, closedAt: true },
+				orderBy: { createdAt: 'asc' }
+			}
+		}
 	});
 }
 
@@ -72,13 +80,34 @@ export async function getSupersessionChain(userId: string, id: string) {
 	return chain;
 }
 
-/** Returns null if threadId isn't one of this user's threads. */
-export async function createDecision(userId: string, data: DecisionInput) {
+/**
+ * Records a decision. `closes` are open to-dos and questions it settles: they
+ * close and point at the decision. Returns null if threadId isn't the user's.
+ */
+export async function createDecision(userId: string, data: DecisionInput, closes: string[] = []) {
 	if (!(await ownsThread(userId, data.threadId))) return null;
 	return db.$transaction(async (tx) => {
 		const decision = await tx.decision.create({ data: { ...data, userId } });
+		let closed = 0;
+		if (closes.length) {
+			({ count: closed } = await tx.item.updateMany({
+				where: {
+					id: { in: closes },
+					userId,
+					parentId: null,
+					status: 'OPEN',
+					type: { in: ['TODO', 'LOOP'] }
+				},
+				data: {
+					status: 'DONE',
+					closedAt: new Date(),
+					resolution: null,
+					closedByDecisionId: decision.id
+				}
+			}));
+		}
 		await touchThread(tx, data.threadId);
-		return decision;
+		return { ...decision, closed };
 	});
 }
 

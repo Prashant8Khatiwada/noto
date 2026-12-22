@@ -52,3 +52,8 @@ export type Decision = Prisma.DecisionModel
  * 
  */
 export type Item = Prisma.ItemModel
+/**
+ * Model ThreadEvent
+ * 
+ */
+export type ThreadEvent = Prisma.ThreadEventModel

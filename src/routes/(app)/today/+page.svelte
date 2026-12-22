@@ -14,6 +14,7 @@
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import { concepts } from '#lib/components/app/concepts.js';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
+	import CaptureBar from '#lib/components/items/CaptureBar.svelte';
 	import { addDays, daysBetween, longDayLabel } from '#lib/utils/day.js';
 	import { formatDay } from '#lib/utils/time.js';
 	import type { PageProps } from './$types';
@@ -113,14 +114,23 @@
 	</nav>
 </header>
 
+<!-- Write here: on another day's page, lines go on that day -->
+<CaptureBar
+	projects={data.projects}
+	today={data.today}
+	defaultDay={isToday ? null : data.day}
+	class="mb-8"
+/>
+
 {#if data.isNew}
 	<!-- First visit: explain the building blocks, then get them started -->
 	<Card.Root class="mb-8">
 		<Card.Header>
 			<Card.Title>Welcome to Noto</Card.Title>
 			<Card.Description>
-				Write things down in the bar above as they come up. Group them into projects, keep open
-				questions visible until they're answered, and record what you decided and why.
+				Write things down in the box above as they come up, or in Notes at the top right. Group them
+				into projects, keep open questions visible until they're answered, and record what you
+				decided and why.
 			</Card.Description>
 		</Card.Header>
 		<Card.Content>
@@ -210,7 +220,7 @@
 					<PenLine class="size-5 shrink-0" />
 					<p>
 						{#if offset > 0}
-							Nothing planned yet. Anything you write in the bar above now goes on this day.
+							Nothing planned yet. Anything you write in the box above goes on this day.
 						{:else if offset < 0}
 							Nothing was written on this day.
 						{:else}

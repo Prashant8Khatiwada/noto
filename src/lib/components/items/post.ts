@@ -3,7 +3,14 @@ import { invalidateAll } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { toast } from 'svelte-sonner';
 
-export type ItemAction = 'status' | 'move' | 'file' | 'addStep' | 'delete' | 'capture';
+export type ItemAction =
+	'status' | 'move' | 'file' | 'addStep' | 'reply' | 'convert' | 'decide' | 'delete' | 'capture';
+
+function toFormData(fields: Record<string, string>) {
+	const fd = new FormData();
+	for (const [k, v] of Object.entries(fields)) fd.set(k, v);
+	return fd;
+}
 
 /**
  * Posts to one of the shared /items actions from anywhere (menus, checkboxes),
@@ -11,11 +18,10 @@ export type ItemAction = 'status' | 'move' | 'file' | 'addStep' | 'delete' | 'ca
  */
 export async function postItem(
 	action: ItemAction,
-	fields: Record<string, string>,
+	fields: Record<string, string> | FormData,
 	success?: string
 ): Promise<Record<string, unknown> | null> {
-	const body = new FormData();
-	for (const [k, v] of Object.entries(fields)) body.set(k, v);
+	const body = fields instanceof FormData ? fields : toFormData(fields);
 	try {
 		const res = await fetch(`${resolve('/(app)/items')}?/${action}`, {
 			method: 'POST',

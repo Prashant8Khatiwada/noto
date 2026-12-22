@@ -403,7 +403,8 @@ export const ModelName = {
   Entry: 'Entry',
   OpenLoop: 'OpenLoop',
   Decision: 'Decision',
-  Item: 'Item'
+  Item: 'Item',
+  ThreadEvent: 'ThreadEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -419,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "thread" | "entry" | "openLoop" | "decision" | "item"
+    modelProps: "user" | "session" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -941,6 +942,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ThreadEvent: {
+      payload: Prisma.$ThreadEventPayload<ExtArgs>
+      fields: Prisma.ThreadEventFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ThreadEventFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreadEventPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ThreadEventFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreadEventPayload>
+        }
+        findFirst: {
+          args: Prisma.ThreadEventFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreadEventPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ThreadEventFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreadEventPayload>
+        }
+        findMany: {
+          args: Prisma.ThreadEventFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreadEventPayload>[]
+        }
+        create: {
+          args: Prisma.ThreadEventCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreadEventPayload>
+        }
+        createMany: {
+          args: Prisma.ThreadEventCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ThreadEventCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreadEventPayload>[]
+        }
+        delete: {
+          args: Prisma.ThreadEventDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreadEventPayload>
+        }
+        update: {
+          args: Prisma.ThreadEventUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreadEventPayload>
+        }
+        deleteMany: {
+          args: Prisma.ThreadEventDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ThreadEventUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ThreadEventUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreadEventPayload>[]
+        }
+        upsert: {
+          args: Prisma.ThreadEventUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ThreadEventPayload>
+        }
+        aggregate: {
+          args: Prisma.ThreadEventAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateThreadEvent>
+        }
+        groupBy: {
+          args: Prisma.ThreadEventGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ThreadEventGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ThreadEventCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ThreadEventCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1090,6 +1165,18 @@ export const ItemScalarFieldEnum = {
 } as const
 
 export type ItemScalarFieldEnum = (typeof ItemScalarFieldEnum)[keyof typeof ItemScalarFieldEnum]
+
+
+export const ThreadEventScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  threadId: 'threadId',
+  type: 'type',
+  text: 'text',
+  createdAt: 'createdAt'
+} as const
+
+export type ThreadEventScalarFieldEnum = (typeof ThreadEventScalarFieldEnum)[keyof typeof ThreadEventScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1277,6 +1364,20 @@ export type ListEnumItemStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 
 
 /**
+ * Reference to a field of type 'ThreadEventType'
+ */
+export type EnumThreadEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ThreadEventType'>
+    
+
+
+/**
+ * Reference to a field of type 'ThreadEventType[]'
+ */
+export type ListEnumThreadEventTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ThreadEventType[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -1447,6 +1548,7 @@ export type GlobalOmitConfig = {
   openLoop?: Prisma.OpenLoopOmit
   decision?: Prisma.DecisionOmit
   item?: Prisma.ItemOmit
+  threadEvent?: Prisma.ThreadEventOmit
 }
 
 /* Types for Logging */

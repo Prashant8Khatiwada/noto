@@ -2,6 +2,7 @@
 	import { resolve } from '$app/paths';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Calendar from '@lucide/svelte/icons/calendar';
+	import Check from '@lucide/svelte/icons/check';
 	import GitBranch from '@lucide/svelte/icons/git-branch';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -150,6 +151,21 @@
 							Rejected options
 						</h2>
 						<p class="mt-1.5 text-sm leading-relaxed whitespace-pre-wrap">{d.alternatives}</p>
+					</section>
+				{/if}
+				{#if d.closedItems.length}
+					<section class="p-4">
+						<h2 class="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+							Settled {d.closedItems.length === 1 ? 'this open loop' : 'these open loops'}
+						</h2>
+						<ul class="mt-1.5 grid gap-1 text-sm">
+							{#each d.closedItems as item (item.id)}
+								<li class="flex items-start gap-2">
+									<Check class="mt-0.5 size-4 shrink-0 text-success" />
+									<span>{item.body}</span>
+								</li>
+							{/each}
+						</ul>
 					</section>
 				{/if}
 			</article>

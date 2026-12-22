@@ -65,9 +65,23 @@ export async function createThread(
 	});
 }
 
+/** Sets the next step and, when it actually changed, records it in the project's history. */
 export function updateNextStep(userId: string, threadId: string, nextStep: string | null) {
-	return db.thread.updateMany({
-		where: { id: threadId, userId },
-		data: { nextStep, lastActivityAt: new Date() }
+	return db.$transaction(async (tx) => {
+		const current = await tx.thread.findFirst({
+			where: { id: threadId, userId },
+			select: { nextStep: true }
+		});
+		if (!current) return false;
+		await tx.thread.update({
+			where: { id: threadId },
+			data: { nextStep, lastActivityAt: new Date() }
+		});
+		if (current.nextStep !== nextStep) {
+			await tx.threadEvent.create({
+				data: { userId, threadId, type: 'NEXT_STEP', text: nextStep }
+			});
+		}
+		return true;
 	});
 }

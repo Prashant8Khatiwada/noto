@@ -49,4 +49,14 @@ export const addStepSchema = z.object({
 	body: z.string().trim().min(1, 'Write the step first').max(500)
 });
 
+export const replySchema = z.object({
+	parentId: id,
+	body: z.string().trim().min(1, 'Write the reply first').max(20000)
+});
+
+export const convertSchema = z.object({ id, type: z.enum(['TODO', 'LOOP']) });
+
+/** The ids of open loops a decision settles (checkboxes named "closes"). */
+export const closesSchema = z.array(z.uuid()).max(100);
+
 export const idSchema = z.object({ id });

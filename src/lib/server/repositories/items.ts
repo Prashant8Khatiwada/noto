@@ -6,10 +6,12 @@ import { dayToDate, type Day } from '#lib/utils/day.js';
 type Tx = Prisma.TransactionClient;
 
 const threadLink = { select: { id: true, title: true, slug: true } } as const;
-const stepSelect = {
-	where: { status: { not: 'DROPPED' } },
+// Children are checklist steps (TO-DOs, ordered) and replies (NOTEs, by time).
+// Prisma can select a relation only once, so the row splits them by type.
+const childSelect = {
+	where: { OR: [{ type: 'NOTE' }, { status: { not: 'DROPPED' } }] },
 	orderBy: [{ position: 'asc' }, { createdAt: 'asc' }],
-	select: { id: true, body: true, status: true }
+	select: { id: true, type: true, body: true, status: true, createdAt: true }
 } as const satisfies Prisma.Item$childrenArgs;
 
 /** Everything a list row needs. */
@@ -23,7 +25,8 @@ export const itemSelect = {
 	closedAt: true,
 	createdAt: true,
 	thread: threadLink,
-	children: stepSelect
+	closedByDecision: { select: { id: true, title: true } },
+	children: childSelect
 } as const satisfies Prisma.ItemSelect;
 
 export type ItemRowData = Prisma.ItemGetPayload<{ select: typeof itemSelect }>;
@@ -157,7 +160,11 @@ export async function addStep(userId: string, parentId: string, body: string) {
 	return db.$transaction(async (tx) => {
 		const parent = await tx.item.findFirst({
 			where: { id: parentId, userId, type: 'TODO', parentId: null },
-			select: { threadId: true, day: true, _count: { select: { children: true } } }
+			select: {
+				threadId: true,
+				day: true,
+				_count: { select: { children: { where: { type: 'TODO' } } } }
+			}
 		});
 		if (!parent) return false;
 		await tx.item.create({
@@ -174,6 +181,47 @@ export async function addStep(userId: string, parentId: string, body: string) {
 		});
 		if (parent.threadId) await touchThreads(tx, [parent.threadId]);
 		return true;
+	});
+}
+
+/** A reply under an item: a note that hangs off it, so the story stays together. */
+export async function addReply(userId: string, parentId: string, body: string, today: Day) {
+	return db.$transaction(async (tx) => {
+		const parent = await tx.item.findFirst({
+			where: { id: parentId, userId, parentId: null },
+			select: { threadId: true }
+		});
+		if (!parent) return false;
+		await tx.item.create({
+			data: {
+				userId,
+				parentId,
+				threadId: parent.threadId,
+				day: dayToDate(today),
+				type: 'NOTE',
+				body
+			}
+		});
+		if (parent.threadId) await touchThreads(tx, [parent.threadId]);
+		return true;
+	});
+}
+
+/** Turns a note into a to-do or an open question. */
+export async function convertNote(userId: string, id: string, type: 'TODO' | 'LOOP') {
+	const { count } = await db.item.updateMany({
+		where: { id, userId, type: 'NOTE', parentId: null },
+		data: { type, status: 'OPEN' }
+	});
+	return count > 0;
+}
+
+/** Open to-dos and questions in a project, for "this decision settles…". */
+export function openInThread(userId: string, threadId: string) {
+	return db.item.findMany({
+		where: { userId, threadId, ...topLevel, ...unfinished },
+		orderBy: { createdAt: 'asc' },
+		select: { id: true, type: true, body: true }
 	});
 }
 
@@ -283,6 +331,19 @@ export function countOpen(userId: string) {
 	return db.item.count({ where: { userId, ...topLevel, ...unfinished } });
 }
 
+/**
+ * Sticky notes: notes that aren't in any project yet, newest first. They stay
+ * here until filed into a project, turned into a to-do, or deleted.
+ */
+export function stickyNotes(userId: string) {
+	return db.item.findMany({
+		where: { userId, type: 'NOTE', threadId: null, ...topLevel },
+		orderBy: { createdAt: 'desc' },
+		take: 50,
+		select: { id: true, body: true, createdAt: true }
+	});
+}
+
 /** Notes, newest first, for Knowledge. */
 export function listNotes(userId: string, f: { q?: string; project?: string; links?: boolean }) {
 	const and: Prisma.ItemWhereInput[] = [];
@@ -302,22 +363,13 @@ export function listNotes(userId: string, f: { q?: string; project?: string; lin
 	});
 }
 
-/** A project's notes and its open to-dos and questions. */
-export async function projectItems(userId: string, threadId: string) {
-	const [notes, open] = await Promise.all([
-		db.item.findMany({
-			where: { userId, threadId, type: 'NOTE', ...topLevel },
-			orderBy: { createdAt: 'desc' },
-			take: 100,
-			select: itemSelect
-		}),
-		db.item.findMany({
-			where: { userId, threadId, ...topLevel, ...unfinished },
-			orderBy: [{ day: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
-			select: itemSelect
-		})
-	]);
-	return { notes, open };
+/** A project's open to-dos and questions, for the side column. */
+export function projectOpenItems(userId: string, threadId: string) {
+	return db.item.findMany({
+		where: { userId, threadId, ...topLevel, ...unfinished },
+		orderBy: [{ day: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
+		select: itemSelect
+	});
 }
 
 export type { ItemStatus, ItemType };

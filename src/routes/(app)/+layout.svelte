@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { MediaQuery } from 'svelte/reactivity';
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -15,14 +16,16 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import HowItWorks from '#lib/components/app/HowItWorks.svelte';
-	import CaptureBar from '#lib/components/items/CaptureBar.svelte';
+	import StickyNotes from '#lib/components/items/StickyNotes.svelte';
 	import ThemeToggle from '#lib/components/app/ThemeToggle.svelte';
 	import { terms } from '#lib/terms.js';
 	import { cn } from '#lib/utils.js';
-	import { isDay } from '#lib/utils/day.js';
 	import type { LayoutProps } from './$types';
 
 	let { data, children }: LayoutProps = $props();
+
+	// one sticky-notes button, in the right place for the screen (desktop on the server)
+	const desktop = new MediaQuery('min-width: 768px', true);
 
 	const nav = $derived([
 		{ route: '/(app)/today', match: '/today', label: terms.today.label, icon: Sun, count: 0 },
@@ -57,19 +60,6 @@
 	] as const);
 
 	// On a project page, captured lines go into that project unless they say otherwise
-	// On another day's page, captured lines go on that day
-	const currentDay = $derived.by(() => {
-		if (page.route.id !== '/(app)/today') return null;
-		const d = page.url.searchParams.get('day');
-		return d && isDay(d) && d !== data.today ? d : null;
-	});
-
-	const currentProject = $derived(
-		page.route.id === '/(app)/projects/[slug]'
-			? (data.projects.find((p) => p.slug === page.params.slug) ?? null)
-			: null
-	);
-
 	const initial = $derived((data.user.name ?? data.user.email).charAt(0).toUpperCase());
 
 	let logoutForm = $state<HTMLFormElement>();
@@ -87,6 +77,10 @@
 		</span>
 		Noto
 	</a>
+{/snippet}
+
+{#snippet notes()}
+	<StickyNotes notes={data.stickyNotes} projects={data.projects} today={data.today} />
 {/snippet}
 
 {#snippet sidebar()}
@@ -171,9 +165,12 @@
 		class="sticky top-0 z-30 flex items-center justify-between border-b bg-background/90 px-4 py-3 backdrop-blur md:hidden"
 	>
 		{@render logo()}
-		<Button variant="ghost" size="icon" aria-label="Open menu" onclick={() => (menuOpen = true)}>
-			<Menu class="size-5" />
-		</Button>
+		<div class="flex items-center gap-1">
+			{#if !desktop.current}{@render notes()}{/if}
+			<Button variant="ghost" size="icon" aria-label="Open menu" onclick={() => (menuOpen = true)}>
+				<Menu class="size-5" />
+			</Button>
+		</div>
 	</header>
 
 	<Dialog.Root bind:open={menuOpen}>
@@ -186,15 +183,11 @@
 	</Dialog.Root>
 
 	<main class="min-w-0 flex-1">
-		<div class="mx-auto max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
-			<div class="mb-8">
-				<CaptureBar
-					projects={data.projects}
-					today={data.today}
-					defaultProject={currentProject}
-					defaultDay={currentDay}
-				/>
-			</div>
+		<!-- sticky notes, top right on every page (in the top bar on phones) -->
+		{#if desktop.current}
+			<div class="flex justify-end px-8 pt-5">{@render notes()}</div>
+		{/if}
+		<div class="mx-auto max-w-5xl px-4 py-6 sm:px-8 md:pt-2">
 			{@render children()}
 		</div>
 	</main>

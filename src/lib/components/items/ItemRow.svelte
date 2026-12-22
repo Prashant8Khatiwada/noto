@@ -14,11 +14,15 @@
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 	import CalendarOff from '@lucide/svelte/icons/calendar-off';
 	import MessageSquareText from '@lucide/svelte/icons/message-square-text';
+	import Reply from '@lucide/svelte/icons/reply';
+	import Scale from '@lucide/svelte/icons/scale';
+	import Circle from '@lucide/svelte/icons/circle';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import KindBadge from '#lib/components/app/KindBadge.svelte';
 	import Linkify from './Linkify.svelte';
+	import DecisionDialog from './DecisionDialog.svelte';
 	import { postItem } from './post.js';
 	import { cn } from '#lib/utils.js';
 	import { addDays, dateToDay, dayLabel, type Day } from '#lib/utils/day.js';
@@ -37,13 +41,18 @@
 	const open = $derived(item.status === 'OPEN');
 	const day = $derived(item.day ? dateToDay(item.day) : null);
 	const carried = $derived(open && day !== null && day < today);
-	const stepsDone = $derived(item.children.filter((s) => s.status === 'DONE').length);
+	const steps = $derived(item.children.filter((c) => c.type === 'TODO'));
+	const replies = $derived(item.children.filter((c) => c.type === 'NOTE'));
+	const stepsDone = $derived(steps.filter((s) => s.status === 'DONE').length);
 
 	let busy = $state(false);
 	let noting = $state(false);
 	let addingStep = $state(false);
 	let outcome = $state('');
 	let stepText = $state('');
+	let replying = $state(false);
+	let replyText = $state('');
+	let deciding = $state(false);
 
 	async function run(...args: Parameters<typeof postItem>) {
 		busy = true;
@@ -71,6 +80,18 @@
 		if (!stepText.trim()) return;
 		if (await run('addStep', { parentId: item.id, body: stepText })) stepText = '';
 	}
+
+	async function submitReply(e: SubmitEvent) {
+		e.preventDefault();
+		if (!replyText.trim()) return;
+		if (await run('reply', { parentId: item.id, body: replyText }, 'Reply added')) {
+			replyText = '';
+			replying = false;
+		}
+	}
+
+	const convert = (type: 'TODO' | 'LOOP') =>
+		run('convert', { id: item.id, type }, type === 'TODO' ? 'Now a to-do' : 'Now an open question');
 
 	function remove() {
 		if (confirm('Delete this for good?')) void run('delete', { id: item.id }, 'Deleted');
@@ -162,8 +183,16 @@
 				{:else if item.closedAt}
 					<span>{timeAgo(item.closedAt)}</span>
 				{/if}
-				{#if item.children.length}
-					<span class="tabular-nums">{stepsDone}/{item.children.length} steps</span>
+				{#if steps.length}
+					<span class="tabular-nums">{stepsDone}/{steps.length} steps</span>
+				{/if}
+				{#if item.closedByDecision}
+					<a
+						href={resolve('/(app)/decisions/[id]', { id: item.closedByDecision.id })}
+						class="inline-flex items-center gap-1 font-medium text-success hover:underline"
+					>
+						<Scale class="size-3" /> settled by: {item.closedByDecision.title}
+					</a>
 				{/if}
 			</div>
 
@@ -174,9 +203,9 @@
 			{/if}
 
 			<!-- checklist steps -->
-			{#if item.children.length || addingStep}
+			{#if steps.length || addingStep}
 				<ul class="mt-2 grid gap-1">
-					{#each item.children as s (s.id)}
+					{#each steps as s (s.id)}
 						{@const done = s.status === 'DONE'}
 						<li class="flex items-center gap-2">
 							<button
@@ -213,6 +242,38 @@
 				</form>
 			{/if}
 
+			<!-- replies: later thoughts on this line, kept with it -->
+			{#if replies.length}
+				<ul class="mt-2 grid gap-1.5 border-l-2 pl-3" aria-label="Replies">
+					{#each replies as reply (reply.id)}
+						<li>
+							<p class="leading-relaxed whitespace-pre-wrap"><Linkify text={reply.body} /></p>
+							<time
+								class="text-xs text-muted-foreground"
+								datetime={reply.createdAt.toISOString()}
+								title={reply.createdAt.toLocaleString()}
+							>
+								{timeAgo(reply.createdAt)}
+							</time>
+						</li>
+					{/each}
+				</ul>
+			{/if}
+			{#if replying}
+				<form class="mt-2 flex gap-1.5" onsubmit={submitReply}>
+					<Input
+						bind:value={replyText}
+						placeholder="Add an update or a thought"
+						aria-label="Reply"
+						class="h-7 text-xs"
+						onkeydown={(e: KeyboardEvent) => e.key === 'Escape' && (replying = false)}
+						autofocus
+					/>
+					<Button type="submit" size="sm" variant="outline">Reply</Button>
+					<Button size="sm" variant="ghost" onclick={() => (replying = false)}>Cancel</Button>
+				</form>
+			{/if}
+
 			{#if noting}
 				<form class="mt-2 flex gap-1.5" onsubmit={finishWithNote}>
 					<Input
@@ -243,8 +304,27 @@
 					</Button>
 				{/snippet}
 			</DropdownMenu.Trigger>
-			<DropdownMenu.Content align="end" class="w-52">
+			<DropdownMenu.Content align="end" class="w-56">
+				<DropdownMenu.Item onSelect={() => (replying = true)}>
+					<Reply /> Reply
+				</DropdownMenu.Item>
+				{#if isNote || open}
+					<DropdownMenu.Item onSelect={() => (deciding = true)}>
+						<Scale />
+						{item.type === 'LOOP' ? 'Answer with a decision' : 'Promote to decision'}
+					</DropdownMenu.Item>
+				{/if}
+				{#if isNote}
+					<DropdownMenu.Separator />
+					<DropdownMenu.Item onSelect={() => convert('TODO')}>
+						<Circle /> Turn into a to-do
+					</DropdownMenu.Item>
+					<DropdownMenu.Item onSelect={() => convert('LOOP')}>
+						<CircleHelp /> Turn into an open question
+					</DropdownMenu.Item>
+				{/if}
 				{#if !isNote && open}
+					<DropdownMenu.Separator />
 					<DropdownMenu.Item onSelect={() => (noting = true)}>
 						<MessageSquareText />
 						{doneWord}, with a note
@@ -315,3 +395,12 @@
 		</DropdownMenu.Root>
 	</div>
 </li>
+
+{#if deciding}
+	<DecisionDialog
+		bind:open={deciding}
+		threadId={item.thread?.id ?? null}
+		decision={item.type === 'LOOP' ? '' : item.body}
+		source={isNote ? null : { id: item.id, type: item.type, body: item.body }}
+	/>
+{/if}

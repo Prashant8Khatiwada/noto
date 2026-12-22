@@ -63,7 +63,7 @@
 				title={filtered ? 'No notes match' : 'No notes yet'}
 				description={filtered
 					? 'Try other words, or clear the filters.'
-					: 'Anything you write in the bar above without [] or ? is a note. It all collects here.'}
+					: 'Anything you write on Today, in a project or as a sticky note is a note. It all collects here.'}
 			/>
 		</li>
 	{/each}

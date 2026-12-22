@@ -9,7 +9,7 @@ export const concepts = [
 	{
 		icon: Sun,
 		...terms.today,
-		example: 'Type in the bar at the top of any page: a note, "[] a to-do", or "? a question"',
+		example: 'Write a note, "[] a to-do" or "? a question". Quick thoughts go in Notes, top right.',
 		tone: 'bg-primary/10 text-primary'
 	},
 	{
