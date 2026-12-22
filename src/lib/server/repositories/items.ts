@@ -386,7 +386,6 @@ export function listNotes(
 	});
 }
 
-/** A project's recent notes, for AI to look through. */
 /** The user's tags, most used first. */
 export async function tagCounts(userId: string) {
 	const rows = await db.$queryRaw<{ tag: string; n: bigint }[]>`

@@ -62,6 +62,8 @@ export function extensions(placeholder: () => string): AnyExtension[] {
 		Placeholder.configure({
 			showOnlyCurrent: true,
 			placeholder: ({ editor, node }) => {
+				if (node.type.name === 'codeBlock')
+					return 'Code… press ↓ at the end, or Enter 3 times, to leave';
 				if (editor.isEmpty) return placeholder();
 				return node.type.name === 'paragraph' ? 'Type / for headings, lists, code…' : '';
 			}

@@ -433,6 +433,19 @@ check('the box shows as a checkbox', await bar.locator('li.task-item').isVisible
 await shot('28-editor-todo', false);
 await bar.fill('');
 
+// ---- ``` makes a code block; brackets close themselves, Enter indents
+await bar.press('Backspace');
+await bar.pressSequentially('```if (a) {');
+await bar.press('Enter');
+await bar.pressSequentially('x');
+check('``` opens a code block', await bar.locator('pre').isVisible());
+check(
+	'code: brackets close, Enter indents between braces',
+	(await barText()) === '```\nif (a) {\n  x\n}\n```'
+);
+await shot('30-editor-code', false);
+await bar.fill('');
+
 // ---- +tags become chips that open Knowledge filtered by that tag
 await bar.fill('[] Renew insurance +money');
 await bar.press('Enter');

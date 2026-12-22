@@ -6,6 +6,8 @@
 	//   Enter on a plain line -> onsubmit                  Shift+Enter -> a new line
 	import { untrack } from 'svelte';
 	import { Editor } from '@tiptap/core';
+	import { TextSelection } from '@tiptap/pm/state';
+	import { codeKey, fenceOf } from '#lib/editor/code.js';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 	import Hash from '@lucide/svelte/icons/hash';
 	import { findTrigger, matchCommands, type Trigger } from '#lib/capture/editor.js';
@@ -135,6 +137,8 @@
 	};
 	// right after "[" made a box, "]" and spaces typed out of habit are dropped
 	let justBoxed = false;
+	// where ``` just made a code block (a language word may follow)
+	let fenceAt: number | null = null;
 
 	function keydown(e: KeyboardEvent): boolean {
 		const ed = editor;
@@ -177,6 +181,70 @@
 		const sel = ed.state.selection;
 		const { empty } = sel;
 		const at = sel.$from;
+
+		// inside a code block: brackets, quotes, indent, Tab (see editor/code.ts)
+		if (
+			at.parent.type.name === 'codeBlock' &&
+			sel.$to.parent === at.parent &&
+			!e.metaKey &&
+			!e.ctrlKey &&
+			!e.altKey &&
+			(e.key.length === 1 || ['Backspace', 'Enter', 'Tab'].includes(e.key))
+		) {
+			const base = at.start();
+			// right after ```: one word on the first line, then Enter, names the language
+			const fresh = fenceAt === base;
+			if (e.key === 'Enter') fenceAt = null;
+			const word = at.parent.textContent;
+			if (fresh && e.key === 'Enter' && sel.to === at.end() && /^[\w+#-]{1,20}$/.test(word)) {
+				ed.chain()
+					.deleteRange({ from: base, to: at.end() })
+					.updateAttributes('codeBlock', { language: word.toLowerCase() })
+					.run();
+				return true;
+			}
+			const edit = codeKey(
+				e.key,
+				at.parent.textContent,
+				sel.from - base,
+				sel.to - base,
+				e.shiftKey
+			);
+			if (!edit) return false;
+			if ('exit' in edit) {
+				const end = at.end();
+				ed.view.dispatch(ed.state.tr.delete(end - edit.trim, end));
+				ed.commands.exitCode();
+			} else {
+				const tr = ed.state.tr.insertText(edit.insert, base + edit.from, base + edit.to);
+				const head = base + edit.caret;
+				tr.setSelection(TextSelection.create(tr.doc, head, base + (edit.caretEnd ?? edit.caret)));
+				ed.view.dispatch(tr.scrollIntoView());
+			}
+			return true;
+		}
+
+		// ``` on a line of its own: a code block (at the third backtick, or Enter after ```lang)
+		const plainLine =
+			at.parent.type.name === 'paragraph' && !inList(ed, ['listItem', 'taskItem', 'blockquote']);
+		if (plainLine && empty && !e.metaKey && !e.ctrlKey) {
+			const line = at.parent.textContent;
+			const fence =
+				e.key === '`' && line === '``' && at.parentOffset === 2
+					? { language: null }
+					: e.key === 'Enter' && !e.shiftKey
+						? fenceOf(line)
+						: null;
+			if (fence) {
+				ed.chain()
+					.deleteRange({ from: at.start(), to: at.end() })
+					.setCodeBlock(fence.language ? { language: fence.language } : undefined)
+					.run();
+				if (!fence.language) fenceAt = ed.state.selection.$from.start();
+				return true;
+			}
+		}
+
 		const inCode = at.parent.type.name === 'codeBlock';
 		if (e.key === 'Enter') {
 			if (e.metaKey || e.ctrlKey) {

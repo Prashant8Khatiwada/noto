@@ -229,8 +229,10 @@
 		@apply pointer-events-none float-left h-0 text-muted-foreground;
 		content: attr(data-placeholder);
 	}
-	.rich li .is-empty::before,
-	.rich pre.is-empty::before {
+	.rich li .is-empty::before {
 		content: none;
+	}
+	.rich pre.is-empty::before {
+		@apply font-sans text-xs;
 	}
 }

@@ -10,6 +10,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { tick } from 'svelte';
 	import Picker from '#lib/components/app/Picker.svelte';
+	import Segmented from '#lib/components/app/Segmented.svelte';
 	import Bookmark from '@lucide/svelte/icons/bookmark';
 	import X from '@lucide/svelte/icons/x';
 	import { enhance } from '$app/forms';
@@ -19,7 +20,6 @@
 	import Form from '#lib/components/app/Form.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import { cn } from '#lib/utils.js';
-	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
@@ -44,6 +44,26 @@
 			.join('&')
 	);
 	const knowledge = resolve('/(app)/knowledge');
+	/** This page with one filter changed (undefined removes it). */
+	function hrefWith(change: Record<string, string | undefined>) {
+		// eslint-disable-next-line svelte/prefer-svelte-reactivity -- a local copy, not state
+		const params = new URLSearchParams(query);
+		for (const [k, v] of Object.entries(change)) {
+			if (v === undefined) params.delete(k);
+			else params.set(k, v);
+		}
+		const qs = params.toString();
+		return qs ? `${knowledge}?${qs}` : knowledge;
+	}
+	const browseTitle = $derived(
+		data.filters.tag
+			? `Tagged +${data.filters.tag}`
+			: data.filters.links
+				? 'Notes with links'
+				: data.filters.project
+					? 'Notes in this project'
+					: 'Recent notes'
+	);
 	const isSaved = $derived(data.saved.some((s) => s.query === query));
 	let saving = $state(false);
 	$effect(() => {
@@ -57,15 +77,11 @@
 
 <PageHeader title={terms.knowledge.label} description={terms.knowledge.hint} />
 
-<form
-	method="GET"
-	bind:this={formEl}
-	class="flex flex-wrap items-center gap-2"
-	data-sveltekit-keepfocus
->
-	<div class="relative min-w-56 flex-1">
+<!-- eslint-disable svelte/no-navigation-without-resolve -- Knowledge with filters, resolved above -->
+<form method="GET" bind:this={formEl} class="grid gap-3" data-sveltekit-keepfocus>
+	<div class="relative">
 		<Search
-			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+			class="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted-foreground"
 		/>
 		<Input
 			type="search"
@@ -73,64 +89,98 @@
 			value={data.filters.q ?? ''}
 			placeholder="Search everything you've written"
 			aria-label="Search"
-			class="pl-8"
+			class="h-11 rounded-xl bg-card pr-24 pl-10 text-[15px] shadow-xs [&::-webkit-search-cancel-button]:hidden"
 		/>
+		<div class="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1">
+			{#if data.filters.q}
+				<a
+					href={hrefWith({ q: undefined })}
+					class="grid size-7 place-items-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+					aria-label="Clear search"
+				>
+					<X class="size-4" />
+				</a>
+			{/if}
+			<kbd
+				class="hidden h-6 items-center rounded border bg-muted px-1.5 font-mono text-[11px] text-muted-foreground sm:inline-flex"
+			>
+				↵
+			</kbd>
+		</div>
 	</div>
-	<Picker
-		name="project"
-		label="Filter by project"
-		class="w-56"
-		value={data.filters.project ?? ''}
-		options={[
-			{ value: '', label: 'All projects' },
-			...data.projects.map((p) => ({ value: p.id, label: p.title }))
-		]}
-		onchange={() => tick().then(() => formEl?.requestSubmit())}
-	/>
 	{#if data.filters.tag}<input type="hidden" name="tag" value={data.filters.tag} />{/if}
-	<label class="flex items-center gap-2 text-sm text-muted-foreground">
-		<Checkbox
-			name="links"
-			value="1"
-			checked={data.filters.links}
-			onCheckedChange={() => tick().then(() => formEl?.requestSubmit())}
+	{#if data.filters.links}<input type="hidden" name="links" value="1" />{/if}
+
+	<div class="flex flex-wrap items-center gap-2">
+		<Segmented
+			label="Show"
+			options={[
+				{
+					label: data.filters.q ? 'Everything' : 'Notes',
+					href: hrefWith({ links: undefined }),
+					active: !data.filters.links
+				},
+				{ label: 'Links', href: hrefWith({ links: '1' }), active: data.filters.links }
+			]}
 		/>
-		Links only
-	</label>
-	{#if filtered && !isSaved}
-		<Popover.Root bind:open={saving}>
-			<Popover.Trigger>
-				{#snippet child({ props })}
-					<Button {...props} type="button" variant="ghost"><Bookmark /> Save search</Button>
-				{/snippet}
-			</Popover.Trigger>
-			<Popover.Content align="end" class="w-72">
-				<Form action={`?${query}&/saveSearch`} success="Search saved" class="grid gap-3">
-					<input type="hidden" name="query" value={query} />
-					<Field label="Name">
-						<Input
-							name="name"
-							required
-							maxlength={60}
-							value={data.filters.tag ? `+${data.filters.tag}` : (data.filters.q ?? '')}
-						/>
-					</Field>
-					{#if form && 'savedError' in form}
-						<p class="text-sm text-destructive" role="alert">{form.savedError}</p>
-					{/if}
-					<SubmitButton size="sm">Save</SubmitButton>
-				</Form>
-			</Popover.Content>
-		</Popover.Root>
-	{/if}
+		<Picker
+			name="project"
+			label="Filter by project"
+			class="w-full sm:w-52"
+			value={data.filters.project ?? ''}
+			options={[
+				{ value: '', label: 'All projects' },
+				...data.projects.map((p) => ({ value: p.id, label: p.title }))
+			]}
+			onchange={() => tick().then(() => formEl?.requestSubmit())}
+		/>
+		{#if filtered}
+			<div class="flex items-center gap-1 sm:ml-auto">
+				<a href={knowledge} class="px-2 text-sm text-muted-foreground hover:text-foreground">
+					Clear all
+				</a>
+				{#if !isSaved}
+					<Popover.Root bind:open={saving}>
+						<Popover.Trigger>
+							{#snippet child({ props })}
+								<Button {...props} type="button" variant="outline" size="sm">
+									<Bookmark /> Save search
+								</Button>
+							{/snippet}
+						</Popover.Trigger>
+						<Popover.Content align="end" class="w-72">
+							<Form action={`?${query}&/saveSearch`} success="Search saved" class="grid gap-3">
+								<input type="hidden" name="query" value={query} />
+								<Field label="Name">
+									<Input
+										name="name"
+										required
+										maxlength={60}
+										value={data.filters.tag ? `+${data.filters.tag}` : (data.filters.q ?? '')}
+									/>
+								</Field>
+								{#if form && 'savedError' in form}
+									<p class="text-sm text-destructive" role="alert">{form.savedError}</p>
+								{/if}
+								<SubmitButton size="sm">Save</SubmitButton>
+							</Form>
+						</Popover.Content>
+					</Popover.Root>
+				{/if}
+			</div>
+		{/if}
+	</div>
 </form>
 
-<!-- eslint-disable svelte/no-navigation-without-resolve -- Knowledge with filters, resolved above -->
 {#if data.saved.length || data.tags.length || data.filters.tag}
-	<div class="mt-4 grid gap-2.5 text-sm">
+	<div class="mt-5 grid gap-3 rounded-xl border bg-card/60 p-3 text-sm">
 		{#if data.saved.length}
 			<div class="flex flex-wrap items-center gap-1.5">
-				<span class="mr-1 w-14 shrink-0 text-xs text-muted-foreground">Saved</span>
+				<span
+					class="w-full text-[11px] font-medium tracking-wide text-muted-foreground uppercase sm:w-16"
+				>
+					Saved
+				</span>
 				{#each data.saved as s (s.id)}
 					<span
 						class={cn(
@@ -157,11 +207,15 @@
 		{/if}
 		{#if data.tags.length || data.filters.tag}
 			<div class="flex flex-wrap items-center gap-1.5">
-				<span class="mr-1 w-14 shrink-0 text-xs text-muted-foreground">Tags</span>
+				<span
+					class="w-full text-[11px] font-medium tracking-wide text-muted-foreground uppercase sm:w-16"
+				>
+					Tags
+				</span>
 				{#each data.tags as t (t.tag)}
 					{@const active = data.filters.tag === t.tag}
 					<a
-						href={active ? knowledge : `${knowledge}?tag=${t.tag}`}
+						href={active ? hrefWith({ tag: undefined }) : hrefWith({ tag: t.tag })}
 						aria-current={active ? 'true' : undefined}
 						class={cn(
 							'inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition',
@@ -182,9 +236,9 @@
 <!-- eslint-enable svelte/no-navigation-without-resolve -->
 
 {#if r}
-	<p class="mt-4 text-sm text-muted-foreground" aria-live="polite">
-		{total === 0 ? 'Nothing matches' : `${total} ${total === 1 ? 'result' : 'results'}`} for “{data
-			.filters.q}”
+	<p class="mt-8 text-sm text-muted-foreground" aria-live="polite">
+		{total === 0 ? 'Nothing matches' : `${total} ${total === 1 ? 'result' : 'results'}`} for
+		<span class="font-medium text-foreground">“{data.filters.q}”</span>
 	</p>
 	{#if total === 0}
 		<div class="mt-4">
@@ -281,11 +335,13 @@
 		{/if}
 	</div>
 {:else}
-	<div class="mt-6">
+	<div class="mt-8">
 		{#if data.notes.length}
-			<List>
-				{#each data.notes as item (item.id)}<ItemRow {item} today={data.today} />{/each}
-			</List>
+			<Section title={browseTitle} count={data.notes.length}>
+				<List>
+					{#each data.notes as item (item.id)}<ItemRow {item} today={data.today} />{/each}
+				</List>
+			</Section>
 		{:else}
 			<EmptyState
 				icon={Library}
