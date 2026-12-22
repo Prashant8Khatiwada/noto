@@ -11,6 +11,14 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import Picker from '#lib/components/app/Picker.svelte';
+	import Field from '#lib/components/app/Field.svelte';
+	import Form from '#lib/components/app/Form.svelte';
+	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
+	import { resolve } from '$app/paths';
+	import HardDrive from '@lucide/svelte/icons/hard-drive';
+	import FileText from '@lucide/svelte/icons/file-text';
+	import FileJson from '@lucide/svelte/icons/file-json';
+	import Upload from '@lucide/svelte/icons/upload';
 	import ComboField from '#lib/components/app/ComboField.svelte';
 	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
@@ -43,154 +51,225 @@
 
 <PageHeader title="Settings" />
 
-<section class="max-w-2xl rounded-xl border bg-card" aria-labelledby="ai-title">
-	<div class="border-b p-5">
-		<h2 id="ai-title" class="flex items-center gap-2 font-semibold">
-			<Sparkles class="size-4 text-primary" /> AI assistant
-			<span class="text-xs font-normal text-muted-foreground">optional</span>
-		</h2>
-		<p class="mt-1 text-sm text-muted-foreground">
-			Use your own Anthropic, OpenAI or Gemini key to tidy up what you capture, suggest checklist
-			steps, sum up where a project stands, and spot decisions in your notes. AI only suggests:
-			nothing is saved until you confirm it. Everything else works without it.
-		</p>
-		{#if data.ai}
-			<p
-				class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success"
-			>
-				<CircleCheck class="size-3.5" />
-				On · {providerInfo[data.ai.provider].label} · {data.ai.model} · key ending {data.ai
-					.keyLast4}
+<div class="grid max-w-3xl gap-8">
+	<section class="rounded-xl border bg-card" aria-labelledby="ai-title">
+		<div class="border-b p-5">
+			<h2 id="ai-title" class="flex items-center gap-2 font-semibold">
+				<Sparkles class="size-4 text-primary" /> AI assistant
+				<span class="text-xs font-normal text-muted-foreground">optional</span>
+			</h2>
+			<p class="mt-1 text-sm text-muted-foreground">
+				Use your own Anthropic, OpenAI or Gemini key to tidy up what you capture, suggest checklist
+				steps, sum up where a project stands, and spot decisions in your notes. AI only suggests:
+				nothing is saved until you confirm it. Everything else works without it.
 			</p>
-		{/if}
-	</div>
-
-	{#if !data.encryptionReady}
-		<p class="flex items-start gap-2 p-5 text-sm text-destructive">
-			<TriangleAlert class="mt-0.5 size-4 shrink-0" />
-			AI keys can't be stored until the server has an ENCRYPTION_KEY set.
-		</p>
-	{:else}
-		<form
-			method="POST"
-			action="?/saveAi"
-			class="grid gap-4 p-5"
-			use:enhance={({ action }) => {
-				const test = action.search.includes('testAi');
-				pending = test ? 'test' : 'save';
-				return async ({ result }) => {
-					pending = null;
-					if (result.type === 'success') {
-						if (test) {
-							tested = (result.data as { aiTest: typeof tested }).aiTest;
-						} else {
-							key = '';
-							toast.success('AI settings saved');
-							await invalidateAll();
-						}
-					}
-					// failures land in `form` and show below; redirects go to /login
-					if (result.type !== 'success') await applyAction(result);
-				};
-			}}
-		>
-			<label class="grid gap-1.5 text-sm font-medium">
-				Provider
-				<Picker
-					name="provider"
-					class="w-full sm:w-64"
-					bind:value={() => provider, changeProvider}
-					options={AI_PROVIDERS.map((p) => ({ value: p, label: providerInfo[p].label }))}
-				/>
-			</label>
-
-			<label class="grid gap-1.5 text-sm font-medium">
-				<span class="flex items-baseline justify-between gap-2">
-					API key
-					<!-- eslint-disable svelte/no-navigation-without-resolve -- external site -->
-					<a
-						href={info.keyUrl}
-						target="_blank"
-						rel="noopener noreferrer"
-						class="text-xs font-normal text-primary hover:underline"
-					>
-						Get a key
-					</a>
-					<!-- eslint-enable svelte/no-navigation-without-resolve -->
-				</span>
-				<div class="relative">
-					<KeyRound
-						class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-					/>
-					<Input
-						name="key"
-						type="password"
-						bind:value={key}
-						autocomplete="off"
-						spellcheck="false"
-						class="pl-8 font-mono"
-						placeholder={hasSavedKey
-							? `Saved, ending ${data.ai?.keyLast4}. Leave empty to keep it.`
-							: info.keyHint}
-					/>
-				</div>
-				<span class="flex items-center gap-1 text-xs font-normal text-muted-foreground">
-					<ShieldCheck class="size-3.5" /> Stored encrypted. Only the last 4 characters are ever shown.
-				</span>
-			</label>
-
-			<label class="grid gap-1.5 text-sm font-medium">
-				Model
-				<ComboField
-					name="model"
-					bind:value={model}
-					suggestions={models}
-					inputClass="font-mono"
-					placeholder={info.suggested.length
-						? info.suggested[0]
-						: 'Press “Check key” to list your models'}
-				/>
-			</label>
-
-			{#if form && 'ai' in form && form.ai}
-				<p class="flex items-start gap-2 text-sm text-destructive" role="alert">
-					<TriangleAlert class="mt-0.5 size-4 shrink-0" />
-					{form.ai}
-				</p>
-			{:else if tested}
-				<p class="flex items-start gap-2 text-sm" role="status">
-					{#if tested.modelFound}
-						<CircleCheck class="mt-0.5 size-4 shrink-0 text-success" />
-						The key works. {tested.models.length} models available; pick one from the list.
-					{:else}
-						<TriangleAlert class="mt-0.5 size-4 shrink-0 text-warning" />
-						The key works, but “{model}” isn’t one of its models. Pick one from the list.
-					{/if}
+			{#if data.ai}
+				<p
+					class="mt-3 inline-flex items-center gap-1.5 rounded-full bg-success/10 px-2.5 py-1 text-xs font-medium text-success"
+				>
+					<CircleCheck class="size-3.5" />
+					On · {providerInfo[data.ai.provider].label} · {data.ai.model} · key ending {data.ai
+						.keyLast4}
 				</p>
 			{/if}
+		</div>
 
-			<div class="flex flex-wrap items-center gap-2">
-				<Button type="submit" disabled={pending !== null}>
-					{#if pending === 'save'}<LoaderCircle class="animate-spin" />{/if} Save
-				</Button>
-				<Button type="submit" variant="outline" formaction="?/testAi" disabled={pending !== null}>
-					{#if pending === 'test'}<LoaderCircle class="animate-spin" />{/if} Check key
-				</Button>
-			</div>
-		</form>
+		{#if !data.encryptionReady}
+			<p class="flex items-start gap-2 p-5 text-sm text-destructive">
+				<TriangleAlert class="mt-0.5 size-4 shrink-0" />
+				AI keys can't be stored until the server has an ENCRYPTION_KEY set.
+			</p>
+		{:else}
+			<form
+				method="POST"
+				action="?/saveAi"
+				class="grid gap-4 p-5"
+				use:enhance={({ action }) => {
+					const test = action.search.includes('testAi');
+					pending = test ? 'test' : 'save';
+					return async ({ result }) => {
+						pending = null;
+						if (result.type === 'success') {
+							if (test) {
+								tested = (result.data as { aiTest: typeof tested }).aiTest;
+							} else {
+								key = '';
+								toast.success('AI settings saved');
+								await invalidateAll();
+							}
+						}
+						// failures land in `form` and show below; redirects go to /login
+						if (result.type !== 'success') await applyAction(result);
+					};
+				}}
+			>
+				<label class="grid gap-1.5 text-sm font-medium">
+					Provider
+					<Picker
+						name="provider"
+						class="w-full sm:w-64"
+						bind:value={() => provider, changeProvider}
+						options={AI_PROVIDERS.map((p) => ({ value: p, label: providerInfo[p].label }))}
+					/>
+				</label>
 
-		{#if data.ai}
-			<div class="flex items-center justify-between gap-3 border-t px-5 py-3 text-sm">
-				<span class="text-muted-foreground">Turn AI off and delete the saved key.</span>
-				<ConfirmAction
-					action="?/removeAi"
-					label="Remove key"
-					question="Remove your AI key?"
-					description="The key is deleted and the AI buttons disappear. You can add a key again any time."
-					confirmLabel="Remove"
-					success="Key removed"
-				/>
-			</div>
+				<label class="grid gap-1.5 text-sm font-medium">
+					<span class="flex items-baseline justify-between gap-2">
+						API key
+						<!-- eslint-disable svelte/no-navigation-without-resolve -- external site -->
+						<a
+							href={info.keyUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="text-xs font-normal text-primary hover:underline"
+						>
+							Get a key
+						</a>
+						<!-- eslint-enable svelte/no-navigation-without-resolve -->
+					</span>
+					<div class="relative">
+						<KeyRound
+							class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+						/>
+						<Input
+							name="key"
+							type="password"
+							bind:value={key}
+							autocomplete="off"
+							spellcheck="false"
+							class="pl-8 font-mono"
+							placeholder={hasSavedKey
+								? `Saved, ending ${data.ai?.keyLast4}. Leave empty to keep it.`
+								: info.keyHint}
+						/>
+					</div>
+					<span class="flex items-center gap-1 text-xs font-normal text-muted-foreground">
+						<ShieldCheck class="size-3.5" /> Stored encrypted. Only the last 4 characters are ever shown.
+					</span>
+				</label>
+
+				<label class="grid gap-1.5 text-sm font-medium">
+					Model
+					<ComboField
+						name="model"
+						bind:value={model}
+						suggestions={models}
+						inputClass="font-mono"
+						placeholder={info.suggested.length
+							? info.suggested[0]
+							: 'Press “Check key” to list your models'}
+					/>
+				</label>
+
+				{#if form && 'ai' in form && form.ai}
+					<p class="flex items-start gap-2 text-sm text-destructive" role="alert">
+						<TriangleAlert class="mt-0.5 size-4 shrink-0" />
+						{form.ai}
+					</p>
+				{:else if tested}
+					<p class="flex items-start gap-2 text-sm" role="status">
+						{#if tested.modelFound}
+							<CircleCheck class="mt-0.5 size-4 shrink-0 text-success" />
+							The key works. {tested.models.length} models available; pick one from the list.
+						{:else}
+							<TriangleAlert class="mt-0.5 size-4 shrink-0 text-warning" />
+							The key works, but “{model}” isn’t one of its models. Pick one from the list.
+						{/if}
+					</p>
+				{/if}
+
+				<div class="flex flex-wrap items-center gap-2">
+					<Button type="submit" disabled={pending !== null}>
+						{#if pending === 'save'}<LoaderCircle class="animate-spin" />{/if} Save
+					</Button>
+					<Button type="submit" variant="outline" formaction="?/testAi" disabled={pending !== null}>
+						{#if pending === 'test'}<LoaderCircle class="animate-spin" />{/if} Check key
+					</Button>
+				</div>
+			</form>
+
+			{#if data.ai}
+				<div class="flex items-center justify-between gap-3 border-t px-5 py-3 text-sm">
+					<span class="text-muted-foreground">Turn AI off and delete the saved key.</span>
+					<ConfirmAction
+						action="?/removeAi"
+						label="Remove key"
+						question="Remove your AI key?"
+						description="The key is deleted and the AI buttons disappear. You can add a key again any time."
+						confirmLabel="Remove"
+						success="Key removed"
+					/>
+				</div>
+			{/if}
 		{/if}
-	{/if}
-</section>
+	</section>
+
+	<section class="rounded-xl border bg-card" aria-labelledby="data-title">
+		<div class="border-b p-5">
+			<h2 id="data-title" class="flex items-center gap-2 font-semibold">
+				<HardDrive class="size-4 text-primary" /> Your data
+			</h2>
+			<p class="mt-1 text-sm text-muted-foreground">
+				Everything you write is yours. Download it any time, or bring in notes from other apps.
+			</p>
+		</div>
+		<div class="grid gap-3 border-b p-5">
+			<h3 class="text-sm font-medium">Download everything</h3>
+			<div class="flex flex-wrap gap-2">
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- file downloads, resolved -->
+				<Button variant="outline" href="{resolve('/(app)/settings/export')}?format=md" download>
+					<FileText /> Markdown
+				</Button>
+				<Button variant="outline" href="{resolve('/(app)/settings/export')}?format=json" download>
+					<FileJson /> JSON
+				</Button>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+			</div>
+			<p class="text-xs text-muted-foreground">
+				Markdown is easy to read anywhere; JSON keeps every detail, for other tools.
+			</p>
+		</div>
+		<Form action="?/importNotes" enctype="multipart/form-data" reset class="grid gap-4 p-5">
+			<h3 class="text-sm font-medium">Import notes</h3>
+			<Field label="Files" hint=".md or .txt, up to 20">
+				<Input
+					type="file"
+					name="files"
+					multiple
+					accept=".md,.markdown,.txt,text/plain,text/markdown"
+				/>
+			</Field>
+			<div class="grid gap-4 sm:grid-cols-2">
+				<Field label="Each file becomes">
+					<Picker
+						name="mode"
+						value="notes"
+						options={[
+							{ value: 'notes', label: 'One note' },
+							{ value: 'lines', label: 'One item per line' }
+						]}
+					/>
+				</Field>
+				<Field label="Project" hint="optional">
+					<Picker
+						name="threadId"
+						value=""
+						options={[
+							{ value: '', label: 'No project' },
+							...data.projects.map((p) => ({ value: p.id, label: p.title }))
+						]}
+					/>
+				</Field>
+			</div>
+			{#if form && 'importError' in form}
+				<p class="text-sm text-destructive" role="alert">{form.importError}</p>
+			{:else if form && 'imported' in form}
+				<p class="text-sm text-success" role="status">
+					Imported {form.imported}
+					{form.imported === 1 ? 'item' : 'items'}.
+				</p>
+			{/if}
+			<div><SubmitButton><Upload /> Import</SubmitButton></div>
+		</Form>
+	</section>
+</div>

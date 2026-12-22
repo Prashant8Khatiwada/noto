@@ -59,6 +59,7 @@ export const ModelName = {
   Decision: 'Decision',
   Item: 'Item',
   ThreadEvent: 'ThreadEvent',
+  Attachment: 'Attachment',
   AiSetting: 'AiSetting'
 } as const
 
@@ -200,6 +201,19 @@ export const ThreadEventScalarFieldEnum = {
 } as const
 
 export type ThreadEventScalarFieldEnum = (typeof ThreadEventScalarFieldEnum)[keyof typeof ThreadEventScalarFieldEnum]
+
+
+export const AttachmentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  name: 'name',
+  mime: 'mime',
+  size: 'size',
+  data: 'data',
+  createdAt: 'createdAt'
+} as const
+
+export type AttachmentScalarFieldEnum = (typeof AttachmentScalarFieldEnum)[keyof typeof AttachmentScalarFieldEnum]
 
 
 export const AiSettingScalarFieldEnum = {

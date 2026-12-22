@@ -4,6 +4,7 @@
 	import { tick } from 'svelte';
 	import { enterAction, findTrigger, matchCommands, type Trigger } from '#lib/capture/editor.js';
 	import { cn } from '#lib/utils.js';
+	import { filesOf, uploadAsMarkdown } from './upload.js';
 
 	let {
 		value = $bindable(''),
@@ -81,6 +82,17 @@
 		}
 	}
 
+	// pasted or dropped files become an image or a link in the text
+	async function addFiles(e: ClipboardEvent | DragEvent) {
+		const files = filesOf(e);
+		if (!files.length || !el) return;
+		e.preventDefault();
+		for (const file of files) {
+			const md = await uploadAsMarkdown(file);
+			if (md) await replace(el.selectionStart, `${md} |`);
+		}
+	}
+
 	$effect(() => {
 		if (autofocus) el?.focus();
 	});
@@ -105,6 +117,8 @@
 			className
 		)}
 		{onkeydown}
+		onpaste={addFiles}
+		ondrop={addFiles}
 		oninput={update}
 		onclick={update}
 		onblur={() => setTimeout(() => (trigger = null), 150)}></textarea>

@@ -31,6 +31,20 @@ describe('inline', () => {
 	});
 });
 
+describe('images and files', () => {
+	const id = '0b6b3c1e-4f1a-4c2e-9d55-3f0e8a7b1c2d';
+	it('shows uploaded images and links to uploaded files', () => {
+		expect(parseInline(`![plan](/files/${id}) [doc.pdf](/files/${id})`)).toEqual([
+			{ t: 'img', src: `/files/${id}`, alt: 'plan' },
+			{ t: 'text', v: ' ' },
+			{ t: 'link', href: `/files/${id}`, c: [{ t: 'text', v: 'doc.pdf' }] }
+		]);
+	});
+	it('does not load images from other sites', () => {
+		expect(parseInline('![x](https://evil.example/a.png)')[0]).toEqual({ t: 'text', v: '!' });
+	});
+});
+
 describe('blocks', () => {
 	it('reads headings, lists, quotes, code and dividers', () => {
 		const md =

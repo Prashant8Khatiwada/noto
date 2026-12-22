@@ -385,6 +385,26 @@ check(
 );
 await page.keyboard.press('Escape');
 
+// ---- attach an image: it uploads and shows in the line
+await page.goto(`${B}/today`);
+await settle();
+const png = Buffer.from(
+	'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAAAGklEQVR4nGNgGAWjYBSMglEwCkbBKBgFgwkAAAQQAAH3B8xhAAAAAElFTkSuQmCC',
+	'base64'
+);
+await page
+	.getByRole('main')
+	.locator('form:has(textarea[name=text]) input[type=file]')
+	.first()
+	.setInputFiles({ name: 'floor-plan.png', mimeType: 'image/png', buffer: png });
+for (let i = 0; i < 50 && !(await bar.inputValue()).includes('![floor-plan.png](/files/'); i++)
+	await page.waitForTimeout(100);
+await bar.press('End');
+await bar.pressSequentially('Floor plan');
+await bar.press('Enter');
+await page.getByRole('main').getByRole('img', { name: 'floor-plan.png' }).waitFor();
+check('attached image shows in the line', true);
+
 // ---- deleting offers Undo; without it the line is gone for good
 await page.goto(`${B}/today`);
 await settle();

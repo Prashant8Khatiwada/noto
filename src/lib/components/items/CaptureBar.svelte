@@ -12,6 +12,8 @@
 	import Circle from '@lucide/svelte/icons/circle';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import Hash from '@lucide/svelte/icons/hash';
+	import Paperclip from '@lucide/svelte/icons/paperclip';
+	import { filesOf, uploadAsMarkdown } from './upload.js';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 	import {
 		dateOptions,
@@ -162,6 +164,34 @@
 		textarea.focus();
 	}
 
+	// ---- files: paste, drop or the paperclip; each becomes an image or a link in the text
+	let uploading = $state(0);
+	let fileInput = $state<HTMLInputElement>();
+	async function addFiles(files: File[]) {
+		if (!files.length || !textarea) return;
+		uploading += files.length;
+		for (const file of files) {
+			const md = await uploadAsMarkdown(file);
+			uploading--;
+			if (!md) continue;
+			const caret = textarea.selectionStart;
+			const lead = caret > 0 && !/\s$/.test(text.slice(0, caret)) ? ' ' : '';
+			await replaceAtCaret(caret, `${lead}${md} |`);
+		}
+	}
+	function onpaste(e: ClipboardEvent) {
+		const files = filesOf(e);
+		if (!files.length) return;
+		e.preventDefault();
+		void addFiles(files);
+	}
+	function ondrop(e: DragEvent) {
+		const files = filesOf(e);
+		if (!files.length) return;
+		e.preventDefault();
+		void addFiles(files);
+	}
+
 	async function pick(item: MenuItem) {
 		if (!trigger) return;
 		const t = trigger;
@@ -216,8 +246,9 @@
 			const action = e.metaKey || e.ctrlKey ? 'save' : enterAction(text, textarea.selectionStart);
 			if (action === 'newline') return;
 			e.preventDefault();
-			if (action === 'save') textarea.form?.requestSubmit();
-			else if ('insert' in action) void replaceAtCaret(textarea.selectionStart, action.insert);
+			if (action === 'save') {
+				if (!uploading) textarea.form?.requestSubmit();
+			} else if ('insert' in action) void replaceAtCaret(textarea.selectionStart, action.insert);
 			else void replaceAtCaret(textarea.selectionStart - action.endList, '');
 			return;
 		}
@@ -301,8 +332,10 @@
 			aria-describedby={helpId}
 			autocomplete="off"
 			spellcheck="true"
-			class="block max-h-[420px] min-h-12 w-full resize-none bg-transparent py-3.5 pr-22 pl-11 text-[15px] outline-none placeholder:text-muted-foreground"
+			class="block max-h-[420px] min-h-12 w-full resize-none bg-transparent py-3.5 pr-30 pl-11 text-[15px] outline-none placeholder:text-muted-foreground"
 			{onkeydown}
+			{onpaste}
+			{ondrop}
 			oninput={() => {
 				error = '';
 				updateQuery();
@@ -314,6 +347,29 @@
 			aria-hidden="true"
 		/>
 		<div class="absolute top-2.5 right-2.5 flex items-center gap-1">
+			<input
+				bind:this={fileInput}
+				type="file"
+				multiple
+				hidden
+				accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain"
+				onchange={(e) => {
+					void addFiles([...(e.currentTarget.files ?? [])]);
+					e.currentTarget.value = '';
+				}}
+			/>
+			<Button
+				type="button"
+				size="icon-sm"
+				variant="ghost"
+				class="text-muted-foreground"
+				disabled={uploading > 0}
+				aria-label="Attach a file or image"
+				title="Attach a file or image (or paste / drop it)"
+				onclick={() => fileInput?.click()}
+			>
+				{#if uploading}<LoaderCircle class="animate-spin" />{:else}<Paperclip />{/if}
+			</Button>
 			{#if aiEnabled && text.trim()}
 				<Button
 					type="button"
@@ -331,7 +387,7 @@
 			<Button
 				type="submit"
 				size="icon-sm"
-				disabled={pending || parsed.length === 0}
+				disabled={pending || uploading > 0 || parsed.length === 0}
 				aria-label="Save"
 				title="Save (Enter)"
 			>

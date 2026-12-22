@@ -82,8 +82,13 @@ export type Item = Prisma.ItemModel
  */
 export type ThreadEvent = Prisma.ThreadEventModel
 /**
- * Model AiSetting
+ * Model Attachment
  * The user's own AI key (bring your own key). The key is stored encrypted
  * (AES-256-GCM with ENCRYPTION_KEY); only its last 4 characters are shown.
+ */
+export type Attachment = Prisma.AttachmentModel
+/**
+ * Model AiSetting
+ * 
  */
 export type AiSetting = Prisma.AiSettingModel

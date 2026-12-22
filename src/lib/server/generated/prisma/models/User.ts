@@ -198,6 +198,7 @@ export type UserWhereInput = {
   items?: Prisma.ItemListRelationFilter
   threadEvents?: Prisma.ThreadEventListRelationFilter
   aiSetting?: Prisma.XOR<Prisma.AiSettingNullableScalarRelationFilter, Prisma.AiSettingWhereInput> | null
+  attachments?: Prisma.AttachmentListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -215,6 +216,7 @@ export type UserOrderByWithRelationInput = {
   items?: Prisma.ItemOrderByRelationAggregateInput
   threadEvents?: Prisma.ThreadEventOrderByRelationAggregateInput
   aiSetting?: Prisma.AiSettingOrderByWithRelationInput
+  attachments?: Prisma.AttachmentOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -235,6 +237,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   items?: Prisma.ItemListRelationFilter
   threadEvents?: Prisma.ThreadEventListRelationFilter
   aiSetting?: Prisma.XOR<Prisma.AiSettingNullableScalarRelationFilter, Prisma.AiSettingWhereInput> | null
+  attachments?: Prisma.AttachmentListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -276,6 +279,7 @@ export type UserCreateInput = {
   items?: Prisma.ItemCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -293,6 +297,7 @@ export type UserUncheckedCreateInput = {
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingUncheckedCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -310,6 +315,7 @@ export type UserUpdateInput = {
   items?: Prisma.ItemUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -327,6 +333,7 @@ export type UserUncheckedUpdateInput = {
   items?: Prisma.ItemUncheckedUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUncheckedUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUncheckedUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -498,6 +505,20 @@ export type UserUpdateOneRequiredWithoutThreadEventsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutThreadEventsInput, Prisma.UserUpdateWithoutThreadEventsInput>, Prisma.UserUncheckedUpdateWithoutThreadEventsInput>
 }
 
+export type UserCreateNestedOneWithoutAttachmentsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAttachmentsInput, Prisma.UserUncheckedCreateWithoutAttachmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAttachmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutAttachmentsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutAttachmentsInput, Prisma.UserUncheckedCreateWithoutAttachmentsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutAttachmentsInput
+  upsert?: Prisma.UserUpsertWithoutAttachmentsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAttachmentsInput, Prisma.UserUpdateWithoutAttachmentsInput>, Prisma.UserUncheckedUpdateWithoutAttachmentsInput>
+}
+
 export type UserCreateNestedOneWithoutAiSettingInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutAiSettingInput, Prisma.UserUncheckedCreateWithoutAiSettingInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutAiSettingInput
@@ -526,6 +547,7 @@ export type UserCreateWithoutSessionsInput = {
   items?: Prisma.ItemCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -542,6 +564,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingUncheckedCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -574,6 +597,7 @@ export type UserUpdateWithoutSessionsInput = {
   items?: Prisma.ItemUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -590,6 +614,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   items?: Prisma.ItemUncheckedUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUncheckedUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUncheckedUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutThreadsInput = {
@@ -606,6 +631,7 @@ export type UserCreateWithoutThreadsInput = {
   items?: Prisma.ItemCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutThreadsInput = {
@@ -622,6 +648,7 @@ export type UserUncheckedCreateWithoutThreadsInput = {
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingUncheckedCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutThreadsInput = {
@@ -654,6 +681,7 @@ export type UserUpdateWithoutThreadsInput = {
   items?: Prisma.ItemUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutThreadsInput = {
@@ -670,6 +698,7 @@ export type UserUncheckedUpdateWithoutThreadsInput = {
   items?: Prisma.ItemUncheckedUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUncheckedUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUncheckedUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEntriesInput = {
@@ -686,6 +715,7 @@ export type UserCreateWithoutEntriesInput = {
   items?: Prisma.ItemCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEntriesInput = {
@@ -702,6 +732,7 @@ export type UserUncheckedCreateWithoutEntriesInput = {
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingUncheckedCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEntriesInput = {
@@ -734,6 +765,7 @@ export type UserUpdateWithoutEntriesInput = {
   items?: Prisma.ItemUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEntriesInput = {
@@ -750,6 +782,7 @@ export type UserUncheckedUpdateWithoutEntriesInput = {
   items?: Prisma.ItemUncheckedUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUncheckedUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUncheckedUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOpenLoopsInput = {
@@ -766,6 +799,7 @@ export type UserCreateWithoutOpenLoopsInput = {
   items?: Prisma.ItemCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOpenLoopsInput = {
@@ -782,6 +816,7 @@ export type UserUncheckedCreateWithoutOpenLoopsInput = {
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingUncheckedCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOpenLoopsInput = {
@@ -814,6 +849,7 @@ export type UserUpdateWithoutOpenLoopsInput = {
   items?: Prisma.ItemUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpenLoopsInput = {
@@ -830,6 +866,7 @@ export type UserUncheckedUpdateWithoutOpenLoopsInput = {
   items?: Prisma.ItemUncheckedUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUncheckedUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUncheckedUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDecisionsInput = {
@@ -846,6 +883,7 @@ export type UserCreateWithoutDecisionsInput = {
   items?: Prisma.ItemCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDecisionsInput = {
@@ -862,6 +900,7 @@ export type UserUncheckedCreateWithoutDecisionsInput = {
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingUncheckedCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDecisionsInput = {
@@ -894,6 +933,7 @@ export type UserUpdateWithoutDecisionsInput = {
   items?: Prisma.ItemUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDecisionsInput = {
@@ -910,6 +950,7 @@ export type UserUncheckedUpdateWithoutDecisionsInput = {
   items?: Prisma.ItemUncheckedUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUncheckedUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUncheckedUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutItemsInput = {
@@ -926,6 +967,7 @@ export type UserCreateWithoutItemsInput = {
   decisions?: Prisma.DecisionCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutItemsInput = {
@@ -942,6 +984,7 @@ export type UserUncheckedCreateWithoutItemsInput = {
   decisions?: Prisma.DecisionUncheckedCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingUncheckedCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutItemsInput = {
@@ -974,6 +1017,7 @@ export type UserUpdateWithoutItemsInput = {
   decisions?: Prisma.DecisionUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutItemsInput = {
@@ -990,6 +1034,7 @@ export type UserUncheckedUpdateWithoutItemsInput = {
   decisions?: Prisma.DecisionUncheckedUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUncheckedUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUncheckedUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutThreadEventsInput = {
@@ -1006,6 +1051,7 @@ export type UserCreateWithoutThreadEventsInput = {
   decisions?: Prisma.DecisionCreateNestedManyWithoutUserInput
   items?: Prisma.ItemCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutThreadEventsInput = {
@@ -1022,6 +1068,7 @@ export type UserUncheckedCreateWithoutThreadEventsInput = {
   decisions?: Prisma.DecisionUncheckedCreateNestedManyWithoutUserInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutUserInput
   aiSetting?: Prisma.AiSettingUncheckedCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutThreadEventsInput = {
@@ -1054,6 +1101,7 @@ export type UserUpdateWithoutThreadEventsInput = {
   decisions?: Prisma.DecisionUpdateManyWithoutUserNestedInput
   items?: Prisma.ItemUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutThreadEventsInput = {
@@ -1069,6 +1117,91 @@ export type UserUncheckedUpdateWithoutThreadEventsInput = {
   openLoops?: Prisma.OpenLoopUncheckedUpdateManyWithoutUserNestedInput
   decisions?: Prisma.DecisionUncheckedUpdateManyWithoutUserNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutUserNestedInput
+  aiSetting?: Prisma.AiSettingUncheckedUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutAttachmentsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  threads?: Prisma.ThreadCreateNestedManyWithoutUserInput
+  entries?: Prisma.EntryCreateNestedManyWithoutUserInput
+  openLoops?: Prisma.OpenLoopCreateNestedManyWithoutUserInput
+  decisions?: Prisma.DecisionCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemCreateNestedManyWithoutUserInput
+  threadEvents?: Prisma.ThreadEventCreateNestedManyWithoutUserInput
+  aiSetting?: Prisma.AiSettingCreateNestedOneWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutAttachmentsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  threads?: Prisma.ThreadUncheckedCreateNestedManyWithoutUserInput
+  entries?: Prisma.EntryUncheckedCreateNestedManyWithoutUserInput
+  openLoops?: Prisma.OpenLoopUncheckedCreateNestedManyWithoutUserInput
+  decisions?: Prisma.DecisionUncheckedCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutUserInput
+  threadEvents?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutUserInput
+  aiSetting?: Prisma.AiSettingUncheckedCreateNestedOneWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutAttachmentsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutAttachmentsInput, Prisma.UserUncheckedCreateWithoutAttachmentsInput>
+}
+
+export type UserUpsertWithoutAttachmentsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutAttachmentsInput, Prisma.UserUncheckedUpdateWithoutAttachmentsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutAttachmentsInput, Prisma.UserUncheckedCreateWithoutAttachmentsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutAttachmentsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutAttachmentsInput, Prisma.UserUncheckedUpdateWithoutAttachmentsInput>
+}
+
+export type UserUpdateWithoutAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  threads?: Prisma.ThreadUpdateManyWithoutUserNestedInput
+  entries?: Prisma.EntryUpdateManyWithoutUserNestedInput
+  openLoops?: Prisma.OpenLoopUpdateManyWithoutUserNestedInput
+  decisions?: Prisma.DecisionUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUpdateManyWithoutUserNestedInput
+  threadEvents?: Prisma.ThreadEventUpdateManyWithoutUserNestedInput
+  aiSetting?: Prisma.AiSettingUpdateOneWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutAttachmentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  threads?: Prisma.ThreadUncheckedUpdateManyWithoutUserNestedInput
+  entries?: Prisma.EntryUncheckedUpdateManyWithoutUserNestedInput
+  openLoops?: Prisma.OpenLoopUncheckedUpdateManyWithoutUserNestedInput
+  decisions?: Prisma.DecisionUncheckedUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutUserNestedInput
+  threadEvents?: Prisma.ThreadEventUncheckedUpdateManyWithoutUserNestedInput
   aiSetting?: Prisma.AiSettingUncheckedUpdateOneWithoutUserNestedInput
 }
 
@@ -1086,6 +1219,7 @@ export type UserCreateWithoutAiSettingInput = {
   decisions?: Prisma.DecisionCreateNestedManyWithoutUserInput
   items?: Prisma.ItemCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventCreateNestedManyWithoutUserInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAiSettingInput = {
@@ -1102,6 +1236,7 @@ export type UserUncheckedCreateWithoutAiSettingInput = {
   decisions?: Prisma.DecisionUncheckedCreateNestedManyWithoutUserInput
   items?: Prisma.ItemUncheckedCreateNestedManyWithoutUserInput
   threadEvents?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutUserInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAiSettingInput = {
@@ -1134,6 +1269,7 @@ export type UserUpdateWithoutAiSettingInput = {
   decisions?: Prisma.DecisionUpdateManyWithoutUserNestedInput
   items?: Prisma.ItemUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUpdateManyWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiSettingInput = {
@@ -1150,6 +1286,7 @@ export type UserUncheckedUpdateWithoutAiSettingInput = {
   decisions?: Prisma.DecisionUncheckedUpdateManyWithoutUserNestedInput
   items?: Prisma.ItemUncheckedUpdateManyWithoutUserNestedInput
   threadEvents?: Prisma.ThreadEventUncheckedUpdateManyWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -1165,6 +1302,7 @@ export type UserCountOutputType = {
   decisions: number
   items: number
   threadEvents: number
+  attachments: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1175,6 +1313,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   decisions?: boolean | UserCountOutputTypeCountDecisionsArgs
   items?: boolean | UserCountOutputTypeCountItemsArgs
   threadEvents?: boolean | UserCountOutputTypeCountThreadEventsArgs
+  attachments?: boolean | UserCountOutputTypeCountAttachmentsArgs
 }
 
 /**
@@ -1236,6 +1375,13 @@ export type UserCountOutputTypeCountThreadEventsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.ThreadEventWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountAttachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AttachmentWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1252,6 +1398,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   items?: boolean | Prisma.User$itemsArgs<ExtArgs>
   threadEvents?: boolean | Prisma.User$threadEventsArgs<ExtArgs>
   aiSetting?: boolean | Prisma.User$aiSettingArgs<ExtArgs>
+  attachments?: boolean | Prisma.User$attachmentsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1292,6 +1439,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   items?: boolean | Prisma.User$itemsArgs<ExtArgs>
   threadEvents?: boolean | Prisma.User$threadEventsArgs<ExtArgs>
   aiSetting?: boolean | Prisma.User$aiSettingArgs<ExtArgs>
+  attachments?: boolean | Prisma.User$attachmentsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1308,6 +1456,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     items: Prisma.$ItemPayload<ExtArgs>[]
     threadEvents: Prisma.$ThreadEventPayload<ExtArgs>[]
     aiSetting: Prisma.$AiSettingPayload<ExtArgs> | null
+    attachments: Prisma.$AttachmentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1718,6 +1867,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   items<T extends Prisma.User$itemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$itemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   threadEvents<T extends Prisma.User$threadEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$threadEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ThreadEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   aiSetting<T extends Prisma.User$aiSettingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$aiSettingArgs<ExtArgs>>): Prisma.Prisma__AiSettingClient<runtime.Types.Result.GetResult<Prisma.$AiSettingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  attachments<T extends Prisma.User$attachmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$attachmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttachmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2330,6 +2480,30 @@ export type User$aiSettingArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   include?: Prisma.AiSettingInclude<ExtArgs> | null
   where?: Prisma.AiSettingWhereInput
+}
+
+/**
+ * User.attachments
+ */
+export type User$attachmentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Attachment
+   */
+  select?: Prisma.AttachmentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Attachment
+   */
+  omit?: Prisma.AttachmentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AttachmentInclude<ExtArgs> | null
+  where?: Prisma.AttachmentWhereInput
+  orderBy?: Prisma.AttachmentOrderByWithRelationInput | Prisma.AttachmentOrderByWithRelationInput[]
+  cursor?: Prisma.AttachmentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AttachmentScalarFieldEnum | Prisma.AttachmentScalarFieldEnum[]
 }
 
 /**

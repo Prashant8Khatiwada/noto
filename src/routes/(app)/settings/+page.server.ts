@@ -10,6 +10,9 @@ import {
 	removeAiSetting,
 	saveAiSetting
 } from '#lib/server/repositories/ai-settings.js';
+import { parseCapture, type ParsedItem } from '#lib/capture/parse.js';
+import { captureItems } from '#lib/server/repositories/items.js';
+import { userToday } from '#lib/server/user-day.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const aiSchema = z.object({
@@ -41,7 +44,48 @@ export const load: PageServerLoad = async ({ parent }) => {
 	return { ai: await aiStatus(user.id), encryptionReady: encryptionReady() };
 };
 
+const MAX_FILES = 20;
+const MAX_BYTES = 1_000_000;
+
 export const actions = {
+	// Imports .md / .txt files: each file as one note, or each line as its own item
+	importNotes: async ({ request, locals, cookies }) => {
+		const user = requireUser(locals);
+		const fd = await request.formData();
+		const files = fd.getAll('files').filter((f): f is File => f instanceof File && f.size > 0);
+		const mode = fd.get('mode') === 'lines' ? 'lines' : 'notes';
+		const rawThread = fd.get('threadId');
+		const threadId = z.uuid().safeParse(rawThread).success ? (rawThread as string) : undefined;
+		if (!files.length) return fail(400, { importError: 'Choose one or more files.' });
+		if (files.length > MAX_FILES)
+			return fail(400, { importError: `Up to ${MAX_FILES} files at a time.` });
+		const tooBig = files.find((f) => f.size > MAX_BYTES);
+		if (tooBig) return fail(400, { importError: `${tooBig.name} is larger than 1 MB.` });
+		const wrong = files.find((f) => !/\.(md|markdown|txt)$/i.test(f.name));
+		if (wrong) return fail(400, { importError: `${wrong.name} isn't a .md or .txt file.` });
+
+		const today = userToday(cookies);
+		let count = 0;
+		for (const file of files) {
+			const text = (await file.text()).replace(/\r\n?/g, '\n').trim();
+			if (!text) continue;
+			let items: ParsedItem[];
+			if (mode === 'lines') items = parseCapture(text, today);
+			else {
+				// one note per file, titled with the file name unless it starts with a heading
+				const title = file.name.replace(/\.(md|markdown|txt)$/i, '');
+				const body = /^#{1,3}\s/.test(text) ? text : `# ${title}\n${text}`;
+				items = [{ type: 'NOTE', body, project: null, day: undefined, steps: [] }];
+			}
+			for (let i = 0; i < items.length; i += 100) {
+				const result = await captureItems(user.id, items.slice(i, i + 100), today, threadId);
+				if (!result.ok) return fail(400, { importError: `${file.name}: ${result.error}` });
+				count += result.count;
+			}
+		}
+		return { imported: count };
+	},
+
 	saveAi: async ({ request, locals }) => {
 		const user = requireUser(locals);
 		if (!encryptionReady()) return fail(500, { ai: 'Encryption is not set up on the server.' });

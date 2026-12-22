@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model AiSetting
- * The user's own AI key (bring your own key). The key is stored encrypted
- * (AES-256-GCM with ENCRYPTION_KEY); only its last 4 characters are shown.
+ * 
  */
 export type AiSettingModel = runtime.Types.Result.DefaultSelection<Prisma.$AiSettingPayload>
 

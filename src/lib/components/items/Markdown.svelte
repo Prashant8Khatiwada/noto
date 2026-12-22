@@ -33,6 +33,19 @@
 				onclick={(e) => e.stopPropagation()}
 			>
 				{@render inline(n.c)}
+			</a>{:else if n.t === 'img'}<a
+				href={n.src}
+				target="_blank"
+				rel="noopener"
+				class="my-1 block w-fit"
+				onclick={(e) => e.stopPropagation()}
+			>
+				<img
+					src={n.src}
+					alt={n.alt}
+					loading="lazy"
+					class="max-h-80 max-w-full rounded-lg border object-contain"
+				/>
 			</a>{/if}{/each}{/snippet}
 
 {#snippet lines(rows: Inline[][])}{#each rows as row, i (i)}{#if i}<br />{/if}{@render inline(
