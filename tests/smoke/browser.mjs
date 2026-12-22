@@ -434,6 +434,28 @@ check('account page lists this device', true);
 await settle();
 await shot('23-account');
 
+// ---- share a project by link; the link opens read only for anyone
+await page.goto(`${B}/projects/example-move-to-a-new-city`);
+await settle();
+await page.getByRole('button', { name: /^Share/ }).click();
+await page.getByRole('button', { name: 'Create link' }).click();
+const linkBox = page.getByRole('textbox', { name: 'Share link' });
+await linkBox.waitFor();
+await shot('24-share-dialog', false);
+const shareUrl = await linkBox.inputValue();
+await page.keyboard.press('Escape');
+const anon = await browser.newContext();
+const anonPage = await anon.newPage();
+await anonPage.goto(shareUrl);
+await anonPage.getByText('read only').first().waitFor();
+check('share link opens for someone signed out', true);
+await anonPage.screenshot({ path: `${out}/25-shared-page.png`, fullPage: true });
+await anon.close();
+await page.getByRole('button', { name: /^Share/ }).click();
+await page.getByRole('button', { name: 'Turn off' }).click();
+await page.getByRole('button', { name: 'Create link' }).waitFor();
+await page.keyboard.press('Escape');
+
 // ---- pin a project: it shows in the sidebar
 await page.goto(`${B}/projects/example-move-to-a-new-city`);
 await page.getByRole('button', { name: 'Pin to the sidebar' }).click();

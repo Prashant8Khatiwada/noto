@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Users from '@lucide/svelte/icons/users';
 	import UserRound from '@lucide/svelte/icons/user-round';
 	import Notifier from '#lib/components/app/Notifier.svelte';
 	import Pin from '@lucide/svelte/icons/pin';
@@ -64,7 +65,19 @@
 			label: terms.knowledge.label,
 			icon: Library,
 			count: 0
-		}
+		},
+		// only once something has been shared with you
+		...(data.counts.shared
+			? [
+					{
+						route: '/(app)/shared',
+						match: '/shared',
+						label: 'Shared with me',
+						icon: Users,
+						count: 0
+					} as const
+				]
+			: [])
 	] as const);
 
 	const pinned = $derived(data.projects.filter((p) => p.pinned).slice(0, 8));

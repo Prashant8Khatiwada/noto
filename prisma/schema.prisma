@@ -26,6 +26,10 @@ model User {
   attachments     Attachment[]
   savedSearches   SavedSearch[]
   reminderSetting ReminderSetting?
+  shareLinks      ShareLink[]
+  memberships     ProjectMember[]  @relation("Membership")
+  invitations     ProjectMember[]  @relation("Invited")
+  comments        Comment[]
 }
 
 model Session {
@@ -79,11 +83,14 @@ model Thread {
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
-  entries   Entry[] // legacy
-  openLoops OpenLoop[] // legacy
-  decisions Decision[]
-  items     Item[]
-  events    ThreadEvent[]
+  entries    Entry[] // legacy
+  openLoops  OpenLoop[] // legacy
+  decisions  Decision[]
+  items      Item[]
+  events     ThreadEvent[]
+  shareLinks ShareLink[]
+  members    ProjectMember[]
+  comments   Comment[]
 
   @@unique([userId, slug]) // slugs are unique per user, not globally
   @@index([userId, status, lastActivityAt])
@@ -301,6 +308,54 @@ model ReminderSetting {
   updatedAt    DateTime  @updatedAt
 
   @@index([emailDigest, digestHour])
+}
+
+enum MemberRole {
+  VIEWER // reads the project
+  COMMENTER // reads and comments
+}
+
+// A read-only link to a project: anyone with it can read, nobody can change.
+// One live link per project; turning sharing off sets revokedAt.
+model ShareLink {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  threadId  String    @db.Uuid
+  thread    Thread    @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  token     String    @unique
+  createdAt DateTime  @default(now())
+  revokedAt DateTime?
+
+  @@index([threadId, revokedAt])
+}
+
+// Someone the owner invited to a project.
+model ProjectMember {
+  id          String     @id @default(uuid()) @db.Uuid
+  threadId    String     @db.Uuid
+  thread      Thread     @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId      String     @db.Uuid
+  user        User       @relation("Membership", fields: [userId], references: [id], onDelete: Cascade)
+  role        MemberRole @default(VIEWER)
+  invitedById String     @db.Uuid
+  invitedBy   User       @relation("Invited", fields: [invitedById], references: [id], onDelete: Cascade)
+  createdAt   DateTime   @default(now())
+
+  @@unique([threadId, userId])
+  @@index([userId])
+}
+
+model Comment {
+  id        String   @id @default(uuid()) @db.Uuid
+  threadId  String   @db.Uuid
+  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([threadId, createdAt])
 }
 
 model AiSetting {

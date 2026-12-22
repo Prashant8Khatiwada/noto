@@ -13,7 +13,25 @@ import { activeThreadDecisions } from '#lib/server/repositories/decisions.js';
 import { editThreadSchema, nextStepSchema } from '#lib/schemas/thread.js';
 import { userTimeZone } from '#lib/server/user-day.js';
 import { z } from 'zod';
+import {
+	enableShareLink,
+	inviteMember,
+	listComments,
+	removeMember,
+	revokeShareLink,
+	setMemberRole,
+	shareStatus
+} from '#lib/server/repositories/sharing.js';
+import { commentAction, deleteCommentAction } from '#lib/server/comment-actions.js';
+import { HOUR, hit } from '#lib/server/rate-limit.js';
 import type { Actions, PageServerLoad } from './$types';
+
+const role = z.enum(['VIEWER', 'COMMENTER']);
+const inviteSchema = z.object({
+	email: z.string().trim().toLowerCase().email('Enter their email').max(200),
+	role
+});
+const roleSchema = z.object({ memberId: z.uuid(), role });
 
 // Layout loads don't run for form actions, so every action checks auth itself
 function requireUser(locals: App.Locals) {
@@ -32,12 +50,14 @@ export const load: PageServerLoad = async ({ parent, params, url, cookies }) => 
 	const thread = await requireThread(user.id, params.slug);
 	// newest first by default; ?order=asc reads the story from the beginning
 	const order = url.searchParams.get('order') === 'asc' ? 'asc' : 'desc';
-	const [timeline, open, decisions] = await Promise.all([
+	const [timeline, open, decisions, sharing, comments] = await Promise.all([
 		projectTimeline(user.id, thread, userTimeZone(cookies), order),
 		projectOpenItems(user.id, thread.id),
-		activeThreadDecisions(user.id, thread.id)
+		activeThreadDecisions(user.id, thread.id),
+		shareStatus(user.id, thread.id),
+		listComments(thread.id)
 	]);
-	return { thread, timeline, open, decisions, order };
+	return { thread, timeline, open, decisions, order, sharing, comments };
 };
 
 export const actions = {
@@ -80,6 +100,60 @@ export const actions = {
 		const archived = (await request.formData()).get('archived') === '1';
 		await setArchived(user.id, thread.id, archived);
 		return { archived };
+	},
+
+	// ---- sharing (owner only: requireThread looks up the project among the user's own)
+	shareOn: async ({ locals, params }) => {
+		const user = requireUser(locals);
+		const thread = await requireThread(user.id, params.slug);
+		await enableShareLink(user.id, thread.id);
+		return { shared: true };
+	},
+
+	shareOff: async ({ locals, params }) => {
+		const user = requireUser(locals);
+		const thread = await requireThread(user.id, params.slug);
+		await revokeShareLink(user.id, thread.id);
+	},
+
+	invite: async ({ request, locals, params }) => {
+		const user = requireUser(locals);
+		const thread = await requireThread(user.id, params.slug);
+		const parsed = inviteSchema.safeParse(Object.fromEntries(await request.formData()));
+		if (!parsed.success) return fail(400, { shareError: parsed.error.issues[0].message });
+		if (!(await hit(`invite:${user.id}`, 30, HOUR)).ok)
+			return fail(429, { shareError: 'Too many invites. Try again later.' });
+		const result = await inviteMember(user.id, thread.id, parsed.data.email, parsed.data.role);
+		if (!result.ok) return fail(400, { shareError: result.error });
+		return { invited: result.name };
+	},
+
+	setRole: async ({ request, locals, params }) => {
+		const user = requireUser(locals);
+		await requireThread(user.id, params.slug);
+		const parsed = roleSchema.safeParse(Object.fromEntries(await request.formData()));
+		if (!parsed.success || !(await setMemberRole(user.id, parsed.data.memberId, parsed.data.role)))
+			return fail(400, { shareError: 'Could not change that' });
+	},
+
+	removeMember: async ({ request, locals, params }) => {
+		const user = requireUser(locals);
+		await requireThread(user.id, params.slug);
+		const id = z.uuid().safeParse((await request.formData()).get('memberId'));
+		if (!id.success || !(await removeMember(user.id, id.data)))
+			return fail(404, { shareError: 'Already removed' });
+	},
+
+	comment: async ({ request, locals, params }) => {
+		const user = requireUser(locals);
+		const thread = await requireThread(user.id, params.slug);
+		return commentAction(user.id, thread.id, await request.formData());
+	},
+
+	deleteComment: async ({ request, locals, params }) => {
+		const user = requireUser(locals);
+		await requireThread(user.id, params.slug);
+		return deleteCommentAction(user.id, await request.formData());
 	},
 
 	delete: async ({ request, locals, params }) => {

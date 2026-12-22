@@ -79,6 +79,21 @@ export type SavedSearch = Prisma.SavedSearchModel
  */
 export type ReminderSetting = Prisma.ReminderSettingModel
 /**
+ * Model ShareLink
+ * 
+ */
+export type ShareLink = Prisma.ShareLinkModel
+/**
+ * Model ProjectMember
+ * 
+ */
+export type ProjectMember = Prisma.ProjectMemberModel
+/**
+ * Model Comment
+ * 
+ */
+export type Comment = Prisma.CommentModel
+/**
  * Model AiSetting
  * 
  */

@@ -6,6 +6,10 @@
 	import Scale from '@lucide/svelte/icons/scale';
 	import PenLine from '@lucide/svelte/icons/pen-line';
 	import Pencil from '@lucide/svelte/icons/pencil';
+	import Share2 from '@lucide/svelte/icons/share-2';
+	import { toast } from 'svelte-sonner';
+	import ShareDialog from '#lib/components/share/ShareDialog.svelte';
+	import Comments from '#lib/components/share/Comments.svelte';
 	import Pin from '@lucide/svelte/icons/pin';
 	import PinOff from '@lucide/svelte/icons/pin-off';
 	import Archive from '@lucide/svelte/icons/archive';
@@ -36,6 +40,10 @@
 
 	let editing = $state(false);
 	let deciding = $state(false);
+	let sharing = $state(false);
+	$effect(() => {
+		if (form && 'invited' in form) toast.success(`Shared with ${form.invited}`);
+	});
 	// a rename moves to the new address, which reuses this component: start closed
 	afterNavigate(() => (editing = false));
 	const editErrors = $derived(form && 'errors' in form ? form.errors : null);
@@ -82,6 +90,12 @@
 				</Button>
 			</Form>
 		{/if}
+		<Button variant="ghost" onclick={() => (sharing = true)}>
+			<Share2 /> Share
+			{#if data.sharing.link || data.sharing.members.length}
+				<span class="size-1.5 rounded-full bg-success" aria-label="(shared)"></span>
+			{/if}
+		</Button>
 		<Button variant="ghost" onclick={() => (editing = true)}><Pencil /> Edit</Button>
 		<Button variant="outline" onclick={() => (deciding = true)}>
 			<Scale /> Record a decision
@@ -221,11 +235,28 @@
 					<EmptyState size="sm" title="No decisions yet." />
 				{/if}
 			</Section>
+			<!-- comments matter once other people are in the project -->
+			{#if data.sharing.members.length || data.comments.length}
+				<Comments
+					comments={data.comments}
+					meId={data.user.id}
+					canComment
+					canModerate
+					error={form && 'commentError' in form ? form.commentError : undefined}
+				/>
+			{/if}
 		</div>
 	</aside>
 </div>
 
 <DecisionDialog bind:open={deciding} threadId={project.id} />
+
+<ShareDialog
+	bind:open={sharing}
+	link={data.sharing.link}
+	members={data.sharing.members}
+	error={form && 'shareError' in form ? form.shareError : undefined}
+/>
 
 <Dialog.Root bind:open={editing}>
 	<Dialog.Content>

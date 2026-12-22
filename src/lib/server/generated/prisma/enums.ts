@@ -98,3 +98,11 @@ export const AiProvider = {
 } as const
 
 export type AiProvider = (typeof AiProvider)[keyof typeof AiProvider]
+
+
+export const MemberRole = {
+  VIEWER: 'VIEWER',
+  COMMENTER: 'COMMENTER'
+} as const
+
+export type MemberRole = (typeof MemberRole)[keyof typeof MemberRole]

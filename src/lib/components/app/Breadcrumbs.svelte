@@ -13,6 +13,7 @@
 		const d = page.data as {
 			thread?: { title: string };
 			decision?: { title: string };
+			project?: { title: string };
 		};
 		const projects = { label: terms.projects.label, href: resolve('/(app)/projects') };
 		const decisions = { label: terms.decisions.label, href: resolve('/(app)/decisions') };
@@ -33,6 +34,13 @@
 				return [{ label: terms.knowledge.label }];
 			case '/(app)/settings':
 				return [{ label: 'Settings' }];
+			case '/(app)/shared':
+				return [{ label: 'Shared with me' }];
+			case '/(app)/shared/[id]':
+				return [
+					{ label: 'Shared with me', href: resolve('/(app)/shared') },
+					{ label: d.project?.title ?? '' }
+				];
 			case '/(app)/account':
 				return [{ label: 'Account' }];
 			case '/(app)/dev/ui':

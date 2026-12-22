@@ -3,9 +3,10 @@ import { countOpen } from '#lib/server/repositories/items.js';
 
 /** Badge counts for the sidebar. */
 export async function navCounts(userId: string) {
-	const [open, decisionsDue] = await Promise.all([
+	const [open, decisionsDue, shared] = await Promise.all([
 		countOpen(userId),
-		db.decision.count({ where: { userId, status: 'ACTIVE', revisitAt: { lte: new Date() } } })
+		db.decision.count({ where: { userId, status: 'ACTIVE', revisitAt: { lte: new Date() } } }),
+		db.projectMember.count({ where: { userId } })
 	]);
-	return { open, decisionsDue };
+	return { open, decisionsDue, shared };
 }

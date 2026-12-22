@@ -6,7 +6,20 @@
 	import { cn } from '#lib/utils.js';
 	import { resolve } from '$app/paths';
 
-	let { text, class: className }: { text: string; class?: string } = $props();
+	let {
+		text,
+		class: className,
+		filesBase = '/files/',
+		plainTags = false
+	}: {
+		text: string;
+		class?: string;
+		/** where /files/… points; a share link serves its files from its own address */
+		filesBase?: string;
+		/** tags as text, not links (pages for people without Knowledge) */
+		plainTags?: boolean;
+	} = $props();
+	const file = (url: string) => (url.startsWith('/files/') ? filesBase + url.slice(7) : url);
 	const blocks = $derived(parseMarkdown(text));
 
 	let copied = $state<number | null>(null);
@@ -27,7 +40,7 @@
 			</code>{:else if n.t === 'b'}<strong class="font-semibold">
 				{@render inline(n.c)}
 			</strong>{:else if n.t === 'i'}<em>{@render inline(n.c)}</em>{:else if n.t === 'link'}<a
-				href={n.href}
+				href={file(n.href)}
 				target="_blank"
 				rel="noopener noreferrer nofollow"
 				class="text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary"
@@ -35,19 +48,23 @@
 			>
 				{@render inline(n.c)}
 			</a>{:else if n.t === 'img'}<a
-				href={n.src}
+				href={file(n.src)}
 				target="_blank"
 				rel="noopener"
 				class="my-1 block w-fit"
 				onclick={(e) => e.stopPropagation()}
 			>
 				<img
-					src={n.src}
+					src={file(n.src)}
 					alt={n.alt}
 					loading="lazy"
 					class="max-h-80 max-w-full rounded-lg border object-contain"
 				/>
-			</a>{:else if n.t === 'tag'}<a
+			</a>{:else if n.t === 'tag' && plainTags}<span
+				class="rounded-md bg-primary/10 px-1.5 py-0.5 text-[0.85em] font-medium text-primary"
+			>
+				+{n.v}
+			</span>{:else if n.t === 'tag'}<a
 				href="{resolve('/(app)/knowledge')}?tag={n.v}"
 				class="rounded-md bg-primary/10 px-1.5 py-0.5 text-[0.85em] font-medium text-primary hover:bg-primary/15"
 				onclick={(e) => e.stopPropagation()}
