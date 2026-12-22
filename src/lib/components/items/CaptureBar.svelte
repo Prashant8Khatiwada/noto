@@ -16,6 +16,7 @@
 	import { filesOf, uploadAsMarkdown } from './upload.js';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 	import {
+		autoBox,
 		dateOptions,
 		enterAction,
 		findTrigger,
@@ -223,6 +224,14 @@
 
 	function onkeydown(e: KeyboardEvent) {
 		if (e.isComposing) return;
+		if (e.key === '[' && textarea && textarea.selectionStart === textarea.selectionEnd) {
+			const caret = textarea.selectionStart;
+			if (autoBox(text.slice(0, caret))) {
+				e.preventDefault();
+				void replaceAtCaret(caret, '[ ] |');
+				return;
+			}
+		}
 		if (menu.length) {
 			if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 				e.preventDefault();

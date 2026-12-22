@@ -405,6 +405,13 @@ await bar.press('Enter');
 await page.getByRole('main').getByRole('img', { name: 'floor-plan.png' }).waitFor();
 check('attached image shows in the line', true);
 
+// ---- "[" at the start of a line becomes a to-do box
+await bar.fill('');
+await bar.press('[');
+await bar.pressSequentially('Call mom');
+check('[ becomes a to-do box', (await bar.inputValue()) === '[ ] Call mom');
+await bar.fill('');
+
 // ---- +tags become chips that open Knowledge filtered by that tag
 await bar.fill('[] Renew insurance +money');
 await bar.press('Enter');

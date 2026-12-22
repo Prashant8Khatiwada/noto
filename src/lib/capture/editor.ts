@@ -40,7 +40,7 @@ export const COMMANDS: Command[] = [
 	{ key: 'h1', label: 'Heading 1', hint: '#', insert: '# |', words: 'heading title h1 big' },
 	{ key: 'h2', label: 'Heading 2', hint: '##', insert: '## |', words: 'heading h2 medium' },
 	{ key: 'h3', label: 'Heading 3', hint: '###', insert: '### |', words: 'heading h3 small' },
-	{ key: 'todo', label: 'To-do', hint: '[]', insert: '[] |', words: 'todo task check' },
+	{ key: 'todo', label: 'To-do', hint: '[]', insert: '[ ] |', words: 'todo task check' },
 	{ key: 'question', label: 'Question', hint: '?', insert: '? |', words: 'question loop ask' },
 	{ key: 'ul', label: 'Bullet list', hint: '-', insert: '- |', words: 'bullet list unordered' },
 	{ key: 'ol', label: 'Numbered list', hint: '1.', insert: '1. |', words: 'numbered list ordered' },
@@ -94,6 +94,15 @@ export function dateOptions(today: Day, query: string): DateOption[] {
  *   { endList } the list item is empty: remove its marker instead
  */
 export type EnterAction = 'save' | 'newline' | { insert: string } | { endList: number };
+
+/**
+ * Typing "[" at the start of a line makes it a to-do box: "[ ] ". Mid-line it
+ * stays a "[" (links), and so does any "[" inside code.
+ */
+export function autoBox(before: string) {
+	const line = before.slice(before.lastIndexOf('\n') + 1);
+	return /^\s*(?:[-*]\s+)?$/.test(line) && !inCode(before);
+}
 
 export function enterAction(text: string, caret: number): EnterAction {
 	const before = text.slice(0, caret);

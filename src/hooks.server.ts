@@ -1,4 +1,5 @@
-import type { Handle } from '@sveltejs/kit/hooks';
+import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
+import { newRef, recordError } from '#lib/server/errors.js';
 import {
 	SESSION_COOKIE,
 	validateSession,
@@ -23,4 +24,23 @@ export const handle: Handle = async ({ event, resolve }) => {
 	}
 
 	return resolve(event);
+};
+
+// Unexpected errors: logged with a short reference that the error page shows,
+// so a report like "ref k3m9…" finds the stack trace. Expected errors (404 etc.)
+// don't come here.
+export const handleError: HandleServerError = async ({ kind, error, event }) => {
+	if (kind !== 'unknown') return; // 404s, error(...) and validation keep their own message
+	const ref = newRef();
+	const e = error instanceof Error ? error : new Error(String(error));
+	console.error(`[${ref}]`, e);
+	await recordError({
+		ref,
+		source: 'server',
+		message: e.message || 'Unknown error',
+		stack: e.stack,
+		route: event.route.id ?? event.url.pathname,
+		userId: event.locals.user?.id
+	});
+	return { message: 'Something went wrong on our side.', ref };
 };

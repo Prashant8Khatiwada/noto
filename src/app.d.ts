@@ -2,7 +2,11 @@
 // for information about these interfaces
 declare global {
 	namespace App {
-		// interface Error {}
+		interface Error {
+			message: string;
+			/** reference of a logged unexpected error */
+			ref?: string;
+		}
 		// interface Locals {}
 		interface Locals {
 			user: { id: string; email: string; name: string | null } | null;

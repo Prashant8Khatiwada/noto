@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dateOptions, enterAction, findTrigger, matchCommands } from './editor.js';
+import { autoBox, dateOptions, enterAction, findTrigger, matchCommands } from './editor.js';
 
 describe('findTrigger', () => {
 	it('finds #, @ and / at the caret', () => {
@@ -50,5 +50,18 @@ describe('enterAction', () => {
 		expect(enterAction('```\nlet x', 9)).toBe('newline');
 		expect(enterAction('# Plan\nfirst', 13)).toBe('newline');
 		expect(enterAction('# Plan\nfirst\n\nnext', 19)).toBe('save');
+	});
+});
+
+describe('autoBox', () => {
+	it('turns [ at the start of a line into a to-do box', () => {
+		expect(autoBox('')).toBe(true);
+		expect(autoBox('Buy milk\n')).toBe(true);
+		expect(autoBox('Buy milk\n  ')).toBe(true);
+		expect(autoBox('- ')).toBe(true);
+	});
+	it('leaves [ alone mid-line and in code', () => {
+		expect(autoBox('see ')).toBe(false);
+		expect(autoBox('```\n')).toBe(false);
 	});
 });

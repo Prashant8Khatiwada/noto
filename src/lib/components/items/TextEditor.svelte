@@ -2,7 +2,13 @@
 	// A plain writing box that knows Markdown: "/" opens headings, lists, code;
 	// Enter continues lists and code blocks; Enter on a plain line calls onsubmit.
 	import { tick } from 'svelte';
-	import { enterAction, findTrigger, matchCommands, type Trigger } from '#lib/capture/editor.js';
+	import {
+		autoBox,
+		enterAction,
+		findTrigger,
+		matchCommands,
+		type Trigger
+	} from '#lib/capture/editor.js';
 	import { cn } from '#lib/utils.js';
 	import { filesOf, uploadAsMarkdown } from './upload.js';
 
@@ -53,6 +59,14 @@
 
 	function onkeydown(e: KeyboardEvent) {
 		if (e.isComposing || !el) return;
+		if (e.key === '[' && el.selectionStart === el.selectionEnd) {
+			const caret = el.selectionStart;
+			if (autoBox(value.slice(0, caret))) {
+				e.preventDefault();
+				void replace(caret, '[ ] |');
+				return;
+			}
+		}
 		if (menu.length) {
 			if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
 				e.preventDefault();

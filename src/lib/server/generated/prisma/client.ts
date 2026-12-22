@@ -118,6 +118,16 @@ export type ProjectMember = Prisma.ProjectMemberModel
  */
 export type Comment = Prisma.CommentModel
 /**
+ * Model Job
+ * 
+ */
+export type Job = Prisma.JobModel
+/**
+ * Model ErrorLog
+ * 
+ */
+export type ErrorLog = Prisma.ErrorLogModel
+/**
  * Model AiSetting
  * 
  */

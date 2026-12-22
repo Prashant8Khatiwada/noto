@@ -24,6 +24,8 @@ import {
 } from '#lib/server/repositories/sharing.js';
 import { commentAction, deleteCommentAction } from '#lib/server/comment-actions.js';
 import { HOUR, hit } from '#lib/server/rate-limit.js';
+import { enqueue } from '#lib/server/jobs.js';
+import { emailReady } from '#lib/server/mailer.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const role = z.enum(['VIEWER', 'COMMENTER']);
@@ -125,6 +127,13 @@ export const actions = {
 			return fail(429, { shareError: 'Too many invites. Try again later.' });
 		const result = await inviteMember(user.id, thread.id, parsed.data.email, parsed.data.role);
 		if (!result.ok) return fail(400, { shareError: result.error });
+		// let them know by email, when email is set up (sent by the job queue)
+		if (emailReady())
+			await enqueue('invite-email', {
+				to: parsed.data.email,
+				inviter: user.name ?? user.email,
+				project: thread.title
+			});
 		return { invited: result.name };
 	},
 

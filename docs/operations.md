@@ -30,7 +30,41 @@ open tab and is stored in that browser.
 Images and files added to lines live in the database (`Attachment`), so a
 database backup includes them. 5 MB a file, 200 MB a person.
 
+## Background jobs
+
+Emails (digests, invite notices) go through a job queue in Postgres (`Job`).
+`POST /cron/digest` queues digests and runs due jobs; `POST /cron/jobs` just runs
+due jobs. Both need `Authorization: Bearer $CRON_SECRET`. Failed jobs retry
+with backoff (2, 4, 8… minutes) up to 5 times, then stay `FAILED` with
+`lastError` for a look. Several runners can work at once.
+
+## Errors
+
+Unexpected server errors and browser crashes go in `ErrorLog` with a short
+`ref` that the error page shows. To look one up:
+
+```sh
+psql "$DATABASE_URL" -c "select * from \"ErrorLog\" where ref = 'k3m9…'"
+```
+
+404s and deliberate errors are not logged.
+
+## Search
+
+Search uses `contains` (ILIKE) backed by trigram indexes (`pg_trgm`) on
+lines and decisions, so it stays fast as notes grow.
+
 ## Backups
 
-Before every migration: `pg_dump -Fc "$DATABASE_URL" -f noto-backups/<name>.dump`.
-Migrations are additive; never `prisma migrate reset`.
+`pnpm db:backup` writes `../noto-backups/noto-<time>.dump`, checks it can be
+read, and keeps the newest 14 (`KEEP`, `BACKUP_DIR` to change). Run it daily
+from a scheduler. Files live in the database, so they're included.
+
+Restore into a new database, check it, then switch `DATABASE_URL`:
+
+```sh
+createdb noto_restore && pg_restore --no-owner -d noto_restore noto-….dump
+```
+
+Before every migration, take a named backup too. Migrations are additive;
+never `prisma migrate reset`.
