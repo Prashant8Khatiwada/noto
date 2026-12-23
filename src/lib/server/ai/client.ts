@@ -16,8 +16,10 @@ const TIMEOUT_MS = 60_000;
 const CLAUDE_FALLBACK_MODELS = new Set([
 	'claude-fable-5-2',
 	'claude-fable-5-1',
+	'claude-opus-5-6',
 	'claude-opus-5-5',
 	'claude-opus-5',
+	'claude-sonnet-5-6',
 	'claude-sonnet-5-5'
 ]);
 const takesEffort = (model: string) => /^claude-(opus|sonnet|haiku|fable)-5/.test(model);
@@ -79,6 +81,8 @@ async function rawJson(
 		if (res.stop_reason === 'refusal') throw new AiError('The model declined to answer this.');
 		if (res.stop_reason === 'max_tokens')
 			throw new AiError('The answer was cut off. Try something shorter.');
+		if ((res.stop_reason as string) === 'schema_enforcement_failed')
+			throw new AiError('The model answered in an unexpected format. Try again.');
 		const text = res.content.find((b) => b.type === 'text');
 		if (!text || text.type !== 'text') throw new AiError('The model returned no answer.');
 		return text.text;

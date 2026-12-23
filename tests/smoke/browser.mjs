@@ -727,6 +727,26 @@ await page.keyboard.press('Escape');
 
 // ---- AI with your own key (endpoints mocked: no provider is ever called)
 await page.goto(`${B}/settings`);
+await page.waitForLoadState('networkidle');
+{
+	// the list of models closes once one is chosen, and opens again when asked
+	const model = page.locator('input[name=model]');
+	const list = page.getByRole('listbox');
+	await model.click();
+	await list.getByRole('option').nth(1).click();
+	await page.waitForTimeout(300);
+	check('choosing a model closes the list', !(await list.isVisible()));
+	await model.click();
+	await list.waitFor();
+	await page.keyboard.press('ArrowDown');
+	await page.keyboard.press('Enter');
+	await page.waitForTimeout(300);
+	check('so does Enter on one', !(await list.isVisible()) && page.url().endsWith('/settings'));
+	await model.click();
+	await page.getByRole('heading', { name: 'AI assistant' }).click();
+	await page.waitForTimeout(300);
+	check('and a click elsewhere', !(await list.isVisible()));
+}
 await settle();
 check('AI is off by default', !(await page.getByText('key ending').isVisible()));
 await page.getByLabel('API key').fill('sk-ant-browser-test-key-WXYZ');

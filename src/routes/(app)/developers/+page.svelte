@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Disclosure from '#lib/components/app/Disclosure.svelte';
 	import Check from '@lucide/svelte/icons/check';
 	import Copy from '@lucide/svelte/icons/copy';
 	import Send from '@lucide/svelte/icons/send';
@@ -104,35 +105,32 @@
 				{/each}
 			</ul>
 		{/if}
-		<details class="border-t px-6 py-5 text-sm">
-			<summary class="cursor-pointer font-medium">How to use the API</summary>
-			<div class="mt-3 grid gap-3 text-muted-foreground">
-				<p>
-					Send the token as <code class="text-foreground">Authorization: Bearer noto_…</code>. The
-					text uses the same syntax as the writing box: <code>[ ]</code> to-dos, <code>?</code>
-					questions, <code>#project</code>, <code>@date</code>, <code>+tag</code>.
-				</p>
-				<pre
-					class="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs text-foreground">{curl}</pre>
-				<ul class="grid gap-1 font-mono text-xs">
-					<li>
-						<span class="text-foreground">GET /api/v1/items</span> ?type= &status= &project= &tag= &limit=
-						&before=
-					</li>
-					<li>
-						<span class="text-foreground">POST /api/v1/items</span>
-						&#123; text, project?, day?, timeZone? &#125;
-					</li>
-					<li><span class="text-foreground">GET /api/v1/items/:id</span></li>
-					<li>
-						<span class="text-foreground">PATCH /api/v1/items/:id</span>
-						&#123; status: open | done | dropped &#125;
-					</li>
-					<li><span class="text-foreground">GET /api/v1/projects</span></li>
-					<li><span class="text-foreground">GET /api/v1/decisions</span> ?project=</li>
-				</ul>
-			</div>
-		</details>
+		<Disclosure title="How to use the API">
+			<p>
+				Send the token as <code class="text-foreground">Authorization: Bearer noto_…</code>. The
+				text uses the same syntax as the writing box: <code>[ ]</code> to-dos, <code>?</code>
+				questions, <code>#project</code>, <code>@date</code>, <code>+tag</code>.
+			</p>
+			<pre
+				class="overflow-x-auto rounded-md bg-muted p-3 font-mono text-xs text-foreground">{curl}</pre>
+			<ul class="grid gap-1 font-mono text-xs">
+				<li>
+					<span class="text-foreground">GET /api/v1/items</span> ?type= &status= &project= &tag= &limit=
+					&before=
+				</li>
+				<li>
+					<span class="text-foreground">POST /api/v1/items</span>
+					&#123; text, project?, day?, timeZone? &#125;
+				</li>
+				<li><span class="text-foreground">GET /api/v1/items/:id</span></li>
+				<li>
+					<span class="text-foreground">PATCH /api/v1/items/:id</span>
+					&#123; status: open | done | dropped &#125;
+				</li>
+				<li><span class="text-foreground">GET /api/v1/projects</span></li>
+				<li><span class="text-foreground">GET /api/v1/decisions</span> ?project=</li>
+			</ul>
+		</Disclosure>
 	</SettingsSection>
 
 	<SettingsSection
@@ -227,17 +225,14 @@
 				{/each}
 			</ul>
 		{/if}
-		<details class="border-t px-6 py-5 text-sm">
-			<summary class="cursor-pointer font-medium">Checking the signature</summary>
-			<div class="mt-3 grid gap-2 text-muted-foreground">
-				<p>
-					Each request has <code class="text-foreground">Noto-Signature: t=…,v1=…</code>. Compute
-					HMAC-SHA256 of <code class="text-foreground">t + "." + raw body</code> with your secret;
-					it must equal <code class="text-foreground">v1</code>, and <code>t</code> should be recent
-					(within 5 minutes). The body is
-					<code class="text-foreground">&#123; event, at, data &#125;</code>.
-				</p>
-			</div>
-		</details>
+		<Disclosure title="Checking the signature">
+			<p>
+				Each request has <code class="text-foreground">Noto-Signature: t=…,v1=…</code>. Compute
+				HMAC-SHA256 of <code class="text-foreground">t + "." + raw body</code> with your secret; it
+				must equal <code class="text-foreground">v1</code>, and <code>t</code> should be recent
+				(within 5 minutes). The body is
+				<code class="text-foreground">&#123; event, at, data &#125;</code>.
+			</p>
+		</Disclosure>
 	</SettingsSection>
 </SettingsShell>

@@ -182,15 +182,17 @@ Labels are verbs: "Save", "Record a decision", not "OK" or "Submit".
 
 Use the shared controls, never the browser's own:
 
-| Need                       | Component                      |
-| -------------------------- | ------------------------------ |
-| Choose one of a few values | `Picker` (`app/Picker.svelte`) |
-| A date                     | `DateField` (calendar popover) |
-| Free text with suggestions | `ComboField`                   |
-| Tick something in a list   | `Checkbox` (`ui/checkbox`)     |
-| Turn a setting on or off   | `Switch` (`ui/switch`)         |
-| Narrow a list              | `FilterWord`                   |
-| Text                       | `Input` / `Textarea`           |
+| Need                                           | Component                              |
+| ---------------------------------------------- | -------------------------------------- |
+| Choose one of a few values                     | `Picker` (`app/Picker.svelte`)         |
+| A date                                         | `DateField` (calendar popover)         |
+| Free text with suggestions                     | `ComboField`                           |
+| One of a few options worth seeing side by side | `Choice` (`app/Choice.svelte`)         |
+| Extra detail behind one line                   | `Disclosure` (`app/Disclosure.svelte`) |
+| Tick something in a list                       | `Checkbox` (`ui/checkbox`)             |
+| Turn a setting on or off                       | `Switch` (`ui/switch`)                 |
+| Narrow a list                                  | `FilterWord`                           |
+| Text                                           | `Input` / `Textarea`                   |
 
 Each one takes `name` and posts as a normal form field. All of them are on
 the development page `/dev/ui`, in light and dark.

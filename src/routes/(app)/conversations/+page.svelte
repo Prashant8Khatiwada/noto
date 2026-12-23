@@ -26,6 +26,7 @@
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import { askAi } from '#lib/components/ai/ask.js';
 	import DraftRow from '#lib/components/conversations/DraftRow.svelte';
+	import Choice from '#lib/components/app/Choice.svelte';
 	import Field from '#lib/components/app/Field.svelte';
 	import Form from '#lib/components/app/Form.svelte';
 	import List from '#lib/components/app/List.svelte';
@@ -407,25 +408,21 @@
 				{#each CONVERSATION_ACTIONS as a, i (a.id)}
 					{@const on = action === a.id}
 					{@const Icon = icons[a.id]}
-					<label
+					<Choice
+						name="action"
+						value={a.id}
+						checked={on}
+						onchoose={() => {
+							action = a.id;
+							waiting = false;
+						}}
 						class={cn(
-							'group flex cursor-pointer items-center gap-4 rounded-2xl border p-4 transition-colors focus-within:ring-3 focus-within:ring-ring/50',
+							'gap-4 rounded-2xl p-4',
 							i === 0 && 'sm:col-span-2 sm:p-6',
 							// an even number of small ones, so none is left alone
-							i === CONVERSATION_ACTIONS.length - 1 && i % 2 && 'sm:col-span-2',
-							on
-								? 'border-primary bg-primary/6'
-								: 'border-border/70 bg-card hover:border-primary/40'
+							i === CONVERSATION_ACTIONS.length - 1 && i % 2 && 'sm:col-span-2'
 						)}
 					>
-						<input
-							type="radio"
-							name="action"
-							value={a.id}
-							bind:group={action}
-							class="sr-only"
-							onchange={() => (waiting = false)}
-						/>
 						<span
 							class={cn(
 								'grid shrink-0 place-items-center rounded-xl transition-colors',
@@ -441,7 +438,7 @@
 							</span>
 							<span class="mt-0.5 block text-sm leading-6 text-muted-foreground">{a.hint}</span>
 						</span>
-					</label>
+					</Choice>
 				{/each}
 			</div>
 			{#if action === 'custom'}

@@ -10,7 +10,7 @@ export const providerInfo: Record<
 		label: 'Anthropic (Claude)',
 		keyHint: 'Starts with sk-ant-',
 		keyUrl: 'https://platform.claude.com/settings/keys',
-		suggested: ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']
+		suggested: ['claude-opus-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5']
 	},
 	OPENAI: {
 		label: 'OpenAI',

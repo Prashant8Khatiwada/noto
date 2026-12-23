@@ -1,4 +1,6 @@
 <script lang="ts">
+	import Choice from '#lib/components/app/Choice.svelte';
+	import ComboField from '#lib/components/app/ComboField.svelte';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import Search from '@lucide/svelte/icons/search';
@@ -17,6 +19,7 @@
 
 	const variants = ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] as const;
 	const sizes = ['xs', 'sm', 'default', 'lg'] as const;
+	let typed = $state('');
 	let pick = $state('');
 	let day = $state('');
 	let on = $state(true);
@@ -60,6 +63,22 @@
 				]}
 			/>
 			<DateField bind:value={day} class="w-48" />
+			<ComboField
+				class="w-48"
+				bind:value={typed}
+				placeholder="ComboField"
+				suggestions={['First', 'Second']}
+			/>
+			<Choice
+				name="kit"
+				value="x"
+				checked={on}
+				onchoose={() => (on = true)}
+				mark
+				class="h-9 text-sm"
+			>
+				Choice
+			</Choice>
 		</div>
 	</Section>
 
