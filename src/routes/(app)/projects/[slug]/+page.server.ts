@@ -1,6 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import {
 	deleteThread,
+	finishNextStep,
 	getThreadBySlug,
 	threadProgress,
 	setArchived,
@@ -8,11 +9,11 @@ import {
 	updateNextStep,
 	updateThread
 } from '#lib/server/repositories/thread.js';
-import { projectOpenItems, referenceNotes } from '#lib/server/repositories/items.js';
+import { projectOpenItems, referenceNotes, roadItems } from '#lib/server/repositories/items.js';
 import { projectTimeline } from '#lib/server/repositories/timeline.js';
 import { activeThreadDecisions } from '#lib/server/repositories/decisions.js';
 import { editThreadSchema, nextStepSchema } from '#lib/schemas/thread.js';
-import { userTimeZone } from '#lib/server/user-day.js';
+import { userTimeZone, userToday } from '#lib/server/user-day.js';
 import { z } from 'zod';
 import {
 	enableShareLink,
@@ -53,16 +54,18 @@ export const load: PageServerLoad = async ({ parent, params, url, cookies }) => 
 	const thread = await requireThread(user.id, params.slug);
 	// the story from the beginning by default; ?order=desc puts the newest first
 	const order = url.searchParams.get('order') === 'desc' ? 'desc' : 'asc';
-	const [timeline, open, decisions, sharing, comments, progress, reference] = await Promise.all([
-		projectTimeline(user.id, thread, userTimeZone(cookies), order),
-		projectOpenItems(user.id, thread.id),
-		activeThreadDecisions(user.id, thread.id),
-		shareStatus(user.id, thread.id),
-		listComments(thread.id),
-		threadProgress(thread.id),
-		referenceNotes(user.id, thread.id)
-	]);
-	return { thread, timeline, open, decisions, order, sharing, comments, progress, reference };
+	const [timeline, open, decisions, sharing, comments, progress, reference, road] =
+		await Promise.all([
+			projectTimeline(user.id, thread, userTimeZone(cookies), order),
+			projectOpenItems(user.id, thread.id),
+			activeThreadDecisions(user.id, thread.id),
+			shareStatus(user.id, thread.id),
+			listComments(thread.id),
+			threadProgress(thread.id),
+			referenceNotes(user.id, thread.id),
+			roadItems(user.id, thread.id)
+		]);
+	return { thread, timeline, open, decisions, order, sharing, comments, progress, reference, road };
 };
 
 export const actions = {
@@ -72,6 +75,12 @@ export const actions = {
 		const parsed = nextStepSchema.safeParse(Object.fromEntries(await request.formData()));
 		if (!parsed.success) return fail(400, { nextStepError: parsed.error.issues[0].message });
 		await updateNextStep(user.id, thread.id, parsed.data.nextStep);
+	},
+
+	finishNextStep: async ({ locals, params, cookies }) => {
+		const user = requireUser(locals);
+		const thread = await requireThread(user.id, params.slug);
+		await finishNextStep(user.id, thread.id, userToday(cookies));
 	},
 
 	edit: async ({ request, locals, params }) => {

@@ -1,4 +1,5 @@
 import { db } from '#lib/server/db/client.js';
+import { dayToDate, type Day } from '#lib/utils/day.js';
 import { slugify } from '#lib/utils/slug.js';
 import type { ThreadKind } from '#lib/server/generated/prisma/client.js';
 
@@ -149,4 +150,34 @@ export function updateNextStep(userId: string, threadId: string, nextStep: strin
 		}
 		return true;
 	});
+}
+
+/**
+ * The next step is done: it's kept as a finished to-do (or, when it names an open
+ * to-do, that one is finished) and the place is free for the next one.
+ */
+export async function finishNextStep(userId: string, threadId: string, today: Day) {
+	const thread = await db.thread.findFirst({
+		where: { id: threadId, userId },
+		select: { nextStep: true }
+	});
+	const text = thread?.nextStep;
+	if (!text) return false;
+	await db.$transaction(async (tx) => {
+		const same = await tx.item.findFirst({
+			where: { userId, threadId, type: 'TODO', status: 'OPEN', parentId: null, body: text },
+			select: { id: true }
+		});
+		const closed = { status: 'DONE', closedAt: new Date() } as const;
+		if (same) await tx.item.update({ where: { id: same.id }, data: closed });
+		else
+			await tx.item.create({
+				data: { userId, threadId, type: 'TODO', body: text, day: dayToDate(today), ...closed }
+			});
+		await tx.thread.update({
+			where: { id: threadId },
+			data: { nextStep: null, lastActivityAt: new Date() }
+		});
+	});
+	return true;
 }

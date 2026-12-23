@@ -8,6 +8,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Sun from '@lucide/svelte/icons/sun';
+	import Milestone from '@lucide/svelte/icons/milestone';
 	import Layers from '@lucide/svelte/icons/layers';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import Scale from '@lucide/svelte/icons/scale';
@@ -32,6 +33,7 @@
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import HowItWorks from '#lib/components/app/HowItWorks.svelte';
 	import NoteDialog from '#lib/components/items/NoteDialog.svelte';
+	import { drop } from '#lib/components/items/sticky.svelte.js';
 	import StickyNotes from '#lib/components/items/StickyNotes.svelte';
 	import ThemeToggle from '#lib/components/app/ThemeToggle.svelte';
 	import { terms } from '#lib/terms.js';
@@ -42,6 +44,13 @@
 
 	const nav = $derived([
 		{ route: '/(app)/today', match: '/today', label: terms.today.label, icon: Sun, count: 0 },
+		{
+			route: '/(app)/roadmap',
+			match: '/roadmap',
+			label: terms.roadmap.label,
+			icon: Milestone,
+			count: 0
+		},
 		{
 			route: '/(app)/open-loops',
 			match: '/open-loops',
@@ -150,7 +159,11 @@
 			<a
 				href={resolve(item.route)}
 				aria-current={active ? 'page' : undefined}
+				data-note-drop={item.route === '/(app)/open-loops' ? 'todo' : undefined}
 				class={cn(
+					item.route === '/(app)/open-loops' &&
+						drop.over?.dataset.noteDrop === 'todo' &&
+						'ring-2 ring-primary',
 					'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
 					active
 						? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-sm ring-1 ring-sidebar-border'
@@ -184,7 +197,10 @@
 				<a
 					{href}
 					aria-current={active ? 'page' : undefined}
+					data-note-drop={p.id}
+					data-note-drop-name={p.title}
 					class={cn(
+						drop.over?.dataset.noteDrop === p.id && 'ring-2 ring-primary',
 						'flex min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors',
 						active
 							? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground'

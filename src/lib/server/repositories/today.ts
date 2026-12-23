@@ -1,6 +1,6 @@
 import { db } from '#lib/server/db/client.js';
 import { decisionsToRevisit } from '#lib/server/repositories/decisions.js';
-import { carriedItems, dayItems } from '#lib/server/repositories/items.js';
+import { carriedItems, dayItems, nextStops } from '#lib/server/repositories/items.js';
 import type { Day } from '#lib/utils/day.js';
 
 /**
@@ -9,7 +9,7 @@ import type { Day } from '#lib/utils/day.js';
  */
 export async function getDay(userId: string, day: Day, today: Day) {
 	const isToday = day === today;
-	const [items, carried, nextSteps, revisitDecisions, hasAnything] = await Promise.all([
+	const [items, carried, nextSteps, revisitDecisions, hasAnything, stops] = await Promise.all([
 		dayItems(userId, day),
 		isToday ? carriedItems(userId, today) : [],
 		isToday
@@ -21,7 +21,11 @@ export async function getDay(userId: string, day: Day, today: Day) {
 				})
 			: [],
 		isToday ? decisionsToRevisit(userId) : [],
-		db.item.findFirst({ where: { userId }, select: { id: true } }).then(Boolean)
+		db.item.findFirst({ where: { userId }, select: { id: true } }).then(Boolean),
+		isToday ? nextStops(userId) : []
 	]);
-	return { items, carried, nextSteps, revisitDecisions, hasAnything };
+	// the next stop of each roadmap, unless it's on the page already
+	const onPage = new Set([...items, ...carried].map((i) => i.id));
+	const upNext = stops.filter((s) => !onPage.has(s.id));
+	return { items, carried, nextSteps, revisitDecisions, hasAnything, upNext };
 }

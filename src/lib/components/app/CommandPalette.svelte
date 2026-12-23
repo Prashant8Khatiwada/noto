@@ -14,6 +14,7 @@
 	import CornerDownLeft from '@lucide/svelte/icons/corner-down-left';
 	import FileText from '@lucide/svelte/icons/file-text';
 	import Keyboard from '@lucide/svelte/icons/keyboard';
+	import Milestone from '@lucide/svelte/icons/milestone';
 	import Layers from '@lucide/svelte/icons/layers';
 	import Library from '@lucide/svelte/icons/library';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
@@ -57,6 +58,13 @@
 
 	const pages: Entry[] = [
 		{ label: terms.today.label, icon: Sun, keys: 'G T', run: to(resolve('/(app)/today')) },
+		{
+			label: terms.roadmap.label,
+			icon: Milestone,
+			keys: 'G R',
+			also: 'plan map progress',
+			run: to(resolve('/(app)/roadmap'))
+		},
 		{
 			label: terms.loops.label,
 			icon: CircleDashed,

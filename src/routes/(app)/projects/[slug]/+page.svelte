@@ -9,7 +9,10 @@
 	import Share2 from '@lucide/svelte/icons/share-2';
 	import { toast } from 'svelte-sonner';
 	import ProjectMenu from '#lib/components/projects/ProjectMenu.svelte';
-	import Progress from '#lib/components/projects/Progress.svelte';
+	import NextStep from '#lib/components/projects/NextStep.svelte';
+	import RoadView from '#lib/components/roadmap/RoadView.svelte';
+	import { toStop } from '#lib/components/roadmap/stops.js';
+	import { inOrder } from '#lib/roadmap.js';
 	import ShareDialog from '#lib/components/share/ShareDialog.svelte';
 	import Comments from '#lib/components/share/Comments.svelte';
 	import Pin from '@lucide/svelte/icons/pin';
@@ -55,10 +58,8 @@
 		else if (form && ('saved' in form || 'archived' in form)) editing = false;
 	});
 
-	// next step: edited in place, Save shows once it changes
-	// resets to the saved value whenever it changes on the server
-	let nextStep = $derived(project.nextStep ?? '');
-	const nextStepChanged = $derived(nextStep.trim() !== (project.nextStep ?? ''));
+	// the first open stop on the roadmap, offered as the next step
+	const nextStop = $derived(inOrder(data.road.map(toStop)).find((s) => !s.done)?.body ?? null);
 
 	const empty = $derived(
 		data.timeline.days.every((d) => d.entries.every((e) => e.kind === 'started'))
@@ -66,11 +67,16 @@
 	const projectPath = $derived(resolve('/(app)/projects/[slug]', { slug: project.slug }));
 
 	// one thing at a time, full width; next to the timeline, a short look at the rest
-	const views = ['timeline', 'loops', 'decisions', 'reference'] as const;
+	const views = ['timeline', 'roadmap', 'loops', 'decisions', 'reference'] as const;
 	const view = $derived(views.find((v) => v === page.url.searchParams.get('view')) ?? 'timeline');
 	const references = $derived(data.reference.filter((n) => isReference(n.body)).length);
 	const tabs = $derived([
 		{ label: 'Timeline', href: projectPath, active: view === 'timeline' },
+		{
+			label: terms.roadmap.label,
+			href: `${projectPath}?view=roadmap`,
+			active: view === 'roadmap'
+		},
 		{
 			label: terms.loops.label,
 			href: `${projectPath}?view=loops`,
@@ -108,6 +114,18 @@
 			<span aria-hidden="true">·</span>
 		{/if}
 		<span>Active {timeAgo(project.lastActivityAt)}</span>
+		{#if data.progress.total}
+			<span aria-hidden="true">·</span>
+			<span class="inline-flex items-center gap-2.5 tabular-nums">
+				{data.progress.done} of {data.progress.total} done
+				<span class="h-1 w-20 overflow-hidden rounded-full bg-muted" aria-hidden="true">
+					<span
+						class="block h-full rounded-full bg-primary"
+						style:width="{(data.progress.done / data.progress.total) * 100}%"
+					></span>
+				</span>
+			</span>
+		{/if}
 	{/snippet}
 	{#snippet actions()}
 		<Button variant="outline" onclick={() => (deciding = true)}>
@@ -142,37 +160,6 @@
 		</Form>
 	</div>
 {/if}
-
-<!-- Next step: the first thing you see when you come back; how far along, beside it -->
-<div class="mb-12 flex flex-wrap items-start gap-x-16 gap-y-6">
-	<Form
-		action="?/setNextStep"
-		success="Next step saved"
-		class="min-w-0 flex-1 basis-80 border-b border-border pb-1 transition-colors focus-within:border-primary"
-	>
-		<label for="next-step" class="block text-sm font-medium text-primary">Next step</label>
-		<div class="flex items-center gap-3">
-			<input
-				id="next-step"
-				name="nextStep"
-				bind:value={nextStep}
-				maxlength={300}
-				autocomplete="off"
-				placeholder="What will you do next time?"
-				class="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
-			/>
-			{#if nextStepChanged}
-				<SubmitButton size="sm">Save</SubmitButton>
-			{/if}
-		</div>
-	</Form>
-	{#if data.progress.total}
-		<div class="w-full sm:w-72">
-			<p class="text-sm font-medium text-muted-foreground">Progress</p>
-			<Progress done={data.progress.done} total={data.progress.total} class="h-11" />
-		</div>
-	{/if}
-</div>
 
 <div class="relative mb-10">
 	<Tabs label="Project views" {tabs} />
@@ -223,8 +210,14 @@
 {/snippet}
 
 {#if view === 'timeline'}
-	<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
-		<section class="min-w-0" aria-label="Timeline">
+	<div
+		class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] lg:grid-rows-[auto_1fr] 2xl:grid-cols-[minmax(0,1fr)_24rem]"
+	>
+		<!-- first on a phone, at the top of the side column otherwise -->
+		<div class="lg:col-start-2 lg:row-start-1">
+			<NextStep value={project.nextStep} suggestion={nextStop} />
+		</div>
+		<section class="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1" aria-label="Timeline">
 			<CaptureBar
 				projects={data.projects}
 				today={data.today}
@@ -250,7 +243,7 @@
 		</section>
 
 		<!-- short on purpose: the tabs above have all of it (and are the way there on phones) -->
-		<aside class="grid content-start gap-8">
+		<aside class="grid content-start gap-10 lg:col-start-2 lg:row-start-2">
 			<Reference notes={data.reference} threadId={project.id} class="max-lg:hidden" />
 			<Section title={terms.loops.label} count={data.open.length} class="max-lg:hidden">
 				{#snippet action()}
@@ -293,6 +286,14 @@
 			{/if}
 		</aside>
 	</div>
+{:else if view === 'roadmap'}
+	<RoadView
+		items={data.road}
+		questions={data.open.filter((i) => i.type === 'LOOP')}
+		goal={project.title}
+		today={data.today}
+		projectId={project.id}
+	/>
 {:else if view === 'loops'}
 	{#if openGroups.length}
 		<div class={cn('grid gap-10', openGroups.length > 1 && 'xl:grid-cols-2')}>

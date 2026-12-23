@@ -3,7 +3,8 @@ import type { Json } from '#lib/server/webhook-delivery.js';
 import { db } from '#lib/server/db/client.js';
 import type { ItemStatus, ItemType, Prisma } from '#lib/server/generated/prisma/client.js';
 import { tagsOf, type ParsedItem } from '#lib/capture/parse.js';
-import { dayToDate, type Day } from '#lib/utils/day.js';
+import { inOrder } from '#lib/roadmap.js';
+import { dateToDay, dayToDate, type Day } from '#lib/utils/day.js';
 
 type Tx = Prisma.TransactionClient;
 
@@ -292,12 +293,18 @@ export type OpenFilter = 'ALL' | 'TODO' | 'LOOP';
 export type ClosedStatus = 'DONE' | 'DROPPED';
 
 /** Open to-dos and questions, grouped by when they're for. */
-export async function openItemsGrouped(userId: string, today: Day, type: OpenFilter) {
+export async function openItemsGrouped(
+	userId: string,
+	today: Day,
+	type: OpenFilter,
+	threadId?: string | null
+) {
 	const items = await db.item.findMany({
 		where: {
 			userId,
 			...topLevel,
 			...unfinished,
+			threadId, // undefined = every project
 			...(type !== 'ALL' && { type })
 		},
 		orderBy: [{ day: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
@@ -313,12 +320,18 @@ export async function openItemsGrouped(userId: string, today: Day, type: OpenFil
 	};
 }
 
-export function closedItems(userId: string, status: ClosedStatus, type: OpenFilter) {
+export function closedItems(
+	userId: string,
+	status: ClosedStatus,
+	type: OpenFilter,
+	threadId?: string | null
+) {
 	return db.item.findMany({
 		where: {
 			userId,
 			...topLevel,
 			status,
+			threadId,
 			type: type === 'ALL' ? { in: ['TODO', 'LOOP'] } : type
 		},
 		orderBy: { closedAt: { sort: 'desc', nulls: 'last' } },
@@ -327,12 +340,13 @@ export function closedItems(userId: string, status: ClosedStatus, type: OpenFilt
 	});
 }
 
-export async function itemCounts(userId: string, type: OpenFilter) {
+export async function itemCounts(userId: string, type: OpenFilter, threadId?: string | null) {
 	const rows = await db.item.groupBy({
 		by: ['status'],
 		where: {
 			userId,
 			...topLevel,
+			threadId,
 			type: type === 'ALL' ? { in: ['TODO', 'LOOP'] } : type
 		},
 		_count: true
@@ -358,6 +372,104 @@ export function carriedItems(userId: string, today: Day) {
 		orderBy: [{ day: 'asc' }, { createdAt: 'asc' }],
 		take: 200,
 		select: itemSelect
+	});
+}
+
+/** A project's to-dos, done and open, as the stops of its roadmap. null = in no project. */
+export function roadItems(userId: string, threadId: string | null) {
+	return db.item.findMany({
+		where: { userId, threadId, ...topLevel, type: 'TODO', status: { in: ['OPEN', 'DONE'] } },
+		orderBy: { createdAt: 'asc' },
+		take: 80,
+		select: itemSelect
+	});
+}
+
+/** Every active project's road in short, for the Roadmap page and Today. */
+export async function roads(userId: string) {
+	const [threads, items] = await Promise.all([
+		db.thread.findMany({
+			where: { userId, status: { not: 'ARCHIVED' } },
+			orderBy: [{ pinned: 'desc' }, { lastActivityAt: 'desc' }],
+			select: { id: true, title: true, slug: true }
+		}),
+		db.item.findMany({
+			where: {
+				userId,
+				...topLevel,
+				type: 'TODO',
+				status: { in: ['OPEN', 'DONE'] },
+				OR: [{ threadId: null }, { thread: { status: { not: 'ARCHIVED' } } }]
+			},
+			orderBy: { createdAt: 'asc' },
+			take: 1000,
+			select: {
+				id: true,
+				body: true,
+				status: true,
+				day: true,
+				createdAt: true,
+				closedAt: true,
+				threadId: true
+			}
+		})
+	]);
+	const stopsOf = (id: string | null) =>
+		inOrder(
+			items
+				.filter((i) => i.threadId === id)
+				.map((i) => ({
+					id: i.id,
+					body: i.body,
+					day: i.day ? dateToDay(i.day) : null,
+					done: i.status === 'DONE',
+					steps: [],
+					written: i.createdAt.getTime(),
+					closed: i.closedAt?.getTime() ?? null
+				}))
+		);
+	return {
+		projects: threads
+			.map((t) => ({ ...t, stops: stopsOf(t.id) }))
+			.filter((t) => t.stops.length > 0),
+		loose: stopsOf(null)
+	};
+}
+
+/** The next stop on each road that is long enough to be a plan, for Today. */
+export async function nextStops(userId: string, limit = 3) {
+	const { projects } = await roads(userId);
+	const ids = projects
+		.filter((p) => p.stops.length >= 3)
+		.flatMap((p) => p.stops.find((s) => !s.done)?.id ?? [])
+		.slice(0, limit);
+	const rows = await db.item.findMany({
+		where: { userId, id: { in: ids } },
+		select: itemSelect
+	});
+	return ids.flatMap((id) => rows.find((r) => r.id === id) ?? []);
+}
+
+/** Puts what's in no project (open to-dos and questions, and notes if asked) into one. */
+export async function gatherLoose(userId: string, threadId: string, notes: boolean) {
+	if (!(await db.thread.count({ where: { id: threadId, userId } }))) return 0;
+	return db.$transaction(async (tx) => {
+		const loose = await tx.item.findMany({
+			where: {
+				userId,
+				threadId: null,
+				...topLevel,
+				OR: [unfinished, ...(notes ? [{ type: 'NOTE' as const }] : [])]
+			},
+			select: { id: true }
+		});
+		const ids = loose.map((i) => i.id);
+		await tx.item.updateMany({
+			where: { userId, OR: [{ id: { in: ids } }, { parentId: { in: ids } }] },
+			data: { threadId }
+		});
+		await touchThreads(tx, [threadId]);
+		return ids.length;
 	});
 }
 

@@ -21,6 +21,8 @@
 		switch (id) {
 			case '/(app)/today':
 				return [{ label: terms.today.label }];
+			case '/(app)/roadmap':
+				return [{ label: terms.roadmap.label }];
 			case '/(app)/open-loops':
 				return [{ label: terms.loops.label }];
 			case '/(app)/projects':
