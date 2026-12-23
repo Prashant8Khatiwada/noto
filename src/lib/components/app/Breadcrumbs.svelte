@@ -23,6 +23,8 @@
 				return [{ label: terms.today.label }];
 			case '/(app)/roadmap':
 				return [{ label: terms.roadmap.label }];
+			case '/(app)/roadmap/edit':
+				return [{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') }, { label: 'Edit' }];
 			case '/(app)/open-loops':
 				return [{ label: terms.loops.label }];
 			case '/(app)/projects':

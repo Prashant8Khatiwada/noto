@@ -11,7 +11,7 @@ type Result = { ok: true; slug: string | null } | { ok: false; error: string };
 /** Saves a checked draft: into a new project, an existing one, or no project. */
 export async function saveConversation(
 	userId: string,
-	{ target, draft, conversation }: SaveConversation,
+	{ target, draft, road, conversation }: SaveConversation,
 	today: Day
 ): Promise<Result> {
 	if (target === 'new' && !draft.title) return { ok: false, error: 'Give the project a name' };
@@ -60,5 +60,17 @@ export async function saveConversation(
 	}
 	const captured = await captureItems(userId, lines, today, thread?.id);
 	if (!captured.ok) return captured;
+	if (road && thread) {
+		// after what is on it already, if the project has a roadmap
+		const stops = captured.ids.filter((_, i) => lines[i].type === 'TODO');
+		const last = await db.item.aggregate({
+			where: { userId, threadId: thread.id },
+			_max: { stop: true }
+		});
+		const from = (last._max.stop ?? -1) + 1;
+		await db.$transaction(
+			stops.map((id, i) => db.item.update({ where: { id }, data: { stop: from + i } }))
+		);
+	}
 	return { ok: true, slug: thread?.slug ?? null };
 }

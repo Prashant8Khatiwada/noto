@@ -71,6 +71,8 @@ export const saveNoteSchema = z
 	})
 	.refine((n) => n.title || n.text, 'Write something first');
 
+export const roadSchema = z.object({ id, on: z.enum(['1', '0']) });
+
 /** A sticky note: its text exactly as written, on coloured paper. */
 export const stickySchema = z.object({
 	// '' = a new note

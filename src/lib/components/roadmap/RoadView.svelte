@@ -1,5 +1,6 @@
 <script lang="ts">
 	// The road, and beside it the stop you're looking at: tick its steps, move it, finish it.
+	import Pencil from '@lucide/svelte/icons/pencil';
 	import Milestone from '@lucide/svelte/icons/milestone';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import List from '#lib/components/app/List.svelte';
@@ -18,13 +19,13 @@
 		questions,
 		goal,
 		today,
-		projectId = null
+		projectId
 	}: {
 		items: ItemRowData[];
 		questions: ItemRowData[];
 		goal: string;
 		today: Day;
-		projectId?: string | null;
+		projectId: string;
 	} = $props();
 
 	const stops = $derived(inOrder(items.map(toStop)));
@@ -62,6 +63,15 @@
 							>
 								Back to where I am
 							</Button>
+						{:else}
+							<Button
+								variant="ghost"
+								size="sm"
+								class="text-muted-foreground"
+								href="{resolve('/(app)/roadmap/edit')}?project={projectId}"
+							>
+								<Pencil /> Edit the roadmap
+							</Button>
 						{/if}
 					{/snippet}
 					<List>
@@ -83,14 +93,14 @@
 {:else}
 	<EmptyState
 		icon={Milestone}
-		title="No road yet"
-		description="Every to-do in this project becomes a stop. Write a few with [] on the timeline, or paste the chat where you planned it."
+		title="No roadmap here"
+		description="A roadmap is a few to-dos put in order, leading to this project's goal. Not every project needs one."
 	>
-		<Button
-			class="mt-4"
-			href="{resolve('/(app)/conversations')}{projectId ? `?project=${projectId}` : ''}"
-		>
-			Make one from a conversation
-		</Button>
+		<div class="mt-4 flex flex-wrap justify-center gap-2">
+			<Button href="{resolve('/(app)/roadmap/edit')}?project={projectId}">Make one</Button>
+			<Button variant="outline" href="{resolve('/(app)/conversations')}?project={projectId}">
+				From a conversation
+			</Button>
+		</div>
 	</EmptyState>
 {/if}

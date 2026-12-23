@@ -494,14 +494,6 @@ export type WebhookUpdateeventsInput = {
   push?: string | string[]
 }
 
-export type NullableIntFieldUpdateOperationsInput = {
-  set?: number | null
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type WebhookCreateWithoutUserInput = {
   id?: string
   url: string

@@ -11,6 +11,6 @@ export const toStop = (i: ItemRowData): Stop => ({
 	steps: i.children
 		.filter((c) => c.type === 'TODO')
 		.map((c) => ({ id: c.id, done: c.status === 'DONE' })),
-	written: i.createdAt.getTime(),
+	place: i.stop ?? 0,
 	closed: i.closedAt?.getTime() ?? null
 });

@@ -7,27 +7,20 @@ const stop = (id: string, o: Partial<Stop> = {}): Stop => ({
 	day: null,
 	done: false,
 	steps: [],
-	written: 0,
+	place: 0,
 	closed: null,
 	...o
 });
 
 describe('roadmap', () => {
-	it('orders done, then dated, then as written', () => {
+	it('orders what is done by when, then the rest as planned', () => {
 		const stops = [
-			stop('later', { written: 2 }),
-			stop('dated', { written: 9, day: '2027-01-02' }),
-			stop('sooner', { written: 1 }),
+			stop('later', { place: 4, day: '2027-01-02' }),
+			stop('sooner', { place: 2 }),
 			stop('second', { done: true, closed: 20 }),
 			stop('first', { done: true, closed: 10 })
 		];
-		expect(inOrder(stops).map((s) => s.id)).toEqual([
-			'first',
-			'second',
-			'dated',
-			'sooner',
-			'later'
-		]);
+		expect(inOrder(stops).map((s) => s.id)).toEqual(['first', 'second', 'sooner', 'later']);
 	});
 
 	it('takes the phase out of the name', () => {

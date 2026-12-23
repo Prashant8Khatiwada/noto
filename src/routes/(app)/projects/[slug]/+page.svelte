@@ -72,11 +72,16 @@
 	const references = $derived(data.reference.filter((n) => isReference(n.body)).length);
 	const tabs = $derived([
 		{ label: 'Timeline', href: projectPath, active: view === 'timeline' },
-		{
-			label: terms.roadmap.label,
-			href: `${projectPath}?view=roadmap`,
-			active: view === 'roadmap'
-		},
+		// only when someone made one
+		...(data.road.length || view === 'roadmap'
+			? [
+					{
+						label: terms.roadmap.label,
+						href: `${projectPath}?view=roadmap`,
+						active: view === 'roadmap'
+					}
+				]
+			: []),
 		{
 			label: terms.loops.label,
 			href: `${projectPath}?view=loops`,

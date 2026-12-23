@@ -1,13 +1,11 @@
 <script lang="ts">
-	// The road to a project's goal. Stops are to-dos, the stones between them are
-	// their steps, and the more steps a stop has the higher its ground (contour
-	// lines). The marker walks forward as things get done.
+	// A plan drawn by hand. What's ahead is in pencil: a dashed line, thin rings.
+	// What's done is gone over in ink. Short strokes across the line are a stop's
+	// steps, inked one by one as they're ticked.
 	import { onMount } from 'svelte';
 	import { cubicInOut } from 'svelte/easing';
 	import { prefersReducedMotion, Tween } from 'svelte/motion';
-	import Check from '@lucide/svelte/icons/check';
-	import Flag from '@lucide/svelte/icons/flag';
-	import { contours, layRoad, lengthAt, progress, stopName, type Stop } from '#lib/roadmap.js';
+	import { layRoad, lengthAt, progress, ring, shaky, stopName, type Stop } from '#lib/roadmap.js';
 	import { cn } from '#lib/utils.js';
 	import { dayLabel, type Day } from '#lib/utils/day.js';
 
@@ -23,10 +21,9 @@
 
 	let width = $state(0);
 	const road = $derived(layRoad(stops.length + 1, width || 1080));
-	const reached = $derived(progress(stops));
 	const here = $derived(stops.findIndex((s) => !s.done));
 	const arrived = $derived(here < 0 && stops.length > 0);
-	const target = $derived(arrived ? road.length : lengthAt(road, reached));
+	const target = $derived(arrived ? road.length : lengthAt(road, progress(stops)));
 
 	const walk = new Tween(0, { duration: 1100, easing: cubicInOut });
 	let shown = false;
@@ -34,24 +31,33 @@
 		shown = true;
 	});
 	$effect(() => {
-		// a resize redraws the road, so the marker jumps with it; progress is walked
+		// a resize redraws the road, so the ink jumps with it; progress is drawn
 		void walk.set(target, {
 			duration: prefersReducedMotion.current || !shown ? 0 : 1100
 		});
 	});
-	const marker = $derived(road.pointAt(walk.current));
+	const pen = $derived(road.pointAt(walk.current));
 
-	const stones = $derived(
+	const strokes = $derived(
 		stops.flatMap((s, i) => {
 			const from = i ? road.stops[i - 1].at : 0;
 			const gap = road.stops[i].at - from;
-			return s.steps.map((step, k) => ({
-				id: step.id,
-				done: step.done || s.done,
-				...road.pointAt(from + (gap * (k + 1)) / (s.steps.length + 1))
-			}));
+			return s.steps.map((step, k) => {
+				// clear of the rings at both ends
+				const at = from + 30 + ((gap - 60) * (k + 1)) / (s.steps.length + 1);
+				const p = road.pointAt(at);
+				const q = road.pointAt(at + 3);
+				const a = Math.atan2(q.y - p.y, q.x - p.x) + Math.PI / 2 + shaky(i * 31 + k) * 0.28;
+				const l = 7 + shaky(i * 17 + k) * 1.5;
+				return {
+					id: step.id,
+					done: step.done || s.done,
+					d: `M${p.x - Math.cos(a) * l} ${p.y - Math.sin(a) * l}L${p.x + Math.cos(a) * l} ${p.y + Math.sin(a) * l}`
+				};
+			});
 		})
 	);
+	const last = $derived(road.stops[stops.length]);
 </script>
 
 <div bind:clientWidth={width} class="relative w-full" style="height:{road.height}px">
@@ -59,40 +65,38 @@
 		class="absolute inset-0 size-full overflow-visible"
 		viewBox="0 0 {width || 1080} {road.height}"
 		preserveAspectRatio="none"
+		fill="none"
+		stroke-linecap="round"
+		stroke-linejoin="round"
 		aria-hidden="true"
 	>
-		{#if !road.upright}
-			{#each stops as s, i (s.id)}
-				<g
-					fill="none"
-					class={cn(
-						'transition-[stroke] duration-500',
-						i === here || s.done ? 'stroke-primary/20' : 'stroke-foreground/7'
-					)}
-				>
-					{#each contours(s.id, s.steps.length, road.stops[i]) as d, k (k)}<path {d} />{/each}
-				</g>
-			{/each}
-		{/if}
-		<g fill="none" stroke-linecap="round" stroke-linejoin="round">
-			<path d={road.d} stroke-width="16" class="stroke-background" />
-			<path d={road.d} stroke-width="12" class="stroke-secondary" />
+		<path
+			d={road.d}
+			class="stroke-muted-foreground/60"
+			stroke-width="1.75"
+			stroke-dasharray="9 8 13 7 7 9 11 8"
+		/>
+		{#if walk.current > 1}
 			<path
 				d={road.d}
-				stroke-width="12"
-				class="road-walked stroke-primary"
+				class="stroke-foreground"
+				stroke-width="3.25"
 				stroke-dasharray="{walk.current} {road.length + 20}"
-				opacity={walk.current > 1 ? 1 : 0}
 			/>
-		</g>
-		{#each stones as s (s.id)}
-			<circle
-				cx={s.x}
-				cy={s.y}
-				r="2.5"
-				class={s.done ? 'fill-primary-foreground' : 'fill-muted-foreground/60'}
+		{/if}
+		{#each strokes as s (s.id)}
+			<path
+				d={s.d}
+				class={cn(
+					'transition-[stroke] duration-300',
+					s.done ? 'stroke-foreground' : 'stroke-muted-foreground/60'
+				)}
+				stroke-width={s.done ? 2.5 : 1.5}
 			/>
 		{/each}
+		{#if walk.current > 1 && !arrived}
+			<circle cx={pen.x} cy={pen.y} r="4.5" class="fill-primary" />
+		{/if}
 	</svg>
 
 	<ol>
@@ -109,48 +113,91 @@
 					aria-pressed={onselect ? selected === s.id : undefined}
 					onclick={onselect ? () => onselect(s.id) : undefined}
 					class={cn(
-						'group/stop absolute flex rounded-xl outline-none',
+						'group/stop absolute flex rounded-md outline-none',
 						road.upright ? 'items-start gap-5 text-left' : 'flex-col items-center text-center'
 					)}
 					style={road.upright
-						? `left:${at.x - 16}px;top:${at.y - 16}px;width:${(width || 360) - 12}px`
-						: `left:${at.x - (road.column - 60) / 2}px;top:${at.y - 16}px;width:${road.column - 60}px`}
+						? `left:${at.x - 22}px;top:${at.y - 22}px;width:${(width || 360) - 12}px`
+						: `left:${at.x - (road.column - 56) / 2}px;top:${at.y - 22}px;width:${road.column - 56}px`}
 				>
 					<span
-						class={cn(
-							'grid size-8 shrink-0 place-items-center rounded-full border-2 text-xs font-semibold tabular-nums transition group-hover/stop:scale-110 group-focus-visible/stop:ring-4 group-focus-visible/stop:ring-ring/50',
-							s.done && 'border-primary bg-primary text-primary-foreground',
-							now && 'border-primary bg-background text-primary',
-							!s.done && !now && 'border-border bg-card text-muted-foreground',
-							selected === s.id && 'ring-4 ring-primary/25'
-						)}
+						class="relative grid size-11 shrink-0 place-items-center transition-transform group-hover/stop:scale-108"
 					>
-						{#if s.done}<Check class="size-4" />{:else}{i + 1}{/if}
+						<svg
+							viewBox="-22 -22 44 44"
+							class="absolute inset-0 size-full overflow-visible"
+							fill="none"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<!-- the page shows through a ring, the line doesn't -->
+							<circle
+								r="18"
+								class={cn(
+									'fill-background',
+									selected === s.id && 'fill-secondary',
+									'group-focus-visible/stop:stroke-ring'
+								)}
+								stroke-width="3"
+							/>
+							<path
+								d={ring(i * 7 + 3, 17)}
+								class={now
+									? 'stroke-primary'
+									: s.done
+										? 'stroke-foreground'
+										: 'stroke-muted-foreground/70'}
+								stroke-width={now || s.done ? 2.25 : 1.4}
+							/>
+							{#if now}<path
+									d={ring(i * 7 + 11, 18.5)}
+									class="stroke-primary/70"
+									stroke-width="1.4"
+								/>{/if}
+							{#if s.done}
+								<path
+									d="M{-8 + shaky(i)} 1L-2 {7 + shaky(i + 5)}L{11 + shaky(i + 9) * 2} -11"
+									class="stroke-foreground"
+									stroke-width="2.75"
+								/>
+							{/if}
+						</svg>
+						{#if !s.done}
+							<span
+								class={cn(
+									'relative translate-y-0.5 font-hand text-lg leading-none',
+									now ? 'text-primary' : 'text-muted-foreground'
+								)}
+							>
+								{i + 1}
+							</span>
+						{/if}
 					</span>
-					<span class={cn('min-w-0', road.upright ? 'flex-1 pt-0.5 pr-3' : 'mt-3 w-full')}>
+					<span class={cn('min-w-0', road.upright ? 'flex-1 pt-1 pr-3' : 'mt-1.5 w-full')}>
 						{#if s.day || name.phase}
 							<span
 								class={cn(
-									'block text-xs',
-									now ? 'font-medium text-primary' : 'text-muted-foreground'
+									'block font-hand text-[15px] leading-5',
+									now ? 'text-primary' : 'text-muted-foreground'
 								)}
 							>
 								{[name.phase, s.day && !s.done && dayLabel(s.day, today)]
 									.filter(Boolean)
-									.join(' · ')}
+									.join(', ')}
 							</span>
 						{/if}
 						<span
 							class={cn(
-								'mt-0.5 line-clamp-2 text-sm leading-5 text-pretty transition-colors group-hover/stop:text-foreground',
-								now || selected === s.id ? 'font-medium text-foreground' : 'text-foreground/75',
+								'mt-0.5 line-clamp-3 text-sm leading-5 text-pretty underline-offset-4 group-hover/stop:underline',
+								now ? 'font-medium' : 'text-foreground/80',
 								s.done && 'text-muted-foreground'
 							)}
 						>
 							{name.title}
 						</span>
-						{#if s.steps.length && !s.done}
-							<span class="mt-1 block text-xs text-muted-foreground tabular-nums">
+						{#if s.steps.length && !s.done && (now || doneSteps)}
+							<span class="mt-1 block text-xs text-muted-foreground">
 								{doneSteps} of {s.steps.length}
 								{s.steps.length === 1 ? 'step' : 'steps'}
 							</span>
@@ -163,57 +210,55 @@
 		<li
 			class={cn(
 				'absolute flex',
-				road.upright ? 'items-start gap-5' : 'flex-col items-center text-center'
+				road.upright ? 'items-start gap-4' : 'flex-col items-center text-center'
 			)}
 			style={road.upright
-				? `left:${road.stops[stops.length].x - 22}px;top:${road.stops[stops.length].y - 22}px;width:${(width || 360) - 8}px`
-				: `left:${road.stops[stops.length].x - (road.column - 48) / 2}px;top:${road.stops[stops.length].y - 22}px;width:${road.column - 48}px`}
+				? `left:${last.x - 10}px;top:${last.y - 40}px;width:${(width || 360) - 24}px`
+				: `left:${last.x - (road.column - 30) / 2}px;top:${last.y - 44}px;width:${road.column - 30}px`}
 		>
-			<span
-				class={cn(
-					'grid size-11 shrink-0 place-items-center rounded-full border-2 transition-colors',
-					arrived
-						? 'border-success bg-success text-background'
-						: 'border-foreground/80 bg-background text-foreground'
-				)}
+			<svg
+				viewBox="0 0 44 50"
+				class={cn('h-12.5 w-11 shrink-0', arrived ? 'text-success' : 'text-foreground')}
+				fill="none"
+				stroke="currentColor"
+				stroke-width="2.25"
+				stroke-linecap="round"
+				stroke-linejoin="round"
+				aria-hidden="true"
 			>
-				<Flag class="size-5" />
-			</span>
-			<span class={cn('min-w-0', road.upright ? 'flex-1 pt-2.5' : 'mt-2.5 w-full')}>
-				<span class="line-clamp-3 text-sm leading-5 font-semibold text-pretty">{goal}</span>
-				{#if arrived}<span class="mt-1 block text-xs text-success">You got there</span>{/if}
+				<path d="M10.5 47C10 33 9.6 18 10.4 4" />
+				<path
+					d="M10.6 5.5C17 2.5 22 9 28 7.4C32 6.4 35 5.6 38.5 6.6C36 10.5 34.6 13 34.8 15.4C35 18.4 37 20.6 38.8 23.4C33 24.6 29 22.6 24 24.2C19 25.8 15 23.4 10.3 25"
+					fill={arrived ? 'currentColor' : 'none'}
+					fill-opacity="0.25"
+				/>
+				<path d="M4 47.4C8 45.8 13 48.4 18 46.6" />
+			</svg>
+			<span class={cn('min-w-0', road.upright ? 'flex-1 pt-3' : 'mt-1 w-full')}>
+				<span class="line-clamp-4 font-hand text-lg leading-6 text-pretty">{goal}</span>
+				{#if arrived}<span class="block text-sm text-success">You got there</span>{/if}
 			</span>
 		</li>
 	</ol>
 
-	{#if !arrived && stops.length}
-		<!-- you are here -->
+	{#if stops.length && !arrived && !road.upright}
 		<div
-			class="pointer-events-none absolute"
-			style="transform:translate({marker.x}px,{marker.y}px)"
+			class="pointer-events-none absolute font-hand text-[15px] whitespace-nowrap text-primary"
+			style="transform:translate({Math.max(4, pen.x - 34)}px,{pen.y - 58}px)"
 			aria-hidden="true"
 		>
-			<span
-				class="absolute -top-2 -left-2 size-4 rounded-full bg-primary/50 motion-safe:animate-ping"
-			></span>
-			<span
-				class="absolute -top-2 -left-2 size-4 rounded-full border-3 border-primary bg-background"
-			></span>
-			<span
-				class={cn(
-					'absolute rounded-full bg-primary px-2.5 py-1 text-xs font-medium whitespace-nowrap text-primary-foreground shadow-sm',
-					road.upright ? '-top-3 left-6 hidden' : 'bottom-4',
-					marker.x < 60 ? '-left-3' : '-translate-x-1/2'
-				)}
+			you’re here
+			<svg
+				viewBox="0 0 24 30"
+				class="absolute top-5 left-6 h-7 w-5"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.75"
+				stroke-linecap="round"
+				stroke-linejoin="round"
 			>
-				You are here
-			</span>
+				<path d="M16 2C19 9 16 17 10 24M9.4 17.4C9.8 20 9.9 22 9.8 24.6C12 23.6 14 23 16.4 23" />
+			</svg>
 		</div>
 	{/if}
 </div>
-
-<style>
-	:global(.dark) .road-walked {
-		filter: drop-shadow(0 0 8px color-mix(in oklab, var(--primary) 55%, transparent));
-	}
-</style>

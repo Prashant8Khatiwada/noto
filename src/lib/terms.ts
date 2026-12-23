@@ -8,7 +8,7 @@ export const terms = {
 	},
 	roadmap: {
 		label: 'Roadmap',
-		hint: 'Your plans as roads. Every to-do is a stop, and the marker is where you are.'
+		hint: 'The to-dos that lead to a goal, in order'
 	},
 	loops: {
 		label: 'Open loops',
@@ -33,7 +33,7 @@ export const terms = {
 	conversations: {
 		label: 'Conversations',
 		one: 'conversation',
-		hint: 'Paste a chat. Get a plan you can walk.'
+		hint: 'Turn a chat into something you can use'
 	}
 } as const;
 

@@ -77,7 +77,8 @@ await page.reload();
 await page.waitForLoadState('networkidle');
 check('a refresh keeps the draft', await page.getByText('Which stack should I use').isVisible());
 await page.getByRole('button', { name: 'Save 3 lines' }).click();
-await page.waitForURL('**/projects/ai-lab');
+await page.waitForURL('**/projects/ai-lab?view=roadmap');
+await page.goto(`${B}/projects/ai-lab`);
 await page.getByText('Which stack should I use').first().waitFor();
 check('unticked lines are left out', (await page.getByText('Drop me').count()) === 0);
 check('the original is linked', await page.getByText('conversation.txt').first().isVisible());
@@ -111,12 +112,16 @@ await page.evaluate((t) => navigator.clipboard.writeText(t), JSON.stringify(plan
 await chat.click();
 await page.keyboard.press('ControlOrMeta+v');
 await page.getByRole('region', { name: 'The road' }).waitFor();
+await page.getByRole('switch', { name: 'Make a roadmap' }).click();
+await page.getByRole('region', { name: 'The road' }).waitFor({ state: 'detached' });
+check('without a roadmap they stay plain to-dos', true);
+await page.getByRole('switch', { name: 'Make a roadmap' }).click();
 check('an answer pasted as the chat opens the check, with the road', true);
 await page.getByRole('button', { name: 'Save 3 lines' }).click();
 await page.waitForURL('**/projects/garden?view=roadmap');
 const stop = page.getByRole('complementary', { name: 'This stop' });
 await stop.getByRole('button', { name: 'Tick One' }).click();
-await page.getByText('1 of 1 step', { exact: true }).waitFor();
+await page.getByText('1 of 1 step').waitFor();
 check('ticking a step moves the road along', true);
 await shot('conversations-road');
 

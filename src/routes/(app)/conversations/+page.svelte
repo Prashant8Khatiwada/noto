@@ -12,6 +12,7 @@
 	import FileText from '@lucide/svelte/icons/file-text';
 	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
+	import Layers from '@lucide/svelte/icons/layers';
 	import Link from '@lucide/svelte/icons/link';
 	import ListChecks from '@lucide/svelte/icons/list-checks';
 	import Milestone from '@lucide/svelte/icons/milestone';
@@ -35,6 +36,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import {
 		CONVERSATION_ACTIONS,
@@ -54,7 +56,7 @@
 	type Row = DraftLine & { id: number; keep: boolean };
 
 	let text = $state('');
-	let action = $state<ConversationActionId>('project');
+	let action = $state<ConversationActionId>('roadmap');
 	let custom = $state('');
 	let answer = $state('');
 	let working = $state(false);
@@ -62,7 +64,8 @@
 	let waiting = $state(false);
 
 	const icons: Record<ConversationActionId, typeof Milestone> = {
-		project: Milestone,
+		roadmap: Milestone,
+		project: Layers,
 		summary: FileText,
 		tasks: ListChecks,
 		questions: CircleHelp,
@@ -81,6 +84,8 @@
 	let rows = $state<Row[]>([]);
 	let target = $state('new');
 	let keepOriginal = $state(true);
+	// the to-dos become the project's roadmap
+	let road = $state(false);
 
 	const tooLong = $derived(text.length > MAX_CONVERSATION);
 	const ready = $derived(!!text.trim() && !tooLong && (action !== 'custom' || !!custom.trim()));
@@ -133,7 +138,7 @@
 					steps: r.steps
 						.filter((s) => s.trim())
 						.map((_, i) => ({ id: `${r.id}-${i}`, done: false })),
-					written: r.id,
+					place: r.id,
 					closed: null
 				}))
 		)
@@ -151,6 +156,7 @@
 				...draft,
 				lines: kept.map(({ type, text, day, steps }) => ({ type, text, day, steps }))
 			},
+			road: road && !!target,
 			conversation: keepOriginal ? text : ''
 		})
 	);
@@ -168,6 +174,7 @@
 		if (from && data.projects.some((p) => p.id === from)) target = from;
 		// lines in no project are hard to find again, so a name is enough for a new one
 		else target = d.title || action === 'project' ? 'new' : '';
+		road = action === 'roadmap';
 		waiting = false;
 		window.scrollTo({ top: 0 });
 	}
@@ -202,9 +209,11 @@
 	// a refresh or a visit to another page and back keeps the paste and the draft
 	export const snapshot: Snapshot<string> = {
 		capture: () =>
-			JSON.stringify({ text, action, custom, answer, draft, rows, target, keepOriginal }),
+			JSON.stringify({ text, action, custom, answer, draft, rows, target, keepOriginal, road }),
 		restore: (saved) => {
-			({ text, action, custom, answer, draft, rows, target, keepOriginal } = JSON.parse(saved) as {
+			({ text, action, custom, answer, draft, rows, target, keepOriginal, road } = JSON.parse(
+				saved
+			) as {
 				text: string;
 				action: ConversationActionId;
 				custom: string;
@@ -213,6 +222,7 @@
 				rows: Row[];
 				target: string;
 				keepOriginal: boolean;
+				road: boolean;
 			});
 		}
 	};
@@ -261,7 +271,7 @@
 	</PageHeader>
 	<Form action="?/save" class="grid gap-14">
 		<input type="hidden" name="data" value={payload} />
-		{#if preview.length >= 2}
+		{#if road && target && preview.length}
 			<section aria-label="The road">
 				<RoadMap stops={preview} {goal} today={data.today} />
 			</section>
@@ -285,8 +295,8 @@
 					<Picker bind:value={target} options={targets} label="Save to" />
 					{#if target === ''}
 						<p class="text-xs leading-5 text-muted-foreground">
-							Without a project there is no road: notes become sticky notes, the rest goes to Open
-							loops.
+							Notes become sticky notes, the rest goes to Open loops. A roadmap needs a project to
+							lead to.
 						</p>
 					{/if}
 				</div>
@@ -300,6 +310,17 @@
 					<Field label="Next step" hint="optional">
 						<Textarea bind:value={draft.nextStep} rows={2} maxlength={300} />
 					</Field>
+				{/if}
+				{#if target && preview.length}
+					<label class="flex items-start justify-between gap-4 text-sm leading-5">
+						<span>
+							<span class="block font-medium">Make a roadmap</span>
+							<span class="text-muted-foreground">
+								The {preview.length} to-dos become its stops, in this order
+							</span>
+						</span>
+						<Switch bind:checked={road} aria-label="Make a roadmap" />
+					</label>
 				{/if}
 				<label class="flex items-start gap-2.5 text-sm leading-5">
 					<Checkbox bind:checked={keepOriginal} class="mt-0.5" /> Keep the original conversation as a
@@ -322,8 +343,8 @@
 				{terms.conversations.hint}
 			</h1>
 			<p class="max-w-xl text-base leading-7 text-pretty text-muted-foreground">
-				You worked it out with ChatGPT, Claude or Gemini. Bring the chat here and it becomes stops
-				on a road, questions to answer and notes to keep.
+				You worked it out with ChatGPT, Claude or Gemini. Bring the chat here and keep what matters:
+				a roadmap, a list of to-dos, a summary, or just the links.
 			</p>
 			<div class="mt-2">{@render stages()}</div>
 		</header>
@@ -390,6 +411,8 @@
 						class={cn(
 							'group flex cursor-pointer items-center gap-4 rounded-2xl border p-4 transition-colors focus-within:ring-3 focus-within:ring-ring/50',
 							i === 0 && 'sm:col-span-2 sm:p-6',
+							// an even number of small ones, so none is left alone
+							i === CONVERSATION_ACTIONS.length - 1 && i % 2 && 'sm:col-span-2',
 							on
 								? 'border-primary bg-primary/6'
 								: 'border-border/70 bg-card hover:border-primary/40'

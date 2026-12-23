@@ -229,6 +229,9 @@ model Item {
   // today. Null = someday: no day, never rolls over.
   day DateTime? @db.Date
 
+  // a to-do's place on its project's roadmap; null = not on it
+  stop Int?
+
   color String? // a sticky note's paper, one of STICKY_COLORS; null = yellow
 
   resolution         String?

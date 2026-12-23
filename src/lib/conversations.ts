@@ -12,9 +12,15 @@ const MAX_STEPS = 30;
 
 export const CONVERSATION_ACTIONS = [
 	{
+		id: 'roadmap',
+		label: 'Make a roadmap',
+		hint: 'The plan in the chat as stops in order, each with its steps',
+		task: 'Turn the plan in the conversation into a roadmap. title: the goal it leads to, as a short name. The lines are mostly TODO lines, one for each stage, in the order they are to be done, usually 4 to 15. If the conversation names its stages ("Week 1", "Phase 2"), start the text with that name and a colon; do not invent such names. Put what has to be done in a stage in its steps. Give a day only where the conversation does. Add LOOP lines only for choices that must be made along the way. No notes.'
+	},
+	{
 		id: 'project',
 		label: 'Turn it into a project',
-		hint: 'A roadmap with stops and steps, open questions, and notes to look up',
+		hint: 'To-dos, open questions, and notes to look up',
 		task: 'Turn the conversation into a project: a clear title, a one or two sentence description, the single next step to start with, the to-dos (use steps for their parts), the questions still open, and short notes for what is worth looking up again. Give a day only to work that is clearly near; leave later phases without one.'
 	},
 	{
@@ -176,6 +182,8 @@ export const saveConversationSchema = z.object({
 	draft: answerSchema
 		.transform(toDraft)
 		.refine((d) => d.lines.length > 0, 'Pick at least one line'),
+	/** the to-dos, in this order, become the project's roadmap */
+	road: z.boolean().default(false),
 	/** the original, kept as a text file; '' = don't keep it */
 	conversation: z.string().max(MAX_CONVERSATION)
 });

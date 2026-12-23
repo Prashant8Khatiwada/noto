@@ -1,10 +1,11 @@
+import { MAX_STOPS, type SaveRoad } from '#lib/schemas/roadmap.js';
 import { emit } from '#lib/server/repositories/webhooks.js';
 import type { Json } from '#lib/server/webhook-delivery.js';
 import { db } from '#lib/server/db/client.js';
 import type { ItemStatus, ItemType, Prisma } from '#lib/server/generated/prisma/client.js';
 import { tagsOf, type ParsedItem } from '#lib/capture/parse.js';
 import { inOrder } from '#lib/roadmap.js';
-import { dateToDay, dayToDate, type Day } from '#lib/utils/day.js';
+import { dayToDate, type Day } from '#lib/utils/day.js';
 
 type Tx = Prisma.TransactionClient;
 
@@ -20,6 +21,7 @@ const childSelect = {
 /** Everything a list row needs. */
 export const itemSelect = {
 	id: true,
+	stop: true,
 	type: true,
 	status: true,
 	body: true,
@@ -266,7 +268,7 @@ export async function fileItem(userId: string, id: string, threadId: string | nu
 	return db.$transaction(async (tx) => {
 		const { count } = await tx.item.updateMany({
 			where: { id, userId, parentId: null },
-			data: { threadId }
+			data: { threadId, stop: null } // a roadmap belongs to its project
 		});
 		if (!count) return false;
 		await tx.item.updateMany({ where: { parentId: id, userId }, data: { threadId } });
@@ -375,72 +377,63 @@ export function carriedItems(userId: string, today: Day) {
 	});
 }
 
-/** A project's to-dos, done and open, as the stops of its roadmap. null = in no project. */
-export function roadItems(userId: string, threadId: string | null) {
+/** The to-dos on a project's roadmap, open and done. */
+export function roadItems(userId: string, threadId: string) {
 	return db.item.findMany({
-		where: { userId, threadId, ...topLevel, type: 'TODO', status: { in: ['OPEN', 'DONE'] } },
-		orderBy: { createdAt: 'asc' },
-		take: 80,
+		where: {
+			userId,
+			threadId,
+			...topLevel,
+			type: 'TODO',
+			status: { in: ['OPEN', 'DONE'] },
+			stop: { not: null }
+		},
+		orderBy: { stop: 'asc' },
+		take: MAX_STOPS,
 		select: itemSelect
 	});
 }
 
-/** Every active project's road in short, for the Roadmap page and Today. */
+/** Every active project that has a roadmap, with its stops in short. */
 export async function roads(userId: string) {
-	const [threads, items] = await Promise.all([
-		db.thread.findMany({
-			where: { userId, status: { not: 'ARCHIVED' } },
-			orderBy: [{ pinned: 'desc' }, { lastActivityAt: 'desc' }],
-			select: { id: true, title: true, slug: true }
-		}),
-		db.item.findMany({
-			where: {
-				userId,
-				...topLevel,
-				type: 'TODO',
-				status: { in: ['OPEN', 'DONE'] },
-				OR: [{ threadId: null }, { thread: { status: { not: 'ARCHIVED' } } }]
-			},
-			orderBy: { createdAt: 'asc' },
-			take: 1000,
-			select: {
-				id: true,
-				body: true,
-				status: true,
-				day: true,
-				createdAt: true,
-				closedAt: true,
-				threadId: true
+	const onRoad = {
+		...topLevel,
+		type: 'TODO',
+		status: { in: ['OPEN', 'DONE'] },
+		stop: { not: null }
+	} satisfies Prisma.ItemWhereInput;
+	const threads = await db.thread.findMany({
+		where: { userId, status: { not: 'ARCHIVED' }, items: { some: onRoad } },
+		orderBy: [{ pinned: 'desc' }, { lastActivityAt: 'desc' }],
+		select: {
+			id: true,
+			title: true,
+			slug: true,
+			items: {
+				where: onRoad,
+				select: { id: true, body: true, status: true, stop: true, closedAt: true }
 			}
-		})
-	]);
-	const stopsOf = (id: string | null) =>
-		inOrder(
-			items
-				.filter((i) => i.threadId === id)
-				.map((i) => ({
-					id: i.id,
-					body: i.body,
-					day: i.day ? dateToDay(i.day) : null,
-					done: i.status === 'DONE',
-					steps: [],
-					written: i.createdAt.getTime(),
-					closed: i.closedAt?.getTime() ?? null
-				}))
-		);
-	return {
-		projects: threads
-			.map((t) => ({ ...t, stops: stopsOf(t.id) }))
-			.filter((t) => t.stops.length > 0),
-		loose: stopsOf(null)
-	};
+		}
+	});
+	return threads.map(({ items, ...t }) => ({
+		...t,
+		stops: inOrder(
+			items.map((i) => ({
+				id: i.id,
+				body: i.body,
+				day: null,
+				done: i.status === 'DONE',
+				steps: [],
+				place: i.stop ?? 0,
+				closed: i.closedAt?.getTime() ?? null
+			}))
+		)
+	}));
 }
 
-/** The next stop on each road that is long enough to be a plan, for Today. */
+/** The next stop on each roadmap, for Today. */
 export async function nextStops(userId: string, limit = 3) {
-	const { projects } = await roads(userId);
-	const ids = projects
-		.filter((p) => p.stops.length >= 3)
+	const ids = (await roads(userId))
 		.flatMap((p) => p.stops.find((s) => !s.done)?.id ?? [])
 		.slice(0, limit);
 	const rows = await db.item.findMany({
@@ -450,27 +443,110 @@ export async function nextStops(userId: string, limit = 3) {
 	return ids.flatMap((id) => rows.find((r) => r.id === id) ?? []);
 }
 
-/** Puts what's in no project (open to-dos and questions, and notes if asked) into one. */
-export async function gatherLoose(userId: string, threadId: string, notes: boolean) {
-	if (!(await db.thread.count({ where: { id: threadId, userId } }))) return 0;
+/** What a roadmap can be made of: a project's to-dos, and what's in no project. */
+export async function roadMaterial(userId: string, threadId: string | null) {
+	const pick = { id: true, body: true, stop: true, status: true, closedAt: true } as const;
+	const todo = { userId, ...topLevel, type: 'TODO' } as const;
+	const [own, loose, questions, notes] = await Promise.all([
+		threadId
+			? db.item.findMany({
+					where: { ...todo, threadId, status: { in: ['OPEN', 'DONE'] } },
+					orderBy: [{ day: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
+					take: 200,
+					select: pick
+				})
+			: [],
+		db.item.findMany({
+			where: { ...todo, threadId: null, status: 'OPEN' },
+			orderBy: [{ day: { sort: 'asc', nulls: 'last' } }, { createdAt: 'asc' }],
+			take: 200,
+			select: pick
+		}),
+		db.item.count({
+			where: { userId, ...topLevel, threadId: null, type: 'LOOP', status: 'OPEN' }
+		}),
+		db.item.count({ where: { userId, ...topLevel, threadId: null, type: 'NOTE' } })
+	]);
+	return { own, loose, questions, notes };
+}
+
+/**
+ * Saves a project's roadmap: these stops, in this order. To-dos from no project
+ * move into it, new ones are written, and a to-do left out only leaves the road.
+ */
+export async function saveRoad(
+	userId: string,
+	threadId: string,
+	{ stops, questions, notes }: Omit<SaveRoad, 'target' | 'title'>
+): Promise<boolean> {
+	if (!(await db.thread.count({ where: { id: threadId, userId } }))) return false;
+	const ids = stops.flatMap((s) => s.id ?? []);
 	return db.$transaction(async (tx) => {
-		const loose = await tx.item.findMany({
+		const usable = await tx.item.count({
 			where: {
+				id: { in: ids },
 				userId,
-				threadId: null,
 				...topLevel,
-				OR: [unfinished, ...(notes ? [{ type: 'NOTE' as const }] : [])]
-			},
-			select: { id: true }
+				type: 'TODO',
+				OR: [{ threadId }, { threadId: null }]
+			}
 		});
-		const ids = loose.map((i) => i.id);
-		await tx.item.updateMany({
-			where: { userId, OR: [{ id: { in: ids } }, { parentId: { in: ids } }] },
-			data: { threadId }
-		});
+		if (usable !== new Set(ids).size || usable !== ids.length) return false;
+		await tx.item.updateMany({ where: { userId, threadId }, data: { stop: null } });
+		for (const [stop, s] of stops.entries()) {
+			if (s.id) await tx.item.update({ where: { id: s.id }, data: { threadId, stop } });
+			else
+				await tx.item.create({
+					data: {
+						userId,
+						threadId,
+						stop,
+						type: 'TODO',
+						status: 'OPEN',
+						body: s.text,
+						tags: tagsOf(s.text)
+					}
+				});
+		}
+		await tx.item.updateMany({ where: { userId, parentId: { in: ids } }, data: { threadId } });
+		const along = [...(questions ? [{ ...unfinished, type: 'LOOP' as const }] : [])];
+		if (along.length || notes) {
+			const loose = await tx.item.findMany({
+				where: {
+					userId,
+					threadId: null,
+					...topLevel,
+					OR: [...along, ...(notes ? [{ type: 'NOTE' as const }] : [])]
+				},
+				select: { id: true }
+			});
+			const more = loose.map((i) => i.id);
+			await tx.item.updateMany({
+				where: { userId, OR: [{ id: { in: more } }, { parentId: { in: more } }] },
+				data: { threadId }
+			});
+		}
 		await touchThreads(tx, [threadId]);
-		return ids.length;
+		return true;
 	});
+}
+
+/** Puts one to-do at the end of its project's roadmap, or takes it off. */
+export async function setOnRoad(userId: string, id: string, on: boolean): Promise<boolean> {
+	const item = await db.item.findFirst({
+		where: { id, userId, ...topLevel, type: 'TODO', threadId: { not: null } },
+		select: { threadId: true }
+	});
+	if (!item) return false;
+	const last = await db.item.aggregate({
+		where: { userId, threadId: item.threadId },
+		_max: { stop: true }
+	});
+	await db.item.update({
+		where: { id },
+		data: { stop: on ? (last._max.stop ?? -1) + 1 : null }
+	});
+	return true;
 }
 
 export function countOpen(userId: string) {

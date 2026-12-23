@@ -5,6 +5,7 @@
 	import ArchiveRestore from '@lucide/svelte/icons/archive-restore';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import ExternalLink from '@lucide/svelte/icons/arrow-up-right';
+	import Milestone from '@lucide/svelte/icons/milestone';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Pin from '@lucide/svelte/icons/pin';
 	import PinOff from '@lucide/svelte/icons/pin-off';
@@ -20,7 +21,7 @@
 	import { confirm } from '#lib/components/app/confirm.svelte.js';
 
 	type Props = {
-		project: { slug: string; title: string; pinned: boolean; status: string };
+		project: { id: string; slug: string; title: string; pinned: boolean; status: string };
 		/** show "Open" (on the list) */
 		showOpen?: boolean;
 		onedit?: () => void;
@@ -112,6 +113,14 @@
 		{/if}
 		{#if onshare}
 			<DropdownMenu.Item onSelect={onshare}><Share2 /> Share…</DropdownMenu.Item>
+		{/if}
+		{#if !archived}
+			<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved here -->
+			<DropdownMenu.Item
+				onSelect={() => goto(`${resolve('/(app)/roadmap/edit')}?project=${project.id}`)}
+			>
+				<Milestone /> Plan a roadmap…
+			</DropdownMenu.Item>
 		{/if}
 		{#if onedit}
 			<DropdownMenu.Item onSelect={onedit}><Pencil /> Rename or describe…</DropdownMenu.Item>

@@ -11,6 +11,7 @@ export type ItemAction =
 	| 'reply'
 	| 'saveNote'
 	| 'sticky'
+	| 'road'
 	| 'convert'
 	| 'decide'
 	| 'delete'

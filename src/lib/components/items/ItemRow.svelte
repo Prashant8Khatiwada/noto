@@ -16,6 +16,7 @@
 	import CalendarOff from '@lucide/svelte/icons/calendar-off';
 	import MessageSquareText from '@lucide/svelte/icons/message-square-text';
 	import Reply from '@lucide/svelte/icons/reply';
+	import Milestone from '@lucide/svelte/icons/milestone';
 	import Scale from '@lucide/svelte/icons/scale';
 	import Circle from '@lucide/svelte/icons/circle';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
@@ -466,6 +467,19 @@
 							<DropdownMenu.Item onSelect={() => (addingStep = true)}>
 								<Plus /> Add a step
 							</DropdownMenu.Item>
+							{#if item.thread}
+								<DropdownMenu.Item
+									onSelect={() =>
+										run(
+											'road',
+											{ id: item.id, on: item.stop === null ? '1' : '0' },
+											item.stop === null ? 'On the roadmap' : 'Off the roadmap'
+										)}
+								>
+									<Milestone />
+									{item.stop === null ? 'Put on the roadmap' : 'Take off the roadmap'}
+								</DropdownMenu.Item>
+							{/if}
 							{#if aiEnabled}
 								<DropdownMenu.Item onSelect={suggestSteps}>
 									<Sparkles /> Suggest steps

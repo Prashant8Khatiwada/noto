@@ -45,6 +45,13 @@
 	const nav = $derived([
 		{ route: '/(app)/today', match: '/today', label: terms.today.label, icon: Sun, count: 0 },
 		{
+			route: '/(app)/conversations',
+			match: '/conversations',
+			label: terms.conversations.label,
+			icon: MessagesSquare,
+			count: 0
+		},
+		{
 			route: '/(app)/roadmap',
 			match: '/roadmap',
 			label: terms.roadmap.label,
@@ -77,13 +84,6 @@
 			match: '/knowledge',
 			label: terms.knowledge.label,
 			icon: Library,
-			count: 0
-		},
-		{
-			route: '/(app)/conversations',
-			match: '/conversations',
-			label: terms.conversations.label,
-			icon: MessagesSquare,
 			count: 0
 		},
 		// only once something has been shared with you

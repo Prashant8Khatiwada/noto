@@ -28,10 +28,12 @@ export type AggregateItem = {
 
 export type ItemAvgAggregateOutputType = {
   position: number | null
+  stop: number | null
 }
 
 export type ItemSumAggregateOutputType = {
   position: number | null
+  stop: number | null
 }
 
 export type ItemMinAggregateOutputType = {
@@ -44,6 +46,7 @@ export type ItemMinAggregateOutputType = {
   status: $Enums.ItemStatus | null
   body: string | null
   day: Date | null
+  stop: number | null
   color: string | null
   resolution: string | null
   closedAt: Date | null
@@ -62,6 +65,7 @@ export type ItemMaxAggregateOutputType = {
   status: $Enums.ItemStatus | null
   body: string | null
   day: Date | null
+  stop: number | null
   color: string | null
   resolution: string | null
   closedAt: Date | null
@@ -81,6 +85,7 @@ export type ItemCountAggregateOutputType = {
   body: number
   tags: number
   day: number
+  stop: number
   color: number
   resolution: number
   closedAt: number
@@ -93,10 +98,12 @@ export type ItemCountAggregateOutputType = {
 
 export type ItemAvgAggregateInputType = {
   position?: true
+  stop?: true
 }
 
 export type ItemSumAggregateInputType = {
   position?: true
+  stop?: true
 }
 
 export type ItemMinAggregateInputType = {
@@ -109,6 +116,7 @@ export type ItemMinAggregateInputType = {
   status?: true
   body?: true
   day?: true
+  stop?: true
   color?: true
   resolution?: true
   closedAt?: true
@@ -127,6 +135,7 @@ export type ItemMaxAggregateInputType = {
   status?: true
   body?: true
   day?: true
+  stop?: true
   color?: true
   resolution?: true
   closedAt?: true
@@ -146,6 +155,7 @@ export type ItemCountAggregateInputType = {
   body?: true
   tags?: true
   day?: true
+  stop?: true
   color?: true
   resolution?: true
   closedAt?: true
@@ -252,6 +262,7 @@ export type ItemGroupByOutputType = {
   body: string
   tags: string[]
   day: Date | null
+  stop: number | null
   color: string | null
   resolution: string | null
   closedAt: Date | null
@@ -294,6 +305,7 @@ export type ItemWhereInput = {
   body?: Prisma.StringFilter<"Item"> | string
   tags?: Prisma.StringNullableListFilter<"Item">
   day?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
+  stop?: Prisma.IntNullableFilter<"Item"> | number | null
   color?: Prisma.StringNullableFilter<"Item"> | string | null
   resolution?: Prisma.StringNullableFilter<"Item"> | string | null
   closedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
@@ -318,6 +330,7 @@ export type ItemOrderByWithRelationInput = {
   body?: Prisma.SortOrder
   tags?: Prisma.SortOrder
   day?: Prisma.SortOrderInput | Prisma.SortOrder
+  stop?: Prisma.SortOrderInput | Prisma.SortOrder
   color?: Prisma.SortOrderInput | Prisma.SortOrder
   resolution?: Prisma.SortOrderInput | Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -345,6 +358,7 @@ export type ItemWhereUniqueInput = Prisma.AtLeast<{
   body?: Prisma.StringFilter<"Item"> | string
   tags?: Prisma.StringNullableListFilter<"Item">
   day?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
+  stop?: Prisma.IntNullableFilter<"Item"> | number | null
   color?: Prisma.StringNullableFilter<"Item"> | string | null
   resolution?: Prisma.StringNullableFilter<"Item"> | string | null
   closedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
@@ -369,6 +383,7 @@ export type ItemOrderByWithAggregationInput = {
   body?: Prisma.SortOrder
   tags?: Prisma.SortOrder
   day?: Prisma.SortOrderInput | Prisma.SortOrder
+  stop?: Prisma.SortOrderInput | Prisma.SortOrder
   color?: Prisma.SortOrderInput | Prisma.SortOrder
   resolution?: Prisma.SortOrderInput | Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -396,6 +411,7 @@ export type ItemScalarWhereWithAggregatesInput = {
   body?: Prisma.StringWithAggregatesFilter<"Item"> | string
   tags?: Prisma.StringNullableListFilter<"Item">
   day?: Prisma.DateTimeNullableWithAggregatesFilter<"Item"> | Date | string | null
+  stop?: Prisma.IntNullableWithAggregatesFilter<"Item"> | number | null
   color?: Prisma.StringNullableWithAggregatesFilter<"Item"> | string | null
   resolution?: Prisma.StringNullableWithAggregatesFilter<"Item"> | string | null
   closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Item"> | Date | string | null
@@ -412,6 +428,7 @@ export type ItemCreateInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -435,6 +452,7 @@ export type ItemUncheckedCreateInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -452,6 +470,7 @@ export type ItemUpdateInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -475,6 +494,7 @@ export type ItemUncheckedUpdateInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -495,6 +515,7 @@ export type ItemCreateManyInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -511,6 +532,7 @@ export type ItemUpdateManyMutationInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -529,6 +551,7 @@ export type ItemUncheckedUpdateManyInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -571,6 +594,7 @@ export type ItemCountOrderByAggregateInput = {
   body?: Prisma.SortOrder
   tags?: Prisma.SortOrder
   day?: Prisma.SortOrder
+  stop?: Prisma.SortOrder
   color?: Prisma.SortOrder
   resolution?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
@@ -581,6 +605,7 @@ export type ItemCountOrderByAggregateInput = {
 
 export type ItemAvgOrderByAggregateInput = {
   position?: Prisma.SortOrder
+  stop?: Prisma.SortOrder
 }
 
 export type ItemMaxOrderByAggregateInput = {
@@ -593,6 +618,7 @@ export type ItemMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   body?: Prisma.SortOrder
   day?: Prisma.SortOrder
+  stop?: Prisma.SortOrder
   color?: Prisma.SortOrder
   resolution?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
@@ -611,6 +637,7 @@ export type ItemMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   body?: Prisma.SortOrder
   day?: Prisma.SortOrder
+  stop?: Prisma.SortOrder
   color?: Prisma.SortOrder
   resolution?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
@@ -621,6 +648,7 @@ export type ItemMinOrderByAggregateInput = {
 
 export type ItemSumOrderByAggregateInput = {
   position?: Prisma.SortOrder
+  stop?: Prisma.SortOrder
 }
 
 export type ItemCreateNestedManyWithoutUserInput = {
@@ -786,6 +814,14 @@ export type ItemUpdatetagsInput = {
   push?: string | string[]
 }
 
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
 export type ItemUpdateOneWithoutChildrenNestedInput = {
   create?: Prisma.XOR<Prisma.ItemCreateWithoutChildrenInput, Prisma.ItemUncheckedCreateWithoutChildrenInput>
   connectOrCreate?: Prisma.ItemCreateOrConnectWithoutChildrenInput
@@ -832,6 +868,7 @@ export type ItemCreateWithoutUserInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -853,6 +890,7 @@ export type ItemUncheckedCreateWithoutUserInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -902,6 +940,7 @@ export type ItemScalarWhereInput = {
   body?: Prisma.StringFilter<"Item"> | string
   tags?: Prisma.StringNullableListFilter<"Item">
   day?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
+  stop?: Prisma.IntNullableFilter<"Item"> | number | null
   color?: Prisma.StringNullableFilter<"Item"> | string | null
   resolution?: Prisma.StringNullableFilter<"Item"> | string | null
   closedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
@@ -918,6 +957,7 @@ export type ItemCreateWithoutThreadInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -939,6 +979,7 @@ export type ItemUncheckedCreateWithoutThreadInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -982,6 +1023,7 @@ export type ItemCreateWithoutClosedByDecisionInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1004,6 +1046,7 @@ export type ItemUncheckedCreateWithoutClosedByDecisionInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1046,6 +1089,7 @@ export type ItemCreateWithoutChildrenInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1068,6 +1112,7 @@ export type ItemUncheckedCreateWithoutChildrenInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1089,6 +1134,7 @@ export type ItemCreateWithoutParentInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1110,6 +1156,7 @@ export type ItemUncheckedCreateWithoutParentInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1148,6 +1195,7 @@ export type ItemUpdateWithoutChildrenInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1170,6 +1218,7 @@ export type ItemUncheckedUpdateWithoutChildrenInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1204,6 +1253,7 @@ export type ItemCreateManyUserInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1220,6 +1270,7 @@ export type ItemUpdateWithoutUserInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1241,6 +1292,7 @@ export type ItemUncheckedUpdateWithoutUserInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1260,6 +1312,7 @@ export type ItemUncheckedUpdateManyWithoutUserInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1278,6 +1331,7 @@ export type ItemCreateManyThreadInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1294,6 +1348,7 @@ export type ItemUpdateWithoutThreadInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1315,6 +1370,7 @@ export type ItemUncheckedUpdateWithoutThreadInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1334,6 +1390,7 @@ export type ItemUncheckedUpdateManyWithoutThreadInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1353,6 +1410,7 @@ export type ItemCreateManyClosedByDecisionInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1368,6 +1426,7 @@ export type ItemUpdateWithoutClosedByDecisionInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1390,6 +1449,7 @@ export type ItemUncheckedUpdateWithoutClosedByDecisionInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1409,6 +1469,7 @@ export type ItemUncheckedUpdateManyWithoutClosedByDecisionInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1426,6 +1487,7 @@ export type ItemCreateManyParentInput = {
   body: string
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
+  stop?: number | null
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1442,6 +1504,7 @@ export type ItemUpdateWithoutParentInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1463,6 +1526,7 @@ export type ItemUncheckedUpdateWithoutParentInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1482,6 +1546,7 @@ export type ItemUncheckedUpdateManyWithoutParentInput = {
   body?: Prisma.StringFieldUpdateOperationsInput | string
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1532,6 +1597,7 @@ export type ItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   body?: boolean
   tags?: boolean
   day?: boolean
+  stop?: boolean
   color?: boolean
   resolution?: boolean
   closedAt?: boolean
@@ -1557,6 +1623,7 @@ export type ItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   body?: boolean
   tags?: boolean
   day?: boolean
+  stop?: boolean
   color?: boolean
   resolution?: boolean
   closedAt?: boolean
@@ -1580,6 +1647,7 @@ export type ItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   body?: boolean
   tags?: boolean
   day?: boolean
+  stop?: boolean
   color?: boolean
   resolution?: boolean
   closedAt?: boolean
@@ -1603,6 +1671,7 @@ export type ItemSelectScalar = {
   body?: boolean
   tags?: boolean
   day?: boolean
+  stop?: boolean
   color?: boolean
   resolution?: boolean
   closedAt?: boolean
@@ -1611,7 +1680,7 @@ export type ItemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "threadId" | "parentId" | "position" | "type" | "status" | "body" | "tags" | "day" | "color" | "resolution" | "closedAt" | "closedByDecisionId" | "createdAt" | "updatedAt", ExtArgs["result"]["item"]>
+export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "threadId" | "parentId" | "position" | "type" | "status" | "body" | "tags" | "day" | "stop" | "color" | "resolution" | "closedAt" | "closedByDecisionId" | "createdAt" | "updatedAt", ExtArgs["result"]["item"]>
 export type ItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   thread?: boolean | Prisma.Item$threadArgs<ExtArgs>
@@ -1653,6 +1722,7 @@ export type $ItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     body: string
     tags: string[]
     day: Date | null
+    stop: number | null
     color: string | null
     resolution: string | null
     closedAt: Date | null
@@ -2097,6 +2167,7 @@ export interface ItemFieldRefs {
   readonly body: Prisma.FieldRef<"Item", 'String'>
   readonly tags: Prisma.FieldRef<"Item", 'String[]'>
   readonly day: Prisma.FieldRef<"Item", 'DateTime'>
+  readonly stop: Prisma.FieldRef<"Item", 'Int'>
   readonly color: Prisma.FieldRef<"Item", 'String'>
   readonly resolution: Prisma.FieldRef<"Item", 'String'>
   readonly closedAt: Prisma.FieldRef<"Item", 'DateTime'>

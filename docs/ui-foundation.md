@@ -51,14 +51,20 @@ pushes another out of sight; on phones only the tabs are there.
 
 ## Roadmap
 
-A plan is a road (`RoadMap`, geometry in `#lib/roadmap.ts`). Top-level to-dos are
-numbered stops, their steps are the stones between them, contour lines show how
-much there is to a stop, the flag is the project's title, and the marker walks
-forward as things get done. Nothing is entered for it: it is drawn from the to-dos,
-finished ones first, then by date, then as written. It bends to the width, and is
-one straight road on phones. The same map is a project's tab, the `/roadmap` page
-(all roads as lines, `RoadLine`) and the preview in Conversations. Today shows the
-next stop of each road.
+A project has a roadmap when someone made one, not before: `Item.stop` is a to-do's
+place on it, null means not on it, and without stops there is no Roadmap tab.
+Three ways to make one, one result: the editor (`/roadmap/edit`: choose and order
+to-dos, write new ones), "Make a roadmap" in Conversations, or a to-do's own menu.
+
+It is drawn by hand (`RoadMap`, geometry in `#lib/roadmap.ts`): what's ahead in
+pencil (dashed line, thin rings), what's done gone over in ink, a stop's steps as
+short strokes across the line. Handwriting for numbers, phases and the goal, the
+usual type for what has to be read. One accent colour, for where you are; no glow,
+no gradients. The unsteady hand (`shaky`) is always unsteady in the same way.
+
+The `/roadmap` page shows one at a time; its heading is the picker, and any
+`FilterWord` with eight or more options can be searched. Today shows the next stop
+of each roadmap.
 
 ## Settings
 
