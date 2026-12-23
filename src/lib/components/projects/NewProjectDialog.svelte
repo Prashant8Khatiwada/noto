@@ -84,10 +84,10 @@
 					</p>
 				{/if}
 				<a
-					href={resolve('/(app)/conversations')}
+					href={resolve('/(app)/import')}
 					class="mt-1 w-fit text-xs text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary"
 				>
-					Or start from a conversation with an AI
+					Or start from a chat with an AI
 				</a>
 			</fieldset>
 		</Form>

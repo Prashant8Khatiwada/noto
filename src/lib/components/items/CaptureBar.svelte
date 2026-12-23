@@ -78,7 +78,7 @@
 		pasted = '';
 		const into = target ? `?project=${target.id}` : '';
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved here
-		void goto(`${resolve('/(app)/conversations')}${into}`);
+		void goto(`${resolve('/(app)/import')}${into}`);
 	}
 	async function keepIt() {
 		text = text.trim() ? `${text}\n${pasted}` : pasted;

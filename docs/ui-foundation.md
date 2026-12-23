@@ -54,7 +54,7 @@ pushes another out of sight; on phones only the tabs are there.
 A project has a roadmap when someone made one, not before: `Item.stop` is a to-do's
 place on it, null means not on it, and without stops there is no Roadmap tab.
 Three ways to make one, one result: the editor (`/roadmap/edit`: choose and order
-to-dos, write new ones), "Make a roadmap" in Conversations, or a to-do's own menu.
+to-dos, write new ones), "Make a roadmap" in Import a chat, or a to-do's own menu.
 
 It is drawn by hand (`RoadMap`, geometry in `#lib/roadmap.ts`): what's ahead in
 pencil (dashed line, thin rings), what's done gone over in ink, a stop's steps as
@@ -120,7 +120,7 @@ Small events (a next step set, a project started) are quieter rows:
 - **Reference** lists a project's notes with a title or a `+tag`, grouped by
   tag. There is one kind of note and three ways to make it: `# Title +tag` in the
   writing box (its hint row says "also in Reference"), the form (`NoteDialog`),
-  or many at once from Conversations. Say so wherever one of them is offered.
+  or many at once from Import a chat. Say so wherever one of them is offered.
 - `NoteDialog` reads like a page: title, tags, text; a list of nothing but links
   shows as rows with their site; arrows go to the next note in the group.
 
@@ -243,9 +243,9 @@ Every place you write uses the same tools (`CaptureBar` for new lines,
 - Text is stored as Markdown and shown with `Markdown.svelte` (elements only,
   never raw HTML; links only http/https).
 
-## Conversations
+## Import a chat
 
-`/conversations` turns a pasted chat into lines. Every option in
+`/import` turns a pasted chat into lines. Every option in
 `CONVERSATION_ACTIONS` (`#lib/conversations.ts`) gives the same draft, checked
 on one screen before saving, so a new option is one entry there. With an API
 key Noto asks the model; without one the user copies the same instructions and

@@ -230,7 +230,7 @@
 </script>
 
 <svelte:head>
-	{#if !draft}<title>{terms.conversations.label} · Noto</title>{/if}
+	{#if !draft}<title>{terms.importChat.label} · Noto</title>{/if}
 </svelte:head>
 
 <!-- one word per stage, on the same kind of road as everything else -->
@@ -262,7 +262,7 @@
 {/snippet}
 
 {#if draft}
-	<PageHeader title="Check before saving" tabTitle={terms.conversations.label}>
+	<PageHeader title="Check before saving" tabTitle={terms.importChat.label}>
 		{#snippet meta()}{@render stages()}{/snippet}
 		{#snippet actions()}
 			<Button variant="outline" onclick={() => (draft = null)}>
@@ -341,7 +341,7 @@
 	<div class="mx-auto grid max-w-3xl gap-12 pt-4 md:pt-10">
 		<header class="grid justify-items-center gap-4 text-center">
 			<h1 class="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-4xl">
-				{terms.conversations.hint}
+				{terms.importChat.hint}
 			</h1>
 			<p class="max-w-xl text-base leading-7 text-pretty text-muted-foreground">
 				You worked it out with ChatGPT, Claude or Gemini. Bring the chat here and keep what matters:

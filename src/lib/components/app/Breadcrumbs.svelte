@@ -42,8 +42,8 @@
 				return [decisions, { label: d.decision?.title ?? '' }];
 			case '/(app)/knowledge':
 				return [{ label: terms.knowledge.label }];
-			case '/(app)/conversations':
-				return [{ label: terms.conversations.label }];
+			case '/(app)/import':
+				return [{ label: terms.importChat.label }];
 			case '/(app)/settings':
 				return [{ label: 'Settings' }];
 			case '/(app)/shared':

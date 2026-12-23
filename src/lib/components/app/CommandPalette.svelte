@@ -87,11 +87,11 @@
 			run: to(resolve('/(app)/knowledge'))
 		},
 		{
-			label: terms.conversations.label,
+			label: terms.importChat.label,
 			icon: MessagesSquare,
-			keys: 'G C',
-			also: 'chatgpt claude paste import',
-			run: to(resolve('/(app)/conversations'))
+			keys: 'G I',
+			also: 'conversations chatgpt claude gemini paste',
+			run: to(resolve('/(app)/import'))
 		},
 		{
 			label: 'Settings',

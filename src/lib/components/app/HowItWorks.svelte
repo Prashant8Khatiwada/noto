@@ -63,8 +63,8 @@
 				['Paste the chat', 'from ChatGPT, Claude or another'],
 				['Choose', 'a roadmap, to-dos, notes or reference']
 			],
-			go: 'Open Conversations',
-			run: () => goto(resolve('/(app)/conversations'))
+			go: 'Import a chat',
+			run: () => goto(resolve('/(app)/import'))
 		},
 		{
 			name: 'Sticky notes',

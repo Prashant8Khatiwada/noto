@@ -98,8 +98,8 @@
 	>
 		<div class="mt-4 flex flex-wrap justify-center gap-2">
 			<Button href="{resolve('/(app)/roadmap/edit')}?project={projectId}">Make one</Button>
-			<Button variant="outline" href="{resolve('/(app)/conversations')}?project={projectId}">
-				From a conversation
+			<Button variant="outline" href="{resolve('/(app)/import')}?project={projectId}">
+				From an AI chat
 			</Button>
 		</div>
 	</EmptyState>

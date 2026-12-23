@@ -287,7 +287,7 @@
 		<p class="text-sm leading-6 text-muted-foreground">
 			Planned it in a chat?
 			<a
-				href="{resolve('/(app)/conversations')}{data.project ? `?project=${data.project.id}` : ''}"
+				href="{resolve('/(app)/import')}{data.project ? `?project=${data.project.id}` : ''}"
 				class="text-foreground underline decoration-dotted underline-offset-4 hover:text-primary"
 			>
 				Paste it instead

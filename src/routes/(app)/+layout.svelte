@@ -45,9 +45,9 @@
 	const nav = $derived([
 		{ route: '/(app)/today', match: '/today', label: terms.today.label, icon: Sun, count: 0 },
 		{
-			route: '/(app)/conversations',
-			match: '/conversations',
-			label: terms.conversations.label,
+			route: '/(app)/import',
+			match: '/import',
+			label: terms.importChat.label,
 			icon: MessagesSquare,
 			count: 0
 		},

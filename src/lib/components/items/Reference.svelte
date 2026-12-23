@@ -97,8 +97,8 @@
 				you wrote it.
 			</p>
 			<div class="flex gap-2">
-				<Button variant="outline" href="{resolve('/(app)/conversations')}?project={threadId}">
-					<MessagesSquare /> From a conversation
+				<Button variant="outline" href="{resolve('/(app)/import')}?project={threadId}">
+					<MessagesSquare /> From an AI chat
 				</Button>
 				<Button onclick={() => show(null)}><Plus /> New note</Button>
 			</div>

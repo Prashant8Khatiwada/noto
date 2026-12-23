@@ -30,9 +30,8 @@ export const terms = {
 		one: 'note',
 		hint: 'Everything you’ve written, searchable.'
 	},
-	conversations: {
-		label: 'Conversations',
-		one: 'conversation',
+	importChat: {
+		label: 'Import a chat',
 		hint: 'Turn a chat into something you can use'
 	}
 } as const;

@@ -51,7 +51,7 @@ await page.waitForLoadState('networkidle');
 // ---- by hand, without a key
 await page.keyboard.press('g');
 await page.keyboard.press('c');
-await page.waitForURL('**/conversations');
+await page.waitForURL('**/import');
 const chat = page.getByLabel('Conversation', { exact: true });
 await chat.fill('You: how do I start?\nAI: with week one.');
 await shot('conversations-paste');
@@ -93,7 +93,7 @@ await page.evaluate(() =>
 await page.getByRole('textbox', { name: 'Capture a note, to-do or question' }).click();
 await page.keyboard.press('ControlOrMeta+v');
 await page.getByRole('button', { name: 'Make a plan of it' }).click();
-await page.waitForURL('**/conversations');
+await page.waitForURL('**/import');
 check('a chat pasted on Today arrives here', (await chat.inputValue()).includes('Start small.'));
 
 // ---- a plan: the answer pasted as the chat, a road before and after saving
@@ -145,7 +145,7 @@ await page.route('**/ai/conversation', (r) => {
 	asked = r.request().postData() ?? '';
 	return r.fulfill({ json: { draft: { ...draft, lines: draft.lines.slice(3) } } });
 });
-await page.goto(`${B}/conversations`);
+await page.goto(`${B}/import`);
 await page.waitForLoadState('networkidle');
 await chat.fill('A chat');
 await page.getByText('Something else').click();
