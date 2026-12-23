@@ -36,14 +36,29 @@ step's label); the rest is muted. Cards have `p-6`/`p-7` and `gap-6` between the
 They look different because they do different things:
 
 - `Tabs`: views of one thing (a project's timeline, open loops…). Underlined words.
-- `FilterMenu`: narrows a list. One quiet line above it: "Status **Active** ⌄".
-  The first option is the usual one; any other choice shows in the accent colour.
-  Never use tabs or a segmented control to filter.
+- `FilterWord`: narrows a list. The page says what it shows in one sentence under
+  its title, and the words that can change are the controls: "Every _open_ _to-do
+  and question_ from _every project_." It goes in `PageHeader`'s `sentence`. The
+  first option is the usual one; any other choice shows in the accent colour.
+  No row of filter buttons, no tabs or segmented control to filter.
 
-A project has four views, as tabs (`?view=`): Timeline, Open loops, Decisions
-and Reference, each full width. The column next to the timeline is a short look
-at the other three (three rows each, "See all" goes to the tab), so none of them
+A project has five views, as tabs (`?view=`) right under its header: Timeline,
+Roadmap, Open loops, Decisions and Reference, each full width. The column next to
+the timeline starts with the next step (a card to tick, `NextStep`; on phones it is
+above the writing box) and is then a short look
+at the last three (three rows each, "See all" goes to the tab), so none of them
 pushes another out of sight; on phones only the tabs are there.
+
+## Roadmap
+
+A plan is a road (`RoadMap`, geometry in `#lib/roadmap.ts`). Top-level to-dos are
+numbered stops, their steps are the stones between them, contour lines show how
+much there is to a stop, the flag is the project's title, and the marker walks
+forward as things get done. Nothing is entered for it: it is drawn from the to-dos,
+finished ones first, then by date, then as written. It bends to the width, and is
+one straight road on phones. The same map is a project's tab, the `/roadmap` page
+(all roads as lines, `RoadLine`) and the preview in Conversations. Today shows the
+next stop of each road.
 
 ## Settings
 
@@ -95,10 +110,13 @@ Small events (a next step set, a project started) are quieter rows:
 Not a popup, and not a panel: paper notes in a row along the bottom edge of the
 screen, half tucked under it, a little crooked. Pointing at one slides it up;
 clicking writes on it; clicking away saves. The pad on the left is for the next
-one, and its coloured flags change the paper. Dragged up (or with the pin) a note
-sticks to the page and stays on every page; dropped at the bottom it goes back.
+one, and its coloured flags change the paper. Held anywhere and dragged up (or with
+the pin) a note sticks to the screen: on every page, above popups too, until its X.
+Dropped at the bottom it goes back, on a pinned project or Open loops in the sidebar
+it moves there. A stuck note resizes by its corner and comes to the front on a click.
+No scrollbars on paper: long text fades out.
 The writing is by hand (`font-hand`, Kalam: Latin and Devanagari) and the paper is
-the same bright colour in dark mode. On phones the notes fill the screen, two
+bright by day; in dark mode it is a dark sheet with light ink. On phones the notes fill the screen, two
 across. Colours: `#lib/sticky.ts` and `.paper` / `.sheet` in `layout.css`;
 positions are kept per browser.
 
@@ -143,7 +161,7 @@ Use the shared controls, never the browser's own:
 | Free text with suggestions | `ComboField`                   |
 | Tick something in a list   | `Checkbox` (`ui/checkbox`)     |
 | Turn a setting on or off   | `Switch` (`ui/switch`)         |
-| Narrow a list              | `FilterMenu`                   |
+| Narrow a list              | `FilterWord`                   |
 | Text                       | `Input` / `Textarea`           |
 
 Each one takes `name` and posts as a normal form field. All of them are on
@@ -201,7 +219,11 @@ Every place you write uses the same tools (`CaptureBar` for new lines,
 `CONVERSATION_ACTIONS` (`#lib/conversations.ts`) gives the same draft, checked
 on one screen before saving, so a new option is one entry there. With an API
 key Noto asks the model; without one the user copies the same instructions and
-pastes the answer back.
+pastes the answer back, which opens by itself when it is right. Three stages, always
+visible: Paste, Choose, Check. The default is a new project, because lines in no
+project are hard to find again; three or more to-dos land on the Roadmap tab.
+A whole chat pasted into any writing box is recognised (`looksLikeConversation`)
+and carried here, so Today is the way in.
 
 ## Keyboard
 
