@@ -2,13 +2,16 @@
 	// Sticky notes: a row of paper notes along the bottom of the screen, tucked
 	// under its edge. Point at one and it slides up. It isn't a popup: the page
 	// keeps working, and the notes stay as you move around. Drag one up and it
-	// sticks to the page, on every page. On a phone they fill the screen like a wall.
+	// sticks to the screen, on every page and over popups, until you close it. On a phone they fill the screen like a wall.
 	import { onMount } from 'svelte';
+	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import X from '@lucide/svelte/icons/x';
 	import { flip } from 'svelte/animate';
 	import { fly } from 'svelte/transition';
 	import { ui } from '#lib/components/app/ui-state.svelte.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { cn } from '#lib/utils.js';
 	import StickyCard from './StickyCard.svelte';
 	import { loadSticky, NOTE_WIDTH, saveOpen, sticky, tilt } from './sticky.svelte.js';
 	import { isHidden } from './undo.svelte.js';
@@ -43,6 +46,35 @@
 		if (!open) restored = false;
 	});
 
+	// many notes: the wheel moves the row, and the arrows show there is more
+	let rail = $state<HTMLElement>();
+	let more = $state({ left: false, right: false });
+	function measure() {
+		if (!rail) return;
+		more.left = rail.scrollLeft > 8;
+		more.right = rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 8;
+	}
+	$effect(() => {
+		void inRow.length;
+		if (!rail) return;
+		measure();
+		const seen = new ResizeObserver(measure);
+		seen.observe(rail);
+		return () => seen.disconnect();
+	});
+	function wheel(e: WheelEvent) {
+		if (!rail || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+		// a long note scrolls its own text first
+		const text = (e.target as Element).closest<HTMLElement>('.note-text');
+		if (text && text.scrollHeight > text.clientHeight + 1) return;
+		if (rail.scrollWidth > rail.clientWidth) {
+			e.preventDefault();
+			rail.scrollLeft += e.deltaY;
+		}
+	}
+	const slide = (by: number) =>
+		rail?.scrollBy({ left: by * rail.clientWidth * 0.7, behavior: 'smooth' });
+
 	let row = $state<HTMLElement>();
 	function onkeydown(e: KeyboardEvent) {
 		if (e.key !== 'Escape' || e.defaultPrevented || !ui.notes) return;
@@ -75,8 +107,28 @@
 		>
 			<X />
 		</Button>
+		{#each [{ by: -1, on: more.left, icon: ChevronLeft, label: 'Earlier notes', at: 'left-1' }, { by: 1, on: more.right, icon: ChevronRight, label: 'More notes', at: 'right-3.5' }] as a (a.by)}
+			{#if a.on}
+				<Button
+					variant="outline"
+					size="icon-sm"
+					class={cn(
+						'pointer-events-auto absolute bottom-16 z-10 rounded-full shadow-md max-md:hidden',
+						a.at
+					)}
+					aria-label={a.label}
+					title={a.label}
+					onclick={() => slide(a.by)}
+				>
+					<a.icon />
+				</Button>
+			{/if}
+		{/each}
 		<div
-			class="relative flex h-78 [scrollbar-width:none] items-end gap-5 overflow-x-auto overflow-y-hidden px-10 max-md:grid max-md:h-auto max-md:grid-cols-2 max-md:items-start max-md:gap-4 max-md:overflow-visible max-md:px-5 max-md:pt-18 max-md:pb-10 md:mr-14"
+			bind:this={rail}
+			onscroll={measure}
+			onwheel={wheel}
+			class="relative flex h-112 [scrollbar-width:none] items-end gap-5 overflow-x-auto overflow-y-hidden px-10 max-md:grid max-md:h-auto max-md:grid-cols-2 max-md:items-start max-md:gap-4 max-md:overflow-visible max-md:px-5 max-md:pt-18 max-md:pb-10 md:mr-14"
 		>
 			<StickyCard
 				autofocus={!restored}
@@ -97,8 +149,10 @@
 		note={s.note}
 		{projects}
 		stuck
-		class="fixed z-40 max-md:hidden"
-		style="width:{NOTE_WIDTH}px;left:min({s.x}px,calc(100vw - {NOTE_WIDTH}px));top:min({s.y}px,calc(100vh - 5rem));--tilt:{tilt(
+		class="pointer-events-auto fixed z-[60] max-md:hidden"
+		style="width:{s.w ?? NOTE_WIDTH}px;{s.h
+			? `height:${s.h}px;`
+			: ''}left:min({s.x}px,calc(100vw - {NOTE_WIDTH}px));top:min({s.y}px,calc(100vh - 5rem));--tilt:{tilt(
 			s.id
 		)}deg"
 	/>
