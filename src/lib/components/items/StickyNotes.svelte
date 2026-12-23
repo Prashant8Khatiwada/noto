@@ -1,6 +1,6 @@
 <script lang="ts">
-	// Sticky notes: a board at the right edge of the screen, beside the page you're
-	// on. Notes hang on it in columns, whole, and it scrolls one way: down. Drag one
+	// Sticky notes: a board that slides in over the right edge of the screen. The page
+	// under it doesn't move or dim, and can still be used. Notes hang on it in columns, whole, and it scrolls one way: down. Drag one
 	// off and it sticks to the screen, on every page and over popups, until you
 	// close it. On a phone the board fills the screen.
 	import { onMount } from 'svelte';
@@ -95,7 +95,7 @@
 		bind:this={board}
 		aria-label="Sticky notes"
 		class={cn(
-			'fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l bg-sidebar transition-colors md:w-(--board) md:shadow-2xl xl:shadow-none',
+			'fixed inset-y-0 right-0 z-40 flex w-full flex-col border-l bg-sidebar transition-colors md:w-(--board) md:shadow-2xl',
 			drop.board && 'border-l-2 border-primary bg-sidebar-accent'
 		)}
 		style="--board:{sticky.width}px"

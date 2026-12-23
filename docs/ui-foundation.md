@@ -62,7 +62,8 @@ short strokes across the line. Handwriting for numbers, phases and the goal, the
 usual type for what has to be read. One accent colour, for where you are; no glow,
 no gradients. The unsteady hand (`shaky`) is always unsteady in the same way.
 
-The `/roadmap` page shows one at a time; its heading is the picker, and any
+The `/roadmap` page lists them all, each as one small line (`RoadLine`); with only one
+it opens that. A road shows one at a time; its heading is the picker, and any
 `FilterWord` with eight or more options can be searched. Today shows the next stop
 of each roadmap.
 
@@ -113,8 +114,8 @@ Small events (a next step set, a project started) are quieter rows:
 
 ## Sticky notes
 
-A board at the right edge, beside the page: from `xl` up the page makes room and
-keeps working; below that the board lies over it, and on a phone it fills the screen.
+A board that slides in over the right edge, like a drawer: the page under it doesn't
+move, blur or dim, and keeps working. On a phone it fills the screen.
 It scrolls one way, down. Notes hang in columns at their full height, so nothing has
 to be opened to be read; pulling the board's left edge makes room for more columns.
 

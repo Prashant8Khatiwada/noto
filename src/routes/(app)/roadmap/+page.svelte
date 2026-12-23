@@ -6,6 +6,7 @@
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
+	import RoadLine from '#lib/components/roadmap/RoadLine.svelte';
 	import RoadView from '#lib/components/roadmap/RoadView.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { stopName } from '#lib/roadmap.js';
@@ -45,7 +46,9 @@
 			<span>{current.count} stops done</span>
 			{#if options.length > 1}
 				<span aria-hidden="true">·</span>
-				<span>{options.length} roadmaps</span>
+				<a href={path} class="underline-offset-4 hover:text-foreground hover:underline">
+					All {options.length} roadmaps
+				</a>
 			{/if}
 		{/snippet}
 		{#snippet actions()}
@@ -67,6 +70,33 @@
 			projectId={data.shown.id}
 		/>
 	{/key}
+{:else if options.length}
+	<PageHeader title={terms.roadmap.label} description="Pick one to see the way.">
+		{#snippet actions()}
+			<Button variant="outline" href={edit}><Plus /> New roadmap</Button>
+		{/snippet}
+	</PageHeader>
+	<ul class="mx-auto grid max-w-5xl divide-y">
+		{#each data.roads as road, i (road.id)}
+			<li>
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved in options -->
+				<a
+					href={options[i].href}
+					class="group grid items-center gap-x-12 gap-y-4 rounded-xl px-4 py-7 transition-colors outline-none hover:bg-card focus-visible:ring-3 focus-visible:ring-ring/50 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+				>
+					<span class="min-w-0">
+						<span class="block text-lg leading-7 font-semibold text-pretty">{road.title}</span>
+						<span class="mt-1 block truncate text-muted-foreground">{options[i].hint}</span>
+						<span class="mt-1 block text-sm text-muted-foreground">
+							{options[i].count} stops done
+						</span>
+					</span>
+					<RoadLine stops={road.stops} />
+				</a>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+			</li>
+		{/each}
+	</ul>
 {:else}
 	<PageHeader title={terms.roadmap.label} description={terms.roadmap.hint} />
 	<EmptyState

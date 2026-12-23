@@ -9,7 +9,7 @@
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- callers pass resolved paths -->
 <nav
-	class="flex gap-6 overflow-x-auto border-b sm:gap-8"
+	class="flex [scrollbar-width:none] gap-6 overflow-x-auto overflow-y-hidden border-b sm:gap-8"
 	aria-label={label}
 	data-sveltekit-noscroll
 >
@@ -18,7 +18,7 @@
 			href={t.href}
 			aria-current={t.active ? 'page' : undefined}
 			class={cn(
-				'-mb-px flex shrink-0 items-baseline gap-2 border-b-2 pb-3 text-[15px] whitespace-nowrap transition-colors',
+				'flex shrink-0 items-baseline gap-2 border-b-2 pb-3 text-[15px] whitespace-nowrap transition-colors',
 				t.active
 					? 'border-primary font-medium text-foreground'
 					: 'border-transparent text-muted-foreground hover:text-foreground'

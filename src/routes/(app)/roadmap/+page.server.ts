@@ -5,8 +5,9 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 	const { user } = await parent();
 	const projects = await roads(user.id);
 	const asked = url.searchParams.get('project');
-	// anything unknown falls back to the first one
-	const shown = projects.find((p) => p.id === asked) ?? projects[0];
+	// none chosen: all of them to pick from, unless there's only one
+	const shown =
+		projects.find((p) => p.id === asked) ?? (projects.length === 1 ? projects[0] : null);
 	const [items, open] = shown
 		? await Promise.all([roadItems(user.id, shown.id), projectOpenItems(user.id, shown.id)])
 		: [[], []];

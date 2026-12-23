@@ -33,7 +33,7 @@ export function loadSticky() {
 	// until you choose: two columns where there's room for them, else one
 	const usual = innerWidth >= 1680 ? BOARD.usual : BOARD.narrow;
 	sticky.width = fit(Number(localStorage.getItem(WIDTH)) || usual);
-	// beside the page there's room to leave it out; on a phone it covers it
+	// there's room to leave it out; on a phone it covers the page
 	return localStorage.getItem(OPEN) === '1' && matchMedia('(min-width: 48rem)').matches;
 }
 
