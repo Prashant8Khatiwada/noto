@@ -7,12 +7,14 @@
 		tabTitle?: string;
 		/** At most one short sentence, for top-level pages */
 		description?: string;
+		/** Instead of a description: what the page shows, with FilterWords to change it */
+		sentence?: Snippet;
 		/** Small facts, separated by · */
 		meta?: Snippet;
 		/** Buttons on the right; at most one primary */
 		actions?: Snippet;
 	};
-	let { title, tabTitle, description, meta, actions }: Props = $props();
+	let { title, tabTitle, description, sentence, meta, actions }: Props = $props();
 </script>
 
 <svelte:head><title>{tabTitle ?? title} · Noto</title></svelte:head>
@@ -26,6 +28,11 @@
 				>
 					{description}
 				</p>{/if}
+			{#if sentence}
+				<p class="mt-3 max-w-2xl text-[17px] leading-8 text-pretty text-muted-foreground">
+					{@render sentence()}
+				</p>
+			{/if}
 			{#if meta}
 				<div
 					class="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm text-muted-foreground"

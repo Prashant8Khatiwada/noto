@@ -1,14 +1,20 @@
 <script lang="ts">
-	// Narrowing a list: "Status  Active ⌄". Quiet until it's used; the first option
-	// is the usual one, and anything else shows in colour.
+	// A filter that is a word in a sentence: "Every *open* to-do from *every project*."
+	// Click the word to change it. The page says what it shows, and that is the control.
 	import { goto } from '$app/navigation';
 	import Check from '@lucide/svelte/icons/check';
-	import ChevronDown from '@lucide/svelte/icons/chevron-down';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import { cn } from '#lib/utils.js';
 
-	type Option = { label: string; href: string; active: boolean; count?: number };
+	type Option = {
+		label: string;
+		/** how it reads in the sentence, if not as the label */
+		word?: string;
+		href: string;
+		active: boolean;
+		count?: number;
+	};
+	/** `label` names the choice for screen readers and as the menu's heading */
 	let { label, options }: { label: string; options: Option[] } = $props();
 	const current = $derived(options.find((o) => o.active) ?? options[0]);
 	const changed = $derived(current !== options[0]);
@@ -17,32 +23,45 @@
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger>
 		{#snippet child({ props })}
-			<Button
+			<button
 				{...props}
-				variant="ghost"
-				class="max-w-72 gap-2 font-normal"
+				type="button"
+				class={cn(
+					'inline cursor-pointer rounded-sm font-medium underline decoration-dotted decoration-1 underline-offset-6 transition-colors outline-none hover:text-primary hover:decoration-solid focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:text-primary',
+					changed
+						? 'text-primary decoration-primary'
+						: 'text-foreground decoration-muted-foreground/70'
+				)}
 				aria-label="{label}: {current.label}"
 			>
-				<span class="text-muted-foreground">{label}</span>
-				<span class={cn('truncate font-medium', changed && 'text-primary')}>{current.label}</span>
-				<ChevronDown class="text-muted-foreground" />
-			</Button>
+				{current.word ?? current.label}
+			</button>
 		{/snippet}
-	</DropdownMenu.Trigger>
-	<DropdownMenu.Content align="start" class="max-h-80 min-w-52 overflow-y-auto">
+	</DropdownMenu.Trigger><DropdownMenu.Content
+		align="start"
+		sideOffset={8}
+		class="max-h-80 w-auto min-w-56 p-1.5"
+	>
+		<DropdownMenu.Label class="px-2.5 pt-1 pb-2 text-xs font-normal text-muted-foreground">
+			{label}
+		</DropdownMenu.Label>
 		{#each options as o (o.href)}
 			<DropdownMenu.Item
-				class="gap-3 py-2"
+				class="gap-3 px-2.5 py-2"
 				onSelect={() => {
 					// eslint-disable-next-line svelte/no-navigation-without-resolve -- callers pass resolved paths
 					void goto(o.href, { reset: false });
 				}}
 			>
-				<Check class={cn('text-primary', !o.active && 'opacity-0')} />
-				<span class="max-w-60 truncate">{o.label}</span>
-				{#if o.count !== undefined}
-					<span class="ml-auto text-xs text-muted-foreground tabular-nums">{o.count}</span>
-				{/if}
+				<span class={cn('max-w-64 truncate', o.active && 'font-medium text-primary')}>
+					{o.label}
+				</span>
+				<span
+					class="ml-auto flex items-center gap-2 pl-4 text-xs text-muted-foreground tabular-nums"
+				>
+					{o.count ?? ''}
+					<Check class={cn('text-primary', !o.active && 'opacity-0')} />
+				</span>
 			</DropdownMenu.Item>
 		{/each}
 	</DropdownMenu.Content>

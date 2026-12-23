@@ -6,7 +6,7 @@
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import List from '#lib/components/app/List.svelte';
-	import FilterMenu from '#lib/components/app/FilterMenu.svelte';
+	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import DecisionDialog from '#lib/components/items/DecisionDialog.svelte';
 	import { humanize } from '#lib/components/app/tones.js';
 	import { DECISION_STATUSES } from '#lib/schemas/decision.js';
@@ -26,30 +26,32 @@
 	let deciding = $state(false);
 </script>
 
-<PageHeader title={terms.decisions.label} description={terms.decisions.hint}>
+<PageHeader title={terms.decisions.label}>
+	{#snippet sentence()}
+		Every
+		<FilterWord
+			label="Status"
+			options={statuses.map((s) => ({
+				label: s === 'ALL' ? 'All' : humanize(s),
+				word: s === 'ALL' ? 'recorded' : humanize(s).toLowerCase(),
+				active: data.filters.status === s,
+				href: `${path}?status=${s}${threadParam}`
+			}))}
+		/> decision from
+		<FilterWord
+			label="Project"
+			options={[{ id: '', title: 'Every project' }, ...data.threads].map((t) => ({
+				label: t.title,
+				word: t.id ? undefined : 'every project',
+				active: (data.filters.thread ?? '') === t.id,
+				href: `${path}?status=${data.filters.status}${t.id && `&thread=${t.id}`}`
+			}))}
+		/>, and why.
+	{/snippet}
 	{#snippet actions()}
 		<Button onclick={() => (deciding = true)}><Plus /> Record a decision</Button>
 	{/snippet}
 </PageHeader>
-
-<div class="mb-6 -ml-3.5 flex flex-wrap items-center gap-2">
-	<FilterMenu
-		label="Status"
-		options={statuses.map((s) => ({
-			label: s === 'ALL' ? 'All' : humanize(s),
-			active: data.filters.status === s,
-			href: `${path}?status=${s}${threadParam}`
-		}))}
-	/>
-	<FilterMenu
-		label="Project"
-		options={[{ id: '', title: 'All projects' }, ...data.threads].map((t) => ({
-			label: t.title,
-			active: (data.filters.thread ?? '') === t.id,
-			href: `${path}?status=${data.filters.status}${t.id && `&thread=${t.id}`}`
-		}))}
-	/>
-</div>
 
 {#if data.decisions.length}
 	<List>

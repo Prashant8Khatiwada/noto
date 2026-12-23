@@ -96,9 +96,9 @@ await editBox.waitFor({ state: 'detached' });
 check('click a note to write on it; clicking away saves', true);
 check('the page works beside the notes', await sticky.isVisible());
 
-// drag it up by its top edge: it sticks to the page, on other pages too, row put away
+// drag it up by the paper itself: it sticks to the page, on other pages too, row put away
 const at = await bank.boundingBox();
-await page.mouse.move(at.x + 80, at.y + 12);
+await page.mouse.move(at.x + 80, at.y + 70);
 await page.mouse.down();
 await page.mouse.move(at.x + 200, at.y - 200, { steps: 5 });
 await page.mouse.move(at.x + 300, at.y - 300, { steps: 5 });
@@ -110,6 +110,23 @@ await settle();
 const moved = await bank.boundingBox();
 // a few px of play: it is a little crooked
 check('a dragged note stays where it was put', Math.abs(moved.x - (at.x + 220)) < 12);
+// it lies above popups, and can be written on there without closing them
+await page.getByRole('button', { name: 'Record a decision' }).first().click();
+await page.getByRole('dialog').waitFor();
+await bank.getByText('Call the bank').click();
+await editBox.waitFor();
+await page.waitForFunction(() =>
+	document.activeElement?.matches('[aria-label="Edit sticky note"]')
+);
+await page.keyboard.type('!');
+await page.keyboard.press('Escape');
+await editBox.waitFor({ state: 'detached' });
+check(
+	'writing on a note leaves the popup under it open',
+	await page.getByRole('dialog').isVisible()
+);
+await page.keyboard.press('Escape');
+await page.getByRole('dialog').waitFor({ state: 'hidden' });
 await bank.hover();
 await bank.getByRole('button', { name: 'Put back' }).click();
 await bank.waitFor({ state: 'detached' });
@@ -527,6 +544,8 @@ await bar.pressSequentially('Floor plan');
 await bar.press('Enter');
 await page.getByRole('main').getByRole('img', { name: 'floor-plan.png' }).waitFor();
 check('attached image shows in the line', true);
+// the box empties once the line is saved; typing before that would be wiped
+for (let i = 0; i < 50 && (await barText()); i++) await page.waitForTimeout(100);
 
 // ---- "[" at the start of a line becomes a to-do box
 await bar.fill('');
@@ -763,6 +782,10 @@ await page.getByRole('menuitem', { name: /^Done/ }).click();
 await page.waitForURL(/show=DONE/);
 await page.getByRole('button', { name: 'Show: Done' }).waitFor();
 check('filter menu narrows the list', true);
+await page.getByRole('button', { name: 'Project: Every project' }).click();
+await page.getByRole('menuitem', { name: 'No project' }).click();
+await page.waitForURL(/show=DONE.*project=none/);
+check('open loops filter by project, keeping the other choice', true);
 
 await page.goto(`${B}/settings`);
 await settle();

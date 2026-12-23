@@ -11,7 +11,7 @@
 	import DateField from '#lib/components/app/DateField.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Section from '#lib/components/app/Section.svelte';
-	import FilterMenu from '#lib/components/app/FilterMenu.svelte';
+	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import Tabs from '#lib/components/app/Tabs.svelte';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 
@@ -86,7 +86,7 @@
 	</Section>
 
 	<Section title="Filters">
-		<FilterMenu
+		<FilterWord
 			label="Example"
 			options={[
 				{ label: 'Open', href: '?f=open', active: true, count: 4 },

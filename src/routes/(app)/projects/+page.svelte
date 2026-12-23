@@ -11,7 +11,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
-	import FilterMenu from '#lib/components/app/FilterMenu.svelte';
+	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import NewProjectDialog from '#lib/components/projects/NewProjectDialog.svelte';
 	import Progress from '#lib/components/projects/Progress.svelte';
 	import ProjectMenu from '#lib/components/projects/ProjectMenu.svelte';
@@ -37,7 +37,29 @@
 	const projectsPath = resolve('/(app)/projects');
 </script>
 
-<PageHeader title={terms.projects.label} description={terms.projects.hint}>
+<PageHeader title={terms.projects.label}>
+	{#snippet sentence()}
+		Your
+		<FilterWord
+			label="Show"
+			options={[
+				{
+					label: 'Active',
+					word: 'active',
+					href: projectsPath,
+					active: !data.archived,
+					count: data.archived ? undefined : active
+				},
+				{
+					label: 'Archived',
+					word: 'archived',
+					href: `${projectsPath}?archived=1`,
+					active: data.archived,
+					count: data.archivedCount
+				}
+			]}
+		/> projects: anything you work on over days or weeks.
+	{/snippet}
 	{#snippet actions()}
 		<Button onclick={() => (creating = true)}><Plus /> New project</Button>
 	{/snippet}
@@ -49,38 +71,19 @@
 	title={typeof form?.values?.title === 'string' ? form.values.title : ''}
 />
 
-<div class="mb-6 -ml-3.5 flex flex-wrap items-center gap-3">
-	<FilterMenu
-		label="Show"
-		options={[
-			{
-				label: 'Active',
-				href: projectsPath,
-				active: !data.archived,
-				count: data.archived ? undefined : active
-			},
-			{
-				label: 'Archived',
-				href: `${projectsPath}?archived=1`,
-				active: data.archived,
-				count: data.archivedCount
-			}
-		]}
-	/>
-	{#if data.threads.length > 4}
-		<div class="relative ml-auto w-full sm:w-64">
-			<Search
-				class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
-			/>
-			<Input
-				bind:value={filter}
-				placeholder="Filter projects"
-				aria-label="Filter projects"
-				class="pl-8"
-			/>
-		</div>
-	{/if}
-</div>
+{#if data.threads.length > 4}
+	<div class="relative mb-6 w-full sm:w-72">
+		<Search
+			class="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground"
+		/>
+		<Input
+			bind:value={filter}
+			placeholder="Find a project"
+			aria-label="Find a project"
+			class="pl-8"
+		/>
+	</div>
+{/if}
 
 {#if data.threads.length === 0}
 	{#if data.archived}

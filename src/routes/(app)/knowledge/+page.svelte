@@ -8,7 +8,7 @@
 	import List from '#lib/components/app/List.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import FilterMenu from '#lib/components/app/FilterMenu.svelte';
+	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import Bookmark from '@lucide/svelte/icons/bookmark';
 	import X from '@lucide/svelte/icons/x';
 	import { enhance } from '$app/forms';
@@ -75,7 +75,37 @@
 	);
 </script>
 
-<PageHeader title={terms.knowledge.label} description={terms.knowledge.hint}>
+<PageHeader title={terms.knowledge.label}>
+	{#snippet sentence()}
+		Every
+		<FilterWord
+			label="Show"
+			options={[
+				{
+					label: 'Notes',
+					word: data.filters.q ? 'line' : 'note',
+					href: hrefWith({ links: undefined }),
+					active: !data.filters.links
+				},
+				{
+					label: 'Notes with links',
+					word: 'note with a link',
+					href: hrefWith({ links: '1' }),
+					active: !!data.filters.links
+				}
+			]}
+		/> from
+		<FilterWord
+			label="Project"
+			options={[{ id: '', title: 'Every project' }, ...data.projects].map((p) => ({
+				label: p.title,
+				word: p.id ? undefined : 'every project',
+				active: (data.filters.project ?? '') === p.id,
+				href: hrefWith({ project: p.id || undefined })
+			}))}
+		/>{#if data.filters.tag}, tagged
+			<span class="font-medium text-primary">+{data.filters.tag}</span>{/if}.
+	{/snippet}
 	{#snippet actions()}
 		<Button onclick={() => (adding = true)}><Plus /> New note</Button>
 	{/snippet}
@@ -123,28 +153,9 @@
 	{#if data.filters.links}<input type="hidden" name="links" value="1" />{/if}
 	{#if data.filters.project}<input type="hidden" name="project" value={data.filters.project} />{/if}
 
-	<div class="-ml-3.5 flex flex-wrap items-center gap-2">
-		<FilterMenu
-			label="Show"
-			options={[
-				{
-					label: data.filters.q ? 'Everything' : 'Notes',
-					href: hrefWith({ links: undefined }),
-					active: !data.filters.links
-				},
-				{ label: 'Links', href: hrefWith({ links: '1' }), active: !!data.filters.links }
-			]}
-		/>
-		<FilterMenu
-			label="Project"
-			options={[{ id: '', title: 'All projects' }, ...data.projects].map((p) => ({
-				label: p.title,
-				active: (data.filters.project ?? '') === p.id,
-				href: hrefWith({ project: p.id || undefined })
-			}))}
-		/>
+	<div class="flex flex-wrap items-center gap-2 empty:hidden">
 		{#if filtered}
-			<div class="flex items-center gap-1 sm:ml-auto">
+			<div class="-ml-2 flex items-center gap-1">
 				<a href={knowledge} class="px-2 text-sm text-muted-foreground hover:text-foreground">
 					Clear all
 				</a>
