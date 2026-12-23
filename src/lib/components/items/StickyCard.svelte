@@ -1,6 +1,7 @@
 <script lang="ts">
 	// One sticky note: click the paper to write on it. Saved when you press Enter
-	// or click away. Without a note it's a blank one, for writing the next.
+	// or click away. Without a note it's the pad: the blank sheet on top is for the
+	// next one, and the coloured flags change its paper.
 	import Circle from '@lucide/svelte/icons/circle';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import FolderInput from '@lucide/svelte/icons/folder-input';
@@ -11,19 +12,19 @@
 	import RichText from '#lib/components/editor/RichText.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import { STICKY_COLORS, stickyColor, type StickyColor } from '#lib/sticky.js';
+	import { nextColor, noteColor, STICKY_COLORS, type StickyColor } from '#lib/sticky.js';
 	import { cn } from '#lib/utils.js';
 	import { timeAgo } from '#lib/utils/time.js';
 	import Markdown from './Markdown.svelte';
 	import { postItem } from './post.js';
-	import { startDrag, stick, sticky, unstick } from './sticky.svelte.js';
+	import { startDrag, stick, sticky, tilt, unstick } from './sticky.svelte.js';
 	import { deleteWithUndo } from './undo.svelte.js';
 
 	type Note = { id: string; body: string; color: string | null; createdAt: Date };
 	type Props = {
 		note?: Note | null;
 		projects?: { id: string; title: string }[];
-		/** on the page, off the strip */
+		/** on the page, out of the row */
 		stuck?: boolean;
 		autofocus?: boolean;
 		/** Escape on a blank note */
@@ -46,7 +47,7 @@
 	let text = $state('');
 	let blankColor = $state<StickyColor>('yellow');
 	let busy = $state(false);
-	const color = $derived(note ? stickyColor(note.color) : blankColor);
+	const color = $derived(note ? noteColor(note.id, note.color) : blankColor);
 
 	function edit() {
 		if (!note || editing) return;
@@ -66,7 +67,10 @@
 		busy = false;
 		if (!ok) return; // still open, with the text in it
 		editing = false;
-		if (!note) text = '';
+		if (!note) {
+			text = '';
+			blankColor = nextColor(blankColor); // the next sheet is another colour
+		}
 	}
 
 	function paint(c: StickyColor) {
@@ -101,7 +105,7 @@
 		label={note ? 'Edit sticky note' : 'New sticky note'}
 		placeholder="Write a note…"
 		autofocus={note ? true : autofocus}
-		class="max-h-80 min-h-14 overflow-y-auto text-sm"
+		class={cn('overflow-y-auto text-[17px] leading-6', note ? 'max-h-80 min-h-24' : 'h-34')}
 		onsubmit={save}
 		oncancel={() => {
 			if (note) editing = false;
@@ -113,14 +117,20 @@
 <article
 	bind:this={card}
 	class={cn(
-		'paper group/note relative flex flex-col rounded-md text-sm shadow-sm ring-1 ring-black/5',
-		stuck && 'shadow-xl',
-		note && sticky.dragging === note.id && 'cursor-grabbing shadow-2xl',
+		'group/note relative flex flex-col transition-[height,rotate,scale,box-shadow] duration-200 motion-reduce:transition-none',
+		note ? 'paper sheet' : 'isolate',
+		!stuck && 'md:w-52',
+		// in the row: the bottom half is under the edge of the screen until you want it
+		note && !stuck && !editing && 'md:h-34 md:overflow-hidden md:focus-within:h-60 md:hover:h-60',
+		note && !stuck && editing && 'md:max-h-72',
+		note && 'rotate-(--tilt) focus-within:rotate-0 hover:rotate-0',
+		note && sticky.dragging === note.id && 'scale-105 cursor-grabbing',
 		busy && 'opacity-60',
 		className
 	)}
 	data-paper={color}
-	{style}
+	data-lifted={stuck || editing || undefined}
+	style={style ?? (note ? `--tilt:${tilt(note.id)}deg` : undefined)}
 	onfocusout={note && !editing ? undefined : away}
 >
 	{#if note}
@@ -135,7 +145,7 @@
 			}}
 		>
 			<time
-				class="text-xs text-muted-foreground select-none"
+				class="font-sans text-xs text-muted-foreground select-none"
 				datetime={n.createdAt.toISOString()}
 				title={n.createdAt.toLocaleString()}
 			>
@@ -213,32 +223,51 @@
 				</DropdownMenu.Root>
 			</div>
 		</div>
-		<div class="px-3 pb-3">
+		<div class="px-4 pt-1 pb-3">
 			{#if editing}
 				{@render writing()}
 			{:else}
 				<!-- "Edit" in the menu does the same from the keyboard -->
 				<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-				<div class="max-h-80 min-h-10 cursor-text overflow-y-auto" onclick={edit}>
-					<Markdown text={n.body} class="text-sm leading-6" />
+				<div
+					class={cn(
+						'min-h-24 cursor-text overflow-y-auto',
+						stuck ? 'max-h-80' : 'max-md:max-h-60 md:h-48'
+					)}
+					onclick={edit}
+				>
+					<Markdown text={n.body} class="text-[17px] leading-6" />
 				</div>
 			{/if}
 		</div>
 	{:else}
-		<div class="px-3 pt-3">{@render writing()}</div>
-		<div class="flex items-center gap-1 px-2 pb-2">
+		<!-- the rest of the pad, under this sheet -->
+		<span
+			class="paper absolute inset-0 -z-10 translate-x-1 translate-y-0.5 rotate-1 rounded-xs brightness-90"
+			data-paper={color}
+			aria-hidden="true"
+		></span>
+		<div class="absolute -top-5 right-3 -z-10 flex gap-1.5">
 			{#each STICKY_COLORS as c (c)}
 				<button
 					type="button"
-					class="rounded-full p-0.5"
+					class={cn(
+						'paper h-7 w-6 rounded-t-xs transition-transform hover:-translate-y-1 focus-visible:-translate-y-1 focus-visible:outline-2 focus-visible:outline-primary',
+						c === color && '-translate-y-1.5'
+					)}
+					data-paper={c}
 					aria-label="{c[0].toUpperCase()}{c.slice(1)} paper"
+					title="{c[0].toUpperCase()}{c.slice(1)} paper"
 					aria-pressed={c === color}
 					onclick={() => paint(c)}
-				>
-					<span class="block scale-75">{@render swatch(c)}</span>
-				</button>
+				></button>
 			{/each}
-			{#if text.trim()}<span class="ml-auto pr-1 text-xs text-muted-foreground">↵ keep</span>{/if}
+		</div>
+		<div class="paper sheet" data-paper={color}>
+			<div class="px-4 pt-9">{@render writing()}</div>
+			<p class="h-8 px-4 text-right font-sans text-xs leading-6 text-muted-foreground">
+				{#if text.trim()}↵ keep{/if}
+			</p>
 		</div>
 	{/if}
 </article>

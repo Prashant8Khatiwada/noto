@@ -304,7 +304,9 @@
 				{@render notes()}
 			</div>
 		</header>
-		<main class="min-w-0 flex-1 px-4 pt-8 pb-16 sm:px-6 lg:px-10">
+		<main
+			class={cn('min-w-0 flex-1 px-4 pt-8 pb-16 sm:px-6 lg:px-10 lg:pt-10', ui.notes && 'md:pb-64')}
+		>
 			{@render children()}
 		</main>
 	</div>

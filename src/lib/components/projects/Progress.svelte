@@ -7,9 +7,9 @@
 </script>
 
 {#if total}
-	<div class={cn('flex items-center gap-2.5', className)}>
+	<div class={cn('flex items-center gap-4', className)}>
 		<div
-			class="h-1.5 flex-1 overflow-hidden rounded-full bg-muted"
+			class="h-1 flex-1 overflow-hidden rounded-full bg-muted"
 			role="progressbar"
 			aria-valuemin={0}
 			aria-valuemax={total}
@@ -24,6 +24,6 @@
 				style:width="{pct}%"
 			></div>
 		</div>
-		<span class="shrink-0 text-xs text-muted-foreground tabular-nums">{done}/{total} done</span>
+		<span class="shrink-0 text-sm text-muted-foreground tabular-nums">{done} of {total} done</span>
 	</div>
 {/if}

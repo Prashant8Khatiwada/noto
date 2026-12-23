@@ -8,9 +8,7 @@
 	import List from '#lib/components/app/List.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import { tick } from 'svelte';
-	import Picker from '#lib/components/app/Picker.svelte';
-	import Segmented from '#lib/components/app/Segmented.svelte';
+	import FilterMenu from '#lib/components/app/FilterMenu.svelte';
 	import Bookmark from '@lucide/svelte/icons/bookmark';
 	import X from '@lucide/svelte/icons/x';
 	import { enhance } from '$app/forms';
@@ -30,7 +28,6 @@
 
 	let { data, form }: PageProps = $props();
 
-	let formEl = $state<HTMLFormElement>();
 	const filtered = $derived(
 		!!(data.filters.q || data.filters.project || data.filters.links || data.filters.tag)
 	);
@@ -92,7 +89,7 @@
 />
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- Knowledge with filters, resolved above -->
-<form method="GET" bind:this={formEl} class="grid gap-3" data-sveltekit-keepfocus>
+<form method="GET" class="grid gap-3" data-sveltekit-keepfocus>
 	<div class="relative">
 		<Search
 			class="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted-foreground"
@@ -124,9 +121,10 @@
 	</div>
 	{#if data.filters.tag}<input type="hidden" name="tag" value={data.filters.tag} />{/if}
 	{#if data.filters.links}<input type="hidden" name="links" value="1" />{/if}
+	{#if data.filters.project}<input type="hidden" name="project" value={data.filters.project} />{/if}
 
-	<div class="flex flex-wrap items-center gap-2">
-		<Segmented
+	<div class="-ml-3.5 flex flex-wrap items-center gap-2">
+		<FilterMenu
 			label="Show"
 			options={[
 				{
@@ -134,19 +132,16 @@
 					href: hrefWith({ links: undefined }),
 					active: !data.filters.links
 				},
-				{ label: 'Links', href: hrefWith({ links: '1' }), active: data.filters.links }
+				{ label: 'Links', href: hrefWith({ links: '1' }), active: !!data.filters.links }
 			]}
 		/>
-		<Picker
-			name="project"
-			label="Filter by project"
-			class="w-full sm:w-52"
-			value={data.filters.project ?? ''}
-			options={[
-				{ value: '', label: 'All projects' },
-				...data.projects.map((p) => ({ value: p.id, label: p.title }))
-			]}
-			onchange={() => tick().then(() => formEl?.requestSubmit())}
+		<FilterMenu
+			label="Project"
+			options={[{ id: '', title: 'All projects' }, ...data.projects].map((p) => ({
+				label: p.title,
+				active: (data.filters.project ?? '') === p.id,
+				href: hrefWith({ project: p.id || undefined })
+			}))}
 		/>
 		{#if filtered}
 			<div class="flex items-center gap-1 sm:ml-auto">
@@ -187,32 +182,29 @@
 </form>
 
 {#if data.saved.length || data.tags.length || data.filters.tag}
-	<div class="mt-5 grid gap-3 rounded-xl border bg-card/60 p-3 text-sm">
+	<div class="mt-4 grid gap-4 text-sm">
 		{#if data.saved.length}
-			<div class="flex flex-wrap items-center gap-1.5">
-				<span
-					class="w-full text-[11px] font-medium tracking-wide text-muted-foreground uppercase sm:w-16"
-				>
-					Saved
-				</span>
+			<div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+				<span class="w-full text-muted-foreground sm:w-14">Saved</span>
 				{#each data.saved as s (s.id)}
-					<span
-						class={cn(
-							'group inline-flex h-7 items-center rounded-full border bg-card text-xs',
-							s.query === query && 'border-primary/40 bg-primary/5 text-primary'
-						)}
-					>
-						<a href="{knowledge}?{s.query}" class="flex items-center gap-1.5 pr-1 pl-2.5">
-							<Bookmark class="size-3" />
+					<span class="group inline-flex items-center gap-1">
+						<a
+							href="{knowledge}?{s.query}"
+							class={cn(
+								'inline-flex items-center gap-1.5 py-1 hover:text-primary',
+								s.query === query && 'font-medium text-primary'
+							)}
+						>
+							<Bookmark class="size-3.5 text-muted-foreground" />
 							{s.name}
 						</a>
 						<form method="POST" action={`?${query}&/deleteSearch`} use:enhance class="contents">
 							<input type="hidden" name="id" value={s.id} />
 							<button
-								class="mr-1 grid size-5 place-items-center rounded-full text-muted-foreground hover:bg-muted hover:text-foreground"
+								class="grid size-6 place-items-center rounded text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 hover:text-foreground focus-visible:opacity-100 pointer-coarse:opacity-100"
 								aria-label="Remove saved search {s.name}"
 							>
-								<X class="size-3" />
+								<X class="size-3.5" />
 							</button>
 						</form>
 					</span>
@@ -220,27 +212,21 @@
 			</div>
 		{/if}
 		{#if data.tags.length || data.filters.tag}
-			<div class="flex flex-wrap items-center gap-1.5">
-				<span
-					class="w-full text-[11px] font-medium tracking-wide text-muted-foreground uppercase sm:w-16"
-				>
-					Tags
-				</span>
+			<div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+				<span class="w-full text-muted-foreground sm:w-14">Tags</span>
 				{#each data.tags as t (t.tag)}
 					{@const active = data.filters.tag === t.tag}
 					<a
 						href={active ? hrefWith({ tag: undefined }) : hrefWith({ tag: t.tag })}
 						aria-current={active ? 'true' : undefined}
 						class={cn(
-							'inline-flex h-7 items-center gap-1 rounded-full px-2.5 text-xs font-medium transition',
-							active
-								? 'bg-primary text-primary-foreground'
-								: 'bg-primary/10 text-primary hover:bg-primary/15'
+							'inline-flex items-center gap-1.5 py-1 hover:text-primary',
+							active && 'font-medium text-primary'
 						)}
 					>
 						+{t.tag}
-						<span class={active ? 'opacity-80' : 'text-primary/60'}>{t.count}</span>
-						{#if active}<X class="size-3" />{/if}
+						<span class="text-xs font-normal text-muted-foreground tabular-nums">{t.count}</span>
+						{#if active}<X class="size-3.5" />{/if}
 					</a>
 				{/each}
 			</div>

@@ -13,14 +13,32 @@ come from the route in `app/Breadcrumbs.svelte`: add new routes there. No
 
 Every page then starts with `PageHeader`:
 
-- **Title**: `text-2xl font-semibold tracking-tight`.
+- **Title**: `text-[1.75rem] font-semibold tracking-tight`, with air under it.
 - **Description**: at most one short sentence, only on top-level pages.
 - **Meta** (optional): small facts joined by `·` (e.g. "Last active 2h ago · 3 open").
 - **Actions** (optional) on the right: at most one primary button.
 
-Content uses the full width (padding `px-4 sm:px-6 lg:px-10`), never a
-narrow centred column. Pages with a side column use
+Lists, timelines and cards use the full width (padding `px-4 sm:px-6 lg:px-10`).
+Anything narrower than the page (Settings, a form on its own) is **centred**
+(`mx-auto`), never left hanging on the left side. Pages with a side column use
 `lg:grid-cols-[minmax(0,1fr)_20rem]` with `gap-10`.
+
+## Calm, not crowded
+
+Crowding comes from boxes, small type and tight gaps, not from the amount said.
+Before removing anything: drop the box around it, set its text at 15px with
+`leading-7`, and put more space _between_ groups (`mt-6`/`mt-7`) than _inside_
+them (`mt-1`). One thing per card is large (its name); one is coloured (the next
+step's label); the rest is muted. Cards have `p-6`/`p-7` and `gap-6` between them.
+
+## Tabs and filters
+
+They look different because they do different things:
+
+- `Tabs`: views of one thing (a project's timeline, open loops…). Underlined words.
+- `FilterMenu`: narrows a list. One quiet line above it: "Status **Active** ⌄".
+  The first option is the usual one; any other choice shows in the accent colour.
+  Never use tabs or a segmented control to filter.
 
 A project has four views, as tabs (`?view=`): Timeline, Open loops, Decisions
 and Reference, each full width. The column next to the timeline is a short look
@@ -29,10 +47,11 @@ pushes another out of sight; on phones only the tabs are there.
 
 ## Settings
 
-Settings, Account and API & webhooks share `SettingsHeader` (tabs) and
-`SettingsSection`: what it is on the left, its controls in one card on the right.
-This is the one place where a heading has a sentence under it. Something already
-set up shows as one line with "Change", not as an open form.
+`SettingsShell`: a menu of topics (AI assistant, Reminders, Your data, Account,
+API & webhooks) and one topic at a time beside it, centred. Inside, groups are
+`SettingsSection` and each line is a `SettingRow`: what it is and a short hint on
+the left, its control on the right. On/off is a `Switch`. Something already set
+up shows as one line with "Change", not as an open form.
 
 ## Sections
 
@@ -73,12 +92,15 @@ Small events (a next step set, a project started) are quieter rows:
 
 ## Sticky notes
 
-Not a popup: a strip of coloured paper beside the page (over it below `xl`) that
-stays open while you work and move around. The first one is blank, to write on;
-click any other to change it, and clicking away saves. Dragged off by the top
-edge (or with the pin) a note stays on screen on every page. The colour is saved
-with the note (`#lib/sticky.ts`, `.paper` in `layout.css`); positions are kept
-per browser.
+Not a popup, and not a panel: paper notes in a row along the bottom edge of the
+screen, half tucked under it, a little crooked. Pointing at one slides it up;
+clicking writes on it; clicking away saves. The pad on the left is for the next
+one, and its coloured flags change the paper. Dragged up (or with the pin) a note
+sticks to the page and stays on every page; dropped at the bottom it goes back.
+The writing is by hand (`font-hand`, Kalam: Latin and Devanagari) and the paper is
+the same bright colour in dark mode. On phones the notes fill the screen, two
+across. Colours: `#lib/sticky.ts` and `.paper` / `.sheet` in `layout.css`;
+positions are kept per browser.
 
 - Timelines read oldest first; `?order=desc` puts the newest first.
 
@@ -119,7 +141,9 @@ Use the shared controls, never the browser's own:
 | Choose one of a few values | `Picker` (`app/Picker.svelte`) |
 | A date                     | `DateField` (calendar popover) |
 | Free text with suggestions | `ComboField`                   |
-| Tick something             | `Checkbox` (`ui/checkbox`)     |
+| Tick something in a list   | `Checkbox` (`ui/checkbox`)     |
+| Turn a setting on or off   | `Switch` (`ui/switch`)         |
+| Narrow a list              | `FilterMenu`                   |
 | Text                       | `Input` / `Textarea`           |
 
 Each one takes `name` and posts as a normal form field. All of them are on
@@ -128,11 +152,14 @@ the development page `/dev/ui`, in light and dark.
 ## Dialogs
 
 - Every popup is `Dialog.Content` with one of three shapes: `modal`
-  (default, centred; `size` sm / default / lg), `panel` (top right) or `drawer` (mobile menu). On phones, modals and panels open
+  (default, centred; `size` sm / default / lg / xl), `panel` (top right) or `drawer` (mobile menu). On phones, modals and panels open
   as a bottom sheet.
 - Layout: `Dialog.Header` (title, one-line description), the body, then
   `Dialog.Footer`: Cancel (`outline`) and the main action (`default`) on the
   right; a delete action, if any, on the left.
+- When the body can be long, wrap it in `Dialog.Body` inside a
+  `flex min-h-0 flex-col` form: it scrolls, the title and buttons stay in place.
+  Prefer a wider dialog with two columns to a tall one.
 - Never use the browser's `confirm()`. Ask with
   `await confirm({ title, description, confirmLabel, destructive })` from
   `app/confirm.svelte.ts`, or `ConfirmAction` for a form action.

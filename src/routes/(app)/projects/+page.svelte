@@ -2,7 +2,6 @@
 	import { resolve } from '$app/paths';
 	import Archive from '@lucide/svelte/icons/archive';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
-	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
 	import Layers from '@lucide/svelte/icons/layers';
 	import NotebookText from '@lucide/svelte/icons/notebook-text';
 	import Pin from '@lucide/svelte/icons/pin';
@@ -12,7 +11,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
-	import Segmented from '#lib/components/app/Segmented.svelte';
+	import FilterMenu from '#lib/components/app/FilterMenu.svelte';
 	import NewProjectDialog from '#lib/components/projects/NewProjectDialog.svelte';
 	import Progress from '#lib/components/projects/Progress.svelte';
 	import ProjectMenu from '#lib/components/projects/ProjectMenu.svelte';
@@ -50,8 +49,8 @@
 	title={typeof form?.values?.title === 'string' ? form.values.title : ''}
 />
 
-<div class="mb-5 flex flex-wrap items-center gap-3">
-	<Segmented
+<div class="mb-6 -ml-3.5 flex flex-wrap items-center gap-3">
+	<FilterMenu
 		label="Show"
 		options={[
 			{
@@ -102,40 +101,28 @@
 {:else if shown.length === 0}
 	<p class="py-10 text-center text-sm text-muted-foreground">No project matches “{filter}”.</p>
 {:else}
-	<ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+	<ul class="grid gap-6 lg:grid-cols-2 2xl:grid-cols-3">
 		{#each shown as t (t.id)}
 			{@const href = resolve('/(app)/projects/[slug]', { slug: t.slug })}
 			<li
 				class={cn(
-					'group relative flex flex-col rounded-xl border bg-card p-4 transition hover:border-primary/40 hover:shadow-sm',
+					'group relative flex flex-col rounded-2xl border border-border/70 bg-card p-6 transition hover:border-primary/40 hover:shadow-sm sm:p-7',
 					data.archived && 'bg-muted/30'
 				)}
 			>
-				<div class="flex items-start gap-2">
-					<span
-						class={cn(
-							'mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg',
-							t.pinned ? 'bg-primary/10 text-primary' : 'bg-muted text-muted-foreground'
-						)}
-					>
-						{#if t.pinned}<Pin class="size-4" aria-label="Pinned" />{:else}<Layers
-								class="size-4"
-							/>{/if}
-					</span>
+				<div class="flex items-start gap-3">
 					<div class="min-w-0 flex-1">
 						<!-- the whole card is the link; the menu sits above it -->
 						<a
 							{href}
-							class="block leading-snug font-semibold after:absolute after:inset-0 after:rounded-xl"
+							class="block text-lg leading-7 font-semibold tracking-tight text-pretty after:absolute after:inset-0 after:rounded-2xl"
 						>
 							{t.title}
 						</a>
-						<p class="mt-0.5 text-xs text-muted-foreground">
+						<p class="mt-1.5 flex items-center gap-2 text-sm text-muted-foreground">
+							{#if t.pinned}<Pin class="size-3.5 text-primary" aria-label="Pinned" />{/if}
 							{#if isQuiet(t.lastActivityAt) && !data.archived}
-								<span
-									class="font-medium text-warning"
-									title="No activity for over a week. Still on?"
-								>
+								<span class="text-warning" title="No activity for over a week. Still on?">
 									Quiet since {timeAgo(t.lastActivityAt)}
 								</span>
 							{:else}
@@ -147,29 +134,31 @@
 						project={t}
 						showOpen
 						size="icon-sm"
-						class="relative z-10 -mt-1 -mr-1 text-muted-foreground"
+						class="relative z-10 -mt-0.5 -mr-2 text-muted-foreground"
 					/>
 				</div>
 
 				{#if t.description}
-					<p class="mt-3 line-clamp-2 text-sm text-muted-foreground">{t.description}</p>
-				{/if}
-				{#if t.nextStep}
-					<p class="mt-3 flex items-start gap-1.5 rounded-lg bg-primary/5 px-2.5 py-1.5 text-sm">
-						<CornerDownRight class="mt-0.5 size-3.5 shrink-0 text-primary" />
-						<span class="line-clamp-2">{t.nextStep}</span>
+					<p class="mt-5 line-clamp-2 text-[15px] leading-7 text-muted-foreground">
+						{t.description}
 					</p>
 				{/if}
+				{#if t.nextStep}
+					<div class="mt-6">
+						<p class="text-xs font-medium text-primary">Next step</p>
+						<p class="mt-1 line-clamp-2 text-[15px] leading-7">{t.nextStep}</p>
+					</div>
+				{/if}
 
-				<div class="mt-auto pt-4">
-					<Progress done={t.todoDone} total={t.todoTotal} class="mb-3" />
-					<div class="flex items-center gap-4 text-xs text-muted-foreground">
-						<span class="flex items-center gap-1" title="Open to-dos and questions">
-							<CircleDashed class="size-3.5" />
+				<div class="mt-auto pt-7">
+					<Progress done={t.todoDone} total={t.todoTotal} class="mb-4" />
+					<div class="flex items-center gap-6 text-sm text-muted-foreground">
+						<span class="flex items-center gap-2" title="Open to-dos and questions">
+							<CircleDashed class="size-4 opacity-70" />
 							{t.openCount} open
 						</span>
-						<span class="flex items-center gap-1" title="Notes">
-							<NotebookText class="size-3.5" />
+						<span class="flex items-center gap-2" title="Notes">
+							<NotebookText class="size-4 opacity-70" />
 							{t.noteCount}
 							{t.noteCount === 1 ? 'note' : 'notes'}
 						</span>

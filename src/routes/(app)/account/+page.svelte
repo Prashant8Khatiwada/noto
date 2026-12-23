@@ -5,7 +5,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import Field from '#lib/components/app/Field.svelte';
 	import Form from '#lib/components/app/Form.svelte';
-	import SettingsHeader from '#lib/components/app/SettingsHeader.svelte';
+	import SettingsShell from '#lib/components/app/SettingsShell.svelte';
 	import SettingsSection from '#lib/components/app/SettingsSection.svelte';
 	import PasswordInput from '#lib/components/app/PasswordInput.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
@@ -39,12 +39,10 @@
 	const others = $derived(data.sessions.filter((s) => !s.current).length);
 </script>
 
-<SettingsHeader tab="Account" />
-
-<div class="max-w-5xl">
-	<SettingsSection id="profile-title" title="Profile">
-		<Form action="?/profile" success="Profile saved" class="grid gap-4 p-5">
-			<div class="grid items-end gap-4 sm:grid-cols-2">
+<SettingsShell title="Account">
+	<SettingsSection title="Profile">
+		<Form action="?/profile" success="Profile saved" class="grid gap-6 p-6">
+			<div class="grid items-end gap-6 sm:grid-cols-2">
 				<Field label="Name">
 					<Input
 						name="name"
@@ -66,20 +64,16 @@
 			{#if form && 'profileError' in form}
 				<p class="text-sm text-destructive" role="alert">{form.profileError}</p>
 			{/if}
-			<div><SubmitButton>Save</SubmitButton></div>
+			<div class="flex justify-end"><SubmitButton>Save</SubmitButton></div>
 		</Form>
 	</SettingsSection>
 
-	<SettingsSection
-		id="password-title"
-		title="Password"
-		description="Changing it signs you out on every other device."
-	>
-		<Form action="?/password" success="Password changed" reset class="grid gap-4 p-5">
+	<SettingsSection title="Password" description="Changing it signs you out on every other device.">
+		<Form action="?/password" success="Password changed" reset class="grid gap-6 p-6">
 			<Field label="Current password">
 				<PasswordInput name="currentPassword" autocomplete="current-password" required />
 			</Field>
-			<div class="grid items-end gap-4 sm:grid-cols-2">
+			<div class="grid items-end gap-6 sm:grid-cols-2">
 				<Field label="New password" hint="at least 8 characters">
 					<PasswordInput name="newPassword" autocomplete="new-password" minlength={8} required />
 				</Field>
@@ -94,14 +88,14 @@
 					Signed out on {form.signedOut} other {form.signedOut === 1 ? 'device' : 'devices'}.
 				</p>
 			{/if}
-			<div><SubmitButton>Change password</SubmitButton></div>
+			<div class="flex justify-end"><SubmitButton>Change password</SubmitButton></div>
 		</Form>
 	</SettingsSection>
 
-	<SettingsSection id="sessions-title" title="Where you are signed in">
+	<SettingsSection title="Where you are signed in">
 		<ul class="divide-y">
 			{#each data.sessions as s (s.handle)}
-				<li class="flex items-center gap-3 px-5 py-3 text-sm">
+				<li class="flex items-center gap-3 px-6 py-4 text-sm">
 					<span class="min-w-0 flex-1">
 						<span class="flex items-center gap-2 font-medium">
 							{deviceName(s.userAgent)}
@@ -128,7 +122,7 @@
 			{/each}
 		</ul>
 		{#if others > 0}
-			<div class="border-t p-5">
+			<div class="border-t px-6 py-4">
 				<Form action="?/revokeOthers" success="Signed out everywhere else">
 					<Button type="submit" variant="outline">
 						Sign out of {others} other {others === 1 ? 'device' : 'devices'}
@@ -138,8 +132,8 @@
 		{/if}
 	</SettingsSection>
 
-	<SettingsSection id="usage-title" title="Usage">
-		<dl class="grid gap-5 p-5 text-sm sm:grid-cols-2">
+	<SettingsSection title="Usage">
+		<dl class="grid gap-8 p-6 text-sm sm:grid-cols-2">
 			<div>
 				<dt class="text-muted-foreground">AI requests today</dt>
 				<dd class="mt-1 font-medium tabular-nums">{data.usage.aiToday} of {data.usage.aiDaily}</dd>
@@ -173,7 +167,6 @@
 	</SettingsSection>
 
 	<SettingsSection
-		id="delete-title"
 		title="Delete account"
 		description="Deletes your account and everything in it. This cannot be undone."
 		danger
@@ -183,7 +176,7 @@
 			method="POST"
 			action="?/deleteAccount"
 			use:enhance
-			class="grid gap-4 p-5"
+			class="grid gap-6 p-6"
 		>
 			<Field label="Your password">
 				<PasswordInput name="password" autocomplete="current-password" required />
@@ -198,4 +191,4 @@
 			</div>
 		</form>
 	</SettingsSection>
-</div>
+</SettingsShell>

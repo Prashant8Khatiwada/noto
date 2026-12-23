@@ -19,6 +19,7 @@
 	import StickyNote from '@lucide/svelte/icons/sticky-note';
 	import X from '@lucide/svelte/icons/x';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { parseCapture, type ItemKind } from '#lib/capture/parse.js';
 	import { isReference } from '#lib/reference.js';
 	import { itemNames } from '#lib/terms.js';
@@ -34,9 +35,7 @@
 		/** lines without an @date go here (the day page you're on), instead of today */
 		defaultDay?: Day | null;
 		placeholder?: string;
-		/** no syntax hints, only the preview once something is typed (small spaces) */
-		compact?: boolean;
-		/** focus the box when it appears (e.g. in the sticky notes panel) */
+		/** focus the box when it appears */
 		autofocus?: boolean;
 		class?: string;
 	};
@@ -47,7 +46,6 @@
 		defaultDay = null,
 		placeholder,
 		autofocus = false,
-		compact = false,
 		class: className
 	}: Props = $props();
 	// unique per bar, so two on one page don't clash
@@ -66,22 +64,45 @@
 	);
 
 	const parsed = $derived(parseCapture(text, today));
-	const hints = $derived(
-		(compact
-			? [
-					['[]', 'to-do'],
-					['?', 'question'],
-					['/', 'format']
-				]
-			: [
-					['[]', 'to-do'],
-					['?', 'question'],
-					['#', 'project'],
-					['@', 'date'],
-					['+', 'tag'],
-					['/', 'format']
-				]) as [string, string][]
-	);
+	// the marks under the box: click to put one in, hover to see how to use it
+	const marks = [
+		{
+			mark: '[]',
+			name: 'to-do',
+			help: 'Something to do. Start the line with [] and it gets a box to tick.',
+			example: '[] Renew passport @fri'
+		},
+		{
+			mark: '?',
+			name: 'question',
+			help: 'Something to find out. Start the line with ? and it stays in Open loops until you answer it.',
+			example: '? Is parking included'
+		},
+		{
+			mark: '#',
+			name: 'project',
+			help: 'Files the line in a project. Type # and pick one from the list.',
+			example: 'Called the landlord #flat-hunt'
+		},
+		{
+			mark: '@',
+			name: 'date',
+			help: 'Puts the line on a day: @today, @fri, @tomorrow. @someday keeps it off your days.',
+			example: '[] Pay rent @tomorrow'
+		},
+		{
+			mark: '+',
+			name: 'tag',
+			help: 'Groups lines, so you can find them in Knowledge. In a project, a tagged note is also kept under Reference. So is a note that starts with a title: # and a space.',
+			example: 'Useful course on agents +resources'
+		},
+		{
+			mark: '/',
+			name: 'format',
+			help: 'Headings, lists, quotes and code. Type / on an empty line and pick one.',
+			example: '/heading'
+		}
+	];
 
 	// optional AI: rewrites the text in capture syntax; the user checks it, then saves
 	const aiEnabled = $derived(page.data.aiEnabled === true);
@@ -147,7 +168,7 @@
 	action="{resolve('/(app)/items')}?/capture"
 	class={cn(
 		// focus only changes colour (border + a soft ring drawn as a shadow), never size
-		'rounded-xl border bg-card shadow-xs transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10',
+		'@container rounded-2xl border bg-card shadow-xs transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10',
 		error && 'border-destructive/50',
 		className
 	)}
@@ -193,16 +214,105 @@
 					: defaultDay
 						? `Add to ${dayLabel(defaultDay, today)}…`
 						: "What's on your mind?")}
-			class="max-h-[420px] min-h-12 overflow-y-auto py-3 pr-30 pl-11 text-[15px]"
+			class="max-h-[420px] min-h-24 overflow-y-auto pt-5 pr-6 pb-3 pl-13 text-base leading-7"
 			onsubmit={save}
 			oninput={() => (error = '')}
 			oncancel={() => (document.activeElement as HTMLElement | null)?.blur()}
 		/>
 		<PenLine
-			class="pointer-events-none absolute top-4 left-4 size-4 text-muted-foreground"
+			class="pointer-events-none absolute top-6.5 left-5.5 size-4 text-muted-foreground"
 			aria-hidden="true"
 		/>
-		<div class="absolute top-2.5 right-2.5 flex items-center gap-1">
+	</div>
+
+	<!-- where it goes and, while writing, what will be saved -->
+	<div
+		id={helpId}
+		class="flex h-10 items-center gap-4 overflow-hidden px-5.5 pb-3 text-[13px] whitespace-nowrap text-muted-foreground"
+	>
+		{#if defaultDay}
+			<span class="rounded-full bg-muted px-3 py-1 font-medium text-foreground">
+				on {dayLabel(defaultDay, today)}
+			</span>
+		{/if}
+		{#if target}
+			<span
+				class="inline-flex items-center gap-1 rounded-full bg-primary/10 py-1 pr-1.5 pl-3 font-medium text-primary"
+			>
+				in {target.title}
+				<button
+					type="button"
+					class="rounded-full p-0.5 hover:bg-primary/15"
+					aria-label="Don't add to this project"
+					title="Don't add to this project"
+					onclick={() => (dismissedDefault = target.id)}
+				>
+					<X class="size-3" />
+				</button>
+			</span>
+		{/if}
+
+		{#if error}
+			<span class="font-medium text-destructive" role="alert">{error}</span>
+		{:else if parsed.length === 0}
+			<span class="text-muted-foreground/80 @max-lg:hidden">↵ save · ⇧↵ new line</span>
+		{:else}
+			{#each parsed.slice(0, 4) as p, i (i)}
+				{@const Icon = typeIcon[p.type]}
+				{@const proj = p.project ? bySlug.get(p.project) : target}
+				<span class="inline-flex min-w-0 shrink-0 items-center gap-1.5">
+					<Icon class="size-3.5 shrink-0" />
+					<span class="font-medium text-foreground">{itemNames[p.type]}</span>
+					{#if p.project && !proj}
+						<span class="text-destructive">#{p.project}: no such project</span>
+					{:else if proj && proj !== target}
+						<span>· {proj.title}</span>
+					{/if}
+					{#if p.type !== 'NOTE'}
+						<span>· {p.day === null ? 'someday' : dayLabel(p.day ?? baseDay, today)}</span>
+					{:else if (p.day ?? baseDay) !== today}
+						<span>· {dayLabel(p.day ?? baseDay, today)}</span>
+					{/if}
+					{#if p.type === 'NOTE' && proj && isReference(p.body)}
+						<span class="font-medium text-primary">· also in Reference</span>
+					{/if}
+					{#if p.steps.length}<span>· {p.steps.length} steps</span>{/if}
+				</span>
+			{/each}
+			{#if parsed.length > 4}<span>and {parsed.length - 4} more</span>{/if}
+		{/if}
+	</div>
+
+	<div class="flex items-center gap-3 border-t border-border/60 py-3 pr-4 pl-3.5">
+		<div
+			class="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1"
+			role="group"
+			aria-label="Marks"
+		>
+			{#each marks as m (m.mark)}
+				<Tooltip.Root>
+					<Tooltip.Trigger>
+						{#snippet child({ props })}
+							<button
+								{...props}
+								type="button"
+								class="flex h-8 items-center gap-2 rounded-lg px-2 text-[13px] text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+								onmousedown={(e) => e.preventDefault()}
+								onclick={() => box?.mark(m.mark)}
+							>
+								<span class="font-mono text-foreground/80">{m.mark}</span>
+								<span class="@max-xl:sr-only">{m.name}</span>
+							</button>
+						{/snippet}
+					</Tooltip.Trigger>
+					<Tooltip.Content side="bottom" sideOffset={6} class="block max-w-72 px-4 py-3">
+						<p class="text-[13px] leading-5">{m.help}</p>
+						<p class="mt-2 font-mono text-xs opacity-75">{m.example}</p>
+					</Tooltip.Content>
+				</Tooltip.Root>
+			{/each}
+		</div>
+		<div class="ml-auto flex shrink-0 items-center gap-2">
 			<input
 				bind:this={fileInput}
 				type="file"
@@ -242,76 +352,14 @@
 			{/if}
 			<Button
 				type="submit"
-				size="icon-sm"
+				size="sm"
 				disabled={pending || uploading > 0 || parsed.length === 0}
 				aria-label="Save"
 				title="Save (Enter)"
 			>
 				{#if pending}<LoaderCircle class="animate-spin" />{:else}<CornerDownLeft />{/if}
+				Save
 			</Button>
 		</div>
-	</div>
-
-	<!-- What will be saved, or how to use it: only while writing, to keep the page calm -->
-	<div
-		id={helpId}
-		class="@container flex h-9 items-center gap-3 overflow-hidden border-t border-border/60 px-4 text-xs whitespace-nowrap text-muted-foreground"
-	>
-		{#if defaultDay}
-			<span class="rounded-full bg-muted px-2 py-0.5 font-medium text-foreground">
-				on {dayLabel(defaultDay, today)}
-			</span>
-		{/if}
-		{#if target}
-			<span
-				class="inline-flex items-center gap-1 rounded-full bg-primary/10 py-0.5 pr-1 pl-2 font-medium text-primary"
-			>
-				in {target.title}
-				<button
-					type="button"
-					class="rounded-full p-0.5 hover:bg-primary/15"
-					aria-label="Don't add to this project"
-					title="Don't add to this project"
-					onclick={() => (dismissedDefault = target.id)}
-				>
-					<X class="size-3" />
-				</button>
-			</span>
-		{/if}
-
-		{#if error}
-			<span class="font-medium text-destructive" role="alert">{error}</span>
-		{:else if parsed.length === 0}
-			{#each hints as [mark, what] (mark)}
-				<span><span class="font-mono text-foreground/70">{mark}</span> {what}</span>
-			{/each}
-			{#if !compact}
-				<span class="ml-auto hidden text-muted-foreground/80 @3xl:inline">⇧↵ new line</span>
-			{/if}
-		{:else}
-			{#each parsed.slice(0, 4) as p, i (i)}
-				{@const Icon = typeIcon[p.type]}
-				{@const proj = p.project ? bySlug.get(p.project) : target}
-				<span class="inline-flex min-w-0 shrink-0 items-center gap-1.5">
-					<Icon class="size-3.5 shrink-0" />
-					<span class="font-medium text-foreground">{itemNames[p.type]}</span>
-					{#if p.project && !proj}
-						<span class="text-destructive">#{p.project}: no such project</span>
-					{:else if proj && proj !== target}
-						<span>· {proj.title}</span>
-					{/if}
-					{#if p.type !== 'NOTE'}
-						<span>· {p.day === null ? 'someday' : dayLabel(p.day ?? baseDay, today)}</span>
-					{:else if (p.day ?? baseDay) !== today}
-						<span>· {dayLabel(p.day ?? baseDay, today)}</span>
-					{/if}
-					{#if p.type === 'NOTE' && proj && isReference(p.body)}
-						<span class="font-medium text-primary">· also in Reference</span>
-					{/if}
-					{#if p.steps.length}<span>· {p.steps.length} steps</span>{/if}
-				</span>
-			{/each}
-			{#if parsed.length > 4}<span>and {parsed.length - 4} more</span>{/if}
-		{/if}
 	</div>
 </form>

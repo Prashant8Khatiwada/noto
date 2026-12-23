@@ -1,13 +1,16 @@
 <script lang="ts">
-	// Sticky notes: a strip of coloured notes beside the page (over it on smaller
-	// screens). It isn't a popup: the page keeps working, and it stays as you move
-	// around. A note dragged off the strip stays on the screen, on every page.
+	// Sticky notes: a row of paper notes along the bottom of the screen, tucked
+	// under its edge. Point at one and it slides up. It isn't a popup: the page
+	// keeps working, and the notes stay as you move around. Drag one up and it
+	// sticks to the page, on every page. On a phone they fill the screen like a wall.
 	import { onMount } from 'svelte';
 	import X from '@lucide/svelte/icons/x';
+	import { flip } from 'svelte/animate';
+	import { fly } from 'svelte/transition';
 	import { ui } from '#lib/components/app/ui-state.svelte.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import StickyCard from './StickyCard.svelte';
-	import { loadSticky, NOTE_WIDTH, saveOpen, sticky } from './sticky.svelte.js';
+	import { loadSticky, NOTE_WIDTH, saveOpen, sticky, tilt } from './sticky.svelte.js';
 	import { isHidden } from './undo.svelte.js';
 
 	type Note = { id: string; body: string; color: string | null; createdAt: Date };
@@ -21,7 +24,7 @@
 			return note ? [{ ...s, note }] : [];
 		})
 	);
-	const onStrip = $derived(notes.filter((n) => !onPage.some((s) => s.id === n.id)));
+	const inRow = $derived(notes.filter((n) => !onPage.some((s) => s.id === n.id)));
 
 	// left open last time: open again, but don't take the cursor
 	let restored = $state(false);
@@ -40,11 +43,11 @@
 		if (!open) restored = false;
 	});
 
-	let strip = $state<HTMLElement>();
+	let row = $state<HTMLElement>();
 	function onkeydown(e: KeyboardEvent) {
 		if (e.key !== 'Escape' || e.defaultPrevented || !ui.notes) return;
 		const at = document.activeElement;
-		if (at === document.body || strip?.contains(at)) ui.notes = false;
+		if (at === document.body || row?.contains(at)) ui.notes = false;
 	}
 </script>
 
@@ -52,31 +55,38 @@
 
 {#if ui.notes}
 	<aside
-		bind:this={strip}
-		id="sticky-strip"
+		bind:this={row}
 		aria-label="Sticky notes"
-		class="fixed inset-y-0 right-0 z-40 flex w-80 max-w-full flex-col border-l bg-background shadow-2xl max-sm:w-full xl:sticky xl:top-0 xl:z-20 xl:h-screen xl:w-72 xl:shrink-0 xl:shadow-none"
+		class="pointer-events-none fixed right-0 bottom-0 left-0 z-40 max-md:pointer-events-auto max-md:top-0 max-md:overflow-y-auto max-md:bg-background md:left-60"
+		transition:fly={{ y: 160, duration: 220 }}
 	>
-		<div class="flex h-14 shrink-0 items-center border-b pr-3 pl-4">
-			<h2 class="text-sm font-semibold">
-				Sticky notes
-				<span class="ml-1 font-normal text-muted-foreground tabular-nums">{notes.length}</span>
-			</h2>
-			<Button
-				variant="ghost"
-				size="icon-sm"
-				class="ml-auto text-muted-foreground"
-				aria-label="Close sticky notes"
-				title="Close (⌘J)"
-				onclick={() => (ui.notes = false)}
-			>
-				<X />
-			</Button>
-		</div>
-		<div class="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto p-4">
-			<StickyCard autofocus={!restored} oncancel={() => (ui.notes = false)} />
-			{#each onStrip as note (note.id)}
-				<StickyCard {note} {projects} />
+		<!-- the page fades out under the notes, so its text never runs into theirs -->
+		<div
+			class="absolute inset-x-0 bottom-0 h-80 bg-linear-to-t from-background from-45% via-background/85 via-70% to-transparent max-md:hidden"
+			aria-hidden="true"
+		></div>
+		<Button
+			variant="ghost"
+			size="icon-sm"
+			class="pointer-events-auto absolute top-4 right-4 z-10 bg-background text-muted-foreground md:top-auto md:bottom-4"
+			aria-label="Close sticky notes"
+			title="Put the notes away (⌘J)"
+			onclick={() => (ui.notes = false)}
+		>
+			<X />
+		</Button>
+		<div
+			class="relative flex h-78 [scrollbar-width:none] items-end gap-5 overflow-x-auto overflow-y-hidden px-10 max-md:grid max-md:h-auto max-md:grid-cols-2 max-md:items-start max-md:gap-4 max-md:overflow-visible max-md:px-5 max-md:pt-18 max-md:pb-10 md:mr-14"
+		>
+			<StickyCard
+				autofocus={!restored}
+				oncancel={() => (ui.notes = false)}
+				class="pointer-events-auto shrink-0 max-md:col-span-2"
+			/>
+			{#each inRow as note (note.id)}
+				<div class="pointer-events-auto shrink-0" animate:flip={{ duration: 200 }}>
+					<StickyCard {note} {projects} />
+				</div>
 			{/each}
 		</div>
 	</aside>
@@ -88,6 +98,8 @@
 		{projects}
 		stuck
 		class="fixed z-40 max-md:hidden"
-		style="width:{NOTE_WIDTH}px;left:min({s.x}px,calc(100vw - {NOTE_WIDTH}px));top:min({s.y}px,calc(100vh - 5rem))"
+		style="width:{NOTE_WIDTH}px;left:min({s.x}px,calc(100vw - {NOTE_WIDTH}px));top:min({s.y}px,calc(100vh - 5rem));--tilt:{tilt(
+			s.id
+		)}deg"
 	/>
 {/each}

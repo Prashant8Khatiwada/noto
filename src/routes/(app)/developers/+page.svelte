@@ -10,7 +10,7 @@
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import Field from '#lib/components/app/Field.svelte';
 	import Form from '#lib/components/app/Form.svelte';
-	import SettingsHeader from '#lib/components/app/SettingsHeader.svelte';
+	import SettingsShell from '#lib/components/app/SettingsShell.svelte';
 	import SettingsSection from '#lib/components/app/SettingsSection.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import { cn } from '#lib/utils.js';
@@ -56,15 +56,12 @@
 	</div>
 {/snippet}
 
-<SettingsHeader tab="API & webhooks" />
-
-<div class="max-w-5xl">
+<SettingsShell title="API & webhooks">
 	<SettingsSection
-		id="tokens-title"
 		title="Personal access tokens"
 		description="A token acts as you: it can read and add to everything in your account. Up to {data.limit} requests a minute."
 	>
-		<div class="grid gap-4 p-5">
+		<div class="grid gap-6 p-6">
 			{#if newToken}
 				{@render secretBox(
 					`New token: ${form && 'tokenName' in form ? form.tokenName : ''}`,
@@ -85,7 +82,7 @@
 		{#if data.tokens.length}
 			<ul class="divide-y border-t" aria-label="Your tokens">
 				{#each data.tokens as t (t.id)}
-					<li class="flex items-center gap-3 px-5 py-3 text-sm">
+					<li class="flex items-center gap-3 px-6 py-4 text-sm">
 						<span class="min-w-0 flex-1">
 							<span class="block font-medium">{t.name}</span>
 							<span class="block text-xs text-muted-foreground">
@@ -107,7 +104,7 @@
 				{/each}
 			</ul>
 		{/if}
-		<details class="border-t px-5 py-4 text-sm">
+		<details class="border-t px-6 py-5 text-sm">
 			<summary class="cursor-pointer font-medium">How to use the API</summary>
 			<div class="mt-3 grid gap-3 text-muted-foreground">
 				<p>
@@ -139,11 +136,10 @@
 	</SettingsSection>
 
 	<SettingsSection
-		id="hooks-title"
 		title="Webhooks"
 		description="Noto sends a signed POST to your URL when something happens. Failed sends are retried for about half an hour."
 	>
-		<div class="grid gap-4 p-5">
+		<div class="grid gap-6 p-6">
 			{#if newSecret}
 				{@render secretBox(
 					'Signing secret',
@@ -151,7 +147,7 @@
 					"Copy it now: it won't be shown again. Check the Noto-Signature header with it."
 				)}
 			{/if}
-			<Form action="?/addWebhook" reset class="grid gap-4">
+			<Form action="?/addWebhook" reset class="grid gap-6">
 				<Field label="URL">
 					<Input
 						name="url"
@@ -185,13 +181,13 @@
 			</Form>
 		</div>
 		{#if data.webhooks.length === 0}
-			<div class="border-t p-5">
+			<div class="border-t p-6">
 				<EmptyState icon={Webhook} size="sm" title="No webhooks yet" />
 			</div>
 		{:else}
 			<ul class="divide-y border-t" aria-label="Your webhooks">
 				{#each data.webhooks as h (h.id)}
-					<li class="flex flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3 text-sm">
+					<li class="flex flex-wrap items-center gap-x-3 gap-y-2 px-6 py-4 text-sm">
 						<span
 							class={cn('size-2 shrink-0 rounded-full', statusTone(h.lastStatus))}
 							aria-hidden="true"
@@ -231,7 +227,7 @@
 				{/each}
 			</ul>
 		{/if}
-		<details class="border-t px-5 py-4 text-sm">
+		<details class="border-t px-6 py-5 text-sm">
 			<summary class="cursor-pointer font-medium">Checking the signature</summary>
 			<div class="mt-3 grid gap-2 text-muted-foreground">
 				<p>
@@ -244,4 +240,4 @@
 			</div>
 		</details>
 	</SettingsSection>
-</div>
+</SettingsShell>

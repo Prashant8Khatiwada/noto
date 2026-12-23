@@ -3,7 +3,7 @@
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import List from '#lib/components/app/List.svelte';
 	import Section from '#lib/components/app/Section.svelte';
-	import Segmented from '#lib/components/app/Segmented.svelte';
+	import FilterMenu from '#lib/components/app/FilterMenu.svelte';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
@@ -47,9 +47,9 @@
 
 <PageHeader title={terms.loops.label} description={terms.loops.hint} />
 
-<div class="mb-8 flex flex-wrap items-center gap-2">
-	<Segmented
-		label="Status"
+<div class="mb-6 -ml-3.5 flex flex-wrap items-center gap-2">
+	<FilterMenu
+		label="Show"
 		options={views.map((v) => ({
 			label: v.label,
 			count: data.counts[v.value],
@@ -57,7 +57,7 @@
 			href: `${resolve('/(app)/open-loops')}?show=${v.value}&type=${data.filters.type}`
 		}))}
 	/>
-	<Segmented
+	<FilterMenu
 		label="Type"
 		options={types.map((t) => ({
 			label: t.label,

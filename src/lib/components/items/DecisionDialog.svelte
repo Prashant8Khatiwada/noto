@@ -17,6 +17,7 @@
 	import Picker from '#lib/components/app/Picker.svelte';
 	import DateField from '#lib/components/app/DateField.svelte';
 	import Field from '#lib/components/app/Field.svelte';
+	import { cn } from '#lib/utils.js';
 	import { postItem } from './post.js';
 	import TextEditor from './TextEditor.svelte';
 
@@ -107,7 +108,7 @@
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Content>
+	<Dialog.Content size={openItems.length ? 'xl' : 'lg'}>
 		<Dialog.Header>
 			<Dialog.Title class="flex items-center gap-2">
 				<Scale class="size-4" /> Record a decision
@@ -115,107 +116,121 @@
 			<Dialog.Description>Kept in your decision log, with your reasons.</Dialog.Description>
 		</Dialog.Header>
 
-		<form class="grid gap-4" onsubmit={submit}>
-			<Field label="What did you decide?" errors={errors.decision}>
-				<Textarea
-					name="decision"
-					bind:value={decisionText}
-					required
-					rows={2}
-					placeholder="e.g. Rent near the office, not near the park"
-				/>
-			</Field>
-			<Field label="Why?" errors={errors.reasoning}>
-				<TextEditor
-					name="reasoning"
-					label="Why?"
-					bind:value={reasoning}
-					rows={3}
-					placeholder="Your reasons. Future you will want to know. / for lists"
-				/>
-			</Field>
-
-			{#if chooseProject && projects.length}
-				<Field label="Project" hint="optional">
-					<Picker
-						bind:value={picked}
-						options={[
-							{ value: '', label: 'No project' },
-							...projects.map((p) => ({ value: p.id, label: p.title }))
-						]}
-					/>
-				</Field>
-			{/if}
-
-			{#if openItems.length}
-				<fieldset class="grid gap-1.5">
-					<legend class="mb-1 text-sm font-medium">This settles</legend>
-					{#each openItems as item (item.id)}
-						<label
-							class="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
-						>
-							<Checkbox
-								name="closes"
-								value={item.id}
-								class="mt-0.5"
-								bind:checked={
-									() => ticked.includes(item.id),
-									(on) =>
-										(ticked = on ? [...ticked, item.id] : ticked.filter((id) => id !== item.id))
-								}
-							/>
-							{#if item.type === 'LOOP'}
-								<CircleHelp class="mt-0.5 size-3.5 shrink-0 text-warning" />
-							{:else}
-								<Circle class="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
-							{/if}
-							<span class="min-w-0">{item.body}</span>
-						</label>
-					{/each}
-					<p class="text-xs text-muted-foreground">Ticked ones close and link to this decision.</p>
-				</fieldset>
-			{/if}
-
-			<div>
-				<button
-					type="button"
-					class="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-					aria-expanded={more}
-					onclick={() => (more = !more)}
-				>
-					<ChevronRight class="size-4 transition {more ? 'rotate-90' : ''}" />
-					More: title, rejected options, revisit date
-				</button>
-				<!-- hidden, not removed, so typed values survive collapsing -->
-				<div class="mt-3 grid gap-3" hidden={!more}>
-					<Field
-						label="Short title"
-						hint="optional; taken from the decision if empty"
-						errors={errors.title}
-					>
-						<Input name="title" placeholder="e.g. Where to live" />
-					</Field>
-					<Field label="Rejected options" hint="optional" errors={errors.alternatives}>
+		<form class="flex min-h-0 flex-col" onsubmit={submit}>
+			<Dialog.Body
+				class={cn(
+					'grid gap-x-10 gap-y-6',
+					openItems.length && 'md:grid-cols-[minmax(0,1fr)_20rem]'
+				)}
+			>
+				<div class="grid min-w-0 content-start gap-6">
+					<Field label="What did you decide?" errors={errors.decision}>
 						<Textarea
-							name="alternatives"
-							rows={2}
-							placeholder="What else did you consider, and why not?"
+							name="decision"
+							bind:value={decisionText}
+							required
+							rows={3}
+							placeholder="e.g. Rent near the office, not near the park"
 						/>
 					</Field>
-					<Field label="Context" hint="optional" errors={errors.context}>
-						<Textarea name="context" rows={2} placeholder="What was the situation?" />
+					<Field label="Why?" errors={errors.reasoning}>
+						<TextEditor
+							name="reasoning"
+							label="Why?"
+							bind:value={reasoning}
+							rows={6}
+							placeholder="Your reasons. Future you will want to know. / for lists"
+						/>
 					</Field>
-					<Field
-						label="Revisit on"
-						hint="optional: it shows on Today then"
-						errors={errors.revisitAt}
-					>
-						<DateField name="revisitAt" bind:value={revisit} />
-					</Field>
-				</div>
-			</div>
 
-			<Dialog.Footer>
+					{#if chooseProject && projects.length}
+						<Field label="Project" hint="optional">
+							<Picker
+								bind:value={picked}
+								options={[
+									{ value: '', label: 'No project' },
+									...projects.map((p) => ({ value: p.id, label: p.title }))
+								]}
+							/>
+						</Field>
+					{/if}
+				</div>
+
+				{#if openItems.length}
+					<fieldset class="min-w-0">
+						<legend class="text-sm font-medium">This settles</legend>
+						<p class="mt-1 mb-3 text-xs text-muted-foreground">
+							Ticked ones close and link to this decision.
+						</p>
+						<!-- its own scroll: a project can have many -->
+						<div class="-mx-2 grid gap-0.5 md:max-h-80 md:overflow-y-auto">
+							{#each openItems as item (item.id)}
+								<label
+									class="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-muted"
+								>
+									<Checkbox
+										name="closes"
+										value={item.id}
+										class="mt-0.5"
+										bind:checked={
+											() => ticked.includes(item.id),
+											(on) =>
+												(ticked = on ? [...ticked, item.id] : ticked.filter((id) => id !== item.id))
+										}
+									/>
+									{#if item.type === 'LOOP'}
+										<CircleHelp class="mt-0.5 size-3.5 shrink-0 text-warning" />
+									{:else}
+										<Circle class="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+									{/if}
+									<span class="min-w-0">{item.body}</span>
+								</label>
+							{/each}
+						</div>
+					</fieldset>
+				{/if}
+
+				<div class="col-span-full">
+					<button
+						type="button"
+						class="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+						aria-expanded={more}
+						onclick={() => (more = !more)}
+					>
+						<ChevronRight class="size-4 transition {more ? 'rotate-90' : ''}" />
+						More: title, rejected options, revisit date
+					</button>
+					<!-- hidden, not removed, so typed values survive collapsing -->
+					<div class="mt-4 grid gap-5 sm:grid-cols-2" hidden={!more}>
+						<Field
+							label="Short title"
+							hint="optional; taken from the decision if empty"
+							errors={errors.title}
+						>
+							<Input name="title" placeholder="e.g. Where to live" />
+						</Field>
+						<Field label="Rejected options" hint="optional" errors={errors.alternatives}>
+							<Textarea
+								name="alternatives"
+								rows={2}
+								placeholder="What else did you consider, and why not?"
+							/>
+						</Field>
+						<Field label="Context" hint="optional" errors={errors.context}>
+							<Textarea name="context" rows={2} placeholder="What was the situation?" />
+						</Field>
+						<Field
+							label="Revisit on"
+							hint="optional: it shows on Today then"
+							errors={errors.revisitAt}
+						>
+							<DateField name="revisitAt" bind:value={revisit} />
+						</Field>
+					</div>
+				</div>
+			</Dialog.Body>
+
+			<Dialog.Footer class="mt-0">
 				<Button variant="outline" onclick={() => (open = false)}>Cancel</Button>
 				<Button type="submit" disabled={pending}>
 					{#if pending}<LoaderCircle class="animate-spin" />{/if}

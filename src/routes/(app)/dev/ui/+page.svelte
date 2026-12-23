@@ -11,7 +11,8 @@
 	import DateField from '#lib/components/app/DateField.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Section from '#lib/components/app/Section.svelte';
-	import Segmented from '#lib/components/app/Segmented.svelte';
+	import FilterMenu from '#lib/components/app/FilterMenu.svelte';
+	import Tabs from '#lib/components/app/Tabs.svelte';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 
 	const variants = ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] as const;
@@ -85,11 +86,21 @@
 	</Section>
 
 	<Section title="Filters">
-		<Segmented
+		<FilterMenu
 			label="Example"
 			options={[
 				{ label: 'Open', href: '?f=open', active: true, count: 4 },
 				{ label: 'Done', href: '?f=done', active: false, count: 1 }
+			]}
+		/>
+	</Section>
+
+	<Section title="Tabs (views of one thing)">
+		<Tabs
+			label="Example views"
+			tabs={[
+				{ label: 'Timeline', href: '?v=timeline', active: true },
+				{ label: 'Open loops', href: '?v=loops', active: false, count: 4 }
 			]}
 		/>
 	</Section>

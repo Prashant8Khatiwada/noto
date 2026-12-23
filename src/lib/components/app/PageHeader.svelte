@@ -17,14 +17,18 @@
 
 <svelte:head><title>{tabTitle ?? title} · Noto</title></svelte:head>
 
-<header class="mb-8">
+<header class="mb-10">
 	<div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
 		<div class="max-w-3xl min-w-0">
-			<h1 class="text-2xl font-semibold tracking-tight text-balance">{title}</h1>
-			{#if description}<p class="mt-1.5 text-sm text-muted-foreground">{description}</p>{/if}
+			<h1 class="text-[1.75rem] leading-9 font-semibold tracking-tight text-balance">{title}</h1>
+			{#if description}<p
+					class="mt-3 max-w-2xl text-[15px] leading-7 text-pretty text-muted-foreground"
+				>
+					{description}
+				</p>{/if}
 			{#if meta}
 				<div
-					class="mt-2 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-muted-foreground"
+					class="mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-2 text-sm text-muted-foreground"
 				>
 					{@render meta()}
 				</div>

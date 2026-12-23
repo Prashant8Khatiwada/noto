@@ -4,7 +4,6 @@
 	import { page } from '$app/state';
 	import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
-	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
 	import Scale from '@lucide/svelte/icons/scale';
 	import PenLine from '@lucide/svelte/icons/pen-line';
 	import Share2 from '@lucide/svelte/icons/share-2';
@@ -25,7 +24,7 @@
 	import List from '#lib/components/app/List.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Section from '#lib/components/app/Section.svelte';
-	import Segmented from '#lib/components/app/Segmented.svelte';
+	import Tabs from '#lib/components/app/Tabs.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import CaptureBar from '#lib/components/items/CaptureBar.svelte';
 	import DecisionDialog from '#lib/components/items/DecisionDialog.svelte';
@@ -103,8 +102,8 @@
 <PageHeader title={project.title} description={project.description ?? undefined}>
 	{#snippet meta()}
 		{#if project.pinned}
-			<span class="inline-flex items-center gap-1 font-medium text-primary">
-				<Pin class="size-3.5" /> Pinned
+			<span class="inline-flex items-center gap-1.5">
+				<Pin class="size-3.5 text-primary" /> Pinned
 			</span>
 			<span aria-hidden="true">·</span>
 		{/if}
@@ -144,33 +143,53 @@
 	</div>
 {/if}
 
-{#if data.progress.total}
-	<Progress done={data.progress.done} total={data.progress.total} class="-mt-4 mb-6 max-w-md" />
-{/if}
-
-<!-- Next step: the first thing you see when you come back -->
-<Form
-	action="?/setNextStep"
-	success="Next step saved"
-	class="mb-6 flex items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 py-2 pr-2 pl-4 focus-within:border-primary/50"
->
-	<CornerDownRight class="size-4 shrink-0 text-primary" aria-hidden="true" />
-	<label for="next-step" class="shrink-0 text-sm font-semibold text-primary">Next step</label>
-	<input
-		id="next-step"
-		name="nextStep"
-		bind:value={nextStep}
-		maxlength={300}
-		autocomplete="off"
-		placeholder="What will you do next time?"
-		class="h-9 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-muted-foreground"
-	/>
-	{#if nextStepChanged}
-		<SubmitButton size="sm">Save</SubmitButton>
+<!-- Next step: the first thing you see when you come back; how far along, beside it -->
+<div class="mb-12 flex flex-wrap items-start gap-x-16 gap-y-6">
+	<Form
+		action="?/setNextStep"
+		success="Next step saved"
+		class="min-w-0 flex-1 basis-80 border-b border-border pb-1 transition-colors focus-within:border-primary"
+	>
+		<label for="next-step" class="block text-sm font-medium text-primary">Next step</label>
+		<div class="flex items-center gap-3">
+			<input
+				id="next-step"
+				name="nextStep"
+				bind:value={nextStep}
+				maxlength={300}
+				autocomplete="off"
+				placeholder="What will you do next time?"
+				class="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-muted-foreground"
+			/>
+			{#if nextStepChanged}
+				<SubmitButton size="sm">Save</SubmitButton>
+			{/if}
+		</div>
+	</Form>
+	{#if data.progress.total}
+		<div class="w-full sm:w-72">
+			<p class="text-sm font-medium text-muted-foreground">Progress</p>
+			<Progress done={data.progress.done} total={data.progress.total} class="h-11" />
+		</div>
 	{/if}
-</Form>
+</div>
 
-<div class="mb-8"><Segmented label="Project views" options={tabs} noscroll /></div>
+<div class="relative mb-10">
+	<Tabs label="Project views" {tabs} />
+	{#if view === 'timeline'}
+		<div class="flex justify-end pt-3 sm:absolute sm:right-0 sm:bottom-2 sm:pt-0">
+			<Button
+				variant="ghost"
+				size="sm"
+				class="text-muted-foreground"
+				href={data.order === 'desc' ? projectPath : `${projectPath}?order=desc`}
+			>
+				<ArrowDownUp />
+				{data.order === 'asc' ? 'Oldest first' : 'Newest first'}
+			</Button>
+		</div>
+	{/if}
+</div>
 
 {#snippet decisionRow(d: (typeof data.decisions)[number], full = false)}
 	<li class="px-4 py-3 text-sm">
@@ -205,19 +224,7 @@
 
 {#if view === 'timeline'}
 	<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
-		<Section title="Timeline">
-			{#snippet action()}
-				<Button
-					variant="ghost"
-					size="sm"
-					class="text-muted-foreground"
-					href={data.order === 'desc' ? projectPath : `${projectPath}?order=desc`}
-				>
-					<ArrowDownUp />
-					{data.order === 'asc' ? 'Oldest first' : 'Newest first'}
-				</Button>
-			{/snippet}
-
+		<section class="min-w-0" aria-label="Timeline">
 			<CaptureBar
 				projects={data.projects}
 				today={data.today}
@@ -240,7 +247,7 @@
 					Showing the latest 300 lines. Search older ones in {terms.knowledge.label}.
 				</p>
 			{/if}
-		</Section>
+		</section>
 
 		<!-- short on purpose: the tabs above have all of it (and are the way there on phones) -->
 		<aside class="grid content-start gap-8">

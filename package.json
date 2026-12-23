@@ -25,6 +25,7 @@
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
 		"@fontsource-variable/geist": "^5.3.1",
+		"@fontsource/kalam": "^5.3.1",
 		"@internationalized/date": "^3.12.4",
 		"@lucide/svelte": "^1.94.0",
 		"@playwright/test": "^1.65.1",

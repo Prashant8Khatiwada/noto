@@ -3,12 +3,10 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import Scale from '@lucide/svelte/icons/scale';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { goto } from '$app/navigation';
-	import Picker from '#lib/components/app/Picker.svelte';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import List from '#lib/components/app/List.svelte';
-	import Segmented from '#lib/components/app/Segmented.svelte';
+	import FilterMenu from '#lib/components/app/FilterMenu.svelte';
 	import DecisionDialog from '#lib/components/items/DecisionDialog.svelte';
 	import { humanize } from '#lib/components/app/tones.js';
 	import { DECISION_STATUSES } from '#lib/schemas/decision.js';
@@ -19,15 +17,11 @@
 
 	let { data }: PageProps = $props();
 
-	function filterProject(thread: string) {
-		const q = thread ? `&thread=${thread}` : '';
-		// eslint-disable-next-line svelte/no-navigation-without-resolve -- the path is resolved here
-		void goto(`${resolve('/(app)/decisions')}?status=${data.filters.status}${q}`);
-	}
-
 	const statuses = [...DECISION_STATUSES, 'ALL'] as const;
 	// keep the project filter when switching status
 	const threadParam = $derived(data.filters.thread ? `&thread=${data.filters.thread}` : '');
+
+	const path = resolve('/(app)/decisions');
 
 	let deciding = $state(false);
 </script>
@@ -38,24 +32,22 @@
 	{/snippet}
 </PageHeader>
 
-<div class="mb-8 flex flex-wrap items-center justify-between gap-3">
-	<Segmented
+<div class="mb-6 -ml-3.5 flex flex-wrap items-center gap-2">
+	<FilterMenu
 		label="Status"
 		options={statuses.map((s) => ({
 			label: s === 'ALL' ? 'All' : humanize(s),
 			active: data.filters.status === s,
-			href: `${resolve('/(app)/decisions')}?status=${s}${threadParam}`
+			href: `${path}?status=${s}${threadParam}`
 		}))}
 	/>
-	<Picker
-		label="Filter by project"
-		class="w-56"
-		value={data.filters.thread ?? ''}
-		options={[
-			{ value: '', label: 'All projects' },
-			...data.threads.map((t) => ({ value: t.id, label: t.title }))
-		]}
-		onchange={filterProject}
+	<FilterMenu
+		label="Project"
+		options={[{ id: '', title: 'All projects' }, ...data.threads].map((t) => ({
+			label: t.title,
+			active: (data.filters.thread ?? '') === t.id,
+			href: `${path}?status=${data.filters.status}${t.id && `&thread=${t.id}`}`
+		}))}
 	/>
 </div>
 

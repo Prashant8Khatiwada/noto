@@ -9,7 +9,7 @@ UA=$(q "select id from \"User\" where email='rem-$TS@example.com'")
 printf 'localhost\tFALSE\t/\tFALSE\t0\ttz\tAsia/Kathmandu\n' >> "$A"
 
 echo "== settings"
-r=$(get "$A" /settings); [[ $r == 200* ]] && shows 'Reminders' && shows 'Email me a daily digest' && ok "reminders card" || bad "card" "$r"
+r=$(get "$A" "/settings?section=reminders"); [[ $r == 200* ]] && shows 'Reminders' && shows 'Email me a daily digest' && ok "reminders card" || bad "card" "$r"
 r=$(act "$A" '/settings?/saveReminders' "emailDigest=on" "digestHour=7"); [[ $r == *'"type":"success"'* ]] && ok "save" || bad "save" "$r"
 [[ $(q "select \"emailDigest\"::text||','||\"digestHour\"||','||\"timeZone\" from \"ReminderSetting\" where \"userId\"='$UA'") == 'true,7,Asia/Kathmandu' ]] && ok "saved with your time zone" || bad "row" "$(q "select * from \"ReminderSetting\" where \"userId\"='$UA'")"
 r=$(act "$A" '/settings?/saveReminders' "digestHour=31"); [[ $r == *'"status":400'* ]] && ok "bad hour refused" || bad "hour" "$r"

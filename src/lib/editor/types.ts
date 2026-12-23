@@ -5,6 +5,8 @@ export type MenuItem = { key: string; label: string; hint?: string; insert: stri
 /** What a writing box can do for the page around it (via bind:api). */
 export type RichTextApi = {
 	focus(): void;
+	/** Puts a mark ("[]", "?", "#", "@", "+", "/") at the caret, as if typed. */
+	mark(mark: string): void;
 	insertFiles(files: File[]): Promise<void>;
 };
 

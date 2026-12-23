@@ -375,8 +375,24 @@
 		if (autofocus && editor) untrack(() => editor?.commands.focus('end'));
 	});
 
+	function mark(m: string) {
+		const ed = editor;
+		if (!ed) return;
+		ed.view.focus(); // at once, so nothing typed next is lost
+		const parent = ed.state.selection.$from.parent;
+		if (m === '[]') return command('todo');
+		// these two only mean something at the start of a line
+		if ((m === '?' || m === '/') && parent.content.size) ed.commands.splitBlock();
+		if (m === '?') return command('question');
+		const at = ed.state.selection.$from;
+		const before = at.parent.textBetween(0, at.parentOffset);
+		ed.commands.insertContent({ type: 'text', text: /\S$/.test(before) ? ` ${m}` : m });
+		refresh();
+	}
+
 	api = {
 		focus: () => editor?.commands.focus('end'),
+		mark,
 		insertFiles
 	};
 </script>

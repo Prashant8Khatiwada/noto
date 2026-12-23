@@ -7,7 +7,7 @@
 		variants: {
 			variant: {
 				modal:
-					'inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-2xl p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] max-sm:data-open:slide-in-from-bottom max-sm:data-closed:slide-out-to-bottom sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[85dvh] sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-6 sm:data-open:zoom-in-95 sm:data-closed:zoom-out-95',
+					'inset-x-0 bottom-0 max-h-[92dvh] overflow-y-auto rounded-t-2xl p-6 has-data-[slot=dialog-body]:overflow-hidden pb-[max(1.5rem,env(safe-area-inset-bottom))] max-sm:data-open:slide-in-from-bottom max-sm:data-closed:slide-out-to-bottom sm:inset-x-auto sm:top-1/2 sm:bottom-auto sm:left-1/2 sm:max-h-[85dvh] sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-2xl sm:pb-6 sm:data-open:zoom-in-95 sm:data-closed:zoom-out-95',
 				panel:
 					'inset-x-0 bottom-0 max-h-[85dvh] overflow-hidden rounded-t-2xl p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] max-sm:data-open:slide-in-from-bottom max-sm:data-closed:slide-out-to-bottom sm:inset-x-auto sm:top-4 sm:right-4 sm:bottom-auto sm:max-h-[calc(100dvh-2rem)] sm:w-[28rem] sm:rounded-2xl sm:pb-5 sm:data-open:slide-in-from-right-4 sm:data-closed:slide-out-to-right-4',
 				drawer:
@@ -16,12 +16,17 @@
 			size: {
 				sm: 'sm:max-w-sm',
 				default: 'sm:max-w-lg',
-				lg: 'sm:max-w-2xl'
+				lg: 'sm:max-w-2xl',
+				xl: 'sm:max-w-4xl'
 			}
 		},
 		compoundVariants: [
-			{ variant: 'panel', size: ['sm', 'default', 'lg'], class: 'sm:max-w-[calc(100vw-2rem)]' },
-			{ variant: 'drawer', size: ['sm', 'default', 'lg'], class: 'sm:max-w-[85vw]' }
+			{
+				variant: 'panel',
+				size: ['sm', 'default', 'lg', 'xl'],
+				class: 'sm:max-w-[calc(100vw-2rem)]'
+			},
+			{ variant: 'drawer', size: ['sm', 'default', 'lg', 'xl'], class: 'sm:max-w-[85vw]' }
 		],
 		defaultVariants: { variant: 'modal', size: 'default' }
 	});
@@ -51,7 +56,7 @@
 		children: Snippet;
 		showCloseButton?: boolean;
 		variant?: 'modal' | 'panel' | 'drawer';
-		size?: 'sm' | 'default' | 'lg';
+		size?: 'sm' | 'default' | 'lg' | 'xl';
 	} = $props();
 </script>
 

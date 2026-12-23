@@ -1,10 +1,11 @@
-// Where sticky notes are on this screen: the strip open or closed, and the notes
-// dragged off it. Kept in this browser, since every screen has its own room.
+// Where sticky notes are on this screen: the row along the bottom up or put away,
+// and the notes stuck on the page. Kept in this browser, since every screen has its own room.
+import { noteNumber } from '#lib/sticky.js';
 import { ui } from '#lib/components/app/ui-state.svelte.js';
 
 const OPEN = 'noto:notes-open';
 const STUCK = 'noto:notes-stuck';
-export const NOTE_WIDTH = 256;
+export const NOTE_WIDTH = 232;
 
 type Stuck = { id: string; x: number; y: number };
 export const sticky = $state({ stuck: [] as Stuck[], dragging: null as string | null });
@@ -19,9 +20,12 @@ export function loadSticky() {
 	} catch {
 		// unreadable: start with none
 	}
-	// beside the page there's room to leave it open; over the page (small screens) there isn't
-	return localStorage.getItem(OPEN) === '1' && matchMedia('(min-width: 80rem)').matches;
+	// under the page there's room to leave them out; on a phone they cover it
+	return localStorage.getItem(OPEN) === '1' && matchMedia('(min-width: 48rem)').matches;
 }
+
+/** A small tilt of its own for each note, always the same one. */
+export const tilt = (id: string) => ((noteNumber(id) % 9) - 4) * 0.55;
 
 const save = () => localStorage.setItem(STUCK, JSON.stringify(sticky.stuck));
 export const saveOpen = (open: boolean) => localStorage.setItem(OPEN, open ? '1' : '0');
@@ -40,7 +44,7 @@ function place(id: string, x: number, y: number) {
 
 export function stick(id: string) {
 	const n = sticky.stuck.length % 6;
-	place(id, innerWidth - NOTE_WIDTH - (ui.notes ? 320 : 40) - n * 28, 120 + n * 36);
+	place(id, innerWidth - NOTE_WIDTH - 40 - n * 28, 120 + n * 36);
 	save();
 }
 
@@ -49,14 +53,13 @@ export function unstick(id: string) {
 	save();
 }
 
-/** Drags a note by its top edge; dropped on the strip, it goes back there. */
+/** Drags a note by its top edge; dropped at the bottom of the screen, it goes back in the row. */
 export function startDrag(e: PointerEvent, id: string, card: HTMLElement) {
 	if (e.button !== 0 || !matchMedia('(min-width: 48rem)').matches) return;
 	const r = card.getBoundingClientRect();
 	const dx = e.clientX - r.left;
 	const dy = e.clientY - r.top;
 	const from = { x: e.clientX, y: e.clientY };
-	const strip = document.getElementById('sticky-strip');
 
 	// on window: the card is drawn anew when it leaves the strip
 	function move(m: PointerEvent) {
@@ -70,7 +73,7 @@ export function startDrag(e: PointerEvent, id: string, card: HTMLElement) {
 		window.removeEventListener('pointercancel', end);
 		if (!sticky.dragging) return;
 		sticky.dragging = null;
-		if (strip && u.clientX > strip.getBoundingClientRect().left) unstick(id);
+		if (ui.notes && u.clientY > innerHeight - 130) unstick(id);
 		else save();
 	}
 	e.preventDefault(); // no text selection while dragging

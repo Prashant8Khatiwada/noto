@@ -96,20 +96,20 @@ await editBox.waitFor({ state: 'detached' });
 check('click a note to write on it; clicking away saves', true);
 check('the page works beside the notes', await sticky.isVisible());
 
-// drag it off by its top edge: it stays on screen on other pages, strip closed
+// drag it up by its top edge: it sticks to the page, on other pages too, row put away
 const at = await bank.boundingBox();
 await page.mouse.move(at.x + 80, at.y + 12);
 await page.mouse.down();
-await page.mouse.move(at.x - 300, at.y + 80, { steps: 5 });
-await page.mouse.move(at.x - 400, at.y + 90, { steps: 5 });
+await page.mouse.move(at.x + 200, at.y - 200, { steps: 5 });
+await page.mouse.move(at.x + 300, at.y - 300, { steps: 5 });
 await page.mouse.up();
 await page.keyboard.press('Escape');
 await sticky.waitFor({ state: 'hidden' });
 await page.goto(`${B}/decisions`);
 await settle();
 const moved = await bank.boundingBox();
-// the pointer holds it 80px in from its left edge
-check('a dragged note stays where it was put', Math.abs(moved.x - (at.x - 480)) < 3);
+// a few px of play: it is a little crooked
+check('a dragged note stays where it was put', Math.abs(moved.x - (at.x + 220)) < 12);
 await bank.hover();
 await bank.getByRole('button', { name: 'Put back' }).click();
 await bank.waitFor({ state: 'detached' });
@@ -130,6 +130,16 @@ await sticky.waitFor({ state: 'hidden' });
 // ---- writing box details (on Today)
 await page.goto(`${B}/today`);
 await settle();
+// the marks under the box: a hover says how, a click puts it in
+const marks = page.getByRole('main').getByRole('group', { name: 'Marks' });
+await marks.getByRole('button', { name: /tag/ }).hover();
+await page.getByText('a tagged note is also kept under Reference').first().waitFor();
+check('hovering a mark says how to use it', true);
+await bar.fill('Good course');
+await marks.getByRole('button', { name: /tag/ }).click();
+await page.keyboard.type('resources');
+check('clicking a mark types it', (await barText()) === 'Good course +resources');
+await bar.fill('');
 await bar.click();
 await page.keyboard.type('[] Pack the kitchen #exa');
 await page.getByRole('listbox', { name: 'Projects' }).waitFor();
@@ -676,7 +686,7 @@ await settle();
 check('AI is off by default', !(await page.getByText('key ending').isVisible()));
 await page.getByLabel('API key').fill('sk-ant-browser-test-key-WXYZ');
 await page
-	.locator('section[aria-labelledby=ai-title]')
+	.getByRole('region', { name: 'Connect a provider' })
 	.getByRole('button', { name: 'Save', exact: true })
 	.click();
 await page.getByText('AI settings saved').waitFor();
@@ -726,6 +736,34 @@ check('suggested steps are offered, not added', await docs.getByLabel('Utility b
 await shot('17-project-ai');
 await docs.getByRole('button', { name: 'Dismiss' }).click();
 
+// ---- settings: one topic at a time; saving keeps you on it
+await page.goto(`${B}/settings`);
+await settle();
+await page
+	.getByRole('navigation', { name: 'Settings' })
+	.getByRole('link', { name: 'Reminders' })
+	.click();
+await page.getByRole('switch', { name: 'Email me a daily digest' }).click();
+await page.getByRole('button', { name: 'Save changes' }).click();
+await page.getByText('Reminders saved').waitFor();
+check('reminders save on their own page', page.url().includes('section=reminders'));
+await page.reload();
+await settle();
+check(
+	'the switch is still on after a reload',
+	await page.getByRole('switch', { name: 'Email me a daily digest' }).isChecked()
+);
+await shot('16b-settings-reminders');
+
+// ---- filters: a menu that says what is chosen
+await page.goto(`${B}/open-loops`);
+await settle();
+await page.getByRole('button', { name: 'Show: Open' }).click();
+await page.getByRole('menuitem', { name: /^Done/ }).click();
+await page.waitForURL(/show=DONE/);
+await page.getByRole('button', { name: 'Show: Done' }).waitFor();
+check('filter menu narrows the list', true);
+
 await page.goto(`${B}/settings`);
 await settle();
 await page.getByRole('button', { name: 'Remove key' }).click();
@@ -758,6 +796,12 @@ await page.goto(`${B}/decisions`);
 await settle();
 await page.getByRole('button', { name: 'Record a decision' }).click();
 await page.waitForTimeout(400);
+check(
+	'the decision buttons are in view on a phone',
+	await page
+		.getByRole('button', { name: 'Record decision' })
+		.evaluate((el) => el.getBoundingClientRect().bottom <= innerHeight)
+);
 await shot('19-dialog-mobile', false);
 
 console.log(results.join('\n'));
