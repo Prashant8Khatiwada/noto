@@ -374,8 +374,34 @@ export function stickyNotes(userId: string) {
 		where: { userId, type: 'NOTE', threadId: null, ...topLevel },
 		orderBy: { createdAt: 'desc' },
 		take: 50,
-		select: { id: true, body: true, createdAt: true }
+		select: { id: true, body: true, color: true, createdAt: true }
 	});
+}
+
+/** Writes a sticky note, or changes its text or colour. One note, however many lines. */
+export async function saveSticky(
+	userId: string,
+	note: { id: string; text: string; color: string },
+	today: Day
+): Promise<string | null> {
+	let { id } = note;
+	if (id) {
+		if (!(await updateNote(userId, id, note.text))) return null;
+	} else {
+		const item: ParsedItem = {
+			type: 'NOTE',
+			body: note.text,
+			project: null,
+			day: null,
+			steps: [],
+			tags: tagsOf(note.text)
+		};
+		const made = await captureItems(userId, [item], today);
+		if (!made.ok) return null;
+		id = made.ids[0];
+	}
+	await db.item.updateMany({ where: { id, userId }, data: { color: note.color } });
+	return id;
 }
 
 /** Notes, newest first, for Knowledge. */
@@ -431,7 +457,7 @@ export function referenceNotes(userId: string, threadId: string) {
 		},
 		orderBy: { createdAt: 'asc' },
 		take: 300,
-		select: { id: true, body: true }
+		select: { id: true, body: true, createdAt: true }
 	});
 }
 

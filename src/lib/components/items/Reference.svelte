@@ -1,19 +1,23 @@
 <script lang="ts">
-	// A project's reference notes, grouped by tag. Groups open on click, so the
-	// list stays short however many notes there are.
+	// A project's reference notes, grouped by tag. "side": a short list next to the
+	// timeline, groups open on click. "full": the Reference tab, everything in view.
+	import { resolve } from '$app/paths';
+	import BookOpen from '@lucide/svelte/icons/book-open';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import Plus from '@lucide/svelte/icons/plus';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import List from '#lib/components/app/List.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { groupReference, noteLabel } from '#lib/reference.js';
+	import { groupReference, noteLabel, notePreview } from '#lib/reference.js';
 	import { cn } from '#lib/utils.js';
 	import NoteDialog from './NoteDialog.svelte';
 	import { isHidden } from './undo.svelte.js';
 
-	type Note = { id: string; body: string };
-	let { notes, threadId }: { notes: Note[]; threadId: string } = $props();
+	type Note = { id: string; body: string; createdAt?: Date };
+	type Props = { notes: Note[]; threadId: string; view?: 'side' | 'full'; class?: string };
+	let { notes, threadId, view = 'side', class: className }: Props = $props();
 
 	const groups = $derived(groupReference(notes.filter((n) => !isHidden(n.id))));
 	const count = $derived(new Set(groups.flatMap((g) => g.notes.map((n) => n.id))).size);
@@ -24,66 +28,142 @@
 
 	let dialog = $state(false);
 	let shown = $state<Note | null>(null);
-	function show(note: Note | null) {
+	let among = $state<Note[]>([]);
+	let tag = $state('');
+	function show(note: Note | null, group: { tag: string; notes: Note[] } | null = null) {
 		shown = note;
+		among = group?.notes ?? [];
+		tag = group?.tag ?? '';
 		dialog = true;
 	}
+	const name = (t: string) => t || 'other';
 </script>
 
-<Section title="Reference" {count} class="content-start">
-	{#snippet action()}
-		<Button variant="ghost" size="sm" class="text-muted-foreground" onclick={() => show(null)}>
-			<Plus /> Add
-		</Button>
-	{/snippet}
-	{#if groups.length}
-		<List label="Reference">
-			{#each groups as g (g.tag)}
-				{@const name = g.tag || 'other'}
-				<li class="text-sm">
-					<button
-						type="button"
-						class="flex w-full items-center gap-2 px-4 py-2.5 text-left font-medium hover:bg-muted/30"
-						aria-expanded={isOpen(g.tag)}
-						onclick={() => toggle(g.tag)}
-					>
-						<ChevronRight
-							class={cn(
-								'size-4 shrink-0 text-muted-foreground transition-transform',
-								isOpen(g.tag) && 'rotate-90'
-							)}
-						/>
-						<span class="min-w-0 flex-1 truncate first-letter:uppercase">{name}</span>
-						<span class="text-xs font-normal text-muted-foreground tabular-nums">
-							{g.notes.length}
-						</span>
-					</button>
-					{#if isOpen(g.tag)}
-						<ul class="pb-2">
+{#if view === 'side'}
+	<Section title="Reference" {count} class={cn('content-start', className)}>
+		{#snippet action()}
+			<Button variant="ghost" size="sm" class="text-muted-foreground" onclick={() => show(null)}>
+				<Plus /> Add
+			</Button>
+		{/snippet}
+		{#if groups.length}
+			<List label="Reference">
+				{#each groups as g (g.tag)}
+					<li class="text-sm">
+						<button
+							type="button"
+							class="flex w-full items-center gap-2 px-4 py-2.5 text-left font-medium hover:bg-muted/30"
+							aria-expanded={isOpen(g.tag)}
+							onclick={() => toggle(g.tag)}
+						>
+							<ChevronRight
+								class={cn(
+									'size-4 shrink-0 text-muted-foreground transition-transform',
+									isOpen(g.tag) && 'rotate-90'
+								)}
+							/>
+							<span class="min-w-0 flex-1 truncate first-letter:uppercase">{name(g.tag)}</span>
+							<span class="text-xs font-normal text-muted-foreground tabular-nums">
+								{g.notes.length}
+							</span>
+						</button>
+						{#if isOpen(g.tag)}
+							<ul class="pb-2">
+								{#each g.notes as n (n.id)}
+									<li>
+										<button
+											type="button"
+											class="block w-full truncate py-1.5 pr-4 pl-10 text-left text-muted-foreground hover:text-foreground hover:underline"
+											onclick={() => show(n, g)}
+										>
+											{noteLabel(n.body)}
+										</button>
+									</li>
+								{/each}
+							</ul>
+						{/if}
+					</li>
+				{/each}
+			</List>
+		{:else}
+			<EmptyState size="sm" title="Links, methods and facts to look up again." />
+		{/if}
+	</Section>
+{:else}
+	<div class={className}>
+		<div class="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
+			<p class="min-w-0 flex-1 basis-72 text-sm text-muted-foreground">
+				Every note in this project with a title or a <span class="font-mono">+tag</span>, however
+				you wrote it.
+			</p>
+			<div class="flex gap-2">
+				<Button variant="outline" href="{resolve('/(app)/conversations')}?project={threadId}">
+					<MessagesSquare /> From a conversation
+				</Button>
+				<Button onclick={() => show(null)}><Plus /> New note</Button>
+			</div>
+		</div>
+		{#if groups.length}
+			<!-- columns, so a long group doesn't leave a hole beside a short one -->
+			<div class="gap-8 lg:columns-2 2xl:columns-3">
+				{#each groups as g (g.tag)}
+					<section class="mb-8 break-inside-avoid" aria-label={name(g.tag)}>
+						<h2 class="mb-2 flex items-center gap-1 text-sm font-semibold">
+							<span class="first-letter:uppercase">{name(g.tag)}</span>
+							<span class="ml-1 font-normal text-muted-foreground tabular-nums">
+								{g.notes.length}
+							</span>
+							<Button
+								variant="ghost"
+								size="icon-xs"
+								class="ml-auto text-muted-foreground"
+								aria-label="New note in {name(g.tag)}"
+								title="New note here"
+								onclick={() => show(null, g)}
+							>
+								<Plus />
+							</Button>
+						</h2>
+						<List label={name(g.tag)}>
 							{#each g.notes as n (n.id)}
+								{@const preview = notePreview(n.body)}
 								<li>
 									<button
 										type="button"
-										class="block w-full truncate py-1.5 pr-4 pl-10 text-left text-muted-foreground hover:text-foreground hover:underline"
-										onclick={() => show(n)}
+										class="block w-full px-4 py-3 text-left hover:bg-muted/30"
+										onclick={() => show(n, g)}
 									>
-										{noteLabel(n.body)}
+										<span class="block truncate text-[15px] font-medium">{noteLabel(n.body)}</span>
+										{#if preview}
+											<span class="mt-0.5 line-clamp-2 text-sm text-muted-foreground">
+												{preview}
+											</span>
+										{/if}
 									</button>
 								</li>
 							{/each}
-						</ul>
-					{/if}
-				</li>
-			{/each}
-		</List>
-	{:else}
-		<EmptyState size="sm" title="Links, methods and facts to look up again." />
-	{/if}
-</Section>
+						</List>
+					</section>
+				{/each}
+			</div>
+		{:else}
+			<EmptyState
+				icon={BookOpen}
+				title="Nothing to look up yet"
+				description="Links, methods, checklists, facts: anything you'll want to find again."
+			/>
+		{/if}
+	</div>
+{/if}
 
 <NoteDialog
 	bind:open={dialog}
 	note={shown}
+	{among}
+	onshow={(n: Note) => {
+		shown = n;
+	}}
 	{threadId}
+	{tag}
 	tags={groups.map((g) => g.tag).filter(Boolean)}
 />

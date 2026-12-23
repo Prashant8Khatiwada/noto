@@ -229,6 +229,8 @@ model Item {
   // today. Null = someday: no day, never rolls over.
   day DateTime? @db.Date
 
+  color String? // a sticky note's paper, one of STICKY_COLORS; null = yellow
+
   resolution         String?
   closedAt           DateTime?
   closedByDecisionId String?   @db.Uuid

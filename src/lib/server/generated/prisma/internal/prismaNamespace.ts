@@ -2070,6 +2070,7 @@ export const ItemScalarFieldEnum = {
   body: 'body',
   tags: 'tags',
   day: 'day',
+  color: 'color',
   resolution: 'resolution',
   closedAt: 'closedAt',
   closedByDecisionId: 'closedByDecisionId',

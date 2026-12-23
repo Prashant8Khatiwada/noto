@@ -71,3 +71,49 @@ export async function searchEverything(userId: string, { q, project, tag }: Sear
 }
 
 export type SearchResults = Awaited<ReturnType<typeof searchEverything>>;
+
+export type Hit = {
+	kind: 'note' | 'todo' | 'question' | 'decision';
+	id: string;
+	text: string;
+	/** done, dropped or answered */
+	closed: boolean;
+	project: { title: string; slug: string } | null;
+};
+
+/** The best few matches while you type, for the search box (⌘K). */
+export async function quickSearch(userId: string, q: string): Promise<Hit[]> {
+	const has = { contains: q, mode: 'insensitive' } as const;
+	const project = { select: { title: true, slug: true } };
+	const [items, decisions] = await Promise.all([
+		db.item.findMany({
+			where: { userId, parentId: null, body: has },
+			orderBy: { createdAt: 'desc' },
+			take: 12,
+			select: { id: true, type: true, status: true, body: true, thread: project }
+		}),
+		db.decision.findMany({
+			where: { userId, OR: [{ title: has }, { decision: has }, { reasoning: has }] },
+			orderBy: { decidedAt: 'desc' },
+			take: 4,
+			select: { id: true, title: true, thread: project }
+		})
+	]);
+	const kinds = { NOTE: 'note', TODO: 'todo', LOOP: 'question' } as const;
+	return [
+		...items.map((i) => ({
+			kind: kinds[i.type],
+			id: i.id,
+			text: i.body,
+			closed: i.type !== 'NOTE' && i.status !== 'OPEN',
+			project: i.thread
+		})),
+		...decisions.map((d) => ({
+			kind: 'decision' as const,
+			id: d.id,
+			text: d.title,
+			closed: false,
+			project: d.thread
+		}))
+	];
+}

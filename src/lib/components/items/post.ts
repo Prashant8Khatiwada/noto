@@ -10,6 +10,7 @@ export type ItemAction =
 	| 'addStep'
 	| 'reply'
 	| 'saveNote'
+	| 'sticky'
 	| 'convert'
 	| 'decide'
 	| 'delete'

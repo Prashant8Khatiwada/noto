@@ -17,6 +17,7 @@
 		};
 		const projects = { label: terms.projects.label, href: resolve('/(app)/projects') };
 		const decisions = { label: terms.decisions.label, href: resolve('/(app)/decisions') };
+		const settings = { label: 'Settings', href: resolve('/(app)/settings') };
 		switch (id) {
 			case '/(app)/today':
 				return [{ label: terms.today.label }];
@@ -44,9 +45,9 @@
 					{ label: d.project?.title ?? '' }
 				];
 			case '/(app)/account':
-				return [{ label: 'Account' }];
+				return [settings, { label: 'Account' }];
 			case '/(app)/developers':
-				return [{ label: 'Account', href: resolve('/(app)/account') }, { label: 'API & webhooks' }];
+				return [settings, { label: 'API & webhooks' }];
 			case '/(app)/dev/ui':
 				return [{ label: 'UI kit' }];
 			default:

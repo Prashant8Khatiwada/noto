@@ -193,7 +193,14 @@ export function activeThreadDecisions(userId: string, threadId: string) {
 	return db.decision.findMany({
 		where: { userId, threadId, status: 'ACTIVE' },
 		orderBy: { decidedAt: 'desc' },
-		select: { id: true, title: true, decision: true, decidedAt: true, revisitAt: true }
+		select: {
+			id: true,
+			title: true,
+			decision: true,
+			reasoning: true,
+			decidedAt: true,
+			revisitAt: true
+		}
 	});
 }
 

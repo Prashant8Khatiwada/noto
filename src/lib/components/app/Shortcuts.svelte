@@ -17,8 +17,8 @@
 	};
 
 	const list: [string, string][] = [
-		['⌘ K', 'Command palette: go anywhere, run anything'],
-		['⌘ J', 'Sticky notes'],
+		['⌘ K', 'Search, go anywhere, run anything'],
+		['⌘ J', 'Sticky notes, open or closed'],
 		['C', 'Write something (the box on the page)'],
 		['/', 'Search everything'],
 		['G then T', 'Today'],
@@ -43,7 +43,6 @@
 		if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) {
 			if (key === 'k') {
 				e.preventDefault();
-				ui.notes = false;
 				ui.palette = !ui.palette;
 			} else if (key === 'j') {
 				e.preventDefault();

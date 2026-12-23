@@ -3,13 +3,23 @@
 
 	// One look for every filter: a row of links, the current one raised.
 	type Option = { label: string; href: string; active: boolean; count?: number };
-	let { options, label }: { options: Option[]; label: string } = $props();
+	let {
+		options,
+		label,
+		noscroll = false
+	}: {
+		options: Option[];
+		label: string;
+		/** stay where you are on the page (tabs inside a page) */
+		noscroll?: boolean;
+	} = $props();
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- callers pass resolved paths -->
 <nav
 	class="inline-flex max-w-full overflow-x-auto rounded-lg bg-muted p-1 text-sm"
 	aria-label={label}
+	data-sveltekit-noscroll={noscroll || undefined}
 >
 	{#each options as o (o.href)}
 		<a
@@ -24,7 +34,15 @@
 		>
 			{o.label}
 			{#if o.count !== undefined}
-				<span class="text-xs font-normal text-muted-foreground tabular-nums">{o.count}</span>
+				<!-- four or more don't fit a phone with their counts -->
+				<span
+					class={cn(
+						'text-xs font-normal text-muted-foreground tabular-nums',
+						options.length > 3 && 'max-sm:hidden'
+					)}
+				>
+					{o.count}
+				</span>
 			{/if}
 		</a>
 	{/each}

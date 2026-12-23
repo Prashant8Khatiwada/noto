@@ -14,6 +14,7 @@
 	import Library from '@lucide/svelte/icons/library';
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
+	import StickyNote from '@lucide/svelte/icons/sticky-note';
 	import Settings from '@lucide/svelte/icons/settings';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import Menu from '@lucide/svelte/icons/menu';
@@ -30,6 +31,7 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import HowItWorks from '#lib/components/app/HowItWorks.svelte';
+	import NoteDialog from '#lib/components/items/NoteDialog.svelte';
 	import StickyNotes from '#lib/components/items/StickyNotes.svelte';
 	import ThemeToggle from '#lib/components/app/ThemeToggle.svelte';
 	import { terms } from '#lib/terms.js';
@@ -96,7 +98,6 @@
 
 	let logoutForm = $state<HTMLFormElement>();
 	let menuOpen = $state(false);
-	let helpOpen = $state(false);
 	afterNavigate(() => {
 		menuOpen = false;
 		// remember projects and decisions for "Recent" in the command palette
@@ -121,7 +122,23 @@
 {/snippet}
 
 {#snippet notes()}
-	<StickyNotes notes={data.stickyNotes} projects={data.projects} today={data.today} />
+	<Button
+		variant="outline"
+		size="sm"
+		class={cn('gap-2', ui.notes && 'bg-muted')}
+		aria-label="Sticky notes"
+		aria-expanded={ui.notes}
+		title="Sticky notes (⌘J)"
+		onclick={() => (ui.notes = !ui.notes)}
+	>
+		<StickyNote class="size-4 text-amber-500" />
+		<span class="hidden sm:inline">Notes</span>
+		{#if data.stickyNotes.length}
+			<span class="text-xs font-normal text-muted-foreground tabular-nums">
+				{data.stickyNotes.length}
+			</span>
+		{/if}
+	</Button>
 {/snippet}
 
 {#snippet sidebar()}
@@ -185,7 +202,7 @@
 		<Button
 			variant="ghost"
 			class="justify-start text-muted-foreground"
-			onclick={() => (helpOpen = true)}
+			onclick={() => (ui.help = true)}
 		>
 			<CircleHelp /> How Noto works
 		</Button>
@@ -194,7 +211,8 @@
 			href={resolve('/(app)/settings')}
 			class={cn(
 				'justify-start text-muted-foreground',
-				page.url.pathname === '/settings' && 'bg-sidebar-accent text-foreground'
+				['/settings', '/account', '/developers'].includes(page.url.pathname) &&
+					'bg-sidebar-accent text-foreground'
 			)}
 		>
 			<Settings /> Settings
@@ -290,9 +308,13 @@
 			{@render children()}
 		</main>
 	</div>
+
+	<StickyNotes notes={data.stickyNotes} projects={data.projects} />
 </div>
 
-<HowItWorks bind:open={helpOpen} />
+<HowItWorks bind:open={ui.help} />
+<!-- a note opened from the search box -->
+<NoteDialog bind:open={ui.noteOpen} note={ui.note} />
 <Notifier hour={data.reminderHour} />
 <CommandPalette />
 <Shortcuts />

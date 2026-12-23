@@ -1,164 +1,93 @@
 <script lang="ts">
-	import { deleteWithUndo, isHidden } from './undo.svelte.js';
+	// Sticky notes: a strip of coloured notes beside the page (over it on smaller
+	// screens). It isn't a popup: the page keeps working, and it stays as you move
+	// around. A note dragged off the strip stays on the screen, on every page.
+	import { onMount } from 'svelte';
+	import X from '@lucide/svelte/icons/x';
 	import { ui } from '#lib/components/app/ui-state.svelte.js';
-	import StickyNote from '@lucide/svelte/icons/sticky-note';
-	import Circle from '@lucide/svelte/icons/circle';
-	import FolderInput from '@lucide/svelte/icons/folder-input';
-	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { Kbd } from '#lib/components/ui/kbd/index.js';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import CaptureBar from './CaptureBar.svelte';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
-	import List from '#lib/components/app/List.svelte';
-	import Markdown from './Markdown.svelte';
-	import { postItem } from './post.js';
-	import { cn } from '#lib/utils.js';
-	import { timeAgo } from '#lib/utils/time.js';
-	import type { Day } from '#lib/utils/day.js';
+	import StickyCard from './StickyCard.svelte';
+	import { loadSticky, NOTE_WIDTH, saveOpen, sticky } from './sticky.svelte.js';
+	import { isHidden } from './undo.svelte.js';
 
-	type Project = { id: string; title: string; slug: string };
-	type Note = { id: string; body: string; createdAt: Date };
-	type Props = { notes: Note[]; projects: Project[]; today: Day; class?: string };
-	let { notes: allNotes, projects, today, class: className }: Props = $props();
-	// lines being deleted (Undo still on offer) are hidden straight away
-	const notes = $derived(allNotes.filter((n) => !isHidden(n.id)));
+	type Note = { id: string; body: string; color: string | null; createdAt: Date };
+	let { notes: all, projects }: { notes: Note[]; projects: { id: string; title: string }[] } =
+		$props();
 
-	let busy = $state<string | null>(null);
+	const notes = $derived(all.filter((n) => !isHidden(n.id)));
+	const onPage = $derived(
+		sticky.stuck.flatMap((s) => {
+			const note = notes.find((n) => n.id === s.id);
+			return note ? [{ ...s, note }] : [];
+		})
+	);
+	const onStrip = $derived(notes.filter((n) => !onPage.some((s) => s.id === n.id)));
 
-	async function run(id: string, ...args: Parameters<typeof postItem>) {
-		busy = id;
-		await postItem(...args);
-		busy = null;
+	// left open last time: open again, but don't take the cursor
+	let restored = $state(false);
+	let ready = $state(false);
+	onMount(() => {
+		if (loadSticky()) {
+			restored = true;
+			ui.notes = true;
+		}
+		ready = true;
+	});
+	$effect(() => {
+		const open = ui.notes;
+		if (!ready) return;
+		saveOpen(open);
+		if (!open) restored = false;
+	});
+
+	let strip = $state<HTMLElement>();
+	function onkeydown(e: KeyboardEvent) {
+		if (e.key !== 'Escape' || e.defaultPrevented || !ui.notes) return;
+		const at = document.activeElement;
+		if (at === document.body || strip?.contains(at)) ui.notes = false;
 	}
 </script>
 
-<Button
-	variant="outline"
-	size="sm"
-	class={cn('gap-2', className)}
-	onclick={() => (ui.notes = true)}
-	aria-label="Sticky notes"
-	title="Sticky notes (⌘J)"
->
-	<StickyNote class="size-4 text-amber-500" />
-	<span class="hidden sm:inline">Notes</span>
-	{#if notes.length}
-		<span
-			class="min-w-5 rounded-full bg-muted px-1.5 text-center text-xs font-medium text-muted-foreground tabular-nums"
-		>
-			{notes.length}
-		</span>
-	{/if}
-</Button>
+<svelte:window {onkeydown} />
 
-<Dialog.Root bind:open={ui.notes}>
-	<!-- a panel pinned to the top right -->
-	<Dialog.Content variant="panel" class="gap-4">
-		<Dialog.Header class="pr-6">
-			<Dialog.Title class="flex items-center gap-2">
-				<StickyNote class="size-4 text-amber-500" /> Sticky notes
-			</Dialog.Title>
-			<Dialog.Description>Quick notes that aren't in a project yet.</Dialog.Description>
-		</Dialog.Header>
-
-		<CaptureBar {projects} {today} placeholder="Write a note…" autofocus compact />
-
-		<div class="-mx-5 min-h-0 flex-1 overflow-y-auto px-5 pb-1">
-			{#if notes.length}
-				<List label="Sticky notes">
-					{#each notes as note (note.id)}
-						<li
-							class={cn(
-								'group/note flex items-start gap-3 px-4 py-3 text-sm transition hover:bg-muted/30',
-								busy === note.id && 'pointer-events-none opacity-50'
-							)}
-						>
-							<span class="grid h-6 w-2 shrink-0 place-items-center" aria-hidden="true">
-								<span class="size-1.5 rounded-full bg-amber-500"></span>
-							</span>
-							<div class="min-w-0 flex-1">
-								<Markdown text={note.body} class="line-clamp-6 text-[15px] leading-6" />
-								<div class="-mb-1 flex h-7 items-center gap-1">
-									<time
-										class="text-xs text-muted-foreground"
-										datetime={note.createdAt.toISOString()}
-										title={note.createdAt.toLocaleString()}
-									>
-										{timeAgo(note.createdAt)}
-									</time>
-									<div
-										class="ml-auto flex items-center opacity-0 transition group-hover/note:opacity-100 focus-within:opacity-100 pointer-coarse:opacity-100"
-									>
-										{#if projects.length}
-											<DropdownMenu.Root>
-												<DropdownMenu.Trigger>
-													{#snippet child({ props })}
-														<Button
-															{...props}
-															variant="ghost"
-															size="icon-sm"
-															class="text-muted-foreground"
-															aria-label="Add to project"
-															title="Add to project"
-														>
-															<FolderInput />
-														</Button>
-													{/snippet}
-												</DropdownMenu.Trigger>
-												<DropdownMenu.Content align="end" class="max-h-72 w-56 overflow-y-auto">
-													<DropdownMenu.Label>Add to project</DropdownMenu.Label>
-													{#each projects as p (p.id)}
-														<DropdownMenu.Item
-															onSelect={() =>
-																run(
-																	note.id,
-																	'file',
-																	{ id: note.id, threadId: p.id },
-																	`Added to ${p.title}`
-																)}
-														>
-															<span class="truncate">{p.title}</span>
-														</DropdownMenu.Item>
-													{/each}
-												</DropdownMenu.Content>
-											</DropdownMenu.Root>
-										{/if}
-										<Button
-											variant="ghost"
-											size="icon-sm"
-											class="text-muted-foreground"
-											aria-label="Turn into a to-do"
-											title="Turn into a to-do"
-											onclick={() =>
-												run(note.id, 'convert', { id: note.id, type: 'TODO' }, 'Now a to-do')}
-										>
-											<Circle />
-										</Button>
-										<Button
-											variant="ghost"
-											size="icon-sm"
-											class="text-muted-foreground hover:text-destructive"
-											aria-label="Delete note"
-											title="Delete"
-											onclick={() => deleteWithUndo(note.id, 'Note deleted')}
-										>
-											<Trash2 />
-										</Button>
-									</div>
-								</div>
-							</div>
-						</li>
-					{/each}
-				</List>
-			{:else}
-				<EmptyState icon={StickyNote} title="No sticky notes" description="Write one above." />
-			{/if}
+{#if ui.notes}
+	<aside
+		bind:this={strip}
+		id="sticky-strip"
+		aria-label="Sticky notes"
+		class="fixed inset-y-0 right-0 z-40 flex w-80 max-w-full flex-col border-l bg-background shadow-2xl max-sm:w-full xl:sticky xl:top-0 xl:z-20 xl:h-screen xl:w-72 xl:shrink-0 xl:shadow-none"
+	>
+		<div class="flex h-14 shrink-0 items-center border-b pr-3 pl-4">
+			<h2 class="text-sm font-semibold">
+				Sticky notes
+				<span class="ml-1 font-normal text-muted-foreground tabular-nums">{notes.length}</span>
+			</h2>
+			<Button
+				variant="ghost"
+				size="icon-sm"
+				class="ml-auto text-muted-foreground"
+				aria-label="Close sticky notes"
+				title="Close (⌘J)"
+				onclick={() => (ui.notes = false)}
+			>
+				<X />
+			</Button>
 		</div>
+		<div class="grid min-h-0 flex-1 content-start gap-3 overflow-y-auto p-4">
+			<StickyCard autofocus={!restored} oncancel={() => (ui.notes = false)} />
+			{#each onStrip as note (note.id)}
+				<StickyCard {note} {projects} />
+			{/each}
+		</div>
+	</aside>
+{/if}
 
-		<p class="hidden items-center gap-1 text-xs text-muted-foreground sm:flex">
-			<Kbd>⌘</Kbd><Kbd>J</Kbd> opens this from anywhere
-		</p>
-	</Dialog.Content>
-</Dialog.Root>
+{#each onPage as s (s.id)}
+	<StickyCard
+		note={s.note}
+		{projects}
+		stuck
+		class="fixed z-40 max-md:hidden"
+		style="width:{NOTE_WIDTH}px;left:min({s.x}px,calc(100vw - {NOTE_WIDTH}px));top:min({s.y}px,calc(100vh - 5rem))"
+	/>
+{/each}

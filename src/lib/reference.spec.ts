@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { groupReference, joinNote, noteLabel, readTags, splitNote } from './reference.js';
+import {
+	groupReference,
+	joinNote,
+	linkRuns,
+	noteLabel,
+	notePreview,
+	readTags,
+	splitNote
+} from './reference.js';
 
 describe('reference notes', () => {
 	it('splits a note into title, tags and text, and puts it back the same', () => {
@@ -33,6 +41,30 @@ describe('reference notes', () => {
 			['skills', 2],
 			['focus', 1],
 			['', 1]
+		]);
+	});
+
+	it('previews a note without its Markdown', () => {
+		expect(notePreview('# Sites +a\n- [MCP](https://x.io/a)\n- **big** one')).toBe('MCP · big one');
+		expect(notePreview('just a line +a')).toBe('');
+	});
+
+	it('takes out lists of links, and leaves everything else as text', () => {
+		const runs = linkRuns(
+			'Read first\n- [MCP](https://www.x.io/a)\n- https://y.org/b\n- not a link'
+		);
+		expect(runs).toEqual([
+			{ text: 'Read first' },
+			{
+				links: [
+					{ label: 'MCP', href: 'https://www.x.io/a', host: 'x.io' },
+					{ label: 'y.org/b', href: 'https://y.org/b', host: 'y.org' }
+				]
+			},
+			{ text: '- not a link' }
+		]);
+		expect(linkRuns('- [bad](javascript:alert(1))')).toEqual([
+			{ text: '- [bad](javascript:alert(1))' }
 		]);
 	});
 });

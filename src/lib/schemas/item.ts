@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { readTags } from '#lib/reference.js';
+import { STICKY_COLORS } from '#lib/sticky.js';
 import { isDay } from '#lib/utils/day.js';
 
 // Must match the ItemType / ItemStatus enums in prisma/schema.prisma
@@ -69,6 +70,14 @@ export const saveNoteSchema = z
 			.refine((t) => t !== null, 'Tags start with a letter: letters, numbers and - only')
 	})
 	.refine((n) => n.title || n.text, 'Write something first');
+
+/** A sticky note: its text exactly as written, on coloured paper. */
+export const stickySchema = z.object({
+	// '' = a new note
+	id: z.union([z.literal(''), z.uuid()]),
+	text: z.string().trim().min(1, 'Write something first').max(20000),
+	color: z.enum(STICKY_COLORS)
+});
 
 export const convertSchema = z.object({ id, type: z.enum(['TODO', 'LOOP']) });
 

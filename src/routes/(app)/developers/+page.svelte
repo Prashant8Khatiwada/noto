@@ -1,7 +1,6 @@
 <script lang="ts">
 	import Check from '@lucide/svelte/icons/check';
 	import Copy from '@lucide/svelte/icons/copy';
-	import KeyRound from '@lucide/svelte/icons/key-round';
 	import Send from '@lucide/svelte/icons/send';
 	import Webhook from '@lucide/svelte/icons/webhook';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -11,7 +10,8 @@
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import Field from '#lib/components/app/Field.svelte';
 	import Form from '#lib/components/app/Form.svelte';
-	import PageHeader from '#lib/components/app/PageHeader.svelte';
+	import SettingsHeader from '#lib/components/app/SettingsHeader.svelte';
+	import SettingsSection from '#lib/components/app/SettingsSection.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import { cn } from '#lib/utils.js';
 	import { timeAgo } from '#lib/utils/time.js';
@@ -56,22 +56,14 @@
 	</div>
 {/snippet}
 
-<PageHeader
-	title="API & webhooks"
-	description="Connect Noto to your own scripts, shortcuts and other apps."
-/>
+<SettingsHeader tab="API & webhooks" />
 
-<div class="grid max-w-3xl gap-8">
-	<section class="rounded-xl border bg-card" aria-labelledby="tokens-title">
-		<div class="border-b p-5">
-			<h2 id="tokens-title" class="flex items-center gap-2 font-semibold">
-				<KeyRound class="size-4 text-primary" /> Personal access tokens
-			</h2>
-			<p class="mt-1 text-sm text-muted-foreground">
-				A token acts as you: it can read and add to everything in your account. Up to {data.limit}
-				requests a minute.
-			</p>
-		</div>
+<div class="max-w-5xl">
+	<SettingsSection
+		id="tokens-title"
+		title="Personal access tokens"
+		description="A token acts as you: it can read and add to everything in your account. Up to {data.limit} requests a minute."
+	>
 		<div class="grid gap-4 p-5">
 			{#if newToken}
 				{@render secretBox(
@@ -144,18 +136,13 @@
 				</ul>
 			</div>
 		</details>
-	</section>
+	</SettingsSection>
 
-	<section class="rounded-xl border bg-card" aria-labelledby="hooks-title">
-		<div class="border-b p-5">
-			<h2 id="hooks-title" class="flex items-center gap-2 font-semibold">
-				<Webhook class="size-4 text-primary" /> Webhooks
-			</h2>
-			<p class="mt-1 text-sm text-muted-foreground">
-				Noto sends a signed POST to your URL when something happens. Failed sends are retried for
-				about half an hour.
-			</p>
-		</div>
+	<SettingsSection
+		id="hooks-title"
+		title="Webhooks"
+		description="Noto sends a signed POST to your URL when something happens. Failed sends are retried for about half an hour."
+	>
 		<div class="grid gap-4 p-5">
 			{#if newSecret}
 				{@render secretBox(
@@ -256,5 +243,5 @@
 				</p>
 			</div>
 		</details>
-	</section>
+	</SettingsSection>
 </div>

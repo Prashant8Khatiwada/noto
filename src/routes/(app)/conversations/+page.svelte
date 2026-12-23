@@ -3,6 +3,7 @@
 	// With an API key Noto asks the model; without one, the user copies a prompt
 	// and pastes the answer back. Both end in the same draft.
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { toast } from 'svelte-sonner';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import Check from '@lucide/svelte/icons/check';
@@ -89,7 +90,10 @@
 		const { lines, ...rest } = d;
 		draft = rest;
 		rows = lines.map((l, id) => ({ ...l, id, keep: true }));
-		target = action === 'project' ? 'new' : '';
+		// opened from a project's Reference tab: into that project
+		const from = page.url.searchParams.get('project');
+		if (from && data.projects.some((p) => p.id === from)) target = from;
+		else target = action === 'project' ? 'new' : '';
 		window.scrollTo({ top: 0 });
 	}
 

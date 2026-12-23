@@ -20,8 +20,19 @@ Every page then starts with `PageHeader`:
 
 Content uses the full width (padding `px-4 sm:px-6 lg:px-10`), never a
 narrow centred column. Pages with a side column use
-`lg:grid-cols-[minmax(0,1fr)_20rem]` with `gap-10`; the project page adds a
-third column on very wide screens (`2xl`).
+`lg:grid-cols-[minmax(0,1fr)_20rem]` with `gap-10`.
+
+A project has four views, as tabs (`?view=`): Timeline, Open loops, Decisions
+and Reference, each full width. The column next to the timeline is a short look
+at the other three (three rows each, "See all" goes to the tab), so none of them
+pushes another out of sight; on phones only the tabs are there.
+
+## Settings
+
+Settings, Account and API & webhooks share `SettingsHeader` (tabs) and
+`SettingsSection`: what it is on the left, its controls in one card on the right.
+This is the one place where a heading has a sentence under it. Something already
+set up shows as one line with "Change", not as an open form.
 
 ## Sections
 
@@ -53,9 +64,22 @@ Small events (a next step set, a project started) are quieter rows:
 - A question never closes in one click: its control opens an answer box. It
   closes with an answer or a decision, or is dropped as no longer needed. The
   server refuses "done" without an answer.
-- **Reference** (top of a project's side column) lists notes with a title or a
-  `+tag`, grouped by tag. `NoteDialog` reads, adds and edits them; it stores the
-  same Markdown as typing `# Title +tag` in the writing box.
+- **Reference** lists a project's notes with a title or a `+tag`, grouped by
+  tag. There is one kind of note and three ways to make it: `# Title +tag` in the
+  writing box (its hint row says "also in Reference"), the form (`NoteDialog`),
+  or many at once from Conversations. Say so wherever one of them is offered.
+- `NoteDialog` reads like a page: title, tags, text; a list of nothing but links
+  shows as rows with their site; arrows go to the next note in the group.
+
+## Sticky notes
+
+Not a popup: a strip of coloured paper beside the page (over it below `xl`) that
+stays open while you work and move around. The first one is blank, to write on;
+click any other to change it, and clicking away saves. Dragged off by the top
+edge (or with the pin) a note stays on screen on every page. The colour is saved
+with the note (`#lib/sticky.ts`, `.paper` in `layout.css`); positions are kept
+per browser.
+
 - Timelines read oldest first; `?order=desc` puts the newest first.
 
 ## Buttons
@@ -104,8 +128,7 @@ the development page `/dev/ui`, in light and dark.
 ## Dialogs
 
 - Every popup is `Dialog.Content` with one of three shapes: `modal`
-  (default, centred; `size` sm / default / lg), `panel` (top right, e.g.
-  sticky notes) or `drawer` (mobile menu). On phones, modals and panels open
+  (default, centred; `size` sm / default / lg), `panel` (top right) or `drawer` (mobile menu). On phones, modals and panels open
   as a bottom sheet.
 - Layout: `Dialog.Header` (title, one-line description), the body, then
   `Dialog.Footer`: Cancel (`outline`) and the main action (`default`) on the
@@ -155,6 +178,6 @@ pastes the answer back.
 
 ## Keyboard
 
-`⌘K` command palette, `⌘J` sticky notes, `C` write, `/` search, `G` then a
+`⌘K` search (what you've written as you type, then pages and actions), `⌘J` sticky notes, `C` write, `/` search, `G` then a
 letter to jump, `?` lists them (`app/Shortcuts.svelte`). Shortcuts pause
 while typing or while a dialog is open.

@@ -25,7 +25,7 @@ page.on('console', (m) => {
 });
 const shot = (name, fullPage = true) => page.screenshot({ path: `${out}/${name}.png`, fullPage });
 const settle = () => page.waitForLoadState('networkidle');
-// the writing box on Today / a project page (the sticky notes panel has its own)
+// the writing box on Today / a project page (sticky notes have their own)
 const bar = page
 	.getByRole('main')
 	.getByRole('textbox', { name: 'Capture a note, to-do or question' });
@@ -67,33 +67,64 @@ await page.goto(`${B}/open-loops`);
 await settle();
 check('no writing box on Open loops', (await bar.count()) === 0);
 await page.keyboard.press('Meta+j');
-const sticky = page.getByRole('dialog', { name: 'Sticky notes' });
+const sticky = page.getByRole('complementary', { name: 'Sticky notes' });
 await sticky.waitFor();
-const stickyBox = sticky.getByRole('textbox', { name: 'Capture a note, to-do or question' });
+const stickyBox = sticky.getByRole('textbox', { name: 'New sticky note' });
 await page.waitForTimeout(300);
 check(
-	'⌘J opens sticky notes, box focused',
+	'⌘J opens sticky notes, cursor in a blank one',
 	await stickyBox.evaluate((el) => el === document.activeElement)
 );
+await sticky.getByRole('button', { name: 'Pink paper' }).click();
 await stickyBox.fill('Call the bank about the new card');
 await stickyBox.press('Enter');
-await sticky.getByText('Call the bank about the new card').waitFor();
-check('new sticky note appears as a card', true);
+// a saved note has a time; the blank one it was written on doesn't
+const bank = page
+	.locator('article', { hasText: 'Call the bank about the' })
+	.filter({ has: page.locator('time') });
+await bank.waitFor();
+check('new sticky note keeps its colour', (await bank.getAttribute('data-paper')) === 'pink');
 await shot('03a-sticky-notes', false);
-await sticky.getByRole('button', { name: 'Add to project' }).first().click();
-await page.getByRole('menuitem', { name: 'Example: Move to a new city' }).click();
-await page.getByText('Added to Example').waitFor();
-await settle();
-check(
-	'filed note leaves the sticky notes',
-	!(await sticky.getByText('Call the bank about the new card').isVisible())
-);
+await bank.getByText('Call the bank').click();
+const editBox = bank.getByRole('textbox', { name: 'Edit sticky note' });
+await editBox.waitFor();
+await editBox.press('End');
+await page.keyboard.type(' today');
+await page.getByRole('heading', { level: 1 }).click();
+await bank.getByText('new card today').waitFor();
+await editBox.waitFor({ state: 'detached' });
+check('click a note to write on it; clicking away saves', true);
+check('the page works beside the notes', await sticky.isVisible());
+
+// drag it off by its top edge: it stays on screen on other pages, strip closed
+const at = await bank.boundingBox();
+await page.mouse.move(at.x + 80, at.y + 12);
+await page.mouse.down();
+await page.mouse.move(at.x - 300, at.y + 80, { steps: 5 });
+await page.mouse.move(at.x - 400, at.y + 90, { steps: 5 });
+await page.mouse.up();
 await page.keyboard.press('Escape');
 await sticky.waitFor({ state: 'hidden' });
-await page.getByRole('button', { name: 'Sticky notes' }).click();
-await sticky.waitFor();
+await page.goto(`${B}/decisions`);
+await settle();
+const moved = await bank.boundingBox();
+// the pointer holds it 80px in from its left edge
+check('a dragged note stays where it was put', Math.abs(moved.x - (at.x - 480)) < 3);
+await bank.hover();
+await bank.getByRole('button', { name: 'Put back' }).click();
+await bank.waitFor({ state: 'detached' });
+
+await page.getByRole('button', { name: 'Sticky notes', exact: true }).click();
+await bank.waitFor();
 check('button at the top right opens it too', true);
-await page.keyboard.press('Escape');
+await bank.hover();
+await bank.getByRole('button', { name: 'Note actions' }).click();
+await page.getByRole('menuitem', { name: 'Add to project' }).press('ArrowRight');
+await page.getByRole('menuitem', { name: 'Example: Move to a new city' }).click();
+await page.getByText('Added to Example').waitFor();
+await bank.waitFor({ state: 'detached' });
+check('filed note leaves the sticky notes', true);
+await sticky.getByRole('button', { name: 'Close sticky notes' }).click();
 await sticky.waitFor({ state: 'hidden' });
 
 // ---- writing box details (on Today)
@@ -276,13 +307,34 @@ check('the tag is a group', await reference.getByRole('button', { name: 'resourc
 await reference.getByRole('button', { name: 'Useful sites' }).click();
 await noteForm.getByText('Compare rents first').waitFor();
 await noteForm.getByRole('button', { name: 'Edit' }).click();
-check('tags are filled in', (await noteForm.getByLabel('Tags').inputValue()) === 'resources');
+check(
+	'tags are filled in',
+	await noteForm.getByRole('button', { name: 'Remove tag resources' }).isVisible()
+);
 await noteForm.getByLabel('Title').fill('Rental sites');
 await noteForm.getByRole('button', { name: 'Save note' }).click();
 await noteForm.waitFor({ state: 'hidden' });
 await reference.getByRole('button', { name: 'Rental sites' }).waitFor();
 check('an edited note shows its new title', true);
 await shot('11b-reference');
+
+// ---- the project's tabs: each thing on its own, full width
+const views = page.getByRole('navigation', { name: 'Project views' });
+await views.getByRole('link', { name: /^Reference/ }).click();
+await page.waitForURL(/view=reference/);
+await page.getByRole('button', { name: /^Rental sites/ }).click();
+await noteForm.getByText('Compare rents first').waitFor();
+await page.keyboard.press('Escape');
+await noteForm.waitFor({ state: 'hidden' });
+check('Reference tab opens a note', true);
+await shot('11c-reference-tab');
+await views.getByRole('link', { name: /^Open loops/ }).click();
+await page.getByRole('region', { name: /^To-dos/ }).waitFor();
+check('Open loops tab: questions and to-dos apart', true);
+await views.getByRole('link', { name: /^Decisions/ }).click();
+await page.waitForURL(/view=decisions/);
+check('Decisions tab', await page.getByRole('list', { name: 'Decisions' }).isVisible());
+await shot('11d-decisions-tab');
 
 // ---- Knowledge searches everything
 await page.goto(`${B}/knowledge`);
@@ -396,7 +448,7 @@ await page.goto(`${B}/today`);
 await settle();
 await page.keyboard.press('Meta+k');
 const palette = page.getByRole('dialog', { name: 'Command palette' });
-await palette.waitFor();
+await palette.locator('input:focus').waitFor();
 await page.keyboard.type('move to');
 await palette
 	.getByRole('option', { name: /Example: Move to a new city/ })
@@ -410,6 +462,19 @@ await palette
 	.click();
 await page.waitForURL(/projects\/example-move/);
 check('palette opens a project', true);
+await settle();
+await page.keyboard.press('Meta+k');
+// opened again right after closing, the box must still take the cursor
+await palette.locator('input:focus').waitFor();
+await page.keyboard.type('compare rents');
+await palette.getByRole('option', { name: /Rental sites/ }).waitFor();
+await page.waitForTimeout(200);
+await shot('21b-palette-search', false);
+await page.keyboard.press('Enter');
+await page.getByRole('dialog', { name: 'Rental sites' }).waitFor();
+check('⌘K finds text in a note, Enter opens it', true);
+await page.keyboard.press('Escape');
+await page.getByRole('dialog').first().waitFor({ state: 'detached' });
 await page.keyboard.press('g');
 await page.keyboard.press('d');
 await page.waitForURL(/\/decisions/);
@@ -424,7 +489,9 @@ check(
 		.isVisible()
 );
 await page.keyboard.press('Escape');
+await palette.waitFor({ state: 'detached' });
 await page.keyboard.press('?');
+await page.waitForTimeout(200);
 check(
 	'? lists shortcuts',
 	await page.getByRole('dialog', { name: 'Keyboard shortcuts' }).isVisible()
@@ -682,8 +749,8 @@ await shot('13-timeline-mobile');
 await page.goto(`${B}/knowledge?q=landlord`);
 await settle();
 await shot('14-knowledge-mobile');
-await page.getByRole('button', { name: 'Sticky notes' }).click();
-await page.getByRole('dialog', { name: 'Sticky notes' }).waitFor();
+await page.getByRole('button', { name: 'Sticky notes', exact: true }).click();
+await sticky.waitFor();
 await page.waitForTimeout(300);
 await shot('15-sticky-mobile', false);
 await page.keyboard.press('Escape');

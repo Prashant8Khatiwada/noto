@@ -12,6 +12,7 @@ import {
 	moveSchema,
 	replySchema,
 	saveNoteSchema,
+	stickySchema,
 	statusSchema
 } from '#lib/schemas/item.js';
 import { decisionInputSchema } from '#lib/schemas/decision.js';
@@ -25,6 +26,7 @@ import {
 	deleteItem,
 	fileItem,
 	moveItem,
+	saveSticky,
 	setItemStatus,
 	updateNote
 } from '#lib/server/repositories/items.js';
@@ -123,6 +125,16 @@ export const actions = {
 			threadId ?? undefined
 		);
 		if (!result.ok) return fail(400, { itemError: result.error });
+	},
+
+	/** A sticky note: new, or its text or colour changed. */
+	sticky: async ({ request, locals, cookies }) => {
+		const user = requireUser(locals);
+		const parsed = await parse(stickySchema, request);
+		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
+		const id = await saveSticky(user.id, parsed.data, userToday(cookies));
+		if (!id) return fail(404, { itemError: 'Note not found' });
+		return { id };
 	},
 
 	convert: async ({ request, locals }) => {

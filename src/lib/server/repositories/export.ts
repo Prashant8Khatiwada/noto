@@ -35,6 +35,7 @@ export async function exportData(userId: string) {
 				type: true,
 				status: true,
 				body: true,
+				color: true,
 				day: true,
 				resolution: true,
 				closedAt: true,

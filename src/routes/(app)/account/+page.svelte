@@ -1,18 +1,12 @@
 <script lang="ts">
-	import Gauge from '@lucide/svelte/icons/gauge';
-	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import Code from '@lucide/svelte/icons/code';
-	import { resolve } from '$app/paths';
-	import KeyRound from '@lucide/svelte/icons/key-round';
-	import LaptopMinimal from '@lucide/svelte/icons/laptop-minimal';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
-	import UserRound from '@lucide/svelte/icons/user-round';
 	import { enhance } from '$app/forms';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import Field from '#lib/components/app/Field.svelte';
 	import Form from '#lib/components/app/Form.svelte';
-	import PageHeader from '#lib/components/app/PageHeader.svelte';
+	import SettingsHeader from '#lib/components/app/SettingsHeader.svelte';
+	import SettingsSection from '#lib/components/app/SettingsSection.svelte';
 	import PasswordInput from '#lib/components/app/PasswordInput.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import { confirm } from '#lib/components/app/confirm.svelte.js';
@@ -45,23 +39,12 @@
 	const others = $derived(data.sessions.filter((s) => !s.current).length);
 </script>
 
-{#snippet card(id: string, title: string, Icon: typeof Gauge, description?: string)}
-	<div class="border-b p-5">
-		<h2 {id} class="flex items-center gap-2 font-semibold">
-			<Icon class="size-4 text-primary" />
-			{title}
-		</h2>
-		{#if description}<p class="mt-1 text-sm text-muted-foreground">{description}</p>{/if}
-	</div>
-{/snippet}
+<SettingsHeader tab="Account" />
 
-<PageHeader title="Account" />
-
-<div class="grid max-w-3xl gap-8">
-	<section class="rounded-xl border bg-card" aria-labelledby="profile-title">
-		{@render card('profile-title', 'Profile', UserRound)}
+<div class="max-w-5xl">
+	<SettingsSection id="profile-title" title="Profile">
 		<Form action="?/profile" success="Profile saved" class="grid gap-4 p-5">
-			<div class="grid gap-4 sm:grid-cols-2">
+			<div class="grid items-end gap-4 sm:grid-cols-2">
 				<Field label="Name">
 					<Input
 						name="name"
@@ -85,20 +68,18 @@
 			{/if}
 			<div><SubmitButton>Save</SubmitButton></div>
 		</Form>
-	</section>
+	</SettingsSection>
 
-	<section class="rounded-xl border bg-card" aria-labelledby="password-title">
-		{@render card(
-			'password-title',
-			'Password',
-			KeyRound,
-			'Changing it signs you out on every other device.'
-		)}
+	<SettingsSection
+		id="password-title"
+		title="Password"
+		description="Changing it signs you out on every other device."
+	>
 		<Form action="?/password" success="Password changed" reset class="grid gap-4 p-5">
 			<Field label="Current password">
 				<PasswordInput name="currentPassword" autocomplete="current-password" required />
 			</Field>
-			<div class="grid gap-4 sm:grid-cols-2">
+			<div class="grid items-end gap-4 sm:grid-cols-2">
 				<Field label="New password" hint="at least 8 characters">
 					<PasswordInput name="newPassword" autocomplete="new-password" minlength={8} required />
 				</Field>
@@ -115,10 +96,9 @@
 			{/if}
 			<div><SubmitButton>Change password</SubmitButton></div>
 		</Form>
-	</section>
+	</SettingsSection>
 
-	<section class="rounded-xl border bg-card" aria-labelledby="sessions-title">
-		{@render card('sessions-title', 'Where you are signed in', LaptopMinimal)}
+	<SettingsSection id="sessions-title" title="Where you are signed in">
 		<ul class="divide-y">
 			{#each data.sessions as s (s.handle)}
 				<li class="flex items-center gap-3 px-5 py-3 text-sm">
@@ -156,24 +136,9 @@
 				</Form>
 			</div>
 		{/if}
-	</section>
+	</SettingsSection>
 
-	<a
-		href={resolve('/(app)/developers')}
-		class="flex items-center gap-3 rounded-xl border bg-card p-5 transition-colors hover:border-primary/40"
-	>
-		<Code class="size-4 text-primary" />
-		<span class="flex-1">
-			<span class="block font-semibold">API & webhooks</span>
-			<span class="block text-sm text-muted-foreground">
-				Tokens for your own scripts, and webhooks for other apps.
-			</span>
-		</span>
-		<ChevronRight class="size-4 text-muted-foreground" />
-	</a>
-
-	<section class="rounded-xl border bg-card" aria-labelledby="usage-title">
-		{@render card('usage-title', 'Usage', Gauge)}
+	<SettingsSection id="usage-title" title="Usage">
 		<dl class="grid gap-5 p-5 text-sm sm:grid-cols-2">
 			<div>
 				<dt class="text-muted-foreground">AI requests today</dt>
@@ -202,18 +167,17 @@
 				{plural(data.usage.items, 'line')} · {plural(data.usage.projects, 'project')} · {plural(
 					data.usage.decisions,
 					'decision'
-				)}} decisions
+				)}
 			</div>
 		</dl>
-	</section>
+	</SettingsSection>
 
-	<section class="rounded-xl border border-destructive/30 bg-card" aria-labelledby="delete-title">
-		{@render card(
-			'delete-title',
-			'Delete account',
-			Trash2,
-			'Deletes your account and everything in it. This cannot be undone.'
-		)}
+	<SettingsSection
+		id="delete-title"
+		title="Delete account"
+		description="Deletes your account and everything in it. This cannot be undone."
+		danger
+	>
 		<form
 			bind:this={deleteForm}
 			method="POST"
@@ -233,5 +197,5 @@
 				</Button>
 			</div>
 		</form>
-	</section>
+	</SettingsSection>
 </div>

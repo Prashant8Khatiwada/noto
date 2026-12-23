@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
+	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
 	import Scale from '@lucide/svelte/icons/scale';
 	import PenLine from '@lucide/svelte/icons/pen-line';
@@ -23,6 +25,7 @@
 	import List from '#lib/components/app/List.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Section from '#lib/components/app/Section.svelte';
+	import Segmented from '#lib/components/app/Segmented.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import CaptureBar from '#lib/components/items/CaptureBar.svelte';
 	import DecisionDialog from '#lib/components/items/DecisionDialog.svelte';
@@ -30,6 +33,7 @@
 	import Reference from '#lib/components/items/Reference.svelte';
 	import Timeline from '#lib/components/items/Timeline.svelte';
 	import ProjectAiTools from '#lib/components/ai/ProjectAiTools.svelte';
+	import { isReference } from '#lib/reference.js';
 	import { terms } from '#lib/terms.js';
 	import { cn } from '#lib/utils.js';
 	import { formatDay, isOverdue, timeAgo } from '#lib/utils/time.js';
@@ -60,8 +64,40 @@
 	const empty = $derived(
 		data.timeline.days.every((d) => d.entries.every((e) => e.kind === 'started'))
 	);
-	const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 	const projectPath = $derived(resolve('/(app)/projects/[slug]', { slug: project.slug }));
+
+	// one thing at a time, full width; next to the timeline, a short look at the rest
+	const views = ['timeline', 'loops', 'decisions', 'reference'] as const;
+	const view = $derived(views.find((v) => v === page.url.searchParams.get('view')) ?? 'timeline');
+	const references = $derived(data.reference.filter((n) => isReference(n.body)).length);
+	const tabs = $derived([
+		{ label: 'Timeline', href: projectPath, active: view === 'timeline' },
+		{
+			label: terms.loops.label,
+			href: `${projectPath}?view=loops`,
+			active: view === 'loops',
+			count: data.open.length
+		},
+		{
+			label: terms.decisions.label,
+			href: `${projectPath}?view=decisions`,
+			active: view === 'decisions',
+			count: data.decisions.length
+		},
+		{
+			label: 'Reference',
+			href: `${projectPath}?view=reference`,
+			active: view === 'reference',
+			count: references
+		}
+	]);
+	const openGroups = $derived(
+		[
+			{ title: 'Questions', items: data.open.filter((i) => i.type === 'LOOP') },
+			{ title: 'To-dos', items: data.open.filter((i) => i.type !== 'LOOP') }
+		].filter((g) => g.items.length)
+	);
+	const PEEK = 3;
 </script>
 
 <PageHeader title={project.title} description={project.description ?? undefined}>
@@ -73,10 +109,6 @@
 			<span aria-hidden="true">·</span>
 		{/if}
 		<span>Active {timeAgo(project.lastActivityAt)}</span>
-		<span aria-hidden="true">·</span>
-		<span>{plural(data.open.length, 'open loop')}</span>
-		<span aria-hidden="true">·</span>
-		<span>{plural(data.decisions.length, 'decision')}</span>
 	{/snippet}
 	{#snippet actions()}
 		<Button variant="outline" onclick={() => (deciding = true)}>
@@ -120,7 +152,7 @@
 <Form
 	action="?/setNextStep"
 	success="Next step saved"
-	class="mb-10 flex items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 py-2 pr-2 pl-4 focus-within:border-primary/50"
+	class="mb-6 flex items-center gap-3 rounded-xl border border-primary/25 bg-primary/5 py-2 pr-2 pl-4 focus-within:border-primary/50"
 >
 	<CornerDownRight class="size-4 shrink-0 text-primary" aria-hidden="true" />
 	<label for="next-step" class="shrink-0 text-sm font-semibold text-primary">Next step</label>
@@ -138,54 +170,88 @@
 	{/if}
 </Form>
 
-<div
-	class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_20rem_20rem]"
->
-	<Section title="Timeline">
-		{#snippet action()}
-			<Button
-				variant="ghost"
-				size="sm"
-				class="text-muted-foreground"
-				href={data.order === 'desc' ? projectPath : `${projectPath}?order=desc`}
-			>
-				<ArrowDownUp />
-				{data.order === 'asc' ? 'Oldest first' : 'Newest first'}
-			</Button>
-		{/snippet}
+<div class="mb-8"><Segmented label="Project views" options={tabs} noscroll /></div>
 
-		<CaptureBar
-			projects={data.projects}
-			today={data.today}
-			defaultProject={{ id: project.id, title: project.title, slug: project.slug }}
-			class="mb-8"
-		/>
-
-		{#if empty}
-			<div class="mb-6">
-				<EmptyState
-					icon={PenLine}
-					title="Nothing here yet"
-					description="Write your first line above: what you're about to do, or what you just found out."
-				/>
-			</div>
+{#snippet decisionRow(d: (typeof data.decisions)[number], full = false)}
+	<li class="px-4 py-3 text-sm">
+		<a
+			href={resolve('/(app)/decisions/[id]', { id: d.id })}
+			class={cn('font-medium hover:underline', full && 'text-[15px]')}
+		>
+			{d.title}
+		</a>
+		{#if full}
+			{#if d.decision !== d.title}<p class="mt-0.5">{d.decision}</p>{/if}
+			<p class="mt-0.5 line-clamp-2 text-muted-foreground">{d.reasoning}</p>
 		{/if}
-		<Timeline days={data.timeline.days} today={data.today} />
-		{#if data.timeline.truncated}
-			<p class="mt-4 text-center text-xs text-muted-foreground">
-				Showing the latest 300 lines. Search older ones in {terms.knowledge.label}.
-			</p>
-		{/if}
-	</Section>
+		<p class="mt-0.5 text-xs text-muted-foreground">
+			{d.decidedAt.toLocaleDateString()}
+			{#if d.revisitAt}
+				·
+				<span class={cn(isOverdue(d.revisitAt) && 'font-medium text-destructive')}>
+					revisit {formatDay(d.revisitAt)}
+				</span>
+			{/if}
+		</p>
+	</li>
+{/snippet}
 
-	<!-- one side column on large screens, two on very wide ones -->
-	<aside class="grid content-start gap-10 2xl:col-span-2 2xl:grid-cols-2">
-		<div class="grid content-start gap-10">
-			<Reference notes={data.reference} threadId={project.id} />
-			<Section title={terms.loops.label} count={data.open.length} class="content-start">
+{#snippet seeAll(href: string, label: string)}
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- built from projectPath -->
+	<Button variant="ghost" size="sm" class="text-muted-foreground" {href} data-sveltekit-noscroll>
+		{label}
+	</Button>
+{/snippet}
+
+{#if view === 'timeline'}
+	<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]">
+		<Section title="Timeline">
+			{#snippet action()}
+				<Button
+					variant="ghost"
+					size="sm"
+					class="text-muted-foreground"
+					href={data.order === 'desc' ? projectPath : `${projectPath}?order=desc`}
+				>
+					<ArrowDownUp />
+					{data.order === 'asc' ? 'Oldest first' : 'Newest first'}
+				</Button>
+			{/snippet}
+
+			<CaptureBar
+				projects={data.projects}
+				today={data.today}
+				defaultProject={{ id: project.id, title: project.title, slug: project.slug }}
+				class="mb-8"
+			/>
+
+			{#if empty}
+				<div class="mb-6">
+					<EmptyState
+						icon={PenLine}
+						title="Nothing here yet"
+						description="Write your first line above: what you're about to do, or what you just found out."
+					/>
+				</div>
+			{/if}
+			<Timeline days={data.timeline.days} today={data.today} />
+			{#if data.timeline.truncated}
+				<p class="mt-4 text-center text-xs text-muted-foreground">
+					Showing the latest 300 lines. Search older ones in {terms.knowledge.label}.
+				</p>
+			{/if}
+		</Section>
+
+		<!-- short on purpose: the tabs above have all of it (and are the way there on phones) -->
+		<aside class="grid content-start gap-8">
+			<Reference notes={data.reference} threadId={project.id} class="max-lg:hidden" />
+			<Section title={terms.loops.label} count={data.open.length} class="max-lg:hidden">
+				{#snippet action()}
+					{#if data.open.length > PEEK}{@render seeAll(`${projectPath}?view=loops`, 'See all')}{/if}
+				{/snippet}
 				{#if data.open.length}
 					<List>
-						{#each data.open as item (item.id)}
+						{#each data.open.slice(0, PEEK) as item (item.id)}
 							<ItemRow {item} today={data.today} showProject={false} />
 						{/each}
 					</List>
@@ -193,49 +259,21 @@
 					<EmptyState size="sm" title="Nothing open." />
 				{/if}
 			</Section>
-		</div>
-
-		<div class="grid content-start gap-10">
-			{#if data.aiEnabled}<ProjectAiTools threadId={project.id} />{/if}
-			<Section title={terms.decisions.label} count={data.decisions.length}>
+			<Section title={terms.decisions.label} count={data.decisions.length} class="max-lg:hidden">
 				{#snippet action()}
-					{#if data.decisions.length}
-						<Button
-							variant="ghost"
-							size="sm"
-							class="text-muted-foreground"
-							href="{resolve('/(app)/decisions')}?status=ALL&thread={project.id}"
-						>
-							View all
-						</Button>
+					{#if data.decisions.length > PEEK}
+						{@render seeAll(`${projectPath}?view=decisions`, 'See all')}
 					{/if}
 				{/snippet}
 				{#if data.decisions.length}
 					<List>
-						{#each data.decisions as d (d.id)}
-							<li class="px-4 py-3 text-sm">
-								<a
-									href={resolve('/(app)/decisions/[id]', { id: d.id })}
-									class="font-medium hover:underline"
-								>
-									{d.title}
-								</a>
-								<p class="mt-0.5 text-xs text-muted-foreground">
-									{d.decidedAt.toLocaleDateString()}
-									{#if d.revisitAt}
-										·
-										<span class={cn(isOverdue(d.revisitAt) && 'font-medium text-destructive')}>
-											revisit {formatDay(d.revisitAt)}
-										</span>
-									{/if}
-								</p>
-							</li>
-						{/each}
+						{#each data.decisions.slice(0, PEEK) as d (d.id)}{@render decisionRow(d)}{/each}
 					</List>
 				{:else}
 					<EmptyState size="sm" title="No decisions yet." />
 				{/if}
 			</Section>
+			{#if data.aiEnabled}<ProjectAiTools threadId={project.id} />{/if}
 			<!-- comments matter once other people are in the project -->
 			{#if data.sharing.members.length || data.comments.length}
 				<Comments
@@ -246,9 +284,51 @@
 					error={form && 'commentError' in form ? form.commentError : undefined}
 				/>
 			{/if}
+		</aside>
+	</div>
+{:else if view === 'loops'}
+	{#if openGroups.length}
+		<div class={cn('grid gap-10', openGroups.length > 1 && 'xl:grid-cols-2')}>
+			{#each openGroups as g (g.title)}
+				<Section title={g.title} count={g.items.length}>
+					<List>
+						{#each g.items as item (item.id)}
+							<ItemRow {item} today={data.today} showProject={false} />
+						{/each}
+					</List>
+				</Section>
+			{/each}
 		</div>
-	</aside>
-</div>
+	{:else}
+		<EmptyState
+			icon={CircleDashed}
+			title="Nothing open"
+			description="To-dos and questions you write on the timeline wait here until they're settled."
+		/>
+	{/if}
+{:else if view === 'decisions'}
+	{#if data.decisions.length}
+		<List label={terms.decisions.label}>
+			{#each data.decisions as d (d.id)}{@render decisionRow(d, true)}{/each}
+		</List>
+	{:else}
+		<EmptyState
+			icon={Scale}
+			title="No decisions yet"
+			description="Record what you chose and why, so you don't have to work it out again."
+		/>
+	{/if}
+	<Button
+		variant="ghost"
+		size="sm"
+		class="mt-3 text-muted-foreground"
+		href="{resolve('/(app)/decisions')}?status=ALL&thread={project.id}"
+	>
+		Include replaced and reversed ones
+	</Button>
+{:else}
+	<Reference notes={data.reference} threadId={project.id} view="full" />
+{/if}
 
 <DecisionDialog bind:open={deciding} threadId={project.id} />
 

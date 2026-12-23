@@ -345,7 +345,8 @@
 		);
 		emitted = docToText(ed.getJSON());
 		editor = ed;
-		if (untrack(() => autofocus)) ed.commands.focus('end');
+		// untracked: moving the caret reads `editor`, and this would run for ever
+		untrack(() => autofocus && ed.commands.focus('end'));
 		return () => {
 			ed.destroy();
 			editor = null;
@@ -370,7 +371,8 @@
 		if (ed && !ed.isDestroyed) ed.view.dispatch(ed.state.tr.setMeta('placeholder', true));
 	});
 	$effect(() => {
-		if (autofocus && editor) editor.commands.focus('end');
+		// focusing moves the caret, which reads state of ours: not a reason to run again
+		if (autofocus && editor) untrack(() => editor?.commands.focus('end'));
 	});
 
 	api = {

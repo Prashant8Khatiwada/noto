@@ -50,12 +50,54 @@ export function noteLabel(body: string): string {
 	);
 }
 
+/** Whether a note is reference (a title or a tag), not a passing thought. */
+export const isReference = (body: string) => tagsOf(body).length > 0 || !!splitNote(body).title;
+
+/** The first line under a note's title, without its Markdown, for lists. */
+export function notePreview(body: string): string {
+	const { title, text } = splitNote(body);
+	const lines = text.split('\n').filter((l) => l.trim() && !l.startsWith('```'));
+	return (title ? lines : lines.slice(1))
+		.slice(0, 4)
+		.map((l) =>
+			l
+				.replace(/^\s*([-*>]|\d+\.|#{1,3}|\[[ x]?\])\s+/, '')
+				.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+				.replace(/[*_`]/g, '')
+				.trim()
+		)
+		.filter(Boolean)
+		.join(' · ');
+}
+
+export type LinkRow = { label: string; href: string; host: string };
+const LINK_LINE = /^\s*[-*]\s+(?:\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/\S+))\s*$/;
+
+/** Splits a note's text into runs of links (a list of nothing but links) and the rest. */
+export function linkRuns(text: string): ({ links: LinkRow[] } | { text: string })[] {
+	if (text.includes('```')) return [{ text }];
+	const out: ({ links: LinkRow[] } | { text: string })[] = [];
+	for (const line of text.split('\n')) {
+		const m = LINK_LINE.exec(line);
+		const href = m?.[2] ?? m?.[3];
+		const last = out.at(-1);
+		if (m && href && URL.canParse(href)) {
+			const host = new URL(href).hostname.replace(/^www\./, '');
+			const row = { label: m[1] ?? href.replace(/^https?:\/\/(www\.)?/, ''), href, host };
+			if (last && 'links' in last) last.links.push(row);
+			else out.push({ links: [row] });
+		} else if (last && 'text' in last) last.text += `\n${line}`;
+		else out.push({ text: line });
+	}
+	return out.filter((r) => 'links' in r || r.text.trim());
+}
+
 /** Notes by tag (a note with two tags is under both), biggest group first; no tag = "other", last. */
 export function groupReference<T extends { body: string }>(notes: T[]) {
 	const groups = new Map<string, T[]>();
 	for (const n of notes) {
+		if (!isReference(n.body)) continue;
 		const tags = tagsOf(n.body);
-		if (!tags.length && !splitNote(n.body).title) continue; // a passing thought, not reference
 		for (const t of tags.length ? tags : ['']) groups.set(t, [...(groups.get(t) ?? []), n]);
 	}
 	return [...groups]

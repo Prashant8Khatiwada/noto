@@ -20,6 +20,7 @@
 	import X from '@lucide/svelte/icons/x';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { parseCapture, type ItemKind } from '#lib/capture/parse.js';
+	import { isReference } from '#lib/reference.js';
 	import { itemNames } from '#lib/terms.js';
 	import { cn } from '#lib/utils.js';
 	import { dayLabel, type Day } from '#lib/utils/day.js';
@@ -188,7 +189,7 @@
 			{suggest}
 			placeholder={placeholder ??
 				(target
-					? `Add to ${target.title}…`
+					? 'Write something…'
 					: defaultDay
 						? `Add to ${dayLabel(defaultDay, today)}…`
 						: "What's on your mind?")}
@@ -303,6 +304,9 @@
 						<span>· {p.day === null ? 'someday' : dayLabel(p.day ?? baseDay, today)}</span>
 					{:else if (p.day ?? baseDay) !== today}
 						<span>· {dayLabel(p.day ?? baseDay, today)}</span>
+					{/if}
+					{#if p.type === 'NOTE' && proj && isReference(p.body)}
+						<span class="font-medium text-primary">· also in Reference</span>
 					{/if}
 					{#if p.steps.length}<span>· {p.steps.length} steps</span>{/if}
 				</span>
