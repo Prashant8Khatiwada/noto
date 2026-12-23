@@ -5,6 +5,8 @@ export const ui = $state({
 	notes: false,
 	deciding: false,
 	shortcuts: false,
+	// a chat pasted into a writing box, on its way to Conversations
+	conversation: '',
 	help: false,
 	// a note opened from the search box (kept while the popup closes)
 	noteOpen: false,

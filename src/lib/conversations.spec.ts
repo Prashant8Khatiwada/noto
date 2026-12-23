@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	looksLikeConversation,
 	MAX_LINES,
 	promptToCopy,
 	readAnswer,
@@ -53,5 +54,20 @@ describe('conversations', () => {
 	it('needs at least one line to save', () => {
 		const save = { target: 'new', draft: { ...answer, lines: [] }, conversation: '' };
 		expect(saveConversationSchema.safeParse(save).success).toBe(false);
+	});
+});
+
+describe('looksLikeConversation', () => {
+	it('knows a chat from a note', () => {
+		const chat = 'You said:\nhow do I start?\nChatGPT said:\n' + 'With week one. '.repeat(20);
+		expect(looksLikeConversation(chat)).toBe(true);
+		expect(looksLikeConversation('word '.repeat(400))).toBe(true);
+		expect(looksLikeConversation('Called the bank: they need a form')).toBe(false);
+		expect(looksLikeConversation('- rice\n- tea\n- soap')).toBe(false);
+	});
+
+	it('knows an answer to our own prompt', () => {
+		const answer = { title: 'A', description: '', nextStep: '', lines: [] };
+		expect(looksLikeConversation(JSON.stringify(answer))).toBe(true);
 	});
 });

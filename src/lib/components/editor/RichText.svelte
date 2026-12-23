@@ -32,6 +32,8 @@
 		oncancel?: () => void;
 		oninput?: () => void;
 		suggest?: Suggest;
+		/** plain text was pasted; return true to handle it yourself */
+		onpastetext?: (text: string) => boolean;
 		uploading?: number;
 		api?: RichTextApi;
 	};
@@ -47,6 +49,7 @@
 		oncancel,
 		oninput,
 		suggest,
+		onpastetext,
 		uploading = $bindable(0),
 		api = $bindable()
 	}: Props = $props();
@@ -330,7 +333,8 @@
 							class: cn('rich outline-none', className)
 						},
 						handleKeyDown: (_view, e) => keydown(e),
-						handlePaste: (_view, e) => takeFiles(e),
+						handlePaste: (_view, e) =>
+							takeFiles(e) || !!onpastetext?.(e.clipboardData?.getData('text/plain') ?? ''),
 						handleDrop: (_view, e) => takeFiles(e)
 					},
 					onUpdate: ({ editor: e }) => {

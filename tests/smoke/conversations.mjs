@@ -17,7 +17,10 @@ const check = (name, cond) => {
 	if (!cond) failed++;
 };
 page.on('pageerror', (e) => check(`no page error: ${e.message}`, false));
-page.on('console', (m) => m.type() === 'error' && check(`no console error: ${m.text()}`, false));
+page.on(
+	'console',
+	(m) => m.type() === 'error' && check(`no console error: ${m.text()} ${m.location().url}`, false)
+);
 const shot = (name) => page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
 
 const draft = {
@@ -56,12 +59,12 @@ await page.getByRole('button', { name: 'Copy prompt' }).click();
 const copied = await page.evaluate(() => navigator.clipboard.readText());
 check('the copied prompt holds the conversation', copied.includes('AI: with week one.'));
 await page.getByLabel('Paste the answer here').fill('no json here');
-await page.getByRole('button', { name: 'Check the answer' }).click();
+await page.getByText('not in the right format').waitFor();
 check('a wrong answer is explained', await page.getByText('not in the right format').isVisible());
 await page
 	.getByLabel('Paste the answer here')
 	.fill('Sure:\n```json\n' + JSON.stringify(draft) + '\n```');
-await page.getByRole('button', { name: 'Check the answer' }).click();
+// the right answer opens by itself
 await page.getByRole('heading', { name: 'Check before saving' }).waitFor();
 await shot('conversations-check');
 
@@ -79,6 +82,43 @@ await page.getByText('Which stack should I use').first().waitFor();
 check('unticked lines are left out', (await page.getByText('Drop me').count()) === 0);
 check('the original is linked', await page.getByText('conversation.txt').first().isVisible());
 await shot('conversations-project');
+
+// ---- a chat pasted on Today is recognised and carried over
+await page.goto(`${B}/today`);
+await page.waitForLoadState('networkidle');
+await page.evaluate(() =>
+	navigator.clipboard.writeText('You said:\nhelp\nChatGPT said:\n' + 'Start small. '.repeat(40))
+);
+await page.getByRole('textbox', { name: 'Capture a note, to-do or question' }).click();
+await page.keyboard.press('ControlOrMeta+v');
+await page.getByRole('button', { name: 'Make a plan of it' }).click();
+await page.waitForURL('**/conversations');
+check('a chat pasted on Today arrives here', (await chat.inputValue()).includes('Start small.'));
+
+// ---- a plan: the answer pasted as the chat, a road before and after saving
+const plan = {
+	...draft,
+	title: 'Garden',
+	lines: ['Dig', 'Plant', 'Water'].map((t, i) => ({
+		type: 'TODO',
+		text: `Week ${i + 1}: ${t}`,
+		day: '',
+		steps: ['One']
+	}))
+};
+await page.getByRole('button', { name: 'Clear' }).click();
+await page.evaluate((t) => navigator.clipboard.writeText(t), JSON.stringify(plan));
+await chat.click();
+await page.keyboard.press('ControlOrMeta+v');
+await page.getByRole('region', { name: 'The road' }).waitFor();
+check('an answer pasted as the chat opens the check, with the road', true);
+await page.getByRole('button', { name: 'Save 3 lines' }).click();
+await page.waitForURL('**/projects/garden?view=roadmap');
+const stop = page.getByRole('complementary', { name: 'This stop' });
+await stop.getByRole('button', { name: 'Tick One' }).click();
+await page.getByText('1 of 1 step', { exact: true }).waitFor();
+check('ticking a step moves the road along', true);
+await shot('conversations-road');
 
 // ---- automatic, with a (fake) key and a faked answer
 await page.goto(`${B}/settings`);
