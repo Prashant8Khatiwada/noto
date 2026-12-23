@@ -147,3 +147,8 @@ export type Webhook = Prisma.WebhookModel
  * A roadmap as a public article at /r/<slug>. The JSON is a RoadPage (#lib/published.ts).
  */
 export type PublishedRoad = Prisma.PublishedRoadModel
+/**
+ * Model Chat
+ * A chat on Knowledge → Ask. The JSON is a list of ChatMessage (#lib/chat.ts).
+ */
+export type Chat = Prisma.ChatModel

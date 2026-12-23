@@ -20,6 +20,7 @@
 	import { cn } from '#lib/utils.js';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
+	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Plus from '@lucide/svelte/icons/plus';
 	import NoteDialog from '#lib/components/items/NoteDialog.svelte';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
@@ -107,6 +108,9 @@
 			<span class="font-medium text-primary">+{data.filters.tag}</span>{/if}.
 	{/snippet}
 	{#snippet actions()}
+		<Button variant="outline" href={resolve('/(app)/knowledge/ask')} title={terms.ask.hint}>
+			<Sparkles /> Ask
+		</Button>
 		<Button onclick={() => (adding = true)}><Plus /> New note</Button>
 	{/snippet}
 </PageHeader>
@@ -249,7 +253,13 @@
 {#if r}
 	<p class="mt-8 text-sm text-muted-foreground" aria-live="polite">
 		{total === 0 ? 'Nothing matches' : `${total} ${total === 1 ? 'result' : 'results'}`} for
-		<span class="font-medium text-foreground">“{data.filters.q}”</span>
+		<span class="font-medium text-foreground">“{data.filters.q}”</span>.
+		<a
+			href="{resolve('/(app)/knowledge/ask')}?q={encodeURIComponent(data.filters.q ?? '')}"
+			class="text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary"
+		>
+			Ask it as a question
+		</a>
 	</p>
 	{#if total === 0}
 		<div class="mt-4">

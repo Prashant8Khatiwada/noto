@@ -243,6 +243,17 @@ Every place you write uses the same tools (`CaptureBar` for new lines,
 - Text is stored as Markdown and shown with `Markdown.svelte` (elements only,
   never raw HTML; links only http/https).
 
+## Ask
+
+`/knowledge/ask` is a chat with the user's own AI (`#lib/chat.ts`, `/ai/chat`). With
+"Use my notes" on, `choosePassages` picks the user's lines that fit the question
+(matching words, rare ones first, then the newest; at most 30,000 characters) and
+they are sent along with a number each. The model marks what it used as `[n3]`;
+the server turns the marks into `[1]` and a list of links, and drops made-up ones.
+Answers stream in, a stopped one is kept. The chat never changes anything: "Save as
+note" opens the note form filled in, and "Make a project or to-dos of this chat"
+goes through Import a chat. Tests use a stand-in provider (`tests/smoke/fake-ai.mjs`).
+
 ## Import a chat
 
 `/import` turns a pasted chat into lines. Every option in

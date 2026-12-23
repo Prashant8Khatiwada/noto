@@ -71,7 +71,8 @@ export const ModelName = {
   AiSetting: 'AiSetting',
   ApiToken: 'ApiToken',
   Webhook: 'Webhook',
-  PublishedRoad: 'PublishedRoad'
+  PublishedRoad: 'PublishedRoad',
+  Chat: 'Chat'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -388,6 +389,18 @@ export const PublishedRoadScalarFieldEnum = {
 } as const
 
 export type PublishedRoadScalarFieldEnum = (typeof PublishedRoadScalarFieldEnum)[keyof typeof PublishedRoadScalarFieldEnum]
+
+
+export const ChatScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  messages: 'messages',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ChatScalarFieldEnum = (typeof ChatScalarFieldEnum)[keyof typeof ChatScalarFieldEnum]
 
 
 export const SortOrder = {

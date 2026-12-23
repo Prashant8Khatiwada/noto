@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Sparkles from '@lucide/svelte/icons/sparkles';
 	// ⌘K: find anything you've written, go anywhere, or run an action. Pages and
 	// projects match at once; notes, open loops and decisions follow as you type.
 	import { tick } from 'svelte';
@@ -85,6 +86,13 @@
 			keys: 'G K',
 			also: 'notes tags search',
 			run: to(resolve('/(app)/knowledge'))
+		},
+		{
+			label: 'Ask your notes, or anything',
+			icon: Sparkles,
+			keys: 'G A',
+			also: 'ai chat chatbot assistant knowledge',
+			run: to(resolve('/(app)/knowledge/ask'))
 		},
 		{
 			label: terms.importChat.label,

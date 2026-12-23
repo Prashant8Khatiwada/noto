@@ -30,6 +30,10 @@ export const terms = {
 		one: 'note',
 		hint: 'Everything you’ve written, searchable.'
 	},
+	ask: {
+		label: 'Ask',
+		hint: 'Talk with your own AI, about your notes or anything else.'
+	},
 	importChat: {
 		label: 'Import a chat',
 		hint: 'Turn a chat into something you can use'

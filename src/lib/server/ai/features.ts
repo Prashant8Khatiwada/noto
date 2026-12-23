@@ -1,5 +1,6 @@
 import { z } from 'zod';
-import { generateJson, type AiConfig } from './client.js';
+import type { ChatMessage } from '#lib/chat.js';
+import { generateJson, streamText, type AiConfig } from './client.js';
 import {
 	answerSchema,
 	instructions,
@@ -196,4 +197,55 @@ export async function sortConversation(
 		timeoutMs: 180_000
 	});
 	return toDraft(res);
+}
+
+// --------------------------------------------------------------- ask (chat)
+
+/** How much of a long chat goes along: the last turns, within a size. */
+function lastTurns(before: ChatMessage[], maxChars = 60_000) {
+	const kept: ChatMessage[] = [];
+	let size = 0;
+	for (const m of before.slice(-30).reverse()) {
+		size += m.text.length;
+		if (size > maxChars) break;
+		kept.unshift(m);
+	}
+	// a chat starts with the user
+	return kept[0]?.role === 'assistant' ? kept.slice(1) : kept;
+}
+
+/** Answers a question, with the user's own notes at hand if they want that. */
+export function answer(
+	cfg: AiConfig,
+	input: {
+		before: ChatMessage[];
+		question: string;
+		notes: string | null;
+		today: Day;
+		signal: AbortSignal;
+	}
+) {
+	const system = [
+		'You are the assistant in Noto, a notebook app where people keep notes, to-dos, open questions, decisions and projects. Talk about anything they bring up, their notes or not.',
+		'Answer in the language of the question. Be direct and brief; use Markdown lists or headings only when they make it easier to read.',
+		'You cannot change or save anything in the app and you cannot open web pages. Say so if asked to; the user can save an answer as a note with the button under it.',
+		...(input.notes === null
+			? ['The user has not shared their notes for this question.']
+			: [
+					'With the question come the parts of their notes most likely to fit, not all of them. When you use one, put its number right after the sentence, exactly like [n3] or [n3, n7]. Never use a number for general knowledge, and never invent one.',
+					'If they ask about their own notes and the answer is not there, say that you did not find it. Do not guess about their life or work.',
+					DATA_RULE
+				])
+	].join('\n');
+	const question = input.notes
+		? `Today is ${input.today}.\n\n<data>\n${input.notes}\n</data>\n\n${input.question}`
+		: `Today is ${input.today}.\n\n${input.question}`;
+	return streamText(cfg, {
+		system,
+		turns: [
+			...lastTurns(input.before).map((m) => ({ role: m.role, text: m.text })),
+			{ role: 'user', text: question }
+		],
+		signal: input.signal
+	});
 }

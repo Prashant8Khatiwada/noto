@@ -5,7 +5,7 @@ import { dateToDay } from '#lib/utils/day.js';
 // passwords, sessions or the AI key.
 
 export async function exportData(userId: string) {
-	const [user, projects, items, decisions, events, published] = await Promise.all([
+	const [user, projects, items, decisions, events, published, chats] = await Promise.all([
 		db.user.findUniqueOrThrow({
 			where: { id: userId },
 			select: { name: true, email: true, createdAt: true }
@@ -71,6 +71,11 @@ export async function exportData(userId: string) {
 			where: { userId },
 			orderBy: { createdAt: 'asc' },
 			select: { threadId: true, slug: true, draft: true, live: true, publishedAt: true }
+		}),
+		db.chat.findMany({
+			where: { userId },
+			orderBy: { createdAt: 'asc' },
+			select: { title: true, messages: true, createdAt: true }
 		})
 	]);
 	return {
@@ -81,7 +86,8 @@ export async function exportData(userId: string) {
 		items: items.map((i) => ({ ...i, day: i.day ? dateToDay(i.day) : null })),
 		decisions,
 		events,
-		published
+		published,
+		chats
 	};
 }
 

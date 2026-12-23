@@ -42,6 +42,11 @@
 				return [decisions, { label: d.decision?.title ?? '' }];
 			case '/(app)/knowledge':
 				return [{ label: terms.knowledge.label }];
+			case '/(app)/knowledge/ask':
+				return [
+					{ label: terms.knowledge.label, href: resolve('/(app)/knowledge') },
+					{ label: terms.ask.label }
+				];
 			case '/(app)/import':
 				return [{ label: terms.importChat.label }];
 			case '/(app)/settings':

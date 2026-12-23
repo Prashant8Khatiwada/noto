@@ -98,7 +98,8 @@
 			text: 'A decision can settle open questions. Everything you ever wrote can be searched.',
 			example: [
 				['Record a decision', 'what you chose and the reason'],
-				['⌘ K', 'finds any note, project or page']
+				['⌘ K', 'finds any note, project or page'],
+				['Ask, in Knowledge', 'answers from your notes, with your AI key']
 			],
 			go: 'Open Decisions',
 			run: () => goto(resolve('/(app)/decisions'))
