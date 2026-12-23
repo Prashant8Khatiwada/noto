@@ -16,10 +16,11 @@ I1=$(item 'First stop'); I2=$(item 'Second stop'); I3=$(item 'Third stop')
 r=$(get "$A" /roadmap); [[ $r == 200* ]] && shows 'No roadmap yet' && ok "none until you make one" || bad "none" "$r"
 r=$(get "$A" /roadmap/edit); [[ $r == 200* ]] && shows 'Second stop' && ok "the editor offers your to-dos" || bad "editor" "$r"
 r=$(get "$Bj" /roadmap/edit); [[ $r == 200* ]] && ! has 'Second stop' && ok "only your own" || bad "leak" "$r"
+# (made in a variable of its own first: old bash trips over quotes inside quotes)
 road() { echo "{\"target\":\"$1\",\"title\":\"$2\",\"stops\":$3,\"questions\":$4,\"notes\":false}"; }
-r=$(act "$A" '/roadmap/edit?/save' "data=$(road new '' "[{\"id\":\"$I1\",\"text\":\"x\"}]" false)"); [[ $r == *'Say where it leads'* ]] && ok "a new one needs a goal" || bad "goal" "$r"
-r=$(act "$A" '/roadmap/edit?/save' "data=$(road new 'Empty' '[]' false)"); [[ $r == *'at least one stop'* ]] && ok "and a stop" || bad "stop" "$r"
-r=$(post "$A" '/roadmap/edit?/save' "data=$(road new 'The Trip' "[{\"id\":\"$I2\",\"text\":\"x\"},{\"text\":\"Brand new +fun\"},{\"id\":\"$I1\",\"text\":\"x\"}]" true)")
+ROAD=$(road new '' "[{\"id\":\"$I1\",\"text\":\"x\"}]" false); r=$(act "$A" '/roadmap/edit?/save' "data=$ROAD"); [[ $r == *'Say where it leads'* ]] && ok "a new one needs a goal" || bad "goal" "$r"
+ROAD=$(road new 'Empty' '[]' false); r=$(act "$A" '/roadmap/edit?/save' "data=$ROAD"); [[ $r == *'at least one stop'* ]] && ok "and a stop" || bad "stop" "$r"
+ROAD=$(road new 'The Trip' "[{\"id\":\"$I2\",\"text\":\"x\"},{\"text\":\"Brand new +fun\"},{\"id\":\"$I1\",\"text\":\"x\"}]" true); r=$(post "$A" '/roadmap/edit?/save' "data=$ROAD")
 P=$(q "select id from \"Thread\" where \"userId\"='$UA' and title='The Trip'")
 [[ $r == 303*"/roadmap?project=$P" ]] && ok "goes to the new road" || bad "save" "$r"
 r=$(q "select string_agg(split_part(body,' ',1),',' order by stop) from \"Item\" where \"threadId\"='$P' and stop is not null")
@@ -30,8 +31,8 @@ r=$(q "select (select \"threadId\" is null and stop is null from \"Item\" where 
 echo "== not yours"
 act "$Bj" '/items?/capture' "text=[] Not yours" >/dev/null
 IB=$(q "select id from \"Item\" where \"userId\"='$UB'")
-r=$(act "$Bj" '/roadmap/edit?/save' "data=$(road "$P" '' '[]' false)"); [[ $r == *'Something changed'* ]] && ok "not another user's project" || bad "cross project" "$r"
-r=$(act "$A" '/roadmap/edit?/save' "data=$(road "$P" '' "[{\"id\":\"$IB\",\"text\":\"x\"}]" false)"); [[ $r == *'Something changed'* && $(q "select \"threadId\" is null from \"Item\" where id='$IB'") == t ]] && ok "nor another user's to-do" || bad "cross item" "$r"
+ROAD=$(road "$P" '' '[]' false); r=$(act "$Bj" '/roadmap/edit?/save' "data=$ROAD"); [[ $r == *'Something changed'* ]] && ok "not another user's project" || bad "cross project" "$r"
+ROAD=$(road "$P" '' "[{\"id\":\"$IB\",\"text\":\"x\"}]" false); r=$(act "$A" '/roadmap/edit?/save' "data=$ROAD"); [[ $r == *'Something changed'* && $(q "select \"threadId\" is null from \"Item\" where id='$IB'") == t ]] && ok "nor another user's to-do" || bad "cross item" "$r"
 r=$(q "select count(*) from \"Item\" where \"threadId\"='$P' and stop is not null"); [[ $r == 3 ]] && ok "a refused save changes nothing" || bad "refused" "$r"
 
 echo "== on and off"
@@ -61,9 +62,9 @@ post "$A" "/projects/$SLUG?/finishNextStep" "x=1" >/dev/null
 
 echo "== open loops by project"
 act "$A" '/items?/capture' "text=[] Elsewhere entirely" >/dev/null
-get "$A" "/open-loops?project=$P" >/dev/null; shows 'Second stop' && ! shows 'Elsewhere entirely' && ok "one project" || bad "project filter" ""
-get "$A" "/open-loops?project=none" >/dev/null; shows 'Elsewhere entirely' && ! shows 'Second stop' && ok "no project" || bad "none filter" ""
-r=$(get "$A" "/open-loops?project=junk"); [[ $r == 200* ]] && shows 'Second stop' && ok "junk is ignored" || bad "junk" "$r"
+get "$A" "/open-loops?project=$P" >/dev/null; shows 'First stop' && ! shows 'Elsewhere entirely' && ok "one project" || bad "project filter" ""
+get "$A" "/open-loops?project=none" >/dev/null; shows 'Elsewhere entirely' && ! shows 'First stop' && ok "no project" || bad "none filter" ""
+r=$(get "$A" "/open-loops?project=junk"); [[ $r == 200* ]] && shows 'First stop' && ok "junk is ignored" || bad "junk" "$r"
 
 
 summary
