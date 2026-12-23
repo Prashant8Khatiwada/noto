@@ -94,7 +94,7 @@
 	<EmptyState
 		icon={Milestone}
 		title="No roadmap here"
-		description="A roadmap is a few to-dos put in order, leading to this project's goal. Not every project needs one."
+		description="Pick a few of this project's to-dos and put them in order, to see how far you are and what comes next. Good for a goal with stages; a project without any doesn't need one."
 	>
 		<div class="mt-4 flex flex-wrap justify-center gap-2">
 			<Button href="{resolve('/(app)/roadmap/edit')}?project={projectId}">Make one</Button>

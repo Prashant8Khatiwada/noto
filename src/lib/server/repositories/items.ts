@@ -409,6 +409,7 @@ export async function roads(userId: string) {
 			id: true,
 			title: true,
 			slug: true,
+			status: true,
 			items: {
 				where: onRoad,
 				select: { id: true, body: true, status: true, stop: true, closedAt: true }
@@ -434,6 +435,7 @@ export async function roads(userId: string) {
 /** The next stop on each roadmap, for Today. */
 export async function nextStops(userId: string, limit = 3) {
 	const ids = (await roads(userId))
+		.filter((p) => p.status === 'ACTIVE') // a paused project waits
 		.flatMap((p) => p.stops.find((s) => !s.done)?.id ?? [])
 		.slice(0, limit);
 	const rows = await db.item.findMany({

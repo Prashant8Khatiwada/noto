@@ -80,7 +80,10 @@
 		/>
 	{/key}
 {:else if options.length}
-	<PageHeader title={terms.roadmap.label} description="Pick one to see the way.">
+	<PageHeader
+		title={terms.roadmap.label}
+		description="Each road is one project: its main to-dos in order, how far you are, and what comes next."
+	>
 		{#snippet actions()}
 			<Button variant="outline" href={edit}><Plus /> New roadmap</Button>
 		{/snippet}
@@ -97,7 +100,7 @@
 						<span class="block text-lg leading-7 font-semibold text-pretty">{road.title}</span>
 						<span class="mt-1 block truncate text-muted-foreground">{options[i].hint}</span>
 						<span class="mt-1 block text-sm text-muted-foreground">
-							{options[i].count} stops done
+							{options[i].count} stops done{road.status === 'PAUSED' ? ' · Paused' : ''}
 						</span>
 					</span>
 					<RoadLine stops={road.stops} />
@@ -111,7 +114,7 @@
 	<EmptyState
 		icon={Milestone}
 		title="No roadmap yet"
-		description="Pick the to-dos that lead somewhere and put them in order. Or paste the chat where you planned it."
+		description="It adds nothing new to keep up: pick to-dos from a project and put them in order. Tick one off anywhere and the road moves on."
 	>
 		<div class="mt-4 flex flex-wrap justify-center gap-2">
 			<Button href={edit}>Make a roadmap</Button>

@@ -68,3 +68,7 @@ describe('reference notes', () => {
 		]);
 	});
 });
+
+it('a preview leaves out the boxes of a checklist', () => {
+	expect(notePreview('# Pack\n- [ ] Boots\n- [x] Jacket\n[ ] Hat')).toBe('Boots · Jacket · Hat');
+});

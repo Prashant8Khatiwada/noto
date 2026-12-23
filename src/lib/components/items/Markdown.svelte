@@ -3,6 +3,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import Copy from '@lucide/svelte/icons/copy';
 	import { isSimple, parseMarkdown, type Inline } from '#lib/markdown.js';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { cn } from '#lib/utils.js';
 	import { resolve } from '$app/paths';
 
@@ -93,7 +94,29 @@
 				<p>{@render lines(b.lines)}</p>
 			{:else if b.t === 'ul'}
 				<ul class="grid list-disc gap-0.5 pl-5 marker:text-muted-foreground">
-					{#each b.items as item, i (i)}<li>{@render inline(item)}</li>{/each}
+					{#each b.items as item, i (i)}
+						{@const first = item[0]}
+						{@const box = first?.t === 'text' ? /^\[([ x]?)\]\s+/i.exec(first.v) : null}
+						{#if box && first?.t === 'text'}
+							<!-- a checklist, for reading -->
+							<li class="-ml-5 flex list-none gap-2.5">
+								<Checkbox
+									checked={!!box[1].trim()}
+									disabled
+									aria-label={box[1].trim() ? 'Done' : 'Not done'}
+									class="mt-1.5 shrink-0 disabled:opacity-100"
+								/>
+								<span>
+									{@render inline([
+										{ ...first, v: first.v.slice(box[0].length) },
+										...item.slice(1)
+									])}
+								</span>
+							</li>
+						{:else}
+							<li>{@render inline(item)}</li>
+						{/if}
+					{/each}
 				</ul>
 			{:else if b.t === 'ol'}
 				<ol class="grid list-decimal gap-0.5 pl-5 marker:text-muted-foreground" start={b.start}>

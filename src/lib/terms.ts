@@ -8,7 +8,7 @@ export const terms = {
 	},
 	roadmap: {
 		label: 'Roadmap',
-		hint: 'The to-dos that lead to a goal, in order'
+		hint: 'The to-dos that lead to one goal, in order, so you see how far you are and what comes next.'
 	},
 	loops: {
 		label: 'Open loops',
