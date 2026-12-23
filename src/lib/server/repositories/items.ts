@@ -561,7 +561,7 @@ export function stickyNotes(userId: string) {
 	return db.item.findMany({
 		where: { userId, type: 'NOTE', threadId: null, ...topLevel },
 		orderBy: { createdAt: 'desc' },
-		take: 50,
+		take: 200,
 		select: { id: true, body: true, color: true, createdAt: true }
 	});
 }

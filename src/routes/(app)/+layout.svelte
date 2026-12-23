@@ -33,7 +33,7 @@
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import HowItWorks from '#lib/components/app/HowItWorks.svelte';
 	import NoteDialog from '#lib/components/items/NoteDialog.svelte';
-	import { drop } from '#lib/components/items/sticky.svelte.js';
+	import { drop, sticky } from '#lib/components/items/sticky.svelte.js';
 	import StickyNotes from '#lib/components/items/StickyNotes.svelte';
 	import ThemeToggle from '#lib/components/app/ThemeToggle.svelte';
 	import { terms } from '#lib/terms.js';
@@ -289,7 +289,14 @@
 		</Dialog.Content>
 	</Dialog.Root>
 
-	<div class="flex min-w-0 flex-1 flex-col">
+	<!-- on a wide screen the page makes room for the board of notes -->
+	<div
+		class={cn(
+			'flex min-w-0 flex-1 flex-col',
+			ui.notes && 'xl:pr-[min(var(--board),calc(100vw-55rem))]'
+		)}
+		style="--board:{sticky.width}px"
+	>
 		<!-- one top bar on every page: where you are on the left, tools on the right -->
 		<header
 			class="sticky top-0 z-30 flex h-14 items-center gap-2 border-b bg-background/85 px-3 backdrop-blur sm:px-6 lg:px-10"
@@ -320,9 +327,7 @@
 				{@render notes()}
 			</div>
 		</header>
-		<main
-			class={cn('min-w-0 flex-1 px-4 pt-8 pb-16 sm:px-6 lg:px-10 lg:pt-10', ui.notes && 'md:pb-64')}
-		>
+		<main class="min-w-0 flex-1 px-4 pt-8 pb-16 sm:px-6 lg:px-10 lg:pt-10">
 			{@render children()}
 		</main>
 	</div>

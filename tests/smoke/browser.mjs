@@ -78,6 +78,15 @@ check(
 await sticky.getByRole('button', { name: 'Pink paper' }).click();
 await stickyBox.fill('Call the bank about the new card');
 await stickyBox.press('Enter');
+await page.keyboard.type('before friday');
+await page.waitForTimeout(700); // it saves by itself here, mid-note
+await page.keyboard.type(' at noon');
+check(
+	'Enter is a new line, and a save takes nothing away',
+	(await stickyBox.innerText()).replace(/\n+/g, '|') ===
+		'Call the bank about the new card|before friday at noon'
+);
+await page.keyboard.press('Meta+Enter');
 // a saved note has a time; the blank one it was written on doesn't
 const bank = page
 	.locator('article', { hasText: 'Call the bank about the' })
@@ -85,23 +94,39 @@ const bank = page
 await bank.waitFor();
 check('new sticky note keeps its colour', (await bank.getAttribute('data-paper')) === 'pink');
 await shot('03a-sticky-notes', false);
+const paperHeight = (await bank.boundingBox()).height;
 await bank.getByText('Call the bank').click();
 const editBox = bank.getByRole('textbox', { name: 'Edit sticky note' });
 await editBox.waitFor();
-await editBox.press('End');
+check(
+	'opening a note to write moves nothing',
+	Math.abs((await bank.boundingBox()).height - paperHeight) < 5
+);
+await editBox.press('Meta+ArrowDown');
 await page.keyboard.type(' today');
 await page.getByRole('heading', { level: 1 }).click();
-await bank.getByText('new card today').waitFor();
+await bank.getByText('at noon today').waitFor();
 await editBox.waitFor({ state: 'detached' });
 check('click a note to write on it; clicking away saves', true);
 check('the page works beside the notes', await sticky.isVisible());
 
-// drag it up by the paper itself: it sticks to the page, on other pages too, row put away
+// a list on a note can be ticked without opening it
+await stickyBox.click();
+await page.keyboard.type('[passport');
+await page.keyboard.press('Meta+Enter');
+const box = sticky.getByRole('checkbox', { name: 'passport' });
+await box.click();
+await page.waitForTimeout(400);
+await page.reload();
+await settle();
+check('a box on a note ticks, and stays ticked', await box.isChecked());
+
+// drag it out by the paper itself: it sticks to the page, on other pages too, board put away
 const at = await bank.boundingBox();
 await page.mouse.move(at.x + 80, at.y + 70);
 await page.mouse.down();
-await page.mouse.move(at.x + 200, at.y - 200, { steps: 5 });
-await page.mouse.move(at.x + 300, at.y - 300, { steps: 5 });
+await page.mouse.move(at.x - 200, at.y + 40, { steps: 5 });
+await page.mouse.move(at.x - 300, at.y + 60, { steps: 5 });
 await page.mouse.up();
 await page.keyboard.press('Escape');
 await sticky.waitFor({ state: 'hidden' });
@@ -109,7 +134,7 @@ await page.goto(`${B}/decisions`);
 await settle();
 const moved = await bank.boundingBox();
 // a few px of play: it is a little crooked
-check('a dragged note stays where it was put', Math.abs(moved.x - (at.x + 220)) < 12);
+check('a dragged note stays where it was put', Math.abs(moved.x - (at.x - 380)) < 12);
 // it lies above popups, and can be written on there without closing them
 await page.getByRole('button', { name: 'Record a decision' }).first().click();
 await page.getByRole('dialog').waitFor();
@@ -118,6 +143,7 @@ await editBox.waitFor();
 await page.waitForFunction(() =>
 	document.activeElement?.matches('[aria-label="Edit sticky note"]')
 );
+await page.keyboard.press('Meta+ArrowDown');
 await page.keyboard.type('!');
 await page.keyboard.press('Escape');
 await editBox.waitFor({ state: 'detached' });

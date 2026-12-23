@@ -231,10 +231,36 @@
 		cursor: grabbing !important;
 		user-select: none;
 	}
-	/* no scrollbar on paper: the text fades out where there is more of it */
+	/* reading and writing look the same, so nothing moves when you click to write */
 	.note-text {
 		scrollbar-width: none;
 		overscroll-behavior: contain;
+	}
+	.note-text .rich {
+		@apply text-[17px] leading-6;
+	}
+	.note-text .rich > * + * {
+		@apply mt-1;
+	}
+	.note-text .rich h1 {
+		@apply mt-0 text-xl leading-7 font-semibold tracking-normal;
+	}
+	.note-text .rich h2 {
+		@apply mt-0 text-lg leading-6 font-semibold;
+	}
+	.note-text .rich li.task-item > label {
+		@apply pointer-events-auto mt-1;
+	}
+	.note-text .rich li.task-item > label input {
+		@apply block size-4 shrink-0 cursor-pointer appearance-none rounded-[3px] border-[1.5px] border-muted-foreground/70;
+	}
+	.note-text .rich li.task-item > label input:checked {
+		background: center / 100% no-repeat
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 6.5 12 13.5 3.5'/%3E%3C/svg%3E");
+	}
+	.note-text .rich li.task-item[data-checked='true'] > div > p {
+		text-decoration: line-through;
+		@apply opacity-60;
 	}
 	.note-text[data-more] {
 		mask-image: linear-gradient(to bottom, black calc(100% - 2.5rem), transparent);

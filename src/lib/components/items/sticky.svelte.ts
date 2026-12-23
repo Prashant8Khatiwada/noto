@@ -1,17 +1,24 @@
-// Where sticky notes are on this screen: the row along the bottom up or put away,
-// and the notes stuck on the page. Kept in this browser, since every screen has its own room.
+// Where sticky notes are on this screen: the board at the right, open or put away
+// and how wide, and the notes stuck on the screen. Kept in this browser, since every screen has its own room.
 import { noteNumber } from '#lib/sticky.js';
 import { ui } from '#lib/components/app/ui-state.svelte.js';
 
 const OPEN = 'noto:notes-open';
 const STUCK = 'noto:notes-stuck';
+const WIDTH = 'noto:notes-width';
 export const NOTE_WIDTH = 232;
+export const BOARD = { min: 300, narrow: 340, usual: 520, max: 1040 };
 
-type Stuck = { id: string; x: number; y: number; w?: number; h?: number };
-export const sticky = $state({ stuck: [] as Stuck[], dragging: null as string | null });
+type Stuck = { id: string; x: number; y: number; w?: number; h?: number; rolled?: boolean };
+export const sticky = $state({
+	stuck: [] as Stuck[],
+	dragging: null as string | null,
+	/** the board's width */
+	width: BOARD.usual
+});
 
-/** Where a dragged note would go if let go now: a project in the sidebar, or Open loops. */
-export const drop = $state({ over: null as HTMLElement | null });
+/** Where a dragged note would go if let go now: a place in the sidebar, or back on the board. */
+export const drop = $state({ over: null as HTMLElement | null, board: false });
 
 export function loadSticky() {
 	try {
@@ -23,7 +30,10 @@ export function loadSticky() {
 	} catch {
 		// unreadable: start with none
 	}
-	// under the page there's room to leave them out; on a phone they cover it
+	// until you choose: two columns where there's room for them, else one
+	const usual = innerWidth >= 1680 ? BOARD.usual : BOARD.narrow;
+	sticky.width = fit(Number(localStorage.getItem(WIDTH)) || usual);
+	// beside the page there's room to leave it out; on a phone it covers it
 	return localStorage.getItem(OPEN) === '1' && matchMedia('(min-width: 48rem)').matches;
 }
 
@@ -31,6 +41,12 @@ export function loadSticky() {
 export const tilt = (id: string) => ((noteNumber(id) % 9) - 4) * 0.55;
 
 const save = () => localStorage.setItem(STUCK, JSON.stringify(sticky.stuck));
+const fit = (w: number) =>
+	Math.round(Math.max(BOARD.min, Math.min(w, BOARD.max, innerWidth - 120)));
+export function setWidth(w: number) {
+	sticky.width = fit(w);
+	localStorage.setItem(WIDTH, `${sticky.width}`);
+}
 export const saveOpen = (open: boolean) => localStorage.setItem(OPEN, open ? '1' : '0');
 
 /** Puts a note on the page, on top of the others. */
@@ -39,7 +55,7 @@ function place(id: string, x: number, y: number) {
 	const at = {
 		...size,
 		id,
-		x: Math.round(Math.max(0, Math.min(x, innerWidth - NOTE_WIDTH))),
+		x: Math.round(Math.max(0, Math.min(x, innerWidth - (size?.w ?? NOTE_WIDTH)))),
 		y: Math.round(Math.max(0, Math.min(y, innerHeight - 80)))
 	};
 	const i = sticky.stuck.findIndex((s) => s.id === id);
@@ -57,7 +73,8 @@ export function toFront(id: string) {
 
 export function stick(id: string) {
 	const n = sticky.stuck.length % 6;
-	place(id, innerWidth - NOTE_WIDTH - 40 - n * 28, 120 + n * 36);
+	const board = ui.notes ? sticky.width : 0;
+	place(id, innerWidth - board - NOTE_WIDTH - 40 - n * 28, 120 + n * 36);
 	save();
 }
 
@@ -66,8 +83,14 @@ export function unstick(id: string) {
 	save();
 }
 
-/** Follows the pointer until it's let go. On window: the card is drawn anew when it leaves the row. */
-function follow(
+/** Rolled up, only a stuck note's first line shows. */
+export function roll(id: string) {
+	sticky.stuck = sticky.stuck.map((s) => (s.id === id ? { ...s, rolled: !s.rolled } : s));
+	save();
+}
+
+/** Follows the pointer until it's let go. On window: the card is drawn anew when it leaves the board. */
+export function follow(
 	move: (e: PointerEvent) => void,
 	end: (e: PointerEvent, cancelled: boolean) => void
 ) {
@@ -86,8 +109,8 @@ function follow(
 }
 
 /**
- * Drags a note, held anywhere on the paper. Let go at the bottom it's back in
- * the row; on a project or Open loops in the sidebar, `ondrop` gets that place.
+ * Drags a note, held anywhere on the paper. Let go over the board it's back
+ * there; on a project or Open loops in the sidebar, `ondrop` gets that place.
  */
 export function startDrag(
 	e: PointerEvent,
@@ -110,16 +133,18 @@ export function startDrag(
 			}
 			sticky.dragging = id;
 			place(id, m.clientX - dx, m.clientY - dy);
+			drop.board = ui.notes && m.clientX > innerWidth - sticky.width;
 			drop.over =
 				document
 					.elementsFromPoint(m.clientX, m.clientY)
 					.map((el) => el.closest<HTMLElement>('[data-note-drop]'))
 					.find(Boolean) ?? null;
 		},
-		(u, cancelled) => {
+		(_, cancelled) => {
 			if (!sticky.dragging) return;
-			const place = drop.over;
+			const { over: place, board } = drop;
 			drop.over = null;
+			drop.board = false;
 			document.documentElement.classList.remove('dragging-note');
 			// the click that ends a drag is not a click on the note
 			const swallow = (c: MouseEvent) => c.stopPropagation();
@@ -136,7 +161,7 @@ export function startDrag(
 				];
 				save();
 				ondrop(place);
-			} else if (ui.notes && u.clientY > innerHeight - 90) unstick(id);
+			} else if (board) unstick(id);
 			else save();
 		}
 	);

@@ -57,4 +57,9 @@ describe('editor text', () => {
 			})
 		).toBe('a **bold** b');
 	});
+
+	it('keeps ticks on to-dos and steps', () => {
+		for (const t of ['[x] rice\n[ ] tea', '[ ] Pack\n  [x] socks\n  shoes'])
+			expect(docToText(textToDoc(t))).toBe(t);
+	});
 });

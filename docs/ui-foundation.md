@@ -113,18 +113,27 @@ Small events (a next step set, a project started) are quieter rows:
 
 ## Sticky notes
 
-Not a popup, and not a panel: paper notes in a row along the bottom edge of the
-screen, half tucked under it, a little crooked. Pointing at one slides it up;
-clicking writes on it; clicking away saves. The pad on the left is for the next
-one, and its coloured flags change the paper. Held anywhere and dragged up (or with
-the pin) a note sticks to the screen: on every page, above popups too, until its X.
-Dropped at the bottom it goes back, on a pinned project or Open loops in the sidebar
-it moves there. A stuck note resizes by its corner and comes to the front on a click.
-No scrollbars on paper: long text fades out.
-The writing is by hand (`font-hand`, Kalam: Latin and Devanagari) and the paper is
-bright by day; in dark mode it is a dark sheet with light ink. On phones the notes fill the screen, two
-across. Colours: `#lib/sticky.ts` and `.paper` / `.sheet` in `layout.css`;
-positions are kept per browser.
+A board at the right edge, beside the page: from `xl` up the page makes room and
+keeps working; below that the board lies over it, and on a phone it fills the screen.
+It scrolls one way, down. Notes hang in columns at their full height, so nothing has
+to be opened to be read; pulling the board's left edge makes room for more columns.
+
+- **Writing**: the blank sheet is always on top, and `⌘J` puts the cursor in it.
+  Click a note and the caret is where you clicked. Enter is a new line. It saves by
+  itself (`writing.svelte.ts`: one save at a time, in order, without a page refresh
+  until the pen is down). Esc, `⌘Enter` or clicking away finishes.
+- **Reading looks exactly like writing**: `NoteBody` draws the editor's own document
+  with the editor's own styles. Change one and you change both. Boxes tick in place.
+- **Keeping one in sight**: drag it by the paper (or use the pin) and it stays on the
+  screen, on every page and above popups, until its X. It resizes by its corner, rolls
+  up to its first line, and comes to the front on a click. Dropped on the board it goes
+  back; on a pinned project or Open loops in the sidebar it moves there. A finger
+  scrolls the board, so touch uses the menu.
+- No scrollbars on paper: a stuck note too long for its size fades out.
+
+The writing is by hand (`font-hand`, Kalam: Latin and Devanagari); the paper is bright
+by day and a dark sheet with light ink in dark mode. Colours: `#lib/sticky.ts` and
+`.paper` / `.sheet` in `layout.css`. Positions and width are kept per browser.
 
 - Timelines read oldest first; `?order=desc` puts the newest first.
 

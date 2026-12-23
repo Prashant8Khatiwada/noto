@@ -75,7 +75,7 @@ function block(n: JSONContent, inTask = false): string[] {
 		case 'taskList':
 			// a to-do at the top; inside a to-do, its steps (plain indented lines)
 			return (n.content ?? []).flatMap((li) =>
-				itemLines(li, inTask ? '' : '[ ] ', (c) => block(c, true))
+				itemLines(li, li.attrs?.checked ? '[x] ' : inTask ? '' : '[ ] ', (c) => block(c, true))
 			);
 		default:
 			return n.content ? n.content.flatMap((c) => block(c, inTask)) : [];
@@ -120,21 +120,22 @@ const para = (md: string): JSONContent => {
 	const content = inlineNodes(md);
 	return content.length ? { type: 'paragraph', content } : { type: 'paragraph' };
 };
-const item = (type: string, md: string, extra: JSONContent[] = []): JSONContent => ({
+const item = (type: string, md: string, checked = false): JSONContent => ({
 	type,
-	...(type === 'taskItem' && { attrs: { checked: false } }),
-	content: [para(md), ...extra]
+	...(type === 'taskItem' && { attrs: { checked } }),
+	content: [para(md)]
 });
 
 const FENCE = /^\s*```\s*([\w+-]*)\s*$/;
 const HEAD = /^(#{1,3})\s+(.*)$/;
 const HR = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/;
-const TASK = /^(?:[-*]\s*)?\[\s?\]\s*(.*)$/;
+const TASK = /^(?:[-*]\s*)?\[([\sxX]?)\]\s*(.*)$/;
 const UL = /^\s*[-*•]\s+(.*)$/;
 const OL = /^\s*(\d+)[.)]\s+(.*)$/;
 const QUOTE = /^\s*>\s?(.*)$/;
 const INDENTED = /^[ \t]+\S/;
-const STEP = /^(?:[-*•]\s+|\[\s?\]\s*)/;
+const STEP = /^(?:[-*•]\s+|\[[\sxX]?\]\s*)/;
+const TICKED = /^\s*\[[xX]\]/;
 
 /** Noto's line text as an editor document. */
 export function textToDoc(input: string): JSONContent {
@@ -158,7 +159,7 @@ export function textToDoc(input: string): JSONContent {
 			// a step of the to-do above
 			const todo = prev.content!.at(-1)!;
 			const steps = todo.content![1] ?? { type: 'taskList', content: [] };
-			steps.content!.push(item('taskItem', line.trim().replace(STEP, '')));
+			steps.content!.push(item('taskItem', line.trim().replace(STEP, ''), TICKED.test(line)));
 			todo.content![1] = steps;
 		} else if ((m = HEAD.exec(line))) {
 			const content = inlineNodes(m[2]);
@@ -166,8 +167,8 @@ export function textToDoc(input: string): JSONContent {
 		} else if (HR.test(line)) {
 			out.push({ type: 'horizontalRule' });
 		} else if ((m = TASK.exec(line))) {
-			if (prev?.type === 'taskList') prev.content!.push(item('taskItem', m[1]));
-			else out.push({ type: 'taskList', content: [item('taskItem', m[1])] });
+			if (prev?.type === 'taskList') prev.content!.push(item('taskItem', m[2], TICKED.test(line)));
+			else out.push({ type: 'taskList', content: [item('taskItem', m[2], TICKED.test(line))] });
 		} else if ((m = UL.exec(line))) {
 			if (prev?.type === 'bulletList') prev.content!.push(item('listItem', m[1]));
 			else out.push({ type: 'bulletList', content: [item('listItem', m[1])] });

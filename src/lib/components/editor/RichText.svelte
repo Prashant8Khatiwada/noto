@@ -25,6 +25,10 @@
 		placeholder?: string;
 		describedby?: string;
 		autofocus?: boolean;
+		/** off: Enter is a new line, only Cmd+Enter submits */
+		enterSaves?: boolean;
+		/** where on the screen it was clicked open: the caret goes there */
+		caret?: { x: number; y: number };
 		/** classes for the writing area (padding, size, min and max height) */
 		class?: string;
 		/** Enter on a plain line, or Cmd/Ctrl+Enter anywhere */
@@ -44,6 +48,8 @@
 		placeholder = '',
 		describedby,
 		autofocus = false,
+		enterSaves = true,
+		caret,
 		class: className,
 		onsubmit,
 		oncancel,
@@ -64,7 +70,7 @@
 	let trigger = $state<Trigger | null>(null);
 	let from = 0;
 	let active = $state(0);
-	let pos = $state({ left: 0, top: 0 });
+	let pos = $state({ left: 0, top: 0, bottom: 0, above: false });
 	const menu = $derived.by((): MenuItem[] => {
 		if (!trigger) return [];
 		if (trigger.kind !== 'command') return suggest?.(trigger) ?? [];
@@ -96,10 +102,12 @@
 		if (!trigger) return;
 		from = at.start() + trigger.start;
 		const c = ed.view.coordsAtPos(at.pos);
-		const r = wrap.getBoundingClientRect();
+		// under the caret, or above it when there's no room below
 		pos = {
-			left: Math.max(0, Math.min(c.left - r.left, r.width - 288)),
-			top: c.bottom - r.top + 6
+			left: Math.max(8, Math.min(c.left, innerWidth - 296)),
+			top: c.bottom + 6,
+			above: c.bottom + 300 > innerHeight && c.top > 300,
+			bottom: innerHeight - c.top + 6
 		};
 	}
 
@@ -267,7 +275,7 @@
 				return true;
 			}
 			// lists, quotes, headings and code: Enter goes on writing; a to-do line saves
-			if (onsubmit && at.parent.type.name === 'paragraph' && !inList(ed)) {
+			if (onsubmit && enterSaves && at.parent.type.name === 'paragraph' && !inList(ed)) {
 				onsubmit();
 				return true;
 			}
@@ -313,6 +321,12 @@
 		return true;
 	}
 
+	function start(ed: Editor) {
+		const at = caret && ed.view.posAtCoords({ left: caret.x, top: caret.y })?.pos;
+		ed.commands.setTextSelection(at ?? ed.state.doc.content.size);
+		ed.view.focus(); // at once, so nothing typed next is lost
+	}
+
 	// ---- the editor itself, made once the element exists
 	$effect(() => {
 		if (!host) return;
@@ -350,7 +364,7 @@
 		emitted = docToText(ed.getJSON());
 		editor = ed;
 		// untracked: moving the caret reads `editor`, and this would run for ever
-		untrack(() => autofocus && ed.commands.focus('end'));
+		untrack(() => autofocus && start(ed));
 		return () => {
 			ed.destroy();
 			editor = null;
@@ -376,7 +390,7 @@
 	});
 	$effect(() => {
 		// focusing moves the caret, which reads state of ours: not a reason to run again
-		if (autofocus && editor) untrack(() => editor?.commands.focus('end'));
+		if (autofocus && editor) untrack(() => editor && start(editor));
 	});
 
 	function mark(m: string) {
@@ -411,10 +425,15 @@
 		</div>
 	{/if}
 	{#if menu.length}
+		<!-- a popover: above everything, and never cut off by what the box is in -->
 		<ul
-			class="absolute z-50 max-h-72 w-72 overflow-y-auto rounded-lg border bg-popover p-1 text-sm text-popover-foreground shadow-md"
+			popover="manual"
+			{@attach (el: HTMLElement) => el.showPopover()}
+			class="fixed m-0 max-h-72 w-72 overflow-y-auto rounded-lg border bg-popover p-1 text-sm text-popover-foreground shadow-md"
 			style:left="{pos.left}px"
-			style:top="{pos.top}px"
+			style:right="auto"
+			style:top={pos.above ? 'auto' : `${pos.top}px`}
+			style:bottom={pos.above ? `${pos.bottom}px` : 'auto'}
 			role="listbox"
 			aria-label={menuLabel}
 		>
