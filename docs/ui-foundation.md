@@ -48,6 +48,16 @@ A row reads as: leading control → text → one line of meta → actions.
 Small events (a next step set, a project started) are quieter rows:
 `py-2`, muted text, a small icon.
 
+## Questions and reference notes
+
+- A question never closes in one click: its control opens an answer box. It
+  closes with an answer or a decision, or is dropped as no longer needed. The
+  server refuses "done" without an answer.
+- **Reference** (top of a project's side column) lists notes with a title or a
+  `+tag`, grouped by tag. `NoteDialog` reads, adds and edits them; it stores the
+  same Markdown as typing `# Title +tag` in the writing box.
+- Timelines read oldest first; `?order=desc` puts the newest first.
+
 ## Buttons
 
 | Use                                     | Variant       | Size             |

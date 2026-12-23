@@ -30,7 +30,9 @@ export const PATCH: RequestHandler = async (event) => {
 	const b = patchBody.safeParse(await body(event.request));
 	if (!b.success) return fail(400, b.error.issues[0].message);
 	const status = b.data.status.toUpperCase() as 'OPEN' | 'DONE' | 'DROPPED';
-	const ok = await setItemStatus(userId, event.params.id, status, b.data.resolution || null);
-	if (!ok) return fail(404, 'Item not found (notes have no status)');
+	const result = await setItemStatus(userId, event.params.id, status, b.data.resolution || null);
+	if (result === 'unanswered')
+		return fail(400, 'A question needs its answer in resolution, or status dropped');
+	if (result === 'missing') return fail(404, 'Item not found (notes have no status)');
 	return json(await apiItem(userId, event.params.id));
 };

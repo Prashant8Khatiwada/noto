@@ -27,6 +27,7 @@
 	import CaptureBar from '#lib/components/items/CaptureBar.svelte';
 	import DecisionDialog from '#lib/components/items/DecisionDialog.svelte';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
+	import Reference from '#lib/components/items/Reference.svelte';
 	import Timeline from '#lib/components/items/Timeline.svelte';
 	import ProjectAiTools from '#lib/components/ai/ProjectAiTools.svelte';
 	import { terms } from '#lib/terms.js';
@@ -146,7 +147,7 @@
 				variant="ghost"
 				size="sm"
 				class="text-muted-foreground"
-				href={data.order === 'asc' ? projectPath : `${projectPath}?order=asc`}
+				href={data.order === 'desc' ? projectPath : `${projectPath}?order=desc`}
 			>
 				<ArrowDownUp />
 				{data.order === 'asc' ? 'Oldest first' : 'Newest first'}
@@ -179,17 +180,20 @@
 
 	<!-- one side column on large screens, two on very wide ones -->
 	<aside class="grid content-start gap-10 2xl:col-span-2 2xl:grid-cols-2">
-		<Section title={terms.loops.label} count={data.open.length} class="content-start">
-			{#if data.open.length}
-				<List>
-					{#each data.open as item (item.id)}
-						<ItemRow {item} today={data.today} showProject={false} />
-					{/each}
-				</List>
-			{:else}
-				<EmptyState size="sm" title="Nothing open." />
-			{/if}
-		</Section>
+		<div class="grid content-start gap-10">
+			<Reference notes={data.reference} threadId={project.id} />
+			<Section title={terms.loops.label} count={data.open.length} class="content-start">
+				{#if data.open.length}
+					<List>
+						{#each data.open as item (item.id)}
+							<ItemRow {item} today={data.today} showProject={false} />
+						{/each}
+					</List>
+				{:else}
+					<EmptyState size="sm" title="Nothing open." />
+				{/if}
+			</Section>
+		</div>
 
 		<div class="grid content-start gap-10">
 			{#if data.aiEnabled}<ProjectAiTools threadId={project.id} />{/if}

@@ -22,6 +22,8 @@
 	import { cn } from '#lib/utils.js';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
+	import Plus from '@lucide/svelte/icons/plus';
+	import NoteDialog from '#lib/components/items/NoteDialog.svelte';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
 	import { terms } from '#lib/terms.js';
 	import type { PageProps } from './$types';
@@ -66,6 +68,7 @@
 	);
 	const isSaved = $derived(data.saved.some((s) => s.query === query));
 	let saving = $state(false);
+	let adding = $state(false);
 	$effect(() => {
 		if (form && 'searchSaved' in form) saving = false;
 	});
@@ -75,7 +78,18 @@
 	);
 </script>
 
-<PageHeader title={terms.knowledge.label} description={terms.knowledge.hint} />
+<PageHeader title={terms.knowledge.label} description={terms.knowledge.hint}>
+	{#snippet actions()}
+		<Button onclick={() => (adding = true)}><Plus /> New note</Button>
+	{/snippet}
+</PageHeader>
+<NoteDialog
+	bind:open={adding}
+	chooseProject
+	threadId={data.filters.project}
+	tag={data.filters.tag}
+	tags={data.tags.map((t) => t.tag)}
+/>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- Knowledge with filters, resolved above -->
 <form method="GET" bind:this={formEl} class="grid gap-3" data-sveltekit-keepfocus>

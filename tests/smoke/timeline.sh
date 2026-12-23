@@ -85,7 +85,9 @@ r=$(act "$A" '/items?/decide' "decision=x" "reasoning=y" "closes=not-a-uuid")
 
 act "$A" '/items?/status' "id=$Q1" "status=OPEN" >/dev/null
 [[ $(q "select coalesce(\"closedByDecisionId\"::text,'none') from \"Item\" where id='$Q1'") == none ]] && ok "reopening unlinks it from the decision" || bad "reopen unlink" ""
-act "$A" '/items?/status' "id=$Q1" "status=DONE" >/dev/null
+r=$(act "$A" '/items?/status' "id=$Q1" "status=DONE")
+[[ $r == *'Write the answer first'* && $(q "select status from \"Item\" where id='$Q1'") == OPEN ]] && ok "a question can't close without an answer" || bad "unanswered" "$r"
+act "$A" '/items?/status' "id=$Q1" "status=DONE" "resolution=Kreuzberg" >/dev/null
 q "update \"Item\" set \"closedByDecisionId\"='$DEC' where id='$Q1'" >/dev/null
 
 get "$A" "/decisions/$DEC" >/dev/null
@@ -111,14 +113,14 @@ for t in 'Saw a flat in Kreuzberg' 'Decided' 'Rent in Kreuzberg' 'Settled: Kreuz
   shows "$t" && ok "timeline shows: $t" || bad "timeline missing" "$t"
 done
 first=$(pos 'Project started'); dec=$(pos 'Rent in Kreuzberg')
-[[ -n $first && -n $dec && $first -gt $dec ]] && ok "newest first: 'Project started' at the bottom" || bad "desc order" "$first $dec"
-get "$A" '/projects/flat-hunt?order=asc' >/dev/null
+[[ -n $first && -n $dec && $first -lt $dec ]] && ok "oldest first: 'Project started' at the top" || bad "asc order" "$first $dec"
+get "$A" '/projects/flat-hunt?order=desc' >/dev/null
 first=$(pos 'Project started'); dec=$(pos 'Rent in Kreuzberg')
-[[ -n $first && -n $dec && $first -lt $dec ]] && ok "?order=asc reads from the start" || bad "asc order" "$first $dec"
+[[ -n $first && -n $dec && $first -gt $dec ]] && ok "?order=desc puts the newest first" || bad "desc order" "$first $dec"
 act "$A" '/items?/status' "id=$Q2" "status=DONE" "resolution=Yes, standard in Berlin" >/dev/null
 get "$A" /projects/flat-hunt >/dev/null
 n=$(text | grep -o 'Is a deposit of 3 months normal' | wc -l | tr -d ' ')
-[[ $n == 1 ]] && shows 'Answered' && shows 'Outcome: Yes, standard in Berlin' && ok "an answered line shows once, with its outcome" || bad "answered line" "$n times"
+[[ $n == 1 ]] && shows 'Answered' && shows 'Answer: Yes, standard in Berlin' && ok "an answered line shows once, with its outcome" || bad "answered line" "$n times"
 get "$Bj" /projects/flat-hunt >/dev/null
 r=$(get "$Bj" /projects/flat-hunt); [[ $r == 404* ]] && ok "B gets 404 for A's project" || bad "B project" "$r"
 

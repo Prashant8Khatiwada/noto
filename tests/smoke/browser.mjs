@@ -198,10 +198,14 @@ check(
 	await page.locator('section', { hasText: 'Someday' }).getByText('Book a moving van').isVisible()
 );
 const parking = page.locator('li', { hasText: 'Is parking included' }).first();
-await parking.getByRole('button', { name: 'More actions' }).click();
-await page.getByRole('menuitem', { name: 'Answered, with a note' }).click();
-await parking.getByLabel('Outcome').fill('Yes, one space');
-await parking.getByRole('button', { name: 'Answered', exact: true }).click();
+await parking.getByRole('button', { name: 'Answer this question' }).click();
+check(
+	'clicking a question asks for its answer, and an empty one cannot be saved',
+	await parking.getByRole('button', { name: 'Save answer' }).isDisabled()
+);
+await shot('06a-answer', false);
+await parking.getByLabel('Answer', { exact: true }).fill('Yes, one space');
+await parking.getByRole('button', { name: 'Save answer' }).click();
 await page.getByText('Is parking included').waitFor({ state: 'hidden' });
 check('answered question leaves the open list', true);
 await shot('06-open-loops');
@@ -248,14 +252,37 @@ check(
 		.isVisible()
 );
 
-await page.getByRole('link', { name: 'Newest first' }).click();
-await page.waitForURL(/order=asc/);
+await page.getByRole('link', { name: 'Oldest first' }).click();
+await page.waitForURL(/order=desc/);
 await settle();
-check('order toggle', await page.getByRole('link', { name: 'Oldest first' }).isVisible());
-await shot('10-timeline-oldest-first');
+check('order toggle', await page.getByRole('link', { name: 'Newest first' }).isVisible());
+await shot('10-timeline-newest-first');
 await page.goto(`${B}/projects/example-move-to-a-new-city`);
 await settle();
 await shot('11-timeline');
+
+// ---- Reference: add a note with a tag, read it, change it
+const reference = page.getByRole('region', { name: /^Reference/ });
+await reference.getByRole('button', { name: 'Add' }).click();
+const noteForm = page.getByRole('dialog');
+await noteForm.getByLabel('Title').fill('Useful sites');
+await noteForm.getByLabel('Tags').fill('resources');
+await noteForm.getByRole('textbox', { name: 'Text' }).fill('Compare rents first');
+await shot('11a-new-note', false);
+await noteForm.getByRole('button', { name: 'Save note' }).click();
+await noteForm.waitFor({ state: 'hidden' });
+await settle();
+check('the tag is a group', await reference.getByRole('button', { name: 'resources' }).isVisible());
+await reference.getByRole('button', { name: 'Useful sites' }).click();
+await noteForm.getByText('Compare rents first').waitFor();
+await noteForm.getByRole('button', { name: 'Edit' }).click();
+check('tags are filled in', (await noteForm.getByLabel('Tags').inputValue()) === 'resources');
+await noteForm.getByLabel('Title').fill('Rental sites');
+await noteForm.getByRole('button', { name: 'Save note' }).click();
+await noteForm.waitFor({ state: 'hidden' });
+await reference.getByRole('button', { name: 'Rental sites' }).waitFor();
+check('an edited note shows its new title', true);
+await shot('11b-reference');
 
 // ---- Knowledge searches everything
 await page.goto(`${B}/knowledge`);

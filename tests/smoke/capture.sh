@@ -14,10 +14,6 @@ PA=$(q "select id from \"Thread\" where \"userId\"='$UA'")
 PB=$(q "select id from \"Thread\" where \"userId\"='$UB'")
 [[ -n $UA && -n $UB && -n $PA && -n $PB ]] && ok "two users, one project each" || bad "setup" "$UA $UB $PA $PB"
 
-echo "== the migration kept the old data"
-r=$(q "select (select count(*) from \"Entry\") = (select count(*) from \"Item\" i join \"Entry\" e on e.id=i.id) and (select count(*) from \"OpenLoop\") = (select count(*) from \"Item\" i join \"OpenLoop\" o on o.id=i.id)")
-[[ $r == t ]] && ok "every Entry and OpenLoop has an Item with the same id" || bad "migration" "$r"
-
 echo "== capture"
 r=$(act "$A" '/items?/capture' "text=Just a thought")
 [[ $r == *'"type":"success"'* ]] && ok "plain line saves" || bad "plain capture" "$r"

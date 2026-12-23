@@ -2,7 +2,7 @@ import { emit } from '#lib/server/repositories/webhooks.js';
 import type { Json } from '#lib/server/webhook-delivery.js';
 import { db } from '#lib/server/db/client.js';
 import type { ItemStatus, ItemType, Prisma } from '#lib/server/generated/prisma/client.js';
-import type { ParsedItem } from '#lib/capture/parse.js';
+import { tagsOf, type ParsedItem } from '#lib/capture/parse.js';
 import { dayToDate, type Day } from '#lib/utils/day.js';
 
 type Tx = Prisma.TransactionClient;
@@ -136,16 +136,20 @@ async function threadOf(tx: Tx, userId: string, id: string) {
 	return tx.item.findFirst({ where: { id, userId }, select: { threadId: true, type: true } });
 }
 
-/** Done, dropped or reopened. Notes have no status, so they're left alone. */
+/**
+ * Done, dropped or reopened. Notes have no status, so they're left alone. A
+ * question is only done with an answer; one that no longer matters is dropped.
+ */
 export async function setItemStatus(
 	userId: string,
 	id: string,
 	status: ItemStatus,
 	resolution: string | null = null
-) {
-	const ok = await db.$transaction(async (tx) => {
+): Promise<'ok' | 'missing' | 'unanswered'> {
+	const result = await db.$transaction(async (tx) => {
 		const item = await threadOf(tx, userId, id);
-		if (!item || item.type === 'NOTE') return false;
+		if (!item || item.type === 'NOTE') return 'missing';
+		if (item.type === 'LOOP' && status === 'DONE' && !resolution) return 'unanswered';
 		const open = status === 'OPEN';
 		await tx.item.updateMany({
 			where: { id, userId },
@@ -157,10 +161,22 @@ export async function setItemStatus(
 			}
 		});
 		if (item.threadId) await touchThreads(tx, [item.threadId]);
+		return 'ok';
+	});
+	if (result === 'ok' && status !== 'OPEN')
+		await emit(userId, 'item.closed', [{ id, status, resolution }]);
+	return result;
+}
+
+/** Changes what a note says. Only notes: to-dos and questions keep their wording. */
+export async function updateNote(userId: string, id: string, body: string) {
+	return db.$transaction(async (tx) => {
+		const note = await threadOf(tx, userId, id);
+		if (note?.type !== 'NOTE') return false;
+		await tx.item.updateMany({ where: { id, userId }, data: { body, tags: tagsOf(body) } });
+		if (note.threadId) await touchThreads(tx, [note.threadId]);
 		return true;
 	});
-	if (ok && status !== 'OPEN') await emit(userId, 'item.closed', [{ id, status, resolution }]);
-	return ok;
 }
 
 /** Puts an open item on another day, or on no day (someday). Steps move with it. */
@@ -399,6 +415,22 @@ export function projectNotes(userId: string, threadId: string) {
 		where: { userId, threadId, type: 'NOTE', ...topLevel },
 		orderBy: { createdAt: 'desc' },
 		take: 60,
+		select: { id: true, body: true }
+	});
+}
+
+/** A project's notes with a title or a tag: what its Reference list shows. */
+export function referenceNotes(userId: string, threadId: string) {
+	return db.item.findMany({
+		where: {
+			userId,
+			threadId,
+			type: 'NOTE',
+			...topLevel,
+			OR: [{ body: { startsWith: '#' } }, { tags: { isEmpty: false } }]
+		},
+		orderBy: { createdAt: 'asc' },
+		take: 300,
 		select: { id: true, body: true }
 	});
 }

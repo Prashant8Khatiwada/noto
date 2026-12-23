@@ -12,7 +12,7 @@ All requests: `Authorization: Bearer noto_…`, JSON in and out. Errors are
 | GET    | `/api/v1/items`     | `type=note\|todo\|question`, `status=open\|done\|dropped`, `project=<slug>`, `tag=`, `limit=1..100` (50), `before=<next>`        |
 | POST   | `/api/v1/items`     | `{ text, project?, day?: "YYYY-MM-DD", timeZone?: "Europe/Berlin" }`; text uses the writing-box syntax. 201 `{ created: [ids] }` |
 | GET    | `/api/v1/items/:id` | one item with its steps                                                                                                          |
-| PATCH  | `/api/v1/items/:id` | `{ status: "open"\|"done"\|"dropped", resolution? }` (to-dos and questions)                                                      |
+| PATCH  | `/api/v1/items/:id` | `{ status: "open"\|"done"\|"dropped", resolution? }`; a question needs `resolution` to be done                                   |
 | GET    | `/api/v1/projects`  | most recently active first                                                                                                       |
 | GET    | `/api/v1/decisions` | `project=<slug>`                                                                                                                 |
 

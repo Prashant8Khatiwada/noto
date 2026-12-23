@@ -8,7 +8,7 @@ import {
 	updateNextStep,
 	updateThread
 } from '#lib/server/repositories/thread.js';
-import { projectOpenItems } from '#lib/server/repositories/items.js';
+import { projectOpenItems, referenceNotes } from '#lib/server/repositories/items.js';
 import { projectTimeline } from '#lib/server/repositories/timeline.js';
 import { activeThreadDecisions } from '#lib/server/repositories/decisions.js';
 import { editThreadSchema, nextStepSchema } from '#lib/schemas/thread.js';
@@ -51,17 +51,18 @@ async function requireThread(userId: string, slug: string) {
 export const load: PageServerLoad = async ({ parent, params, url, cookies }) => {
 	const { user } = await parent();
 	const thread = await requireThread(user.id, params.slug);
-	// newest first by default; ?order=asc reads the story from the beginning
-	const order = url.searchParams.get('order') === 'asc' ? 'asc' : 'desc';
-	const [timeline, open, decisions, sharing, comments, progress] = await Promise.all([
+	// the story from the beginning by default; ?order=desc puts the newest first
+	const order = url.searchParams.get('order') === 'desc' ? 'desc' : 'asc';
+	const [timeline, open, decisions, sharing, comments, progress, reference] = await Promise.all([
 		projectTimeline(user.id, thread, userTimeZone(cookies), order),
 		projectOpenItems(user.id, thread.id),
 		activeThreadDecisions(user.id, thread.id),
 		shareStatus(user.id, thread.id),
 		listComments(thread.id),
-		threadProgress(thread.id)
+		threadProgress(thread.id),
+		referenceNotes(user.id, thread.id)
 	]);
-	return { thread, timeline, open, decisions, order, sharing, comments, progress };
+	return { thread, timeline, open, decisions, order, sharing, comments, progress, reference };
 };
 
 export const actions = {

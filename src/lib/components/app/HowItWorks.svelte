@@ -11,7 +11,7 @@
 			<Dialog.Title>How Noto works</Dialog.Title>
 			<Dialog.Description>
 				Noto remembers what you are working on, so you never lose your place. Everything is built
-				from four things:
+				from five things:
 			</Dialog.Description>
 		</Dialog.Header>
 		<ul class="grid gap-3">

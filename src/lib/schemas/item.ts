@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { readTags } from '#lib/reference.js';
 import { isDay } from '#lib/utils/day.js';
 
 // Must match the ItemType / ItemStatus enums in prisma/schema.prisma
@@ -53,6 +54,21 @@ export const replySchema = z.object({
 	parentId: id,
 	body: z.string().trim().min(1, 'Write the reply first').max(20000)
 });
+
+export const saveNoteSchema = z
+	.object({
+		// '' = a new note
+		id: z.union([z.literal(''), z.uuid()]),
+		threadId: z.union([z.literal('').transform(() => null), z.uuid()]),
+		title: z.string().trim().max(200),
+		text: z.string().trim().max(20000),
+		tags: z
+			.string()
+			.max(400)
+			.transform(readTags)
+			.refine((t) => t !== null, 'Tags start with a letter: letters, numbers and - only')
+	})
+	.refine((n) => n.title || n.text, 'Write something first');
 
 export const convertSchema = z.object({ id, type: z.enum(['TODO', 'LOOP']) });
 

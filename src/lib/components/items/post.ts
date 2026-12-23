@@ -4,7 +4,16 @@ import { resolve } from '$app/paths';
 import { toast } from 'svelte-sonner';
 
 export type ItemAction =
-	'status' | 'move' | 'file' | 'addStep' | 'reply' | 'convert' | 'decide' | 'delete' | 'capture';
+	| 'status'
+	| 'move'
+	| 'file'
+	| 'addStep'
+	| 'reply'
+	| 'saveNote'
+	| 'convert'
+	| 'decide'
+	| 'delete'
+	| 'capture';
 
 function toFormData(fields: Record<string, string>) {
 	const fd = new FormData();

@@ -5,6 +5,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
+	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Undo2 from '@lucide/svelte/icons/undo-2';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -24,9 +25,11 @@
 	import { deleteWithUndo, isHidden } from './undo.svelte.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import Markdown from './Markdown.svelte';
+	import NoteDialog from './NoteDialog.svelte';
 	import TextEditor from './TextEditor.svelte';
 	import DecisionDialog from './DecisionDialog.svelte';
 	import { postItem } from './post.js';
@@ -44,6 +47,7 @@
 	let { item, today, showProject = true }: Props = $props();
 
 	const isNote = $derived(item.type === 'NOTE');
+	const isQuestion = $derived(item.type === 'LOOP');
 	const open = $derived(item.status === 'OPEN');
 	const day = $derived(item.day ? dateToDay(item.day) : null);
 	const carried = $derived(open && day !== null && day < today);
@@ -60,6 +64,7 @@
 	let replyText = $state('');
 	let replyForm = $state<HTMLFormElement>();
 	let deciding = $state(false);
+	let editing = $state(false);
 
 	async function run(...args: Parameters<typeof postItem>) {
 		busy = true;
@@ -77,9 +82,19 @@
 		(page.data.projects ?? []) as { id: string; title: string; slug: string }[]
 	);
 
-	async function finishWithNote(e: SubmitEvent) {
+	async function finishWithNote(e: Event) {
 		e.preventDefault();
-		if (await setStatus('DONE', outcome, 'Done')) noting = false;
+		if (isQuestion && !outcome.trim()) return;
+		if (await setStatus('DONE', outcome, doneWord)) noting = false;
+	}
+
+	// a question isn't ticked off like a to-do: the box opens a place for its answer
+	const finish = () => (isQuestion ? (noting = true) : setStatus('DONE', '', doneWord));
+	async function reopen() {
+		const before = item.resolution ?? '';
+		if (!(await setStatus('OPEN', '', 'Reopened'))) return;
+		outcome = before; // the old answer is there to change
+		if (isQuestion && before) noting = true;
 	}
 
 	async function submitStep(e: SubmitEvent) {
@@ -136,7 +151,13 @@
 
 	const doneWord = $derived(item.type === 'LOOP' ? 'Answered' : 'Done');
 	const statusLabel = $derived(
-		item.status === 'DONE' ? doneWord : item.status === 'DROPPED' ? 'Dropped' : ''
+		item.status === 'DONE'
+			? isQuestion && !item.resolution && !item.closedByDecision
+				? 'Closed without an answer'
+				: doneWord
+			: item.status === 'DROPPED'
+				? 'Dropped'
+				: ''
 	);
 </script>
 
@@ -156,22 +177,22 @@
 			{:else if open}
 				<button
 					type="button"
-					onclick={() => setStatus('DONE', '', doneWord)}
+					onclick={finish}
 					class={cn(
 						'group/check mt-[3px] grid size-4.5 shrink-0 place-items-center border-[1.5px] bg-background transition hover:border-success hover:bg-success/10',
 						item.type === 'LOOP'
 							? 'rounded-md border-dashed border-warning/70'
 							: 'rounded-full border-muted-foreground/40'
 					)}
-					title={item.type === 'LOOP' ? 'Mark as answered' : 'Mark as done'}
-					aria-label={item.type === 'LOOP' ? 'Mark as answered' : 'Mark as done'}
+					title={isQuestion ? 'Answer' : 'Mark as done'}
+					aria-label={isQuestion ? 'Answer this question' : 'Mark as done'}
 				>
 					<Check class="size-3 text-success opacity-0 group-hover/check:opacity-100" />
 				</button>
 			{:else}
 				<button
 					type="button"
-					onclick={() => setStatus('OPEN', '', 'Reopened')}
+					onclick={reopen}
 					class={cn(
 						'mt-[3px] grid size-4.5 shrink-0 place-items-center rounded-full transition hover:opacity-80',
 						item.status === 'DONE' ? 'bg-success/15 text-success' : 'bg-muted text-muted-foreground'
@@ -243,8 +264,8 @@
 				</div>
 
 				{#if item.resolution}
-					<p class="mt-1 text-sm text-muted-foreground">
-						<span class="font-medium text-foreground/80">Outcome:</span>
+					<p class="mt-1 text-sm whitespace-pre-line text-muted-foreground">
+						<span class="font-medium text-foreground/80">{isQuestion ? 'Answer' : 'Outcome'}:</span>
 						{item.resolution}
 					</p>
 				{/if}
@@ -356,11 +377,36 @@
 					</form>
 				{/if}
 
-				{#if noting}
+				{#if noting && isQuestion}
+					<form class="mt-2 grid gap-2" onsubmit={finishWithNote}>
+						<Textarea
+							bind:value={outcome}
+							rows={2}
+							maxlength={2000}
+							placeholder="What is the answer?"
+							aria-label="Answer"
+							onkeydown={(e: KeyboardEvent) => {
+								if (e.key === 'Escape') noting = false;
+								if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void finishWithNote(e);
+							}}
+							autofocus
+						/>
+						<div class="flex flex-wrap gap-1.5">
+							<Button type="submit" size="sm" disabled={!outcome.trim()}>Save answer</Button>
+							<Button size="sm" variant="ghost" onclick={() => (deciding = true)}>
+								<Scale /> Make it a decision
+							</Button>
+							<Button size="sm" variant="ghost" onclick={() => setStatus('DROPPED', '', 'Dropped')}>
+								No longer needed
+							</Button>
+							<Button size="sm" variant="ghost" onclick={() => (noting = false)}>Cancel</Button>
+						</div>
+					</form>
+				{:else if noting}
 					<form class="mt-2 flex gap-1.5" onsubmit={finishWithNote}>
 						<Input
 							bind:value={outcome}
-							placeholder={item.type === 'LOOP' ? 'What is the answer?' : 'What was the outcome?'}
+							placeholder="What was the outcome?"
 							aria-label="Outcome"
 							class="h-7 text-xs"
 							autofocus
@@ -390,6 +436,11 @@
 					<DropdownMenu.Item onSelect={() => (replying = true)}>
 						<Reply /> Reply
 					</DropdownMenu.Item>
+					{#if isNote}
+						<DropdownMenu.Item onSelect={() => (editing = true)}>
+							<Pencil /> Edit
+						</DropdownMenu.Item>
+					{/if}
 					{#if isNote || open}
 						<DropdownMenu.Item onSelect={() => (deciding = true)}>
 							<Scale />
@@ -409,7 +460,7 @@
 						<DropdownMenu.Separator />
 						<DropdownMenu.Item onSelect={() => (noting = true)}>
 							<MessageSquareText />
-							{doneWord}, with a note
+							{isQuestion ? 'Answer' : 'Done, with a note'}
 						</DropdownMenu.Item>
 						{#if item.type === 'TODO'}
 							<DropdownMenu.Item onSelect={() => (addingStep = true)}>
@@ -443,7 +494,7 @@
 							<X /> Drop: no longer needed
 						</DropdownMenu.Item>
 					{:else if !isNote}
-						<DropdownMenu.Item onSelect={() => setStatus('OPEN', '', 'Reopened')}>
+						<DropdownMenu.Item onSelect={reopen}>
 							<Undo2 /> Reopen
 						</DropdownMenu.Item>
 					{/if}
@@ -484,11 +535,15 @@
 	</li>
 {/if}
 
+{#if editing}
+	<NoteDialog bind:open={editing} note={item} edit />
+{/if}
+
 {#if deciding}
 	<DecisionDialog
 		bind:open={deciding}
 		threadId={item.thread?.id ?? null}
-		decision={item.type === 'LOOP' ? '' : item.body}
+		decision={isQuestion ? outcome : item.body}
 		source={isNote ? null : { id: item.id, type: item.type, body: item.body }}
 	/>
 {/if}

@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
-import { parseCapture } from '#lib/capture/parse.js';
+import { parseCapture, tagsOf } from '#lib/capture/parse.js';
+import { joinNote } from '#lib/reference.js';
 import {
 	addStepSchema,
 	captureSchema,
@@ -10,6 +11,7 @@ import {
 	idSchema,
 	moveSchema,
 	replySchema,
+	saveNoteSchema,
 	statusSchema
 } from '#lib/schemas/item.js';
 import { decisionInputSchema } from '#lib/schemas/decision.js';
@@ -23,7 +25,8 @@ import {
 	deleteItem,
 	fileItem,
 	moveItem,
-	setItemStatus
+	setItemStatus,
+	updateNote
 } from '#lib/server/repositories/items.js';
 import { userToday } from '#lib/server/user-day.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -67,9 +70,9 @@ export const actions = {
 		const parsed = await parse(statusSchema, request);
 		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
 		const { id, status, resolution } = parsed.data;
-		if (!(await setItemStatus(user.id, id, status, resolution))) {
-			return fail(404, { itemError: 'Item not found' });
-		}
+		const result = await setItemStatus(user.id, id, status, resolution);
+		if (result === 'unanswered') return fail(400, { itemError: 'Write the answer first' });
+		if (result === 'missing') return fail(404, { itemError: 'Item not found' });
 	},
 
 	move: async ({ request, locals }) => {
@@ -98,6 +101,28 @@ export const actions = {
 		if (!(await addReply(user.id, parentId, body, userToday(cookies)))) {
 			return fail(404, { itemError: 'Item not found' });
 		}
+	},
+
+	/** A reference note from its form: a new one, or changes to an existing one. */
+	saveNote: async ({ request, locals, cookies }) => {
+		const user = requireUser(locals);
+		const parsed = await parse(saveNoteSchema, request);
+		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
+		const { id, threadId, ...parts } = parsed.data;
+		const body = joinNote(parts);
+		if (id) {
+			if (!(await updateNote(user.id, id, body))) return fail(404, { itemError: 'Note not found' });
+			return;
+		}
+		// no day: it's to look up, not something that happened today
+		const note = { type: 'NOTE' as const, body, project: null, day: null, steps: [] };
+		const result = await captureItems(
+			user.id,
+			[{ ...note, tags: tagsOf(body) }],
+			userToday(cookies),
+			threadId ?? undefined
+		);
+		if (!result.ok) return fail(400, { itemError: result.error });
 	},
 
 	convert: async ({ request, locals }) => {

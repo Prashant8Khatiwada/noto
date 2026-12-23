@@ -77,6 +77,7 @@
 					['?', 'question'],
 					['#', 'project'],
 					['@', 'date'],
+					['+', 'tag'],
 					['/', 'format']
 				]) as [string, string][]
 	);
