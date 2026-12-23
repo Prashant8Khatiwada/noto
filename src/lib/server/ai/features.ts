@@ -1,5 +1,11 @@
 import { z } from 'zod';
 import { generateJson, type AiConfig } from './client.js';
+import {
+	answerSchema,
+	instructions,
+	toDraft,
+	type ConversationActionId
+} from '#lib/conversations.js';
 import { isDay, type Day } from '#lib/utils/day.js';
 import type { TimelineDay } from '#lib/server/repositories/timeline.js';
 
@@ -172,4 +178,22 @@ export async function spotDecisions(cfg: AiConfig, notes: { id: string; body: st
 	const seen = new Set<string>();
 	// only ids we sent, once each
 	return res.suggestions.filter((s) => ids.has(s.id) && !seen.has(s.id) && seen.add(s.id));
+}
+
+// ------------------------------------------------------------- conversations
+
+/** A pasted chat, turned into a draft project, summary, to-dos… (see conversations.ts). */
+export async function sortConversation(
+	cfg: AiConfig,
+	input: { text: string; action: ConversationActionId; custom: string; today: Day }
+) {
+	const res = await generateJson(cfg, {
+		schema: answerSchema,
+		system: `${instructions(input.action, input.custom, input.today)}\n${DATA_RULE}`,
+		prompt: `<data>\n${input.text}\n</data>`,
+		// long in, long out: more room and more time than the small features
+		maxTokens: 16_000,
+		timeoutMs: 180_000
+	});
+	return toDraft(res);
 }

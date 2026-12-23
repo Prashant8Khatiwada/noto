@@ -12,6 +12,7 @@
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import Scale from '@lucide/svelte/icons/scale';
 	import Library from '@lucide/svelte/icons/library';
+	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import Settings from '@lucide/svelte/icons/settings';
 	import LogOut from '@lucide/svelte/icons/log-out';
@@ -65,6 +66,13 @@
 			match: '/knowledge',
 			label: terms.knowledge.label,
 			icon: Library,
+			count: 0
+		},
+		{
+			route: '/(app)/conversations',
+			match: '/conversations',
+			label: terms.conversations.label,
+			icon: MessagesSquare,
 			count: 0
 		},
 		// only once something has been shared with you

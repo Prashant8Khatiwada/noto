@@ -73,8 +73,9 @@
 			</h2>
 			<p class="mt-1 text-sm text-muted-foreground">
 				Use your own Anthropic, OpenAI or Gemini key to tidy up what you capture, suggest checklist
-				steps, sum up where a project stands, and spot decisions in your notes. AI only suggests:
-				nothing is saved until you confirm it. Everything else works without it.
+				steps, sum up where a project stands, spot decisions in your notes, and sort out pasted
+				conversations. AI only suggests: nothing is saved until you confirm it. Everything else
+				works without it.
 			</p>
 			{#if data.ai}
 				<p

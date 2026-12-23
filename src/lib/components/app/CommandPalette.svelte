@@ -10,6 +10,7 @@
 	import Keyboard from '@lucide/svelte/icons/keyboard';
 	import Layers from '@lucide/svelte/icons/layers';
 	import Library from '@lucide/svelte/icons/library';
+	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import MoonStar from '@lucide/svelte/icons/moon-star';
 	import PenLine from '@lucide/svelte/icons/pen-line';
 	import Scale from '@lucide/svelte/icons/scale';
@@ -62,6 +63,12 @@
 		{ label: terms.projects.label, href: resolve('/(app)/projects'), icon: Layers, keys: 'G P' },
 		{ label: terms.decisions.label, href: resolve('/(app)/decisions'), icon: Scale, keys: 'G D' },
 		{ label: terms.knowledge.label, href: resolve('/(app)/knowledge'), icon: Library, keys: 'G K' },
+		{
+			label: terms.conversations.label,
+			href: resolve('/(app)/conversations'),
+			icon: MessagesSquare,
+			keys: 'G C'
+		},
 		{ label: 'Settings', href: resolve('/(app)/settings'), icon: Settings, keys: '' },
 		{ label: 'Account', href: resolve('/(app)/account'), icon: UserRound, keys: '' },
 		{ label: 'API & webhooks', href: resolve('/(app)/developers'), icon: Code, keys: '' }

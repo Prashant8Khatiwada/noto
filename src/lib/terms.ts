@@ -25,6 +25,11 @@ export const terms = {
 		label: 'Knowledge',
 		one: 'note',
 		hint: 'Everything you’ve written, searchable.'
+	},
+	conversations: {
+		label: 'Conversations',
+		one: 'conversation',
+		hint: 'Paste a chat with an AI and turn it into something you can use.'
 	}
 } as const;
 

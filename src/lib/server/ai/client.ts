@@ -1,4 +1,5 @@
 import Anthropic from '@anthropic-ai/sdk';
+import { transformJSONSchema } from '@anthropic-ai/sdk/lib/transform-json-schema';
 import OpenAI from 'openai';
 import { ApiError as GeminiApiError, GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
@@ -21,8 +22,8 @@ const CLAUDE_FALLBACK_MODELS = new Set([
 ]);
 const takesEffort = (model: string) => /^claude-(opus|sonnet|haiku|fable)-5/.test(model);
 
-/** Turns a zod schema into the plain JSON schema the providers accept. */
-function jsonSchema(schema: z.ZodType) {
+/** Exported for tests. Turns a zod schema into the plain JSON schema the providers accept. */
+export function jsonSchema(schema: z.ZodType) {
 	const out: Record<string, unknown> = { ...z.toJSONSchema(schema, { target: 'draft-7' }) };
 	delete out.$schema;
 	return out;
@@ -50,10 +51,16 @@ function friendly(e: unknown): AiError {
 
 async function rawJson(
 	cfg: AiConfig,
-	req: { system: string; prompt: string; schema: Record<string, unknown>; maxTokens: number }
+	req: {
+		system: string;
+		prompt: string;
+		schema: Record<string, unknown>;
+		maxTokens: number;
+		timeoutMs: number;
+	}
 ): Promise<string> {
 	if (cfg.provider === 'ANTHROPIC') {
-		const client = new Anthropic({ apiKey: cfg.key, maxRetries: 1, timeout: TIMEOUT_MS });
+		const client = new Anthropic({ apiKey: cfg.key, maxRetries: 1, timeout: req.timeoutMs });
 		const fallback = CLAUDE_FALLBACK_MODELS.has(cfg.model);
 		const res = await client.beta.messages.create({
 			model: cfg.model,
@@ -61,7 +68,8 @@ async function rawJson(
 			system: req.system,
 			messages: [{ role: 'user', content: req.prompt }],
 			output_config: {
-				format: { type: 'json_schema', schema: req.schema },
+				// the API refuses limits like maxItems; this moves them into descriptions
+				format: { type: 'json_schema', schema: transformJSONSchema(req.schema) },
 				// short, well-defined tasks: low effort is plenty
 				...(takesEffort(cfg.model) && { effort: 'low' as const })
 			},
@@ -77,7 +85,7 @@ async function rawJson(
 	}
 
 	if (cfg.provider === 'OPENAI') {
-		const client = new OpenAI({ apiKey: cfg.key, maxRetries: 1, timeout: TIMEOUT_MS });
+		const client = new OpenAI({ apiKey: cfg.key, maxRetries: 1, timeout: req.timeoutMs });
 		const res = await client.chat.completions.create({
 			model: cfg.model,
 			max_completion_tokens: req.maxTokens,
@@ -105,7 +113,7 @@ async function rawJson(
 			responseMimeType: 'application/json',
 			responseJsonSchema: req.schema,
 			maxOutputTokens: req.maxTokens,
-			abortSignal: AbortSignal.timeout(TIMEOUT_MS)
+			abortSignal: AbortSignal.timeout(req.timeoutMs)
 		}
 	});
 	if (!res.text) throw new AiError('The model returned no answer.');
@@ -118,7 +126,7 @@ async function rawJson(
  */
 export async function generateJson<T extends z.ZodType>(
 	cfg: AiConfig,
-	req: { system: string; prompt: string; schema: T; maxTokens?: number }
+	req: { system: string; prompt: string; schema: T; maxTokens?: number; timeoutMs?: number }
 ): Promise<z.infer<T>> {
 	let text: string;
 	try {
@@ -126,7 +134,8 @@ export async function generateJson<T extends z.ZodType>(
 			system: req.system,
 			prompt: req.prompt,
 			schema: jsonSchema(req.schema),
-			maxTokens: req.maxTokens ?? 4000
+			maxTokens: req.maxTokens ?? 4000,
+			timeoutMs: req.timeoutMs ?? TIMEOUT_MS
 		});
 	} catch (e) {
 		throw friendly(e);

@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import {
+	MAX_LINES,
+	promptToCopy,
+	readAnswer,
+	saveConversationSchema,
+	toDraft
+} from './conversations.js';
+
+const line = { type: 'TODO' as const, text: 'Build it', day: '', steps: [] as string[] };
+const answer = { title: 'Lab', description: '', nextStep: '', lines: [line] };
+
+describe('conversations', () => {
+	it('reads an answer with a code fence and a sentence around it', () => {
+		const text = `Here you go:\n\`\`\`json\n${JSON.stringify(answer, null, 2)}\n\`\`\`\nAnything else?`;
+		expect(readAnswer(text)).toEqual(answer);
+	});
+
+	it('refuses answers in another shape', () => {
+		expect(readAnswer('Sure! Here are your tasks')).toBeNull();
+		expect(readAnswer('{"lines": "none"}')).toBeNull();
+		expect(readAnswer('{ not json }')).toBeNull();
+	});
+
+	it('drops empty lines and bad days, and keeps steps on to-dos only', () => {
+		const d = toDraft({
+			...answer,
+			lines: [
+				{ ...line, text: ' Ship\n it ', day: '2027-02-30', steps: [' one ', ''] },
+				{ type: 'LOOP', text: 'Which stack', day: '2027-01-06', steps: ['x'] },
+				{ type: 'NOTE', text: '# Title\n- point', day: '2027-01-06', steps: [] },
+				{ ...line, text: '  ' }
+			]
+		});
+		expect(d.lines).toEqual([
+			{ type: 'TODO', text: 'Ship it', day: '', steps: ['one'] },
+			{ type: 'LOOP', text: 'Which stack', day: '2027-01-06', steps: [] },
+			{ type: 'NOTE', text: '# Title\n- point', day: '', steps: [] }
+		]);
+	});
+
+	it('leaves room for the original conversation in one capture', () => {
+		const d = toDraft({ ...answer, lines: Array.from({ length: 150 }, () => line) });
+		expect(d.lines).toHaveLength(MAX_LINES);
+	});
+
+	it('puts the custom request and the conversation in the prompt to copy', () => {
+		const p = promptToCopy('custom', 'List the risks', '2026-12-23', 'Hello there');
+		expect(p).toContain('Task: List the risks');
+		expect(p).toContain('<conversation>\nHello there\n</conversation>');
+	});
+
+	it('needs at least one line to save', () => {
+		const save = { target: 'new', draft: { ...answer, lines: [] }, conversation: '' };
+		expect(saveConversationSchema.safeParse(save).success).toBe(false);
+	});
+});

@@ -135,6 +135,14 @@ Every place you write uses the same tools (`CaptureBar` for new lines,
 - Text is stored as Markdown and shown with `Markdown.svelte` (elements only,
   never raw HTML; links only http/https).
 
+## Conversations
+
+`/conversations` turns a pasted chat into lines. Every option in
+`CONVERSATION_ACTIONS` (`#lib/conversations.ts`) gives the same draft, checked
+on one screen before saving, so a new option is one entry there. With an API
+key Noto asks the model; without one the user copies the same instructions and
+pastes the answer back.
+
 ## Keyboard
 
 `⌘K` command palette, `⌘J` sticky notes, `C` write, `/` search, `G` then a

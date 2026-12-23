@@ -12,6 +12,7 @@
 		p: resolve('/(app)/projects'),
 		d: resolve('/(app)/decisions'),
 		k: resolve('/(app)/knowledge'),
+		c: resolve('/(app)/conversations'),
 		s: resolve('/(app)/settings')
 	};
 
@@ -25,6 +26,7 @@
 		['G then P', 'Projects'],
 		['G then D', 'Decisions'],
 		['G then K', 'Knowledge'],
+		['G then C', 'Conversations'],
 		['Alt ← / →', 'Previous / next day (on Today)'],
 		['?', 'This list']
 	];

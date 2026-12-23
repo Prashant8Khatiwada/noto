@@ -1,5 +1,6 @@
 <script lang="ts">
 	// New project: a name, an optional description, and a starting point.
+	import { resolve } from '$app/paths';
 	import Check from '@lucide/svelte/icons/check';
 	import FilePlus from '@lucide/svelte/icons/file-plus';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -82,6 +83,12 @@
 						any time.
 					</p>
 				{/if}
+				<a
+					href={resolve('/(app)/conversations')}
+					class="mt-1 w-fit text-xs text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary"
+				>
+					Or start from a conversation with an AI
+				</a>
 			</fieldset>
 		</Form>
 		<Dialog.Footer>
