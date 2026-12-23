@@ -1,114 +1,169 @@
 <script lang="ts">
-	// The whole app in one table: what you write, what it becomes, where it waits.
-	import Circle from '@lucide/svelte/icons/circle';
-	import CircleHelp from '@lucide/svelte/icons/circle-help';
+	// How Noto works, one thing at a time: a short list to pick from, and for each
+	// an example, a sentence or two, and a way to try it.
+	import type { Component } from 'svelte';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import BookOpen from '@lucide/svelte/icons/book-open';
-	import FileText from '@lucide/svelte/icons/file-text';
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import PenLine from '@lucide/svelte/icons/pen-line';
-	import Plus from '@lucide/svelte/icons/plus';
 	import Scale from '@lucide/svelte/icons/scale';
+	import Signpost from '@lucide/svelte/icons/signpost';
+	import StickyNote from '@lucide/svelte/icons/sticky-note';
+	import { goto } from '$app/navigation';
+	import { resolve } from '$app/paths';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { cn } from '#lib/utils.js';
+	import { ui } from './ui-state.svelte.js';
 
 	let { open = $bindable(false) }: { open?: boolean } = $props();
 
-	// the mark is what makes the difference, so it stands out
-	const lines = [
+	type Topic = {
+		name: string;
+		icon: Component;
+		title: string;
+		text: string;
+		/** what you do, and what comes of it */
+		example: [string, string][];
+		go: string;
+		run: () => unknown;
+	};
+	const topics: Topic[] = [
 		{
-			icon: FileText,
-			tone: 'text-muted-foreground',
-			mark: '',
-			text: 'Landlord called back',
-			is: 'A note',
-			where: 'On the day, and on its project’s timeline'
+			name: 'Write a line',
+			icon: PenLine,
+			title: 'How a line starts decides what it becomes',
+			text: 'Add #project, @fri or +tag anywhere in the line to file it, date it or group it.',
+			example: [
+				['Landlord called back', 'a note on the day'],
+				['[] Email the landlord', 'a to-do'],
+				['? Does the lease allow pets', 'a question, open until you answer it']
+			],
+			go: 'Write on Today',
+			run: () => goto(resolve('/(app)/today'))
 		},
 		{
-			icon: Circle,
-			tone: 'text-primary',
-			mark: '[]',
-			text: 'Email the landlord @fri',
-			is: 'A to-do',
-			where: 'On Today when due, in Open loops until done'
+			name: 'Plan a roadmap',
+			icon: Signpost,
+			title: 'A project has a roadmap only if you make one',
+			text: 'Choose which to-dos are stops, and their order. The rest of the project stays as it is.',
+			example: [
+				['Pick the stops', 'to-dos you have, or new ones'],
+				['Tick one off', 'the road behind you is drawn in ink']
+			],
+			go: 'Open Roadmap',
+			run: () => goto(resolve('/(app)/roadmap'))
 		},
 		{
-			icon: CircleHelp,
-			tone: 'text-warning',
-			mark: '?',
-			text: 'Does the lease allow pets',
-			is: 'A question',
-			where: 'In Open loops until you answer it'
+			name: 'Paste an AI chat',
+			icon: MessagesSquare,
+			title: 'Turn a long chat into things you can use',
+			text: 'You choose what to make of it and check it first. Nothing is saved before that.',
+			example: [
+				['Paste the chat', 'from ChatGPT, Claude or another'],
+				['Choose', 'a roadmap, to-dos, notes or reference']
+			],
+			go: 'Open Conversations',
+			run: () => goto(resolve('/(app)/conversations'))
 		},
 		{
+			name: 'Sticky notes',
+			icon: StickyNote,
+			title: 'For what has no place yet',
+			text: 'They save while you write. Drop one on a pinned project in the sidebar to file it there.',
+			example: [
+				['⌘ J', 'opens the board on any page'],
+				['Drag a note out', 'it stays on screen until you close it']
+			],
+			go: 'Open the notes',
+			run: () => (ui.notes = true)
+		},
+		{
+			name: 'Keep reference',
 			icon: BookOpen,
-			tone: 'text-violet-600 dark:text-violet-300',
-			mark: '#',
-			text: 'Rental sites +resources',
-			is: 'Reference',
-			where: 'In its project’s Reference, under the tag'
+			title: 'Links and facts you come back to',
+			text: 'Three ways in, one result: they all end up under Reference in the project.',
+			example: [
+				['# Rental sites +resources', 'written as a line'],
+				['Add, next to Reference', 'filled in as a form'],
+				['Paste an AI chat', 'many at once']
+			],
+			go: 'Open Projects',
+			run: () => goto(resolve('/(app)/projects'))
+		},
+		{
+			name: 'Decide, and find it',
+			icon: Scale,
+			title: 'Remember what you chose, and why',
+			text: 'A decision can settle open questions. Everything you ever wrote can be searched.',
+			example: [
+				['Record a decision', 'what you chose and the reason'],
+				['⌘ K', 'finds any note, project or page']
+			],
+			go: 'Open Decisions',
+			run: () => goto(resolve('/(app)/decisions'))
 		}
 	];
-	const ways = [
-		{ icon: PenLine, title: 'Write it', text: 'In the writing box: # Title +tag' },
-		{ icon: Plus, title: 'Fill in the form', text: 'Add, next to Reference in a project' },
-		{ icon: MessagesSquare, title: 'Paste an AI chat', text: 'Conversations makes many at once' }
-	];
+	let at = $state(0);
+	const topic = $derived(topics[at]);
 </script>
 
 <Dialog.Root bind:open>
-	<Dialog.Content size="lg" class="gap-7 sm:max-w-3xl">
+	<Dialog.Content size="xl" class="sm:min-h-[30rem] sm:p-8">
 		<Dialog.Header>
 			<Dialog.Title class="text-xl tracking-tight">How Noto works</Dialog.Title>
-			<Dialog.Description>
-				Write one line at a time. How it starts decides what it becomes.
-			</Dialog.Description>
+			<Dialog.Description class="sr-only">Pick a topic to read about it.</Dialog.Description>
 		</Dialog.Header>
 
-		<ul class="divide-y rounded-xl border">
-			{#each lines as l (l.is)}
-				<li class="grid items-center gap-x-6 gap-y-1.5 px-4 py-3 sm:grid-cols-[17rem_1fr]">
-					<p class="truncate rounded-md bg-muted px-2.5 py-1.5 font-mono text-[13px]">
-						{#if l.mark}<span class="mr-1 font-semibold text-primary">{l.mark}</span>{/if}{l.text}
-					</p>
-					<div class="flex items-start gap-2.5">
-						<l.icon class="mt-0.5 size-4 shrink-0 {l.tone}" />
-						<p>
-							<span class="font-medium">{l.is}.</span>
-							<span class="text-muted-foreground">{l.where}</span>
-						</p>
-					</div>
-				</li>
-			{/each}
-		</ul>
-
-		<section aria-labelledby="how-reference">
-			<h3 id="how-reference" class="font-semibold">Three ways to add reference, one result</h3>
-			<ul class="mt-3 grid gap-4 sm:grid-cols-3">
-				{#each ways as w (w.title)}
-					<li class="flex gap-2.5">
-						<w.icon class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-						<p>
-							<span class="block font-medium">{w.title}</span>
-							<span class="text-muted-foreground">{w.text}</span>
-						</p>
+		<div class="grid flex-1 gap-8 sm:grid-cols-[12rem_1fr] sm:gap-12">
+			<ul class="-ml-3 grid content-start gap-1 max-sm:hidden">
+				{#each topics as t, i (t.name)}
+					<li>
+						<button
+							type="button"
+							aria-current={i === at ? 'true' : undefined}
+							class={cn(
+								'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors',
+								i === at
+									? 'font-medium text-foreground'
+									: 'text-muted-foreground hover:text-foreground'
+							)}
+							onclick={() => (at = i)}
+						>
+							<t.icon class="size-4 shrink-0 {i === at ? 'text-primary' : ''}" />
+							{t.name}
+						</button>
 					</li>
 				{/each}
 			</ul>
-		</section>
 
-		<div class="grid gap-x-8 gap-y-4 border-t pt-5 sm:grid-cols-2">
-			<p class="text-muted-foreground">
-				<span class="font-medium text-foreground">Anywhere in a line:</span>
-				<span class="font-mono text-foreground">#project</span> files it,
-				<span class="font-mono text-foreground">@fri</span> dates it,
-				<span class="font-mono text-foreground">+tag</span> groups it.
-			</p>
-			<p class="flex gap-2.5 text-muted-foreground">
-				<Scale class="mt-0.5 size-4 shrink-0 text-success" />
-				<span>
-					<span class="font-medium text-foreground">Decisions</span> have their own button. Say what you
-					chose and why; it can settle open questions.
-				</span>
-			</p>
+			<section class="flex flex-col gap-4" aria-live="polite">
+				<h3 class="text-lg font-semibold text-balance">{topic.title}</h3>
+				<p class="max-w-prose text-[15px] leading-relaxed text-muted-foreground">{topic.text}</p>
+				<dl class="my-3 grid gap-5">
+					{#each topic.example as [does, gives] (does)}
+						<div>
+							<dt class="text-base font-medium">{does}</dt>
+							<dd class="mt-0.5 text-muted-foreground">{gives}</dd>
+						</div>
+					{/each}
+				</dl>
+				<div class="mt-auto flex items-center justify-between gap-3 pt-4">
+					<Button
+						variant="outline"
+						onclick={() => {
+							open = false;
+							void topic.run();
+						}}
+					>
+						{topic.go}
+					</Button>
+					<Button variant="ghost" onclick={() => (at = (at + 1) % topics.length)}>
+						{topics[(at + 1) % topics.length].name}
+						<ArrowRight />
+					</Button>
+				</div>
+			</section>
 		</div>
 	</Dialog.Content>
 </Dialog.Root>
