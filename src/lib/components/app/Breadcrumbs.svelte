@@ -25,6 +25,11 @@
 				return [{ label: terms.roadmap.label }];
 			case '/(app)/roadmap/edit':
 				return [{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') }, { label: 'Edit' }];
+			case '/(app)/roadmap/publish':
+				return [
+					{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') },
+					{ label: 'Publish' }
+				];
 			case '/(app)/open-loops':
 				return [{ label: terms.loops.label }];
 			case '/(app)/projects':

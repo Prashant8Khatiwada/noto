@@ -70,7 +70,8 @@ export const ModelName = {
   ErrorLog: 'ErrorLog',
   AiSetting: 'AiSetting',
   ApiToken: 'ApiToken',
-  Webhook: 'Webhook'
+  Webhook: 'Webhook',
+  PublishedRoad: 'PublishedRoad'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -373,6 +374,22 @@ export const WebhookScalarFieldEnum = {
 export type WebhookScalarFieldEnum = (typeof WebhookScalarFieldEnum)[keyof typeof WebhookScalarFieldEnum]
 
 
+export const PublishedRoadScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  threadId: 'threadId',
+  slug: 'slug',
+  choices: 'choices',
+  draft: 'draft',
+  live: 'live',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PublishedRoadScalarFieldEnum = (typeof PublishedRoadScalarFieldEnum)[keyof typeof PublishedRoadScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -386,6 +403,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {

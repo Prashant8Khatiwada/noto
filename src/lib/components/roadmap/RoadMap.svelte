@@ -16,14 +16,16 @@
 		today: Day;
 		selected?: string | null;
 		onselect?: (id: string) => void;
+		/** only the way, nobody walking it: no "you're here" (published roadmaps) */
+		plan?: boolean;
 	};
-	let { stops, goal, today, selected = null, onselect }: Props = $props();
+	let { stops, goal, today, selected = null, onselect, plan = false }: Props = $props();
 
 	let width = $state(0);
 	const road = $derived(layRoad(stops.length + 1, width || 1080));
-	const here = $derived(stops.findIndex((s) => !s.done));
-	const arrived = $derived(here < 0 && stops.length > 0);
-	const target = $derived(arrived ? road.length : lengthAt(road, progress(stops)));
+	const here = $derived(plan ? -1 : stops.findIndex((s) => !s.done));
+	const arrived = $derived(!plan && here < 0 && stops.length > 0);
+	const target = $derived(plan ? 0 : arrived ? road.length : lengthAt(road, progress(stops)));
 
 	const walk = new Tween(0, { duration: 1100, easing: cubicInOut });
 	let shown = false;
@@ -44,7 +46,8 @@
 			const gap = road.stops[i].at - from;
 			return s.steps.map((step, k) => {
 				// clear of the rings at both ends
-				const at = from + 30 + ((gap - 60) * (k + 1)) / (s.steps.length + 1);
+				const lead = i ? 30 : 0;
+				const at = from + lead + ((gap - 30 - lead) * (k + 1)) / (s.steps.length + 1);
 				const p = road.pointAt(at);
 				const q = road.pointAt(at + 3);
 				const a = Math.atan2(q.y - p.y, q.x - p.x) + Math.PI / 2 + shaky(i * 31 + k) * 0.28;
@@ -110,7 +113,7 @@
 					this={onselect ? 'button' : 'div'}
 					type={onselect ? 'button' : undefined}
 					role={onselect ? undefined : 'group'}
-					aria-pressed={onselect ? selected === s.id : undefined}
+					aria-pressed={onselect && !plan ? selected === s.id : undefined}
 					onclick={onselect ? () => onselect(s.id) : undefined}
 					class={cn(
 						'group/stop absolute flex rounded-md outline-none',
@@ -241,7 +244,7 @@
 		</li>
 	</ol>
 
-	{#if stops.length && !arrived && !road.upright}
+	{#if stops.length && !plan && !arrived && !road.upright}
 		<div
 			class="pointer-events-none absolute font-hand text-[15px] whitespace-nowrap text-primary"
 			style="transform:translate({Math.max(4, pen.x - 34)}px,{pen.y - 58}px)"

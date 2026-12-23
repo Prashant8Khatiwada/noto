@@ -67,6 +67,18 @@ it opens that. A road shows one at a time; its heading is the picker, and any
 `FilterWord` with eight or more options can be searched. Today shows the next stop
 of each roadmap.
 
+### Published roadmaps
+
+`/roadmap/publish` → `/r/preview/<project>` → `/r/<slug>`. A published roadmap is an
+article (`RoadArticle`): the story, the road without "you're here", then every stop.
+
+- Its page (`RoadPage`, made by `makePage` in `#lib/published.ts`) holds only what was
+  chosen. Stops start ticked, everything else unticked; sticky notes are never offered.
+  Add a field to the page only if the publish form offers it.
+- Publishing copies the draft its owner just looked at, never something newer. Later
+  edits stay private until "Publish changes". The address stays the same for good.
+- The name on it is a public name the author types, never the account's name.
+
 ## Settings
 
 `SettingsShell`: a menu of topics (AI assistant, Reminders, Your data, Account,

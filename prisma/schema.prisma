@@ -32,6 +32,7 @@ model User {
   comments        Comment[]
   apiTokens       ApiToken[]
   webhooks        Webhook[]
+  publishedRoads  PublishedRoad[]
 }
 
 model Session {
@@ -90,6 +91,7 @@ model Thread {
   decisions  Decision[]
   items      Item[]
   events     ThreadEvent[]
+  published  PublishedRoad?
   shareLinks ShareLink[]
   members    ProjectMember[]
   comments   Comment[]
@@ -446,6 +448,24 @@ model Webhook {
   lastStatus Int?
   lastAt     DateTime?
   createdAt  DateTime  @default(now())
+
+  @@index([userId])
+}
+
+/// A roadmap as a public article at /r/<slug>. The JSON is a RoadPage (#lib/published.ts).
+model PublishedRoad {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  threadId    String    @unique @db.Uuid
+  thread      Thread    @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  slug        String?   @unique // given at the first publish, then kept
+  choices     Json // what the owner ticked and wrote
+  draft       Json // the page made from that, as they last saw it
+  live        Json? // the frozen copy everyone reads; null = not public
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   @@index([userId])
 }

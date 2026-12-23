@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import Globe from '@lucide/svelte/icons/globe';
 	import Milestone from '@lucide/svelte/icons/milestone';
 	import Plus from '@lucide/svelte/icons/plus';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
@@ -52,7 +53,15 @@
 			{/if}
 		{/snippet}
 		{#snippet actions()}
-			<Button variant="outline" href={edit}><Plus /> New roadmap</Button>
+			<Button variant="ghost" href={edit}><Plus /> New roadmap</Button>
+			<Button
+				variant="outline"
+				href="{resolve('/(app)/roadmap/publish')}?project={data.shown?.id}"
+				title="Make it an article others can read"
+			>
+				<Globe />
+				{data.published ? 'Published' : 'Publish'}
+			</Button>
 			<Button
 				variant="ghost"
 				href={resolve('/(app)/projects/[slug]', { slug: data.shown?.slug ?? '' })}

@@ -416,7 +416,8 @@ export const ModelName = {
   ErrorLog: 'ErrorLog',
   AiSetting: 'AiSetting',
   ApiToken: 'ApiToken',
-  Webhook: 'Webhook'
+  Webhook: 'Webhook',
+  PublishedRoad: 'PublishedRoad'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -432,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "errorLog" | "aiSetting" | "apiToken" | "webhook"
+    modelProps: "user" | "session" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "errorLog" | "aiSetting" | "apiToken" | "webhook" | "publishedRoad"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1916,6 +1917,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PublishedRoad: {
+      payload: Prisma.$PublishedRoadPayload<ExtArgs>
+      fields: Prisma.PublishedRoadFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PublishedRoadFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublishedRoadPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PublishedRoadFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublishedRoadPayload>
+        }
+        findFirst: {
+          args: Prisma.PublishedRoadFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublishedRoadPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PublishedRoadFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublishedRoadPayload>
+        }
+        findMany: {
+          args: Prisma.PublishedRoadFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublishedRoadPayload>[]
+        }
+        create: {
+          args: Prisma.PublishedRoadCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublishedRoadPayload>
+        }
+        createMany: {
+          args: Prisma.PublishedRoadCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PublishedRoadCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublishedRoadPayload>[]
+        }
+        delete: {
+          args: Prisma.PublishedRoadDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublishedRoadPayload>
+        }
+        update: {
+          args: Prisma.PublishedRoadUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublishedRoadPayload>
+        }
+        deleteMany: {
+          args: Prisma.PublishedRoadDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PublishedRoadUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PublishedRoadUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublishedRoadPayload>[]
+        }
+        upsert: {
+          args: Prisma.PublishedRoadUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PublishedRoadPayload>
+        }
+        aggregate: {
+          args: Prisma.PublishedRoadAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePublishedRoad>
+        }
+        groupBy: {
+          args: Prisma.PublishedRoadGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PublishedRoadGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PublishedRoadCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PublishedRoadCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2239,6 +2314,22 @@ export const WebhookScalarFieldEnum = {
 export type WebhookScalarFieldEnum = (typeof WebhookScalarFieldEnum)[keyof typeof WebhookScalarFieldEnum]
 
 
+export const PublishedRoadScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  threadId: 'threadId',
+  slug: 'slug',
+  choices: 'choices',
+  draft: 'draft',
+  live: 'live',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PublishedRoadScalarFieldEnum = (typeof PublishedRoadScalarFieldEnum)[keyof typeof PublishedRoadScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2252,6 +2343,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -2714,6 +2813,7 @@ export type GlobalOmitConfig = {
   aiSetting?: Prisma.AiSettingOmit
   apiToken?: Prisma.ApiTokenOmit
   webhook?: Prisma.WebhookOmit
+  publishedRoad?: Prisma.PublishedRoadOmit
 }
 
 /* Types for Logging */

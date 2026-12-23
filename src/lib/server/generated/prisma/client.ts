@@ -142,3 +142,8 @@ export type ApiToken = Prisma.ApiTokenModel
  * 
  */
 export type Webhook = Prisma.WebhookModel
+/**
+ * Model PublishedRoad
+ * A roadmap as a public article at /r/<slug>. The JSON is a RoadPage (#lib/published.ts).
+ */
+export type PublishedRoad = Prisma.PublishedRoadModel
