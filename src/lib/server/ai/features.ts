@@ -8,6 +8,8 @@ import {
 	type ConversationActionId
 } from '#lib/conversations.js';
 import { isDay, type Day } from '#lib/utils/day.js';
+import { everyNode, type RoadNode } from '#lib/outline.js';
+import type { OwnRoadmap } from '#lib/server/repositories/roadmaps.js';
 import type { TimelineDay } from '#lib/server/repositories/timeline.js';
 
 // Everything here only *suggests*. Nothing is saved until the user confirms.
@@ -93,6 +95,61 @@ export async function suggestSteps(cfg: AiConfig, input: { todo: string; existin
 	return [
 		...new Set(res.steps.map((s) => s.trim()).filter((s) => s && !have.has(s.toLowerCase())))
 	];
+}
+
+// ------------------------------------------------------------- stuck at a stop
+
+/** A road as the model reads it: where they are, and this stop with what's on its page. */
+export function stuckText(
+	road: Pick<OwnRoadmap, 'title' | 'description' | 'stages'>,
+	stop: RoadNode
+) {
+	const mark = (n: RoadNode) => (n.done ? '[done]' : '[open]');
+	return [
+		`Roadmap: ${road.title}`,
+		road.description && `About it: ${road.description.slice(0, 1000)}`,
+		'',
+		'Its stops, in order:',
+		...road.stages.map((s) => `${mark(s)} ${s.title}${s.id === stop.id ? '   <- stuck here' : ''}`),
+		'',
+		`The stop they are stuck at: ${stop.title}`,
+		stop.note && `Its page:\n${stop.note.slice(0, 6000)}`,
+		'Already on the way there:',
+		...(stop.children.length
+			? everyNode(stop.children).map((n) => `${mark(n)} ${n.title}`)
+			: ['(nothing yet)'])
+	]
+		.filter((l) => l !== null && l !== undefined)
+		.join('\n');
+}
+
+export async function smallerSteps(
+	cfg: AiConfig,
+	input: {
+		road: Pick<OwnRoadmap, 'title' | 'description' | 'stages'>;
+		stop: RoadNode;
+		why: string;
+		not: string[];
+	}
+) {
+	const res = await generateJson(cfg, {
+		schema: stepsResult,
+		system: [
+			'Someone is stuck at one stop of their roadmap. Suggest two or three small steps that get them moving again.',
+			'The first one can be done right now, in about fifteen minutes. Each is one concrete action, starting with a verb, at most 12 words, in the language of the roadmap.',
+			'Fit them to what this roadmap is about, and to what is in the way if they say so. No general advice, no encouragement, nothing already on the list.',
+			'If a fact is needed that you are unsure of (a rule, a price), the step is to find it out.',
+			DATA_RULE
+		].join('\n'),
+		prompt: `<data>\n${stuckText(input.road, input.stop)}\n\nWhat is in the way: ${input.why || '(they did not say)'}\nSuggested before, and not it:\n${input.not.map((s) => `- ${s}`).join('\n') || '(nothing)'}\n</data>`
+	});
+	const have = new Set(
+		[...input.not, ...everyNode(input.stop.children).map((n) => n.title)].map((s) =>
+			s.trim().toLowerCase()
+		)
+	);
+	const steps = res.steps.map((s) => s.replace(/\s+/g, ' ').trim().slice(0, 200));
+	return [...new Set(steps)].filter((s) => s && !have.has(s.toLowerCase())).slice(0, 3);
 }
 
 // --------------------------------------------------------------- where was I?

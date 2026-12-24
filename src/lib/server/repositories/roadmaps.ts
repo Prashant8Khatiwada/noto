@@ -6,6 +6,7 @@ import {
 	everyNode,
 	fit,
 	lineText,
+	MAX_LINES,
 	readRoad,
 	reword,
 	stageNote,
@@ -508,6 +509,46 @@ export async function takeOffRoad(tx: Tx, userId: string, nodeId: string, keep =
 	// no stops left: there's no road any more
 	if (!(await tx.roadNode.count({ where: { roadmapId: road.id } })))
 		await tx.roadmap.delete({ where: { id: road.id } });
+}
+
+/** Puts steps on the way to a stop, before the first one that's still to do there. */
+export async function addSteps(userId: string, id: string, stopId: string, titles: string[]) {
+	return db.$transaction(async (tx) => {
+		await tx.$queryRaw`select id from "Roadmap" where id = ${id}::uuid for update`;
+		const road = await ownRoad(userId, id, tx);
+		const stop = road?.stages.find((s) => s.id === stopId);
+		if (!road || !stop || stop.done || stop.item?.type !== 'TODO') return 'missing' as const;
+		const last = await tx.roadNode.aggregate({
+			where: { roadmapId: id },
+			_max: { position: true },
+			_count: true
+		});
+		if (last._count + titles.length > MAX_LINES) return 'full' as const;
+		const before = stop.children.find((c) => ticks(c) && !c.done);
+		const at = before
+			? (await tx.roadNode.findUniqueOrThrow({ where: { id: before.id } })).position
+			: (last._max.position ?? 0) + 1;
+		await tx.roadNode.updateMany({
+			where: { roadmapId: id, position: { gte: at } },
+			data: { position: { increment: titles.length } }
+		});
+		const nodes = titles.map((title, i) => ({
+			id: randomUUID(),
+			roadmapId: id,
+			parentId: stopId,
+			position: at + i,
+			title
+		}));
+		await tx.roadNode.createMany({ data: nodes });
+		await settle(tx, userId, id);
+		// planned for the day their stop is
+		await tx.item.updateMany({
+			where: { userId, nodeId: { in: nodes.map((n) => n.id) } },
+			data: { day: stop.item.day }
+		});
+		await tx.thread.update({ where: { id: road.threadId }, data: { lastActivityAt: new Date() } });
+		return 'ok' as const;
+	}, LONG);
 }
 
 /** Ticks a line, with everything under it. 'question': it has to be answered. */

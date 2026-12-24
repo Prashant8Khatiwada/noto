@@ -5,7 +5,7 @@ import { toast } from 'svelte-sonner';
 /** Posts to a roadmap's actions (`path`) from whichever page it's shown on. */
 export async function postRoad(
 	path: string,
-	action: 'tick',
+	action: 'tick' | 'steps',
 	fields: Record<string, string>,
 	success?: string
 ): Promise<boolean> {

@@ -3,9 +3,10 @@ import { z } from 'zod';
 import { requireUser } from '#lib/server/guard.js';
 import { projectOpenItems } from '#lib/server/repositories/items.js';
 import { publishState } from '#lib/server/repositories/published.js';
-import { deleteRoad, ownRoad, tickRoad } from '#lib/server/repositories/roadmaps.js';
+import { addSteps, deleteRoad, ownRoad, tickRoad } from '#lib/server/repositories/roadmaps.js';
 import { closeInvite, company, inviteAlong, leaveRoad } from '#lib/server/repositories/walking.js';
 import { idOf, walkerSchema, waveAction } from '#lib/server/walk-actions.js';
+import { jsonField } from '#lib/utils/json.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ parent, params }) => {
@@ -25,6 +26,10 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 	};
 };
 
+const stepsSchema = z.object({
+	stop: z.uuid(),
+	steps: z.array(z.string().trim().min(1).max(200)).min(1).max(5)
+});
 const tickSchema = z.object({ node: z.uuid(), on: z.enum(['0', '1']) });
 
 // Posted to from the roadmap's own page and from the Roadmap tab of its project
@@ -40,6 +45,18 @@ export const actions = {
 			return fail(400, { roadError: 'This is an open question. Answer it in its project.' });
 		if (result === 'missing')
 			return fail(404, { roadError: 'That line is gone. Reload the page.' });
+	},
+
+	// small steps, picked from what was suggested (StuckHere)
+	steps: async ({ request, locals, params }) => {
+		const user = requireUser(locals);
+		const form = Object.fromEntries(await request.formData());
+		const parsed = stepsSchema.safeParse({ ...form, steps: jsonField(form.steps) });
+		if (!parsed.success) return fail(400, { roadError: 'Invalid input' });
+		const result = await addSteps(user.id, idOf(params), parsed.data.stop, parsed.data.steps);
+		if (result === 'full') return fail(400, { roadError: 'This roadmap is full.' });
+		if (result === 'missing')
+			return fail(404, { roadError: 'That stop is gone. Reload the page.' });
 	},
 
 	// walking together

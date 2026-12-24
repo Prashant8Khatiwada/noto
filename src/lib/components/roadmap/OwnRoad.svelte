@@ -26,6 +26,7 @@
 	import { dateToDay, type Day } from '#lib/utils/day.js';
 	import { postRoad } from './post.js';
 	import RoadMap from './RoadMap.svelte';
+	import StuckHere from './StuckHere.svelte';
 	import { stageStop } from './stops.js';
 
 	type Props = {
@@ -264,7 +265,9 @@
 				</div>
 				{#if current.item?.type === 'TODO' && !current.done}
 					{@const id = current.item.id}
-					<div class="mt-3 flex items-center gap-3 px-1 text-sm text-muted-foreground">
+					<div
+						class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 px-1 text-sm text-muted-foreground"
+					>
 						<!-- on that day it's on Today, like any to-do -->
 						<DateField
 							size="sm"
@@ -274,6 +277,9 @@
 							onchange={(day: string) =>
 								postItem('move', { id, day }, day ? 'Planned' : 'No day any more')}
 						/>
+						{#if page.data.aiEnabled === true}
+							{#key current.id}<StuckHere road={road.id} stop={current.id} />{/key}
+						{/if}
 					</div>
 				{/if}
 			</Section>

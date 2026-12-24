@@ -107,6 +107,10 @@ Not a list of to-dos: a road for anything, and each stop is a page.
 `readRoad` in `#lib/outline.ts` is the only place that works out what is done. An open
 question is never ticked off from the road; what was dropped isn't on it.
 
+**"I'm stuck here"** (`StuckHere`, with an AI key only): two or three small steps for the stop
+you're looking at, from the road, its page and what you say is in the way. Only what you pick is
+put on the road (`addSteps`), before what's still to do there.
+
 ### Walking together
 
 One road, its owner's; everyone ticks it off for themselves (`repositories/walking.ts`).
