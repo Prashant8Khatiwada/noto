@@ -7,7 +7,10 @@ dev: db
 # Start the database and wait until it accepts connections
 db:
 	docker start noto-postgres
-	timeout 30 sh -c 'until docker exec noto-postgres pg_isready -q -h 127.0.0.1 -U noto -d noto_dev; do sleep 1; done'
+	@for i in $$(seq 30); do \
+		docker exec noto-postgres pg_isready -q -h 127.0.0.1 -U noto -d noto_dev && exit 0; \
+		sleep 1; \
+	done; echo "The database did not start within 30 seconds."; exit 1
 
 # Apply new migrations
 migrate: db

@@ -1,6 +1,7 @@
 engineStrict: true
 allowBuilds:
-  '@prisma/engines': set this to true or false
+  '@prisma/engines': true
   esbuild: true
-  prisma: set this to true or false
-  protobufjs: set this to true or false
+  prisma: true
+  # its script only prints a version warning
+  protobufjs: false

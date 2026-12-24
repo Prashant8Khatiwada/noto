@@ -212,7 +212,13 @@ await capture('? Is parking included in the rent');
 await capture('Quick note with no project');
 check(
 	'today lists what was written',
-	await page.getByText('Quick note with no project').isVisible()
+	await page
+		.getByText('Quick note with no project')
+		.waitFor({ timeout: 5000 })
+		.then(
+			() => true,
+			() => false
+		)
 );
 await bar.fill('x #nosuchproject');
 await bar.press('Enter');

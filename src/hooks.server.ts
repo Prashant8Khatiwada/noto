@@ -23,7 +23,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 		}
 	}
 
-	return resolve(event);
+	const response = await resolve(event);
+	// never inside someone else's page, never taken for another kind of file; pages with
+	// a secret in their address set a stricter referrer themselves
+	response.headers.set('x-frame-options', 'DENY');
+	response.headers.set('x-content-type-options', 'nosniff');
+	if (!response.headers.has('referrer-policy'))
+		response.headers.set('referrer-policy', 'strict-origin-when-cross-origin');
+	return response;
 };
 
 // Unexpected errors: logged with a short reference that the error page shows,
