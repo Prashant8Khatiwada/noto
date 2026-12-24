@@ -38,7 +38,13 @@
 
 <PublicHeader signedIn={data.signedIn} />
 <main class="px-4 pt-14 pb-28 sm:px-6 lg:px-10">
-	<RoadArticle page={data.page} filesBase="/r/{data.slug}/files/" today={data.today} {ticks}>
+	<RoadArticle
+		page={data.page}
+		official={data.official}
+		filesBase="/r/{data.slug}/files/"
+		today={data.today}
+		{ticks}
+	>
 		{#snippet aside(count: { done: number; total: number })}
 			<ReaderCard
 				{...count}

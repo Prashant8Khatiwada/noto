@@ -1,5 +1,11 @@
 import { createHash } from 'node:crypto';
-import { choicesSchema, makePage, roadPageSchema, type Choices } from '#lib/published.js';
+import {
+	choicesSchema,
+	isNotosName,
+	makePage,
+	roadPageSchema,
+	type Choices
+} from '#lib/published.js';
 import { linesOfPage } from '#lib/road-draft.js';
 import { ownRoadSchema } from '#lib/schemas/own-road.js';
 import { db } from '#lib/server/db/client.js';
@@ -111,6 +117,10 @@ export async function saveDraft(
 ): Promise<string | null> {
 	const material = await publishMaterial(userId, threadId);
 	if (!material) return 'Project not found';
+	if (isNotosName(choices.author)) {
+		const user = await db.user.findUnique({ where: { id: userId }, select: { official: true } });
+		if (!user?.official) return 'That name is Noto’s own. Choose another one.';
+	}
 	const draft = makePage(material, choices);
 	if (!draft.stops.length) return 'Include at least one stop';
 	if (seen !== undefined && seen !== JSON.stringify(draft))
@@ -162,10 +172,10 @@ export async function unpublish(userId: string, threadId: string) {
 export async function publicRoad(slug: string) {
 	const row = await db.publishedRoad.findUnique({
 		where: { slug },
-		select: { live: true, publishedAt: true }
+		select: { live: true, publishedAt: true, user: { select: { official: true } } }
 	});
 	const page = readPage(row?.live);
-	return page && { page, publishedAt: row?.publishedAt ?? null };
+	return page && { page, publishedAt: row?.publishedAt ?? null, official: !!row?.user.official };
 }
 
 /** A file on a public page, if the page shows it and it's the author's own. */

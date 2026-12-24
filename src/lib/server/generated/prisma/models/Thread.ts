@@ -607,10 +607,6 @@ export type EnumThreadStatusFieldUpdateOperationsInput = {
   set?: $Enums.ThreadStatus
 }
 
-export type BoolFieldUpdateOperationsInput = {
-  set?: boolean
-}
-
 export type ThreadCreateNestedOneWithoutEntriesInput = {
   create?: Prisma.XOR<Prisma.ThreadCreateWithoutEntriesInput, Prisma.ThreadUncheckedCreateWithoutEntriesInput>
   connectOrCreate?: Prisma.ThreadCreateOrConnectWithoutEntriesInput

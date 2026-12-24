@@ -182,6 +182,15 @@ export const readTicks = (value: unknown): string[] =>
 		.catch([])
 		.parse(value);
 
+/** Names only Noto's own account may publish under: "Noto", "The Noto Team", "N o t o". */
+export const isNotosName = (name: string) =>
+	/^(the)?noto(app|team|official|hq)*$/.test(
+		name
+			.normalize('NFKD')
+			.toLowerCase()
+			.replace(/[^\p{L}\p{N}]/gu, '')
+	);
+
 /** What can be wrong with a published roadmap. */
 export const REPORT_REASONS = [
 	'Spam or advertising',

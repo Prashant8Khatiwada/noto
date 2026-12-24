@@ -20,12 +20,14 @@ export function readExplore(url: URL): ExploreQuery {
 /** Public roads whose authors want them found. Nothing about the author but the name on the page. */
 export async function exploreRoads({ q, sort, show }: ExploreQuery, viewer?: string) {
 	const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
-	const rows = await db.$queryRaw<{ slug: string; live: unknown; taken: number }[]>`
-		select p.slug, p.live, (
+	const rows = await db.$queryRaw<
+		{ slug: string; live: unknown; taken: number; official: boolean }[]
+	>`
+		select p.slug, p.live, u.official, (
 			select count(distinct r."userId")::int from "Roadmap" r
 			where r."fromSlug" = p.slug and r."userId" <> p."userId"
 		) as taken
-		from "PublishedRoad" p
+		from "PublishedRoad" p join "User" u on u.id = p."userId"
 		where p.listed and p."hiddenAt" is null and p.slug is not null
 			and jsonb_typeof(p.live) = 'object'
 			and (
@@ -41,7 +43,7 @@ export async function exploreRoads({ q, sort, show }: ExploreQuery, viewer?: str
 		limit ${show + 1}`;
 	const roads = rows.slice(0, show).flatMap((r) => {
 		const page = roadPageSchema.safeParse(r.live).data;
-		return page ? [{ slug: r.slug, taken: r.taken, ...brief(page) }] : [];
+		return page ? [{ slug: r.slug, taken: r.taken, official: r.official, ...brief(page) }] : [];
 	});
 	// which of them are the viewer's own, or in their roadmaps already
 	const slugs = roads.map((r) => r.slug);

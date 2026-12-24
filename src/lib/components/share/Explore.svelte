@@ -11,6 +11,7 @@
 	import { pageStops } from '#lib/components/roadmap/stops.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import OfficialMark from './OfficialMark.svelte';
 	import RoadCardMenu from './RoadCardMenu.svelte';
 	import type { ExploreQuery, ExploreRoad } from '#lib/server/repositories/explore.js';
 
@@ -85,7 +86,9 @@
 				<div class="flex flex-1 flex-col px-5 pt-4 pb-5">
 					<div class="flex items-center justify-between gap-3">
 						<p class="min-w-0 truncate font-hand text-[15px] leading-6 text-primary">
-							by {road.author}{road.project ? ', that’s you' : ''}
+							by {road.author}{#if road.official}&nbsp;<OfficialMark />{/if}{road.project
+								? ', that’s you'
+								: ''}
 						</p>
 						<div class="relative z-1 -my-1 -mr-2"><RoadCardMenu {road} {signedIn} /></div>
 					</div>

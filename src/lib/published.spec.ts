@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { linesOfPage } from './road-draft.js';
 import type { NodeKind } from './outline.js';
-import { isOption, linksIn, makePage, readerKeys, readTicks, type Choices } from './published.js';
+import {
+	isNotosName,
+	isOption,
+	linksIn,
+	makePage,
+	readerKeys,
+	readTicks,
+	type Choices
+} from './published.js';
 
 type Part = { level: number; kind: NodeKind; title: string; url: string; note: string };
 const part = (p: Partial<Part>): Part => ({
@@ -132,5 +140,16 @@ describe('what a reader ticked', () => {
 		expect(readTicks(['ab1', 'ab1.2'])).toEqual(['ab1', 'ab1.2']);
 		expect(readTicks(['<b>'])).toEqual([]);
 		expect(readTicks(null)).toEqual([]);
+	});
+});
+
+describe('isNotosName', () => {
+	it('knows the name however it is dressed up', () => {
+		for (const name of ['Noto', ' THE noto Team ', 'N.o.t.o', 'Nötö', 'Noto Official ✓'])
+			expect(isNotosName(name), name).toBe(true);
+	});
+	it('leaves other names alone', () => {
+		for (const name of ['Notorious Ann', 'Ann', 'Notes', 'Ann from Noto', '名前'])
+			expect(isNotosName(name), name).toBe(false);
 	});
 });

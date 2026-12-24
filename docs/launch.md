@@ -26,7 +26,9 @@ Don't lead with: notes, tasks, "second brain", AI. Others own those words.
 - [ ] An address for questions, in the footer
 - [ ] `pnpm db:backup` every day, and one backup restored to see that it works
 - [ ] "I'm stuck here" and Import tried with a real AI key
-- [ ] 8 to 10 good roads in Explore, really yours: an empty Explore looks like nobody came
+- [ ] Noto's own ten roads in Explore: `pnpm noto:official hello@your-domain` with the live
+      settings (see operations.md). Read them once first, they carry Noto's name. Two or three
+      of your own beside them say more than all ten
 - [ ] Five people watched while they use it. Say nothing. Fix what stops them
 
 ## The order

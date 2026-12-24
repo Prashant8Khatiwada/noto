@@ -9,19 +9,22 @@
 	import type { Stop } from '#lib/roadmap.js';
 	import { cn } from '#lib/utils.js';
 	import { dayLabel, type Day } from '#lib/utils/day.js';
+	import OfficialMark from './OfficialMark.svelte';
 	import SpineEnd from './SpineEnd.svelte';
 	import SpineStop from './SpineStop.svelte';
 	import type { ReaderTicks } from './ticks.svelte.js';
 
 	type Props = {
 		page: RoadPage;
+		/** published by Noto's own account */
+		official?: boolean;
 		filesBase?: string;
 		today: Day;
 		ticks: ReaderTicks;
 		/** beside the stops: how far along, and what to do with it */
 		aside: Snippet<[{ done: number; total: number }]>;
 	};
-	let { page, filesBase = '/files/', today, ticks, aside }: Props = $props();
+	let { page, official = false, filesBase = '/files/', today, ticks, aside }: Props = $props();
 
 	const keys = $derived(readerKeys(page));
 	const isDone = (i: number) => tickable(keys[i]).every((k) => ticks.done.has(k));
@@ -52,7 +55,10 @@
 
 <article class="mx-auto max-w-6xl">
 	<header class="max-w-3xl">
-		<p class="font-hand text-xl leading-7 text-primary">A roadmap by {page.author}</p>
+		<p class="font-hand text-xl leading-7 text-primary">
+			A roadmap by {page.author}
+			{#if official}<OfficialMark />{/if}
+		</p>
 		<h1
 			class="mt-1 text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl sm:leading-14"
 		>

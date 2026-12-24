@@ -17,6 +17,23 @@ needs email **and** `APP_URL`: the link's address is never taken from the reques
 email goes out at once; if that fails, the job queue tries again. While developing without
 email, the link is written to the server's output instead.
 
+## Noto's own account and roadmaps
+
+`scripts/official/roads.ts` holds the roadmaps that Noto publishes itself. To open the
+account and put them in Explore, once the database is migrated:
+
+```sh
+pnpm noto:official hello@your-domain
+```
+
+It prints a link to choose the account's password, which works for an hour (after that:
+"Forgot your password?"). Run it again after adding a roadmap: those already published are
+left alone, so changes made in the app stay. For the live site, run it on your own computer
+with the live settings in front, since it needs the development packages:
+`DATABASE_URL=… APP_URL=https://… pnpm noto:official hello@your-domain`
+
+Roads of this account carry a small mark, and only it can publish under the name "Noto".
+
 ## Daily digest
 
 People switch it on in Settings → Reminders and pick an hour; their time zone
