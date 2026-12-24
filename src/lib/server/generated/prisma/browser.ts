@@ -28,6 +28,11 @@ export type User = Prisma.UserModel
  */
 export type Session = Prisma.SessionModel
 /**
+ * Model PasswordReset
+ * A link to choose a new password: works once, for an hour.
+ */
+export type PasswordReset = Prisma.PasswordResetModel
+/**
  * Model RateLimit
  * 
  */

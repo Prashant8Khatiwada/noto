@@ -33,7 +33,13 @@
 	<SubmitButton size="lg" class="w-full">Log in</SubmitButton>
 </Form>
 
-<p class="mt-5 text-center text-sm text-muted-foreground">
+<p class="mt-5 text-center text-sm">
+	<a href={resolve('/(auth)/forgot')} class="text-muted-foreground hover:underline">
+		Forgot your password?
+	</a>
+</p>
+
+<p class="mt-2 text-center text-sm text-muted-foreground">
 	New here?
 	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved -->
 	<a

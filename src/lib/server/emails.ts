@@ -23,6 +23,22 @@ ${url ? `<p><a href="${esc(url)}" style="background:#2563eb;color:#fff;padding:8
 	return { subject, text, html };
 }
 
+/** A link to choose a new password. */
+export function resetEmail(url: string) {
+	const subject = 'Choose a new password for Noto';
+	const why =
+		'It works once, for an hour. If you didn’t ask for this, you can ignore it: your password stays as it is.';
+	const text = ['Somebody, hopefully you, asked for a new password for Noto.', url, why].join(
+		'\n\n'
+	);
+	const html = `<!doctype html><html><body style="font-family:-apple-system,Segoe UI,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px;margin:0 auto;padding:24px">
+<p>Somebody, hopefully you, asked for a new password for Noto.</p>
+<p style="margin:24px 0"><a href="${esc(url)}" style="background:#2563eb;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none">Choose a new password</a></p>
+<p style="color:#6b7280;font-size:13px">${esc(why)}</p>
+</body></html>`;
+	return { subject, text, html };
+}
+
 const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** The look back at a week: what moved, in the same few parts as its page. */

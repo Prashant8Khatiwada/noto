@@ -212,6 +212,7 @@ export type UserWhereInput = {
   roadmaps?: Prisma.RoadmapListRelationFilter
   roadReports?: Prisma.RoadReportListRelationFilter
   walks?: Prisma.WalkerListRelationFilter
+  passwordResets?: Prisma.PasswordResetListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -243,6 +244,7 @@ export type UserOrderByWithRelationInput = {
   roadmaps?: Prisma.RoadmapOrderByRelationAggregateInput
   roadReports?: Prisma.RoadReportOrderByRelationAggregateInput
   walks?: Prisma.WalkerOrderByRelationAggregateInput
+  passwordResets?: Prisma.PasswordResetOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -277,6 +279,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   roadmaps?: Prisma.RoadmapListRelationFilter
   roadReports?: Prisma.RoadReportListRelationFilter
   walks?: Prisma.WalkerListRelationFilter
+  passwordResets?: Prisma.PasswordResetListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -332,6 +335,7 @@ export type UserCreateInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -363,6 +367,7 @@ export type UserUncheckedCreateInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -394,6 +399,7 @@ export type UserUpdateInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -425,6 +431,7 @@ export type UserUncheckedUpdateInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -510,6 +517,20 @@ export type UserUpdateOneRequiredWithoutSessionsNestedInput = {
   upsert?: Prisma.UserUpsertWithoutSessionsInput
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutSessionsInput, Prisma.UserUpdateWithoutSessionsInput>, Prisma.UserUncheckedUpdateWithoutSessionsInput>
+}
+
+export type UserCreateNestedOneWithoutPasswordResetsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetsInput, Prisma.UserUncheckedCreateWithoutPasswordResetsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPasswordResetsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPasswordResetsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetsInput, Prisma.UserUncheckedCreateWithoutPasswordResetsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPasswordResetsInput
+  upsert?: Prisma.UserUpsertWithoutPasswordResetsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPasswordResetsInput, Prisma.UserUpdateWithoutPasswordResetsInput>, Prisma.UserUncheckedUpdateWithoutPasswordResetsInput>
 }
 
 export type UserCreateNestedOneWithoutThreadsInput = {
@@ -834,6 +855,7 @@ export type UserCreateWithoutSessionsInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -864,6 +886,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -910,6 +933,7 @@ export type UserUpdateWithoutSessionsInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -919,6 +943,147 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  threads?: Prisma.ThreadUncheckedUpdateManyWithoutUserNestedInput
+  entries?: Prisma.EntryUncheckedUpdateManyWithoutUserNestedInput
+  openLoops?: Prisma.OpenLoopUncheckedUpdateManyWithoutUserNestedInput
+  decisions?: Prisma.DecisionUncheckedUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutUserNestedInput
+  threadEvents?: Prisma.ThreadEventUncheckedUpdateManyWithoutUserNestedInput
+  aiSetting?: Prisma.AiSettingUncheckedUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  reminderSetting?: Prisma.ReminderSettingUncheckedUpdateOneWithoutUserNestedInput
+  shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
+  publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
+  chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
+  roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
+  walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutPasswordResetsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  threads?: Prisma.ThreadCreateNestedManyWithoutUserInput
+  entries?: Prisma.EntryCreateNestedManyWithoutUserInput
+  openLoops?: Prisma.OpenLoopCreateNestedManyWithoutUserInput
+  decisions?: Prisma.DecisionCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemCreateNestedManyWithoutUserInput
+  threadEvents?: Prisma.ThreadEventCreateNestedManyWithoutUserInput
+  aiSetting?: Prisma.AiSettingCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  reminderSetting?: Prisma.ReminderSettingCreateNestedOneWithoutUserInput
+  shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
+  publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
+  chats?: Prisma.ChatCreateNestedManyWithoutUserInput
+  roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
+  walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutPasswordResetsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  threads?: Prisma.ThreadUncheckedCreateNestedManyWithoutUserInput
+  entries?: Prisma.EntryUncheckedCreateNestedManyWithoutUserInput
+  openLoops?: Prisma.OpenLoopUncheckedCreateNestedManyWithoutUserInput
+  decisions?: Prisma.DecisionUncheckedCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutUserInput
+  threadEvents?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutUserInput
+  aiSetting?: Prisma.AiSettingUncheckedCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  reminderSetting?: Prisma.ReminderSettingUncheckedCreateNestedOneWithoutUserInput
+  shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
+  publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
+  chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
+  roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
+  walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutPasswordResetsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetsInput, Prisma.UserUncheckedCreateWithoutPasswordResetsInput>
+}
+
+export type UserUpsertWithoutPasswordResetsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPasswordResetsInput, Prisma.UserUncheckedUpdateWithoutPasswordResetsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPasswordResetsInput, Prisma.UserUncheckedCreateWithoutPasswordResetsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPasswordResetsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPasswordResetsInput, Prisma.UserUncheckedUpdateWithoutPasswordResetsInput>
+}
+
+export type UserUpdateWithoutPasswordResetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  threads?: Prisma.ThreadUpdateManyWithoutUserNestedInput
+  entries?: Prisma.EntryUpdateManyWithoutUserNestedInput
+  openLoops?: Prisma.OpenLoopUpdateManyWithoutUserNestedInput
+  decisions?: Prisma.DecisionUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUpdateManyWithoutUserNestedInput
+  threadEvents?: Prisma.ThreadEventUpdateManyWithoutUserNestedInput
+  aiSetting?: Prisma.AiSettingUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  reminderSetting?: Prisma.ReminderSettingUpdateOneWithoutUserNestedInput
+  shareLinks?: Prisma.ShareLinkUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
+  publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
+  chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
+  roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
+  walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPasswordResetsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
   threads?: Prisma.ThreadUncheckedUpdateManyWithoutUserNestedInput
   entries?: Prisma.EntryUncheckedUpdateManyWithoutUserNestedInput
   openLoops?: Prisma.OpenLoopUncheckedUpdateManyWithoutUserNestedInput
@@ -970,6 +1135,7 @@ export type UserCreateWithoutThreadsInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutThreadsInput = {
@@ -1000,6 +1166,7 @@ export type UserUncheckedCreateWithoutThreadsInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutThreadsInput = {
@@ -1046,6 +1213,7 @@ export type UserUpdateWithoutThreadsInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutThreadsInput = {
@@ -1076,6 +1244,7 @@ export type UserUncheckedUpdateWithoutThreadsInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEntriesInput = {
@@ -1106,6 +1275,7 @@ export type UserCreateWithoutEntriesInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEntriesInput = {
@@ -1136,6 +1306,7 @@ export type UserUncheckedCreateWithoutEntriesInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEntriesInput = {
@@ -1182,6 +1353,7 @@ export type UserUpdateWithoutEntriesInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEntriesInput = {
@@ -1212,6 +1384,7 @@ export type UserUncheckedUpdateWithoutEntriesInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOpenLoopsInput = {
@@ -1242,6 +1415,7 @@ export type UserCreateWithoutOpenLoopsInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOpenLoopsInput = {
@@ -1272,6 +1446,7 @@ export type UserUncheckedCreateWithoutOpenLoopsInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOpenLoopsInput = {
@@ -1318,6 +1493,7 @@ export type UserUpdateWithoutOpenLoopsInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpenLoopsInput = {
@@ -1348,6 +1524,7 @@ export type UserUncheckedUpdateWithoutOpenLoopsInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDecisionsInput = {
@@ -1378,6 +1555,7 @@ export type UserCreateWithoutDecisionsInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDecisionsInput = {
@@ -1408,6 +1586,7 @@ export type UserUncheckedCreateWithoutDecisionsInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDecisionsInput = {
@@ -1454,6 +1633,7 @@ export type UserUpdateWithoutDecisionsInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDecisionsInput = {
@@ -1484,6 +1664,7 @@ export type UserUncheckedUpdateWithoutDecisionsInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutItemsInput = {
@@ -1514,6 +1695,7 @@ export type UserCreateWithoutItemsInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutItemsInput = {
@@ -1544,6 +1726,7 @@ export type UserUncheckedCreateWithoutItemsInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutItemsInput = {
@@ -1590,6 +1773,7 @@ export type UserUpdateWithoutItemsInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutItemsInput = {
@@ -1620,6 +1804,7 @@ export type UserUncheckedUpdateWithoutItemsInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutThreadEventsInput = {
@@ -1650,6 +1835,7 @@ export type UserCreateWithoutThreadEventsInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutThreadEventsInput = {
@@ -1680,6 +1866,7 @@ export type UserUncheckedCreateWithoutThreadEventsInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutThreadEventsInput = {
@@ -1726,6 +1913,7 @@ export type UserUpdateWithoutThreadEventsInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutThreadEventsInput = {
@@ -1756,6 +1944,7 @@ export type UserUncheckedUpdateWithoutThreadEventsInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAttachmentsInput = {
@@ -1786,6 +1975,7 @@ export type UserCreateWithoutAttachmentsInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAttachmentsInput = {
@@ -1816,6 +2006,7 @@ export type UserUncheckedCreateWithoutAttachmentsInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAttachmentsInput = {
@@ -1862,6 +2053,7 @@ export type UserUpdateWithoutAttachmentsInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAttachmentsInput = {
@@ -1892,6 +2084,7 @@ export type UserUncheckedUpdateWithoutAttachmentsInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSavedSearchesInput = {
@@ -1922,6 +2115,7 @@ export type UserCreateWithoutSavedSearchesInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSavedSearchesInput = {
@@ -1952,6 +2146,7 @@ export type UserUncheckedCreateWithoutSavedSearchesInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSavedSearchesInput = {
@@ -1998,6 +2193,7 @@ export type UserUpdateWithoutSavedSearchesInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSavedSearchesInput = {
@@ -2028,6 +2224,7 @@ export type UserUncheckedUpdateWithoutSavedSearchesInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReminderSettingInput = {
@@ -2058,6 +2255,7 @@ export type UserCreateWithoutReminderSettingInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReminderSettingInput = {
@@ -2088,6 +2286,7 @@ export type UserUncheckedCreateWithoutReminderSettingInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReminderSettingInput = {
@@ -2134,6 +2333,7 @@ export type UserUpdateWithoutReminderSettingInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReminderSettingInput = {
@@ -2164,6 +2364,7 @@ export type UserUncheckedUpdateWithoutReminderSettingInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutShareLinksInput = {
@@ -2194,6 +2395,7 @@ export type UserCreateWithoutShareLinksInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutShareLinksInput = {
@@ -2224,6 +2426,7 @@ export type UserUncheckedCreateWithoutShareLinksInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutShareLinksInput = {
@@ -2270,6 +2473,7 @@ export type UserUpdateWithoutShareLinksInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutShareLinksInput = {
@@ -2300,6 +2504,7 @@ export type UserUncheckedUpdateWithoutShareLinksInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMembershipsInput = {
@@ -2330,6 +2535,7 @@ export type UserCreateWithoutMembershipsInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -2360,6 +2566,7 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -2395,6 +2602,7 @@ export type UserCreateWithoutInvitationsInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutInvitationsInput = {
@@ -2425,6 +2633,7 @@ export type UserUncheckedCreateWithoutInvitationsInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutInvitationsInput = {
@@ -2471,6 +2680,7 @@ export type UserUpdateWithoutMembershipsInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -2501,6 +2711,7 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutInvitationsInput = {
@@ -2542,6 +2753,7 @@ export type UserUpdateWithoutInvitationsInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvitationsInput = {
@@ -2572,6 +2784,7 @@ export type UserUncheckedUpdateWithoutInvitationsInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommentsInput = {
@@ -2602,6 +2815,7 @@ export type UserCreateWithoutCommentsInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommentsInput = {
@@ -2632,6 +2846,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommentsInput = {
@@ -2678,6 +2893,7 @@ export type UserUpdateWithoutCommentsInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentsInput = {
@@ -2708,6 +2924,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAiSettingInput = {
@@ -2738,6 +2955,7 @@ export type UserCreateWithoutAiSettingInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAiSettingInput = {
@@ -2768,6 +2986,7 @@ export type UserUncheckedCreateWithoutAiSettingInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAiSettingInput = {
@@ -2814,6 +3033,7 @@ export type UserUpdateWithoutAiSettingInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiSettingInput = {
@@ -2844,6 +3064,7 @@ export type UserUncheckedUpdateWithoutAiSettingInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApiTokensInput = {
@@ -2874,6 +3095,7 @@ export type UserCreateWithoutApiTokensInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApiTokensInput = {
@@ -2904,6 +3126,7 @@ export type UserUncheckedCreateWithoutApiTokensInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApiTokensInput = {
@@ -2950,6 +3173,7 @@ export type UserUpdateWithoutApiTokensInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApiTokensInput = {
@@ -2980,6 +3204,7 @@ export type UserUncheckedUpdateWithoutApiTokensInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWebhooksInput = {
@@ -3010,6 +3235,7 @@ export type UserCreateWithoutWebhooksInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWebhooksInput = {
@@ -3040,6 +3266,7 @@ export type UserUncheckedCreateWithoutWebhooksInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWebhooksInput = {
@@ -3086,6 +3313,7 @@ export type UserUpdateWithoutWebhooksInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWebhooksInput = {
@@ -3116,6 +3344,7 @@ export type UserUncheckedUpdateWithoutWebhooksInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPublishedRoadsInput = {
@@ -3146,6 +3375,7 @@ export type UserCreateWithoutPublishedRoadsInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPublishedRoadsInput = {
@@ -3176,6 +3406,7 @@ export type UserUncheckedCreateWithoutPublishedRoadsInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPublishedRoadsInput = {
@@ -3222,6 +3453,7 @@ export type UserUpdateWithoutPublishedRoadsInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPublishedRoadsInput = {
@@ -3252,6 +3484,7 @@ export type UserUncheckedUpdateWithoutPublishedRoadsInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRoadReportsInput = {
@@ -3282,6 +3515,7 @@ export type UserCreateWithoutRoadReportsInput = {
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRoadReportsInput = {
@@ -3312,6 +3546,7 @@ export type UserUncheckedCreateWithoutRoadReportsInput = {
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRoadReportsInput = {
@@ -3358,6 +3593,7 @@ export type UserUpdateWithoutRoadReportsInput = {
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRoadReportsInput = {
@@ -3388,6 +3624,7 @@ export type UserUncheckedUpdateWithoutRoadReportsInput = {
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutChatsInput = {
@@ -3418,6 +3655,7 @@ export type UserCreateWithoutChatsInput = {
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutChatsInput = {
@@ -3448,6 +3686,7 @@ export type UserUncheckedCreateWithoutChatsInput = {
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutChatsInput = {
@@ -3494,6 +3733,7 @@ export type UserUpdateWithoutChatsInput = {
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatsInput = {
@@ -3524,6 +3764,7 @@ export type UserUncheckedUpdateWithoutChatsInput = {
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRoadmapsInput = {
@@ -3554,6 +3795,7 @@ export type UserCreateWithoutRoadmapsInput = {
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRoadmapsInput = {
@@ -3584,6 +3826,7 @@ export type UserUncheckedCreateWithoutRoadmapsInput = {
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
   walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRoadmapsInput = {
@@ -3630,6 +3873,7 @@ export type UserUpdateWithoutRoadmapsInput = {
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRoadmapsInput = {
@@ -3660,6 +3904,7 @@ export type UserUncheckedUpdateWithoutRoadmapsInput = {
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
   walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWalksInput = {
@@ -3690,6 +3935,7 @@ export type UserCreateWithoutWalksInput = {
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWalksInput = {
@@ -3720,6 +3966,7 @@ export type UserUncheckedCreateWithoutWalksInput = {
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
   roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWalksInput = {
@@ -3766,6 +4013,7 @@ export type UserUpdateWithoutWalksInput = {
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWalksInput = {
@@ -3796,6 +4044,7 @@ export type UserUncheckedUpdateWithoutWalksInput = {
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
   roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -3824,6 +4073,7 @@ export type UserCountOutputType = {
   roadmaps: number
   roadReports: number
   walks: number
+  passwordResets: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3847,6 +4097,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   roadmaps?: boolean | UserCountOutputTypeCountRoadmapsArgs
   roadReports?: boolean | UserCountOutputTypeCountRoadReportsArgs
   walks?: boolean | UserCountOutputTypeCountWalksArgs
+  passwordResets?: boolean | UserCountOutputTypeCountPasswordResetsArgs
 }
 
 /**
@@ -3999,6 +4250,13 @@ export type UserCountOutputTypeCountWalksArgs<ExtArgs extends runtime.Types.Exte
   where?: Prisma.WalkerWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPasswordResetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PasswordResetWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -4029,6 +4287,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   roadmaps?: boolean | Prisma.User$roadmapsArgs<ExtArgs>
   roadReports?: boolean | Prisma.User$roadReportsArgs<ExtArgs>
   walks?: boolean | Prisma.User$walksArgs<ExtArgs>
+  passwordResets?: boolean | Prisma.User$passwordResetsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -4083,6 +4342,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   roadmaps?: boolean | Prisma.User$roadmapsArgs<ExtArgs>
   roadReports?: boolean | Prisma.User$roadReportsArgs<ExtArgs>
   walks?: boolean | Prisma.User$walksArgs<ExtArgs>
+  passwordResets?: boolean | Prisma.User$passwordResetsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -4113,6 +4373,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     roadmaps: Prisma.$RoadmapPayload<ExtArgs>[]
     roadReports: Prisma.$RoadReportPayload<ExtArgs>[]
     walks: Prisma.$WalkerPayload<ExtArgs>[]
+    passwordResets: Prisma.$PasswordResetPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4537,6 +4798,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   roadmaps<T extends Prisma.User$roadmapsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$roadmapsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoadmapPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   roadReports<T extends Prisma.User$roadReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$roadReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoadReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   walks<T extends Prisma.User$walksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$walksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalkerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  passwordResets<T extends Prisma.User$passwordResetsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$passwordResetsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PasswordResetPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5480,6 +5742,30 @@ export type User$walksArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs
   take?: number
   skip?: number
   distinct?: Prisma.WalkerScalarFieldEnum | Prisma.WalkerScalarFieldEnum[]
+}
+
+/**
+ * User.passwordResets
+ */
+export type User$passwordResetsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PasswordReset
+   */
+  select?: Prisma.PasswordResetSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PasswordReset
+   */
+  omit?: Prisma.PasswordResetOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PasswordResetInclude<ExtArgs> | null
+  where?: Prisma.PasswordResetWhereInput
+  orderBy?: Prisma.PasswordResetOrderByWithRelationInput | Prisma.PasswordResetOrderByWithRelationInput[]
+  cursor?: Prisma.PasswordResetWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PasswordResetScalarFieldEnum | Prisma.PasswordResetScalarFieldEnum[]
 }
 
 /**

@@ -1,6 +1,7 @@
 import { db } from '#lib/server/db/client.js';
 import { buildDigest, isEmpty, renderDigest } from '#lib/server/digest.js';
 import { sendEmail } from '#lib/server/mailer.js';
+import { sendReset } from '#lib/server/auth/reset.js';
 import { inviteEmail, weekEmail } from '#lib/server/emails.js';
 import { isQuiet, lookBack } from '#lib/server/repositories/look-back.js';
 import { deliver, type WebhookJob } from '#lib/server/webhook-delivery.js';
@@ -12,6 +13,7 @@ import { deliver, type WebhookJob } from '#lib/server/webhook-delivery.js';
 type Handlers = {
 	digest: { userId: string; day: string };
 	week: { userId: string; to: string; timeZone: string };
+	'reset-email': { email: string };
 	'invite-email': { to: string; inviter: string; project: string };
 	webhook: WebhookJob;
 };
@@ -40,6 +42,7 @@ const handlers: { [K in JobType]: (p: Handlers[K]) => Promise<void> } = {
 		const sent = await sendEmail({ to: user.email, ...weekEmail(week, user.name) });
 		if (!sent.ok) throw new Error(sent.error);
 	},
+	'reset-email': ({ email }) => sendReset(email),
 	async 'invite-email'(p) {
 		const sent = await sendEmail({ to: p.to, ...inviteEmail(p.inviter, p.project) });
 		if (!sent.ok) throw new Error(sent.error);

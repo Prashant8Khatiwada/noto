@@ -37,6 +37,7 @@ model User {
   roadmaps        Roadmap[]
   roadReports     RoadReport[]
   walks           Walker[]
+  passwordResets  PasswordReset[]
 }
 
 model Session {
@@ -47,6 +48,17 @@ model Session {
   createdAt  DateTime  @default(now())
   userAgent  String? // shown as the device in Account → Sessions
   lastSeenAt DateTime?
+
+  @@index([userId])
+}
+
+/// A link to choose a new password: works once, for an hour.
+model PasswordReset {
+  id        String   @id // SHA-256 hash of the secret in the link
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 
   @@index([userId])
 }

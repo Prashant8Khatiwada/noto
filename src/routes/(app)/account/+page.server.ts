@@ -1,6 +1,7 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { hashPassword, verifyPassword } from '#lib/server/auth/password.js';
+import { dropResets } from '#lib/server/auth/reset.js';
 import { clearSessionCookie, invalidateOtherSessions } from '#lib/server/auth/session.js';
 import { requireUser } from '#lib/server/guard.js';
 import { HOUR, hit, waitMessage } from '#lib/server/rate-limit.js';
@@ -60,6 +61,7 @@ export const actions = {
 		}
 		if (!(await updateProfile(user.id, { name, email: newEmail })))
 			return fail(400, { profileError: 'That email is already used by another account' });
+		if (newEmail !== user.email) await dropResets(user.id);
 		return { profileSaved: true };
 	},
 
@@ -70,6 +72,7 @@ export const actions = {
 		const wrong = await checkPassword(user.id, parsed.data.currentPassword);
 		if (wrong) return fail(400, { passwordError: wrong });
 		await setPasswordHash(user.id, await hashPassword(parsed.data.newPassword));
+		await dropResets(user.id);
 		// anyone else signed in with the old password is signed out
 		const signedOut = locals.sessionToken
 			? await invalidateOtherSessions(user.id, locals.sessionToken)

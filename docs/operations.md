@@ -1,6 +1,7 @@
 # Running Noto
 
-Everything below is optional. Without it the app works; the feature is just off.
+Everything below is optional. Without it the app works; the feature is just off. For
+people other than yourself, set up email: without it nobody can reset a password.
 
 | Setting                         | Turns on                                                                                    |
 | ------------------------------- | ------------------------------------------------------------------------------------------- |
@@ -8,6 +9,13 @@ Everything below is optional. Without it the app works; the feature is just off.
 | `RESEND_API_KEY` + `EMAIL_FROM` | Email (the daily digest). Sent over Resend's HTTP API with plain `fetch`, no extra package. |
 | `CRON_SECRET`                   | The digest check, `POST /cron/digest`                                                       |
 | `APP_URL`                       | Links in emails, e.g. `https://noto.example.com`                                            |
+
+## Forgotten passwords
+
+"Forgot your password?" on the login page sends a link that works once, for an hour. It
+needs email **and** `APP_URL`: the link's address is never taken from the request. The
+email goes out at once; if that fails, the job queue tries again. While developing without
+email, the link is written to the server's output instead.
 
 ## Daily digest
 
