@@ -33,6 +33,8 @@
 				{@const next = road.stages.find((s) => !s.done)}
 				<RoadRow
 					href={resolve('/(app)/roadmap/[id]', { id: road.id })}
+					action={next ? 'Continue' : 'Look at it'}
+					edit={resolve('/(app)/roadmap/[id]/edit', { id: road.id })}
 					title={road.title}
 					hint={next ? `Next: ${next.title}` : 'All done'}
 					meta="{road.stages.filter((s) => s.done).length} of {road.stages.length} stops done{road
@@ -51,6 +53,7 @@
 					{@const next = road.stages.find((s) => !s.done)}
 					<RoadRow
 						href={resolve('/(app)/roadmap/walk/[id]', { id: road.id })}
+						action={next ? 'Continue' : 'Look at it'}
 						title={road.title}
 						hint={next ? `Next: ${next.title}` : 'All done'}
 						meta="{road.stages.filter((s) => s.done).length} of {road.stages

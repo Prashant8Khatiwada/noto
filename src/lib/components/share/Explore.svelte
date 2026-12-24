@@ -7,7 +7,7 @@
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
-	import RoadRow from '#lib/components/roadmap/RoadRow.svelte';
+	import RoadSketch from '#lib/components/roadmap/RoadSketch.svelte';
 	import { pageStops } from '#lib/components/roadmap/stops.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -72,23 +72,40 @@
 </form>
 
 {#if roads.length}
-	<ul class="divide-y border-t">
+	<ul class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
 		{#each roads as road (road.slug)}
-			<RoadRow
-				href={resolve('/r/[slug]', { slug: road.slug })}
-				title={road.title}
-				hint="by {road.author}"
-				meta="{road.stops.length} {road.stops.length === 1 ? 'stop' : 'stops'}{road.taken
-					? ` · taken along by ${people(road.taken)}`
-					: ''}"
-				stops={pageStops(road)}
-				plan
-			/>
+			<li
+				class="group relative flex flex-col overflow-hidden rounded-xl border bg-card transition hover:border-foreground/25 hover:shadow-md"
+			>
+				<div class="border-b px-3 py-4">
+					<RoadSketch stops={pageStops(road)} />
+				</div>
+				<div class="flex flex-1 flex-col px-5 pt-4 pb-5">
+					<p class="font-hand text-[15px] leading-6 text-primary">by {road.author}</p>
+					<h2 class="text-lg leading-7 font-semibold text-pretty">
+						<a
+							href={resolve('/r/[slug]', { slug: road.slug })}
+							class="transition-colors outline-none group-hover:text-primary after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-3 focus-visible:after:ring-ring/50 focus-visible:after:ring-inset"
+						>
+							{road.title}
+						</a>
+					</h2>
+					<p class="mt-1 line-clamp-2 leading-6 text-muted-foreground">
+						{road.stops.map((s) => s.title).join(', ')}
+					</p>
+					<p class="mt-auto pt-4 text-sm text-muted-foreground">
+						{road.stops.length}
+						{road.stops.length === 1 ? 'stop' : 'stops'}{road.taken
+							? ` · taken along by ${people(road.taken)}`
+							: ''}
+					</p>
+				</div>
+			</li>
 		{/each}
 	</ul>
 	{#if more}
 		<div class="mt-6">
-			<Button variant="outline" href={link({ show: query.show + 20 })} data-sveltekit-noscroll>
+			<Button variant="outline" href={link({ show: query.show + 24 })} data-sveltekit-noscroll>
 				Show more
 			</Button>
 		</div>

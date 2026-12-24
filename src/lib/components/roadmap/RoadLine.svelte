@@ -51,7 +51,8 @@
 		/>
 		{#if walked.length > 1}<path
 				d={path(walked)}
-				class="stroke-foreground"
+				pathLength="1"
+				class="walked stroke-foreground"
 				stroke-width="2.75"
 			/>{/if}
 		{#each at as p, i (i)}
@@ -66,6 +67,7 @@
 							: 'stroke-muted-foreground/70'}
 					stroke-width={i === here ? 2.25 : 1.4}
 				/>
+				{#if i === here}<circle {r} class="call stroke-primary" stroke-width="1.5" />{/if}
 			</g>
 		{/each}
 	</svg>
@@ -83,3 +85,40 @@
 		{/each}
 	{/if}
 </div>
+
+<style>
+	/* pointed at in a list: the way so far is drawn again, up to where you are */
+	.call {
+		opacity: 0;
+	}
+	:global(.group:hover) .walked {
+		stroke-dasharray: 1;
+		animation: draw 800ms ease-in-out;
+	}
+	:global(.group:hover) .call {
+		animation: call 900ms 650ms ease-out;
+	}
+	@keyframes draw {
+		from {
+			stroke-dashoffset: 1;
+		}
+		to {
+			stroke-dashoffset: 0;
+		}
+	}
+	@keyframes call {
+		from {
+			opacity: 0.9;
+		}
+		to {
+			opacity: 0;
+			transform: scale(2.4);
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:global(.group:hover) .walked,
+		:global(.group:hover) .call {
+			animation: none;
+		}
+	}
+</style>

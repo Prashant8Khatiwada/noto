@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Globe from '@lucide/svelte/icons/globe';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
@@ -41,9 +40,6 @@
 		>
 			<Globe />
 			{data.published ? 'Published' : 'Publish'}
-		</Button>
-		<Button variant="ghost" href={resolve('/(app)/projects/[slug]', { slug: road.thread.slug })}>
-			Open project <ArrowRight />
 		</Button>
 		<OwnRoadMenu {road} />
 	{/snippet}

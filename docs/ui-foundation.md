@@ -72,7 +72,8 @@ short strokes across the line. Handwriting for numbers, phases and the goal, the
 usual type for what has to be read. One accent colour, for where you are; no glow,
 no gradients. The unsteady hand (`shaky`) is always unsteady in the same way.
 
-The `/roadmap` page lists them all, each as one small line (`RoadLine`); one per
+The `/roadmap` page lists them all, each with its buttons in sight (`RoadRow`: phones have no
+hover); pointing at one only livens it up: the way so far is drawn again. Each is one small line (`RoadLine`); one per
 project. Any `FilterWord` with eight or more options can be searched. Today shows the next stop
 of each roadmap.
 
@@ -149,6 +150,7 @@ article (`RoadArticle`): the story, the road, then the same road down the page
 - **Explore** (`/explore` for everyone, `/roadmap/explore` inside the app, one component):
   only roads whose author switched it on (`listed`); others stay findable by link. No
   likes or followers: a road shows how many took it along.
+  Explore is a grid of cards, each with its road in small (`RoadSketch`), inked when pointed at.
 - **Reporting** needs an account, one each. Three reports take a road out of Explore
   (`hiddenAt`) until someone looked at it (`update "PublishedRoad" set "hiddenAt" = null` and
   delete its `RoadReport`s, or unpublish it). The page itself and its author stay as they are.

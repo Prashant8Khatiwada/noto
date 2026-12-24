@@ -1,8 +1,10 @@
 <script lang="ts">
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import Eraser from '@lucide/svelte/icons/eraser';
+	import Layers from '@lucide/svelte/icons/layers';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { enhance } from '$app/forms';
+	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { confirm } from '#lib/components/app/confirm.svelte.js';
 	import { deleteProjectText } from '#lib/components/projects/delete.js';
@@ -43,6 +45,12 @@
 		{/snippet}
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Content align="end" class="w-60">
+		<DropdownMenu.Item
+			onSelect={() => goto(resolve('/(app)/projects/[slug]', { slug: road.thread.slug }))}
+		>
+			<Layers /> Open the project
+		</DropdownMenu.Item>
+		<DropdownMenu.Separator />
 		<DropdownMenu.Item onSelect={erase}>
 			<Eraser /> Remove only the roadmap…
 		</DropdownMenu.Item>

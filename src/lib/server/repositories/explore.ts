@@ -3,7 +3,7 @@ import { db } from '#lib/server/db/client.js';
 
 /** So many different people have to report a road before Explore drops it. */
 const ENOUGH = 3;
-export const PAGE = 20;
+export const PAGE = 24;
 
 export type ExploreQuery = { q: string; sort: 'new' | 'taken'; show: number };
 
