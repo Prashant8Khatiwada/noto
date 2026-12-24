@@ -5,6 +5,7 @@
 	import ArchiveRestore from '@lucide/svelte/icons/archive-restore';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import ExternalLink from '@lucide/svelte/icons/arrow-up-right';
+	import Milestone from '@lucide/svelte/icons/milestone';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Pin from '@lucide/svelte/icons/pin';
 	import PinOff from '@lucide/svelte/icons/pin-off';
@@ -112,6 +113,12 @@
 		{/if}
 		{#if onshare}
 			<DropdownMenu.Item onSelect={onshare}><Share2 /> Share…</DropdownMenu.Item>
+		{/if}
+		{#if !archived}
+			<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved above -->
+			<DropdownMenu.Item onSelect={() => goto(`${href}?view=roadmap`)}>
+				<Milestone /> Roadmap
+			</DropdownMenu.Item>
 		{/if}
 		{#if onedit}
 			<DropdownMenu.Item onSelect={onedit}><Pencil /> Rename or describe…</DropdownMenu.Item>

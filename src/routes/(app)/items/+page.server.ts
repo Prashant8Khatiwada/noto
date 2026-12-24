@@ -12,6 +12,7 @@ import {
 	moveSchema,
 	replySchema,
 	saveNoteSchema,
+	roadSchema,
 	stickySchema,
 	statusSchema
 } from '#lib/schemas/item.js';
@@ -28,6 +29,7 @@ import {
 	moveItem,
 	saveSticky,
 	setItemStatus,
+	setOnRoad,
 	updateNote
 } from '#lib/server/repositories/items.js';
 import { userToday } from '#lib/server/user-day.js';
@@ -127,6 +129,14 @@ export const actions = {
 		if (!result.ok) return fail(400, { itemError: result.error });
 	},
 
+	/** On or off the project's roadmap. */
+	road: async ({ request, locals }) => {
+		const user = requireUser(locals);
+		const parsed = await parse(roadSchema, request);
+		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
+		if (!(await setOnRoad(user.id, parsed.data.id, parsed.data.on === '1')))
+			return fail(404, { itemError: 'To-do not found' });
+	},
 	/** A sticky note: new, or its text or colour changed. */
 	sticky: async ({ request, locals, cookies }) => {
 		const user = requireUser(locals);

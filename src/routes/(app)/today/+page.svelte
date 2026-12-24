@@ -5,6 +5,7 @@
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
+	import Milestone from '@lucide/svelte/icons/milestone';
 	import PenLine from '@lucide/svelte/icons/pen-line';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Scale from '@lucide/svelte/icons/scale';
@@ -195,6 +196,25 @@
 			<Section title="Still open from earlier days" count={data.carried.length}>
 				<List>
 					{#each data.carried as item (item.id)}<ItemRow {item} today={data.today} />{/each}
+				</List>
+			</Section>
+		{/if}
+
+		{#if data.upNext.length > 0}
+			<!-- from the roadmaps: plan once (or paste the plan), and Today knows what's next -->
+			<Section title="Next on your roadmap" count={data.upNext.length}>
+				{#snippet action()}
+					<Button
+						variant="ghost"
+						size="sm"
+						class="text-muted-foreground"
+						href={resolve('/(app)/roadmap')}
+					>
+						<Milestone /> See the road
+					</Button>
+				{/snippet}
+				<List>
+					{#each data.upNext as item (item.id)}<ItemRow {item} today={data.today} />{/each}
 				</List>
 			</Section>
 		{/if}

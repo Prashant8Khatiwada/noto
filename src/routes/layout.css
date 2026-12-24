@@ -141,9 +141,9 @@
 	}
 }
 
-/* Sticky notes: real paper. The same bright sheet in light and dark (paper doesn't
-   change when the lights go out, it only gets a little dimmer), written by hand,
-   with the gummed edge on top and the free corner lifting off the page. */
+/* Sticky notes: real paper, written by hand, with the gummed edge on top and the
+   free corner lifting off the page. Bright sheets by day; at night dark sheets
+   written on in coloured ink, so a note never lights up a dark screen. */
 @layer components {
 	.paper {
 		--paper: oklch(0.93 0.13 98);
@@ -174,7 +174,33 @@
 		--paper-ink: oklch(0.28 0.07 295);
 	}
 	.dark .paper {
-		filter: brightness(0.93);
+		--paper: oklch(0.335 0.042 82);
+		--paper-ink: oklch(0.91 0.1 94);
+		--gum: oklch(0.82 0.14 92);
+	}
+	.dark .paper[data-paper='pink'] {
+		--paper: oklch(0.325 0.055 0);
+		--paper-ink: oklch(0.89 0.07 5);
+		--gum: oklch(0.75 0.14 0);
+	}
+	.dark .paper[data-paper='blue'] {
+		--paper: oklch(0.325 0.05 245);
+		--paper-ink: oklch(0.89 0.065 232);
+		--gum: oklch(0.74 0.12 235);
+	}
+	.dark .paper[data-paper='green'] {
+		--paper: oklch(0.325 0.045 160);
+		--paper-ink: oklch(0.9 0.085 150);
+		--gum: oklch(0.76 0.13 152);
+	}
+	.dark .paper[data-paper='violet'] {
+		--paper: oklch(0.325 0.06 295);
+		--paper-ink: oklch(0.89 0.065 300);
+		--gum: oklch(0.73 0.13 298);
+	}
+	/* flags and colour dots show the ink's colour at night: the sheets are too alike */
+	.dark .paper-chip {
+		background-color: var(--gum);
 	}
 	.sheet {
 		font-family: var(--font-hand);
@@ -190,6 +216,54 @@
 		box-shadow:
 			0 1px 1px oklch(0 0 0 / 12%),
 			0 14px 18px -12px oklch(0 0 0 / 45%);
+	}
+	.dark .sheet {
+		background-image: linear-gradient(
+			to bottom,
+			var(--gum) 3px,
+			oklch(1 0 0 / 6%) 3px,
+			oklch(1 0 0 / 3%) 2rem,
+			transparent 2.1rem
+		);
+	}
+	.dragging-note,
+	.dragging-note * {
+		cursor: grabbing !important;
+		user-select: none;
+	}
+	/* reading and writing look the same, so nothing moves when you click to write */
+	.note-text {
+		scrollbar-width: none;
+		overscroll-behavior: contain;
+	}
+	.note-text .rich {
+		@apply text-[17px] leading-6;
+	}
+	.note-text .rich > * + * {
+		@apply mt-1;
+	}
+	.note-text .rich h1 {
+		@apply mt-0 text-xl leading-7 font-semibold tracking-normal;
+	}
+	.note-text .rich h2 {
+		@apply mt-0 text-lg leading-6 font-semibold;
+	}
+	.note-text .rich li.task-item > label {
+		@apply pointer-events-auto mt-1;
+	}
+	.note-text .rich li.task-item > label input {
+		@apply block size-4 shrink-0 cursor-pointer appearance-none rounded-[3px] border-[1.5px] border-muted-foreground/70;
+	}
+	.note-text .rich li.task-item > label input:checked {
+		background: center / 100% no-repeat
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 6.5 12 13.5 3.5'/%3E%3C/svg%3E");
+	}
+	.note-text .rich li.task-item[data-checked='true'] > div > p {
+		text-decoration: line-through;
+		@apply opacity-60;
+	}
+	.note-text[data-more] {
+		mask-image: linear-gradient(to bottom, black calc(100% - 2.5rem), transparent);
 	}
 	/* held in the hand: further from the page, softer shadow */
 	.sheet[data-lifted] {

@@ -5,7 +5,7 @@ import { dateToDay } from '#lib/utils/day.js';
 // passwords, sessions or the AI key.
 
 export async function exportData(userId: string) {
-	const [user, projects, items, decisions, events] = await Promise.all([
+	const [user, projects, items, decisions, events, published, chats, roadmaps] = await Promise.all([
 		db.user.findUniqueOrThrow({
 			where: { id: userId },
 			select: { name: true, email: true, createdAt: true }
@@ -66,6 +66,31 @@ export async function exportData(userId: string) {
 			where: { userId },
 			orderBy: { createdAt: 'asc' },
 			select: { threadId: true, type: true, text: true, createdAt: true }
+		}),
+		db.publishedRoad.findMany({
+			where: { userId },
+			orderBy: { createdAt: 'asc' },
+			select: { threadId: true, slug: true, draft: true, live: true, publishedAt: true }
+		}),
+		db.chat.findMany({
+			where: { userId },
+			orderBy: { createdAt: 'asc' },
+			select: { title: true, messages: true, createdAt: true }
+		}),
+		db.roadmap.findMany({
+			where: { userId },
+			orderBy: { createdAt: 'asc' },
+			select: {
+				id: true,
+				threadId: true,
+				title: true,
+				description: true,
+				createdAt: true,
+				nodes: {
+					orderBy: { position: 'asc' },
+					select: { id: true, parentId: true, title: true, note: true, done: true }
+				}
+			}
 		})
 	]);
 	return {
@@ -75,7 +100,10 @@ export async function exportData(userId: string) {
 		projects,
 		items: items.map((i) => ({ ...i, day: i.day ? dateToDay(i.day) : null })),
 		decisions,
-		events
+		events,
+		published,
+		chats,
+		roadmaps
 	};
 }
 
@@ -127,6 +155,21 @@ export function toMarkdown(data: Export): string {
 	}
 	const loose = top.filter((i) => !i.threadId);
 	if (loose.length) out.push(`## Not in a project`, ``, ...loose.map(line), ``);
+
+	if (data.roadmaps.length) out.push(`## Roadmaps`, ``);
+	for (const r of data.roadmaps) {
+		out.push(`### ${r.title}`, ``);
+		if (r.description) out.push(r.description, ``);
+		const depth = new Map<string, number>();
+		for (const n of r.nodes) {
+			const level = n.parentId ? (depth.get(n.parentId) ?? 0) + 1 : 0;
+			depth.set(n.id, level);
+			const pad = '  '.repeat(level);
+			out.push(`${pad}- [${n.done ? 'x' : ' '}] ${n.title}`);
+			if (n.note) out.push(...n.note.split('\n').map((l) => `${pad}  ${l}`));
+		}
+		out.push(``);
+	}
 
 	if (data.decisions.length) {
 		const titles = new Map(data.projects.map((p) => [p.id, p.title]));

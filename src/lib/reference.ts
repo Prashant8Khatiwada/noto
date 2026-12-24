@@ -61,7 +61,7 @@ export function notePreview(body: string): string {
 		.slice(0, 4)
 		.map((l) =>
 			l
-				.replace(/^\s*([-*>]|\d+\.|#{1,3}|\[[ x]?\])\s+/, '')
+				.replace(/^\s*(?:(?:[-*>]|\d+\.|#{1,3})\s+)?(?:\[[ x]?\]\s+)?/i, '')
 				.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
 				.replace(/[*_`]/g, '')
 				.trim()

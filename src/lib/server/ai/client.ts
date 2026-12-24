@@ -11,13 +11,16 @@ export type AiConfig = { provider: AiProvider; model: string; key: string };
 export class AiError extends Error {}
 
 const TIMEOUT_MS = 60_000;
+const CHAT_TIMEOUT_MS = 180_000;
 
 // Claude models that take server-side refusal fallbacks and the effort setting
 const CLAUDE_FALLBACK_MODELS = new Set([
 	'claude-fable-5-2',
 	'claude-fable-5-1',
+	'claude-opus-5-6',
 	'claude-opus-5-5',
 	'claude-opus-5',
+	'claude-sonnet-5-6',
 	'claude-sonnet-5-5'
 ]);
 const takesEffort = (model: string) => /^claude-(opus|sonnet|haiku|fable)-5/.test(model);
@@ -79,6 +82,8 @@ async function rawJson(
 		if (res.stop_reason === 'refusal') throw new AiError('The model declined to answer this.');
 		if (res.stop_reason === 'max_tokens')
 			throw new AiError('The answer was cut off. Try something shorter.');
+		if ((res.stop_reason as string) === 'schema_enforcement_failed')
+			throw new AiError('The model answered in an unexpected format. Try again.');
 		const text = res.content.find((b) => b.type === 'text');
 		if (!text || text.type !== 'text') throw new AiError('The model returned no answer.');
 		return text.text;
@@ -149,6 +154,96 @@ export async function generateJson<T extends z.ZodType>(
 	const parsed = req.schema.safeParse(data);
 	if (!parsed.success) throw new AiError('The model answered in an unexpected format. Try again.');
 	return parsed.data;
+}
+
+export type Turn = { role: 'user' | 'assistant'; text: string };
+
+async function* rawStream(
+	cfg: AiConfig,
+	req: { system: string; turns: Turn[]; maxTokens: number; signal: AbortSignal }
+): AsyncGenerator<string> {
+	const { signal } = req;
+	if (cfg.provider === 'ANTHROPIC') {
+		const client = new Anthropic({ apiKey: cfg.key, maxRetries: 1, timeout: CHAT_TIMEOUT_MS });
+		const stream = client.beta.messages.stream(
+			{
+				model: cfg.model,
+				max_tokens: req.maxTokens,
+				system: req.system,
+				messages: req.turns.map((t) => ({ role: t.role, content: t.text })),
+				...(takesEffort(cfg.model) && { output_config: { effort: 'low' as const } }),
+				...(CLAUDE_FALLBACK_MODELS.has(cfg.model) && {
+					betas: ['server-side-fallback-2026-07-01'],
+					fallbacks: 'default' as const
+				})
+			},
+			{ signal }
+		);
+		for await (const e of stream) {
+			if (e.type === 'content_block_delta' && e.delta.type === 'text_delta') yield e.delta.text;
+		}
+		const { stop_reason } = await stream.finalMessage();
+		if (stop_reason === 'refusal') throw new AiError('The model declined to answer this.');
+		if (stop_reason === 'max_tokens') throw new AiError('The answer got too long and was cut off.');
+		return;
+	}
+
+	if (cfg.provider === 'OPENAI') {
+		const client = new OpenAI({ apiKey: cfg.key, maxRetries: 1, timeout: CHAT_TIMEOUT_MS });
+		const stream = await client.chat.completions.create(
+			{
+				model: cfg.model,
+				max_completion_tokens: req.maxTokens,
+				messages: [
+					{ role: 'system', content: req.system },
+					...req.turns.map((t) => ({ role: t.role, content: t.text }))
+				],
+				stream: true
+			},
+			{ signal }
+		);
+		for await (const chunk of stream) {
+			const choice = chunk.choices[0];
+			if (choice?.delta?.content) yield choice.delta.content;
+			if (choice?.finish_reason === 'length')
+				throw new AiError('The answer got too long and was cut off.');
+			if (choice?.finish_reason === 'content_filter')
+				throw new AiError('The model declined to answer this.');
+		}
+		return;
+	}
+
+	const ai = new GoogleGenAI({ apiKey: cfg.key });
+	const stream = await ai.models.generateContentStream({
+		model: cfg.model,
+		contents: req.turns.map((t) => ({
+			role: t.role === 'user' ? 'user' : 'model',
+			parts: [{ text: t.text }]
+		})),
+		config: {
+			systemInstruction: req.system,
+			maxOutputTokens: req.maxTokens,
+			abortSignal: AbortSignal.any([signal, AbortSignal.timeout(CHAT_TIMEOUT_MS)])
+		}
+	});
+	for await (const chunk of stream) if (chunk.text) yield chunk.text;
+}
+
+/** The model's answer to a chat, piece by piece. Throws AiError, also half way. */
+export async function* streamText(
+	cfg: AiConfig,
+	req: { system: string; turns: Turn[]; maxTokens?: number; signal: AbortSignal }
+): AsyncGenerator<string> {
+	let any = false;
+	try {
+		for await (const part of rawStream(cfg, { ...req, maxTokens: req.maxTokens ?? 16_000 })) {
+			any = true;
+			yield part;
+		}
+	} catch (e) {
+		throw friendly(e);
+	}
+	if (!any) throw new AiError('The model returned no answer.');
 }
 
 /** The models this key can use (also proves the key works). */

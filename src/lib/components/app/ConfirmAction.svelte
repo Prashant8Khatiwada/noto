@@ -57,7 +57,11 @@
 		return async ({ result, update }) => {
 			await update();
 			pending = false;
-			if (result.type === 'success' && success) toast.success(success);
+			const done =
+				result.type === 'success' ||
+				// what was deleted had its own page; /login means the session ended
+				(result.type === 'redirect' && !result.location.startsWith('/login'));
+			if (done && success) toast.success(success);
 			if (result.type === 'error') toast.error('Something went wrong. Please try again.');
 		};
 	}}

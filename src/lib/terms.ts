@@ -6,6 +6,10 @@ export const terms = {
 		label: 'Today',
 		hint: 'Write things down as they come up. What is due today, and anything unfinished from earlier days, is here.'
 	},
+	roadmap: {
+		label: 'Roadmap',
+		hint: 'The way to something you want to learn or do, in stages, so you see how far you are and what comes next.'
+	},
 	loops: {
 		label: 'Open loops',
 		one: 'open loop',
@@ -26,10 +30,13 @@ export const terms = {
 		one: 'note',
 		hint: 'Everything you’ve written, searchable.'
 	},
-	conversations: {
-		label: 'Conversations',
-		one: 'conversation',
-		hint: 'Paste a chat with an AI and turn it into something you can use.'
+	ask: {
+		label: 'Ask',
+		hint: 'Talk with your own AI, about your notes or anything else.'
+	},
+	importChat: {
+		label: 'Import a chat',
+		hint: 'Turn a chat into something you can use'
 	}
 } as const;
 

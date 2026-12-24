@@ -37,6 +37,7 @@
 	import XIcon from '@lucide/svelte/icons/x';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { cn, type WithoutChildrenOrChild } from '#lib/utils.js';
+	import { sticky } from '#lib/components/items/sticky.svelte.js';
 	import DialogOverlay from './dialog-overlay.svelte';
 	import DialogPortal from './dialog-portal.svelte';
 	import type { Snippet } from 'svelte';
@@ -50,6 +51,7 @@
 		showCloseButton = true,
 		variant = 'modal',
 		size = 'default',
+		onInteractOutside,
 		...restProps
 	}: WithoutChildrenOrChild<DialogPrimitive.ContentProps> & {
 		portalProps?: WithoutChildrenOrChild<ComponentProps<typeof DialogPortal>>;
@@ -67,6 +69,12 @@
 		data-slot="dialog-content"
 		data-variant={variant}
 		class={cn(dialogPanel({ variant, size }), className)}
+		trapFocus={!sticky.stuck.length}
+		onInteractOutside={(e) => {
+			// a sticky note lying on top: using it doesn't close what's under it
+			if ((e.target as Element | null)?.closest?.('[data-sticky-note]')) e.preventDefault();
+			else onInteractOutside?.(e);
+		}}
 		{...restProps}
 	>
 		{#if variant !== 'drawer'}

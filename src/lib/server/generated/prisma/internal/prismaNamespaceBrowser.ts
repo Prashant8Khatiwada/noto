@@ -70,7 +70,11 @@ export const ModelName = {
   ErrorLog: 'ErrorLog',
   AiSetting: 'AiSetting',
   ApiToken: 'ApiToken',
-  Webhook: 'Webhook'
+  Webhook: 'Webhook',
+  PublishedRoad: 'PublishedRoad',
+  Chat: 'Chat',
+  Roadmap: 'Roadmap',
+  RoadNode: 'RoadNode'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -204,6 +208,8 @@ export const ItemScalarFieldEnum = {
   body: 'body',
   tags: 'tags',
   day: 'day',
+  stop: 'stop',
+  nodeId: 'nodeId',
   color: 'color',
   resolution: 'resolution',
   closedAt: 'closedAt',
@@ -372,6 +378,60 @@ export const WebhookScalarFieldEnum = {
 export type WebhookScalarFieldEnum = (typeof WebhookScalarFieldEnum)[keyof typeof WebhookScalarFieldEnum]
 
 
+export const PublishedRoadScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  threadId: 'threadId',
+  slug: 'slug',
+  choices: 'choices',
+  draft: 'draft',
+  live: 'live',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PublishedRoadScalarFieldEnum = (typeof PublishedRoadScalarFieldEnum)[keyof typeof PublishedRoadScalarFieldEnum]
+
+
+export const ChatScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  messages: 'messages',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ChatScalarFieldEnum = (typeof ChatScalarFieldEnum)[keyof typeof ChatScalarFieldEnum]
+
+
+export const RoadmapScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  threadId: 'threadId',
+  title: 'title',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RoadmapScalarFieldEnum = (typeof RoadmapScalarFieldEnum)[keyof typeof RoadmapScalarFieldEnum]
+
+
+export const RoadNodeScalarFieldEnum = {
+  id: 'id',
+  roadmapId: 'roadmapId',
+  parentId: 'parentId',
+  position: 'position',
+  title: 'title',
+  note: 'note',
+  done: 'done'
+} as const
+
+export type RoadNodeScalarFieldEnum = (typeof RoadNodeScalarFieldEnum)[keyof typeof RoadNodeScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -385,6 +445,14 @@ export const JsonNullValueInput = {
 } as const
 
 export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {

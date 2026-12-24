@@ -3,7 +3,7 @@
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import List from '#lib/components/app/List.svelte';
 	import Section from '#lib/components/app/Section.svelte';
-	import FilterMenu from '#lib/components/app/FilterMenu.svelte';
+	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
@@ -18,10 +18,16 @@
 		{ value: 'DROPPED', label: 'Dropped' }
 	] as const;
 	const types = [
-		{ value: 'ALL', label: 'All' },
-		{ value: 'TODO', label: 'To-dos' },
-		{ value: 'LOOP', label: 'Questions' }
+		{ value: 'ALL', label: 'To-dos and questions', word: 'to-do and question' },
+		{ value: 'TODO', label: 'To-dos', word: 'to-do' },
+		{ value: 'LOOP', label: 'Questions', word: 'question' }
 	] as const;
+	const path = resolve('/(app)/open-loops');
+	/** This page with one filter changed. */
+	const hrefWith = (change: Partial<typeof data.filters>) => {
+		const f = { ...data.filters, ...change };
+		return `${path}?show=${f.show}&type=${f.type}${f.project && `&project=${f.project}`}`;
+	};
 
 	const sections = $derived(
 		data.groups
@@ -45,27 +51,43 @@
 	);
 </script>
 
-<PageHeader title={terms.loops.label} description={terms.loops.hint} />
-
-<div class="mb-6 -ml-3.5 flex flex-wrap items-center gap-2">
-	<FilterMenu
-		label="Show"
-		options={views.map((v) => ({
-			label: v.label,
-			count: data.counts[v.value],
-			active: data.filters.show === v.value,
-			href: `${resolve('/(app)/open-loops')}?show=${v.value}&type=${data.filters.type}`
-		}))}
-	/>
-	<FilterMenu
-		label="Type"
-		options={types.map((t) => ({
-			label: t.label,
-			active: data.filters.type === t.value,
-			href: `${resolve('/(app)/open-loops')}?show=${data.filters.show}&type=${t.value}`
-		}))}
-	/>
-</div>
+<PageHeader title={terms.loops.label}>
+	{#snippet sentence()}
+		Every
+		<FilterWord
+			label="Show"
+			options={views.map((v) => ({
+				label: v.label,
+				word: v.label.toLowerCase(),
+				count: data.counts[v.value],
+				active: data.filters.show === v.value,
+				href: hrefWith({ show: v.value })
+			}))}
+		/>
+		<FilterWord
+			label="Type"
+			options={types.map((t) => ({
+				label: t.label,
+				word: t.word,
+				active: data.filters.type === t.value,
+				href: hrefWith({ type: t.value })
+			}))}
+		/> from
+		<FilterWord
+			label="Project"
+			options={[
+				{ id: '', title: 'Every project', word: 'every project' },
+				...data.projects.map((p) => ({ id: p.id, title: p.title, word: undefined })),
+				{ id: 'none', title: 'No project', word: 'no project' }
+			].map((p) => ({
+				label: p.title,
+				word: p.word,
+				active: data.filters.project === p.id,
+				href: hrefWith({ project: p.id })
+			}))}
+		/>.
+	{/snippet}
+</PageHeader>
 
 {#if data.groups}
 	<div class="grid gap-10">

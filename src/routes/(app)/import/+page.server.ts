@@ -25,7 +25,8 @@ export const actions = {
 
 		const saved = await saveConversation(user.id, parsed.data, userToday(cookies));
 		if (!saved.ok) return fail(400, { saveError: saved.error });
-		if (saved.slug) redirect(303, `/projects/${saved.slug}`);
+		const onRoad = parsed.data.road && parsed.data.draft.lines.some((l) => l.type === 'TODO');
+		if (saved.slug) redirect(303, `/projects/${saved.slug}${onRoad ? '?view=roadmap' : ''}`);
 		// not in a project: go where the lines can be seen
 		redirect(
 			303,

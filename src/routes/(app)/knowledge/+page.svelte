@@ -8,7 +8,7 @@
 	import List from '#lib/components/app/List.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import FilterMenu from '#lib/components/app/FilterMenu.svelte';
+	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import Bookmark from '@lucide/svelte/icons/bookmark';
 	import X from '@lucide/svelte/icons/x';
 	import { enhance } from '$app/forms';
@@ -20,6 +20,7 @@
 	import { cn } from '#lib/utils.js';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
+	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Plus from '@lucide/svelte/icons/plus';
 	import NoteDialog from '#lib/components/items/NoteDialog.svelte';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
@@ -75,8 +76,41 @@
 	);
 </script>
 
-<PageHeader title={terms.knowledge.label} description={terms.knowledge.hint}>
+<PageHeader title={terms.knowledge.label}>
+	{#snippet sentence()}
+		Every
+		<FilterWord
+			label="Show"
+			options={[
+				{
+					label: 'Notes',
+					word: data.filters.q ? 'line' : 'note',
+					href: hrefWith({ links: undefined }),
+					active: !data.filters.links
+				},
+				{
+					label: 'Notes with links',
+					word: 'note with a link',
+					href: hrefWith({ links: '1' }),
+					active: !!data.filters.links
+				}
+			]}
+		/> from
+		<FilterWord
+			label="Project"
+			options={[{ id: '', title: 'Every project' }, ...data.projects].map((p) => ({
+				label: p.title,
+				word: p.id ? undefined : 'every project',
+				active: (data.filters.project ?? '') === p.id,
+				href: hrefWith({ project: p.id || undefined })
+			}))}
+		/>{#if data.filters.tag}, tagged
+			<span class="font-medium text-primary">+{data.filters.tag}</span>{/if}.
+	{/snippet}
 	{#snippet actions()}
+		<Button variant="outline" href={resolve('/(app)/knowledge/ask')} title={terms.ask.hint}>
+			<Sparkles /> Ask
+		</Button>
 		<Button onclick={() => (adding = true)}><Plus /> New note</Button>
 	{/snippet}
 </PageHeader>
@@ -123,28 +157,9 @@
 	{#if data.filters.links}<input type="hidden" name="links" value="1" />{/if}
 	{#if data.filters.project}<input type="hidden" name="project" value={data.filters.project} />{/if}
 
-	<div class="-ml-3.5 flex flex-wrap items-center gap-2">
-		<FilterMenu
-			label="Show"
-			options={[
-				{
-					label: data.filters.q ? 'Everything' : 'Notes',
-					href: hrefWith({ links: undefined }),
-					active: !data.filters.links
-				},
-				{ label: 'Links', href: hrefWith({ links: '1' }), active: !!data.filters.links }
-			]}
-		/>
-		<FilterMenu
-			label="Project"
-			options={[{ id: '', title: 'All projects' }, ...data.projects].map((p) => ({
-				label: p.title,
-				active: (data.filters.project ?? '') === p.id,
-				href: hrefWith({ project: p.id || undefined })
-			}))}
-		/>
+	<div class="flex flex-wrap items-center gap-2 empty:hidden">
 		{#if filtered}
-			<div class="flex items-center gap-1 sm:ml-auto">
+			<div class="-ml-2 flex items-center gap-1">
 				<a href={knowledge} class="px-2 text-sm text-muted-foreground hover:text-foreground">
 					Clear all
 				</a>
@@ -238,7 +253,13 @@
 {#if r}
 	<p class="mt-8 text-sm text-muted-foreground" aria-live="polite">
 		{total === 0 ? 'Nothing matches' : `${total} ${total === 1 ? 'result' : 'results'}`} for
-		<span class="font-medium text-foreground">“{data.filters.q}”</span>
+		<span class="font-medium text-foreground">“{data.filters.q}”</span>.
+		<a
+			href="{resolve('/(app)/knowledge/ask')}?q={encodeURIComponent(data.filters.q ?? '')}"
+			class="text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary"
+		>
+			Ask it as a question
+		</a>
 	</p>
 	{#if total === 0}
 		<div class="mt-4">

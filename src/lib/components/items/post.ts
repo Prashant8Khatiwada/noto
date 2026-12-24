@@ -11,6 +11,7 @@ export type ItemAction =
 	| 'reply'
 	| 'saveNote'
 	| 'sticky'
+	| 'road'
 	| 'convert'
 	| 'decide'
 	| 'delete'
@@ -22,20 +23,19 @@ function toFormData(fields: Record<string, string>) {
 	return fd;
 }
 
-/**
- * Posts to one of the shared /items actions from anywhere (menus, checkboxes),
- * then refreshes the page's data. Returns the action's data, or null on failure.
- */
-export async function postItem(
+/** Posts to one of the shared /items actions. Returns the action's data, or null on failure. */
+export async function sendItem(
 	action: ItemAction,
 	fields: Record<string, string> | FormData,
-	success?: string
+	/** the page is closing: let the request outlive it */
+	keepalive = false
 ): Promise<Record<string, unknown> | null> {
 	const body = fields instanceof FormData ? fields : toFormData(fields);
 	try {
 		const res = await fetch(`${resolve('/(app)/items')}?/${action}`, {
 			method: 'POST',
 			body,
+			keepalive,
 			headers: { 'x-sveltekit-action': 'true' }
 		});
 		const result = deserialize(await res.text());
@@ -50,11 +50,22 @@ export async function postItem(
 			return null;
 		}
 		if (result.type === 'error') throw new Error('Server error');
-		await invalidateAll();
-		if (success) toast.success(success);
 		return result.data ?? {};
 	} catch {
 		toast.error('Something went wrong. Please try again.');
 		return null;
 	}
+}
+
+/** The same from anywhere (menus, checkboxes), then refreshes the page's data. */
+export async function postItem(
+	action: ItemAction,
+	fields: Record<string, string> | FormData,
+	success?: string
+): Promise<Record<string, unknown> | null> {
+	const data = await sendItem(action, fields);
+	if (!data) return null;
+	await invalidateAll();
+	if (success) toast.success(success);
+	return data;
 }

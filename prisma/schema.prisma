@@ -32,6 +32,9 @@ model User {
   comments        Comment[]
   apiTokens       ApiToken[]
   webhooks        Webhook[]
+  publishedRoads  PublishedRoad[]
+  chats           Chat[]
+  roadmaps        Roadmap[]
 }
 
 model Session {
@@ -90,9 +93,11 @@ model Thread {
   decisions  Decision[]
   items      Item[]
   events     ThreadEvent[]
+  published  PublishedRoad?
   shareLinks ShareLink[]
   members    ProjectMember[]
   comments   Comment[]
+  roadmaps   Roadmap[]
 
   @@unique([userId, slug]) // slugs are unique per user, not globally
   @@index([userId, status, lastActivityAt])
@@ -228,6 +233,13 @@ model Item {
   // The day it sits on. Open to-dos and loops from earlier days roll over to
   // today. Null = someday: no day, never rolls over.
   day DateTime? @db.Date
+
+  // a to-do's place on its project's roadmap; null = not on it
+  stop Int?
+
+  // the line of a roadmap this came from, when a project was made of it
+  nodeId String?   @unique @db.Uuid
+  node   RoadNode? @relation(fields: [nodeId], references: [id], onDelete: SetNull)
 
   color String? // a sticky note's paper, one of STICKY_COLORS; null = yellow
 
@@ -445,4 +457,71 @@ model Webhook {
   createdAt  DateTime  @default(now())
 
   @@index([userId])
+}
+
+/// A roadmap as a public article at /r/<slug>. The JSON is a RoadPage (#lib/published.ts).
+model PublishedRoad {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @db.Uuid
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  threadId    String    @unique @db.Uuid
+  thread      Thread    @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  slug        String?   @unique // given at the first publish, then kept
+  choices     Json // what the owner ticked and wrote
+  draft       Json // the page made from that, as they last saw it
+  live        Json? // the frozen copy everyone reads; null = not public
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([userId])
+}
+
+/// A chat on Knowledge → Ask. The JSON is a list of ChatMessage (#lib/chat.ts).
+model Chat {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  messages  Json
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt])
+}
+
+/// A roadmap that stands on its own. It can be shown in one project. (A project's
+/// own to-dos in order are its path: Item.stop, not this.)
+model Roadmap {
+  id          String     @id @default(uuid()) @db.Uuid
+  userId      String     @db.Uuid
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  threadId    String?    @db.Uuid
+  thread      Thread?    @relation(fields: [threadId], references: [id], onDelete: SetNull)
+  title       String
+  description String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt // changes when it's edited, not when a line is ticked
+  nodes       RoadNode[]
+
+  @@index([userId, updatedAt])
+  @@index([threadId])
+}
+
+/// A line of a roadmap: a stage, a topic in it, or a step of that.
+model RoadNode {
+  id        String     @id @default(uuid()) @db.Uuid
+  roadmapId String     @db.Uuid
+  roadmap   Roadmap    @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  parentId  String?    @db.Uuid
+  parent    RoadNode?  @relation("Below", fields: [parentId], references: [id], onDelete: Cascade)
+  children  RoadNode[] @relation("Below")
+  position  Int // in the whole roadmap, top to bottom
+  title     String
+  note      String     @default("")
+  done      Boolean    @default(false) // see readRoad() in #lib/outline.ts
+  item      Item?
+
+  @@index([roadmapId, position])
+  @@index([parentId])
 }

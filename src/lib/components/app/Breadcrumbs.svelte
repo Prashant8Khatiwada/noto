@@ -14,6 +14,7 @@
 			thread?: { title: string };
 			decision?: { title: string };
 			project?: { title: string };
+			road?: { title: string };
 		};
 		const projects = { label: terms.projects.label, href: resolve('/(app)/projects') };
 		const decisions = { label: terms.decisions.label, href: resolve('/(app)/decisions') };
@@ -21,6 +22,23 @@
 		switch (id) {
 			case '/(app)/today':
 				return [{ label: terms.today.label }];
+			case '/(app)/roadmap':
+				return [{ label: terms.roadmap.label }];
+			case '/(app)/roadmap/new':
+				return [{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') }, { label: 'New' }];
+			case '/(app)/roadmap/[id]':
+				return [
+					{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') },
+					{ label: d.road?.title ?? '' }
+				];
+			case '/(app)/roadmap/[id]/edit':
+			case '/(app)/roadmap/edit':
+				return [{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') }, { label: 'Edit' }];
+			case '/(app)/roadmap/publish':
+				return [
+					{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') },
+					{ label: 'Publish' }
+				];
 			case '/(app)/open-loops':
 				return [{ label: terms.loops.label }];
 			case '/(app)/projects':
@@ -33,8 +51,13 @@
 				return [decisions, { label: d.decision?.title ?? '' }];
 			case '/(app)/knowledge':
 				return [{ label: terms.knowledge.label }];
-			case '/(app)/conversations':
-				return [{ label: terms.conversations.label }];
+			case '/(app)/knowledge/ask':
+				return [
+					{ label: terms.knowledge.label, href: resolve('/(app)/knowledge') },
+					{ label: terms.ask.label }
+				];
+			case '/(app)/import':
+				return [{ label: terms.importChat.label }];
 			case '/(app)/settings':
 				return [{ label: 'Settings' }];
 			case '/(app)/shared':

@@ -71,11 +71,17 @@ export const saveNoteSchema = z
 	})
 	.refine((n) => n.title || n.text, 'Write something first');
 
+export const roadSchema = z.object({ id, on: z.enum(['1', '0']) });
+
 /** A sticky note: its text exactly as written, on coloured paper. */
 export const stickySchema = z.object({
 	// '' = a new note
 	id: z.union([z.literal(''), z.uuid()]),
-	text: z.string().trim().min(1, 'Write something first').max(20000),
+	// a form post turns every line break into \r\n
+	text: z
+		.string()
+		.transform((s) => s.replace(/\r\n?/g, '\n'))
+		.pipe(z.string().trim().min(1, 'Write something first').max(20000)),
 	color: z.enum(STICKY_COLORS)
 });
 

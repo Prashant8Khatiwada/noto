@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { applyAction, enhance } from '$app/forms';
-	import { invalidateAll } from '$app/navigation';
+	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
@@ -20,6 +20,9 @@
 	import X from '@lucide/svelte/icons/x';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
+	import { ui } from '#lib/components/app/ui-state.svelte.js';
+	import { looksLikeConversation } from '#lib/conversations.js';
+	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import { parseCapture, type ItemKind } from '#lib/capture/parse.js';
 	import { isReference } from '#lib/reference.js';
 	import { itemNames } from '#lib/terms.js';
@@ -62,6 +65,27 @@
 	const target = $derived(
 		defaultProject && dismissedDefault !== defaultProject.id ? defaultProject : null
 	);
+
+	// a whole chat pasted here: offer to sort it, where it would otherwise be one long note
+	let pasted = $state('');
+	function takePaste(t: string) {
+		if (!looksLikeConversation(t)) return false;
+		pasted = t;
+		return true;
+	}
+	function sortIt() {
+		ui.conversation = pasted;
+		pasted = '';
+		const into = target ? `?project=${target.id}` : '';
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved here
+		void goto(`${resolve('/(app)/import')}${into}`);
+	}
+	async function keepIt() {
+		text = text.trim() ? `${text}\n${pasted}` : pasted;
+		pasted = '';
+		await tick();
+		box?.focus();
+	}
 
 	const parsed = $derived(parseCapture(text, today));
 	// the marks under the box: click to put one in, hover to see how to use it
@@ -208,12 +232,13 @@
 			describedby={helpId}
 			{autofocus}
 			{suggest}
+			onpastetext={takePaste}
 			placeholder={placeholder ??
 				(target
 					? 'Write something…'
 					: defaultDay
 						? `Add to ${dayLabel(defaultDay, today)}…`
-						: "What's on your mind?")}
+						: 'Write a line, or paste a whole AI chat…')}
 			class="max-h-[420px] min-h-24 overflow-y-auto pt-5 pr-6 pb-3 pl-13 text-base leading-7"
 			onsubmit={save}
 			oninput={() => (error = '')}
@@ -224,6 +249,26 @@
 			aria-hidden="true"
 		/>
 	</div>
+
+	{#if pasted}
+		<div
+			class="mx-4 mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-primary/8 p-4"
+			role="status"
+		>
+			<MessagesSquare class="size-5 shrink-0 text-primary" />
+			<p class="min-w-0 flex-1 basis-60 text-sm leading-6">
+				<span class="block font-medium">That looks like a whole conversation</span>
+				<span class="text-muted-foreground">
+					{pasted.split(/\s+/).length.toLocaleString()} words. Noto can make a plan of it: a road with
+					stops, open questions and notes.
+				</span>
+			</p>
+			<div class="flex gap-2">
+				<Button type="button" variant="ghost" size="sm" onclick={keepIt}>Keep it as text</Button>
+				<Button type="button" size="sm" onclick={sortIt}>Make a plan of it</Button>
+			</div>
+		</div>
+	{/if}
 
 	<!-- where it goes and, while writing, what will be saved -->
 	<div

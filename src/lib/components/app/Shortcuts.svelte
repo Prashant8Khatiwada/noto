@@ -8,11 +8,14 @@
 
 	const jumps: Record<string, string> = {
 		t: resolve('/(app)/today'),
+		r: resolve('/(app)/roadmap'),
 		o: resolve('/(app)/open-loops'),
 		p: resolve('/(app)/projects'),
 		d: resolve('/(app)/decisions'),
 		k: resolve('/(app)/knowledge'),
-		c: resolve('/(app)/conversations'),
+		a: resolve('/(app)/knowledge/ask'),
+		i: resolve('/(app)/import'),
+		c: resolve('/(app)/import'),
 		s: resolve('/(app)/settings')
 	};
 
@@ -22,11 +25,13 @@
 		['C', 'Write something (the box on the page)'],
 		['/', 'Search everything'],
 		['G then T', 'Today'],
+		['G then R', 'Roadmap'],
 		['G then O', 'Open loops'],
 		['G then P', 'Projects'],
 		['G then D', 'Decisions'],
 		['G then K', 'Knowledge'],
-		['G then C', 'Conversations'],
+		['G then A', 'Ask your notes, or anything'],
+		['G then I', 'Import a chat'],
 		['Alt ← / →', 'Previous / next day (on Today)'],
 		['?', 'This list']
 	];

@@ -36,14 +36,68 @@ step's label); the rest is muted. Cards have `p-6`/`p-7` and `gap-6` between the
 They look different because they do different things:
 
 - `Tabs`: views of one thing (a project's timeline, open loops…). Underlined words.
-- `FilterMenu`: narrows a list. One quiet line above it: "Status **Active** ⌄".
-  The first option is the usual one; any other choice shows in the accent colour.
-  Never use tabs or a segmented control to filter.
+- `FilterWord`: narrows a list. The page says what it shows in one sentence under
+  its title, and the words that can change are the controls: "Every _open_ _to-do
+  and question_ from _every project_." It goes in `PageHeader`'s `sentence`. The
+  first option is the usual one; any other choice shows in the accent colour.
+  No row of filter buttons, no tabs or segmented control to filter.
 
-A project has four views, as tabs (`?view=`): Timeline, Open loops, Decisions
-and Reference, each full width. The column next to the timeline is a short look
-at the other three (three rows each, "See all" goes to the tab), so none of them
+A project has five views, as tabs (`?view=`) right under its header: Timeline,
+Roadmap, Open loops, Decisions and Reference, each full width. The column next to
+the timeline starts with the next step (a card to tick, `NextStep`; on phones it is
+above the writing box) and is then a short look
+at the last three (three rows each, "See all" goes to the tab), so none of them
 pushes another out of sight; on phones only the tabs are there.
+
+## Roadmap
+
+There are two kinds, drawn the same way:
+
+- **A project's path**: its own to-dos in order (`Item.stop`, `/roadmap/edit`). Below.
+- **A roadmap on its own** (`Roadmap`, `RoadNode`, `/roadmap/[id]`): stages, topics,
+  steps, each with an explanation. Further below.
+
+A project has a path when someone made one, not before: `Item.stop` is a to-do's
+place on it, null means not on it, and without stops there is no Roadmap tab.
+Three ways to make one, one result: the editor (`/roadmap/edit`: choose and order
+to-dos, write new ones), "Make a roadmap" in Import a chat, or a to-do's own menu.
+
+It is drawn by hand (`RoadMap`, geometry in `#lib/roadmap.ts`): what's ahead in
+pencil (dashed line, thin rings), what's done gone over in ink, a stop's steps as
+short strokes across the line. Handwriting for numbers, phases and the goal, the
+usual type for what has to be read. One accent colour, for where you are; no glow,
+no gradients. The unsteady hand (`shaky`) is always unsteady in the same way.
+
+The `/roadmap` page lists them all, each as one small line (`RoadLine`); with only one
+it opens that. A road shows one at a time; its heading is the picker, and any
+`FilterWord` with eight or more options can be searched. Today shows the next stop
+of each roadmap.
+
+### Roadmaps on their own
+
+Written in one list (`RoadEditor`): Enter for a line, Tab for a level, a pasted list
+keeps its levels (`parseOutline`). What a project and a roadmap do with each other:
+
+- **Shown in a project** (`threadId`): it appears on the Roadmap tab and makes no
+  to-dos. A project can show many; a roadmap is in one project at most.
+- **A project made of it** (`projectFromRoad`): stages become to-dos without a date,
+  topics their steps, lines ending in "?" open questions, explanations reference
+  notes tagged +roadmap. Its lines are linked to those to-dos (`Item.nodeId`).
+- Linked, the to-do says what is done, and `readRoad` in `#lib/outline.ts` is the only
+  place that works it out. An open question is never ticked off from the road.
+- Lines added later become to-dos too. Nothing in the project is ever deleted by it.
+
+### Published roadmaps
+
+`/roadmap/publish` → `/r/preview/<project>` → `/r/<slug>`. A published roadmap is an
+article (`RoadArticle`): the story, the road without "you're here", then every stop.
+
+- Its page (`RoadPage`, made by `makePage` in `#lib/published.ts`) holds only what was
+  chosen. Stops start ticked, everything else unticked; sticky notes are never offered.
+  Add a field to the page only if the publish form offers it.
+- Publishing copies the draft its owner just looked at, never something newer. Later
+  edits stay private until "Publish changes". The address stays the same for good.
+- The name on it is a public name the author types, never the account's name.
 
 ## Settings
 
@@ -86,21 +140,33 @@ Small events (a next step set, a project started) are quieter rows:
 - **Reference** lists a project's notes with a title or a `+tag`, grouped by
   tag. There is one kind of note and three ways to make it: `# Title +tag` in the
   writing box (its hint row says "also in Reference"), the form (`NoteDialog`),
-  or many at once from Conversations. Say so wherever one of them is offered.
+  or many at once from Import a chat. Say so wherever one of them is offered.
 - `NoteDialog` reads like a page: title, tags, text; a list of nothing but links
   shows as rows with their site; arrows go to the next note in the group.
 
 ## Sticky notes
 
-Not a popup, and not a panel: paper notes in a row along the bottom edge of the
-screen, half tucked under it, a little crooked. Pointing at one slides it up;
-clicking writes on it; clicking away saves. The pad on the left is for the next
-one, and its coloured flags change the paper. Dragged up (or with the pin) a note
-sticks to the page and stays on every page; dropped at the bottom it goes back.
-The writing is by hand (`font-hand`, Kalam: Latin and Devanagari) and the paper is
-the same bright colour in dark mode. On phones the notes fill the screen, two
-across. Colours: `#lib/sticky.ts` and `.paper` / `.sheet` in `layout.css`;
-positions are kept per browser.
+A board that slides in over the right edge, like a drawer: the page under it doesn't
+move, blur or dim, and keeps working. On a phone it fills the screen.
+It scrolls one way, down. Notes hang in columns at their full height, so nothing has
+to be opened to be read; pulling the board's left edge makes room for more columns.
+
+- **Writing**: the blank sheet is always on top, and `⌘J` puts the cursor in it.
+  Click a note and the caret is where you clicked. Enter is a new line. It saves by
+  itself (`writing.svelte.ts`: one save at a time, in order, without a page refresh
+  until the pen is down). Esc, `⌘Enter` or clicking away finishes.
+- **Reading looks exactly like writing**: `NoteBody` draws the editor's own document
+  with the editor's own styles. Change one and you change both. Boxes tick in place.
+- **Keeping one in sight**: drag it by the paper (or use the pin) and it stays on the
+  screen, on every page and above popups, until its X. It resizes by its corner, rolls
+  up to its first line, and comes to the front on a click. Dropped on the board it goes
+  back; on a pinned project or Open loops in the sidebar it moves there. A finger
+  scrolls the board, so touch uses the menu.
+- No scrollbars on paper: a stuck note too long for its size fades out.
+
+The writing is by hand (`font-hand`, Kalam: Latin and Devanagari); the paper is bright
+by day and a dark sheet with light ink in dark mode. Colours: `#lib/sticky.ts` and
+`.paper` / `.sheet` in `layout.css`. Positions and width are kept per browser.
 
 - Timelines read oldest first; `?order=desc` puts the newest first.
 
@@ -136,15 +202,17 @@ Labels are verbs: "Save", "Record a decision", not "OK" or "Submit".
 
 Use the shared controls, never the browser's own:
 
-| Need                       | Component                      |
-| -------------------------- | ------------------------------ |
-| Choose one of a few values | `Picker` (`app/Picker.svelte`) |
-| A date                     | `DateField` (calendar popover) |
-| Free text with suggestions | `ComboField`                   |
-| Tick something in a list   | `Checkbox` (`ui/checkbox`)     |
-| Turn a setting on or off   | `Switch` (`ui/switch`)         |
-| Narrow a list              | `FilterMenu`                   |
-| Text                       | `Input` / `Textarea`           |
+| Need                                           | Component                              |
+| ---------------------------------------------- | -------------------------------------- |
+| Choose one of a few values                     | `Picker` (`app/Picker.svelte`)         |
+| A date                                         | `DateField` (calendar popover)         |
+| Free text with suggestions                     | `ComboField`                           |
+| One of a few options worth seeing side by side | `Choice` (`app/Choice.svelte`)         |
+| Extra detail behind one line                   | `Disclosure` (`app/Disclosure.svelte`) |
+| Tick something in a list                       | `Checkbox` (`ui/checkbox`)             |
+| Turn a setting on or off                       | `Switch` (`ui/switch`)                 |
+| Narrow a list                                  | `FilterWord`                           |
+| Text                                           | `Input` / `Textarea`                   |
 
 Each one takes `name` and posts as a normal form field. All of them are on
 the development page `/dev/ui`, in light and dark.
@@ -195,13 +263,28 @@ Every place you write uses the same tools (`CaptureBar` for new lines,
 - Text is stored as Markdown and shown with `Markdown.svelte` (elements only,
   never raw HTML; links only http/https).
 
-## Conversations
+## Ask
 
-`/conversations` turns a pasted chat into lines. Every option in
+`/knowledge/ask` is a chat with the user's own AI (`#lib/chat.ts`, `/ai/chat`). With
+"Use my notes" on, `choosePassages` picks the user's lines that fit the question
+(matching words, rare ones first, then the newest; at most 30,000 characters) and
+they are sent along with a number each. The model marks what it used as `[n3]`;
+the server turns the marks into `[1]` and a list of links, and drops made-up ones.
+Answers stream in, a stopped one is kept. The chat never changes anything: "Save as
+note" opens the note form filled in, and "Make a project or to-dos of this chat"
+goes through Import a chat. Tests use a stand-in provider (`tests/smoke/fake-ai.mjs`).
+
+## Import a chat
+
+`/import` turns a pasted chat into lines. Every option in
 `CONVERSATION_ACTIONS` (`#lib/conversations.ts`) gives the same draft, checked
 on one screen before saving, so a new option is one entry there. With an API
 key Noto asks the model; without one the user copies the same instructions and
-pastes the answer back.
+pastes the answer back, which opens by itself when it is right. Three stages, always
+visible: Paste, Choose, Check. The default is a new project, because lines in no
+project are hard to find again; three or more to-dos land on the Roadmap tab.
+A whole chat pasted into any writing box is recognised (`looksLikeConversation`)
+and carried here, so Today is the way in.
 
 ## Keyboard
 

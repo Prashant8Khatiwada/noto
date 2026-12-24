@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Sparkles from '@lucide/svelte/icons/sparkles';
 	// ⌘K: find anything you've written, go anywhere, or run an action. Pages and
 	// projects match at once; notes, open loops and decisions follow as you type.
 	import { tick } from 'svelte';
@@ -14,6 +15,7 @@
 	import CornerDownLeft from '@lucide/svelte/icons/corner-down-left';
 	import FileText from '@lucide/svelte/icons/file-text';
 	import Keyboard from '@lucide/svelte/icons/keyboard';
+	import Milestone from '@lucide/svelte/icons/milestone';
 	import Layers from '@lucide/svelte/icons/layers';
 	import Library from '@lucide/svelte/icons/library';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
@@ -58,6 +60,13 @@
 	const pages: Entry[] = [
 		{ label: terms.today.label, icon: Sun, keys: 'G T', run: to(resolve('/(app)/today')) },
 		{
+			label: terms.roadmap.label,
+			icon: Milestone,
+			keys: 'G R',
+			also: 'plan map progress',
+			run: to(resolve('/(app)/roadmap'))
+		},
+		{
 			label: terms.loops.label,
 			icon: CircleDashed,
 			keys: 'G O',
@@ -79,11 +88,18 @@
 			run: to(resolve('/(app)/knowledge'))
 		},
 		{
-			label: terms.conversations.label,
+			label: 'Ask your notes, or anything',
+			icon: Sparkles,
+			keys: 'G A',
+			also: 'ai chat chatbot assistant knowledge',
+			run: to(resolve('/(app)/knowledge/ask'))
+		},
+		{
+			label: terms.importChat.label,
 			icon: MessagesSquare,
-			keys: 'G C',
-			also: 'chatgpt claude paste import',
-			run: to(resolve('/(app)/conversations'))
+			keys: 'G I',
+			also: 'conversations chatgpt claude gemini paste',
+			run: to(resolve('/(app)/import'))
 		},
 		{
 			label: 'Settings',

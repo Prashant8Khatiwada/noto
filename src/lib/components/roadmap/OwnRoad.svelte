@@ -1,0 +1,186 @@
+<script lang="ts">
+	// A roadmap that stands on its own: the road, and beside it the stage you're at,
+	// with its topics to open and tick.
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import { resolve } from '$app/paths';
+	import Section from '#lib/components/app/Section.svelte';
+	import Markdown from '#lib/components/items/Markdown.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import { isQuestion, type RoadNode } from '#lib/outline.js';
+	import type { Stop } from '#lib/roadmap.js';
+	import type { OwnRoadmap } from '#lib/server/repositories/roadmaps.js';
+	import { cn } from '#lib/utils.js';
+	import type { Day } from '#lib/utils/day.js';
+	import { postRoad } from './post.js';
+	import RoadMap from './RoadMap.svelte';
+	import { stageStop } from './stops.js';
+
+	let { road, today }: { road: OwnRoadmap; today: Day } = $props();
+
+	const stops = $derived<Stop[]>(road.stages.map(stageStop));
+	const here = $derived(road.stages.find((s) => !s.done) ?? null);
+	let picked = $state<string | null>(null);
+	const current = $derived(road.stages.find((s) => s.id === picked) ?? here ?? road.stages.at(-1));
+
+	// what you opened or closed yourself; otherwise only the topic that's next is open
+	let opened = $state<Record<string, boolean>>({});
+	const next = $derived(current?.children.find((c) => !c.done)?.id);
+	const isOpen = (n: RoadNode) => opened[n.id] ?? n.id === next;
+
+	let busy = $state(false);
+	async function set(n: RoadNode, on: boolean) {
+		busy = true;
+		await postRoad(road.id, 'tick', { node: n.id, on: on ? '1' : '0' });
+		busy = false;
+	}
+
+	let side = $state<HTMLElement>();
+	function select(id: string) {
+		picked = id;
+		// on narrow screens the stage is above the road
+		if (side && side.getBoundingClientRect().bottom < 0)
+			side.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	}
+</script>
+
+{#snippet box(n: RoadNode)}
+	<Checkbox
+		checked={n.done}
+		disabled={busy || isQuestion(n)}
+		onCheckedChange={(v: boolean) => set(n, v)}
+		aria-label={n.title}
+		title={isQuestion(n) ? 'Answer it in the project' : undefined}
+		class="mt-1"
+	/>
+{/snippet}
+
+{#snippet asked(n: RoadNode)}
+	{#if isQuestion(n) && road.thread}
+		<a
+			href="{resolve('/(app)/projects/[slug]', { slug: road.thread.slug })}?view=loops"
+			class="text-xs font-medium whitespace-nowrap text-warning hover:underline"
+		>
+			Open question
+		</a>
+	{/if}
+{/snippet}
+
+<div class="grid items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_25rem]">
+	<RoadMap {stops} goal={road.title} {today} selected={current?.id ?? null} onselect={select} />
+	<aside
+		bind:this={side}
+		class="scroll-mt-20 max-xl:order-first xl:sticky xl:top-22"
+		aria-label="This stage"
+	>
+		{#if current}
+			<Section title={current === here ? 'Your next stop' : 'This stop'}>
+				{#snippet action()}
+					{#if here && current !== here}
+						<Button
+							variant="ghost"
+							size="sm"
+							class="text-muted-foreground"
+							onclick={() => (picked = null)}
+						>
+							Back to where I am
+						</Button>
+					{/if}
+				{/snippet}
+				<div class="rounded-xl border bg-card xl:max-h-[calc(100dvh-11rem)] xl:overflow-y-auto">
+					<div class="flex items-start gap-3 px-5 pt-4 pb-4">
+						{@render box(current)}
+						<div class="min-w-0 flex-1">
+							<h3
+								class={cn(
+									'text-base leading-6 font-medium',
+									current.done && 'text-muted-foreground'
+								)}
+							>
+								{current.title}
+								{@render asked(current)}
+							</h3>
+							{#if current.note}
+								<Markdown
+									text={current.note}
+									class="mt-1.5 text-sm leading-6 text-muted-foreground"
+								/>
+							{/if}
+						</div>
+					</div>
+					{#if current.children.length}
+						<ul class="border-t py-2 text-[15px]">
+							{#each current.children as topic (topic.id)}
+								{@const more = !!topic.note || topic.children.length > 0}
+								<li class="px-5 py-1.5">
+									<div class="flex items-start gap-3">
+										{@render box(topic)}
+										{#if more}
+											<button
+												type="button"
+												aria-expanded={isOpen(topic)}
+												onclick={() => (opened[topic.id] = !isOpen(topic))}
+												class="flex min-w-0 flex-1 items-start justify-between gap-3 rounded-sm text-left leading-6 outline-none hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+											>
+												<span class={cn('min-w-0', topic.done && 'text-muted-foreground')}>
+													{topic.title}
+												</span>
+												<ChevronRight
+													class={cn(
+														'mt-1 size-4 shrink-0 text-muted-foreground transition-transform',
+														isOpen(topic) && 'rotate-90'
+													)}
+												/>
+											</button>
+										{:else}
+											<span
+												class={cn(
+													'min-w-0 flex-1 leading-6',
+													topic.done && 'text-muted-foreground'
+												)}
+											>
+												{topic.title}
+												{@render asked(topic)}
+											</span>
+										{/if}
+									</div>
+									{#if more && isOpen(topic)}
+										<div class="mt-1 mb-2 ml-7 grid gap-2">
+											{#if topic.note}
+												<Markdown
+													text={topic.note}
+													class="text-sm leading-6 text-muted-foreground"
+												/>
+											{/if}
+											{#if topic.children.length}
+												<ul class="grid gap-1.5">
+													{#each topic.children as step (step.id)}
+														<li class="flex items-start gap-3 text-sm leading-6">
+															{@render box(step)}
+															<div
+																class={cn('min-w-0 flex-1', step.done && 'text-muted-foreground')}
+															>
+																{step.title}
+																{@render asked(step)}
+																{#if step.note}
+																	<Markdown
+																		text={step.note}
+																		class="text-sm text-muted-foreground"
+																	/>
+																{/if}
+															</div>
+														</li>
+													{/each}
+												</ul>
+											{/if}
+										</div>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					{/if}
+				</div>
+			</Section>
+		{/if}
+	</aside>
+</div>

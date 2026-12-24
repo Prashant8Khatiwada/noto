@@ -10,6 +10,11 @@ export const createThreadSchema = z.object({
 		.max(40)
 		.optional()
 		.transform((v) => v || undefined),
+	// or a roadmap of the user's to make it from; empty = none
+	roadmap: z
+		.union([z.literal(''), z.uuid()])
+		.optional()
+		.transform((v) => v || undefined),
 	description: z
 		.string()
 		.trim()

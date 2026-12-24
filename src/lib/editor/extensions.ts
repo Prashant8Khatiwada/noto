@@ -9,11 +9,9 @@ import StarterKit from '@tiptap/starter-kit';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { Placeholder } from '@tiptap/extensions';
 import Image from '@tiptap/extension-image';
+import { TOKEN, tokenClass } from './tokens.js';
 
 // #project, @date and +tag, shown as soft chips while writing (never inside code)
-const TOKEN = /(^|\s)(#[a-z0-9][a-z0-9-]*|@[a-z0-9]+|\+[a-z][a-z0-9-]*)/gi;
-const tokenClass = { '#': 'tok tok-project', '@': 'tok tok-date', '+': 'tok tok-tag' } as const;
-
 const Tokens = Extension.create({
 	name: 'notoTokens',
 	addProseMirrorPlugins() {

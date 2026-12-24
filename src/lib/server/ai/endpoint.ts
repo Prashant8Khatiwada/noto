@@ -5,7 +5,7 @@ import { AI_LIMITS, aiDayKey, DAY, hit } from '#lib/server/rate-limit.js';
 import { AiError, type AiConfig } from './client.js';
 
 /** A burst limit and a daily limit, both kept in the database. Null when allowed. */
-async function rateLimited(userId: string) {
+export async function rateLimited(userId: string) {
 	const burst = await hit(`ai:burst:${userId}`, AI_LIMITS.burst, AI_LIMITS.burstWindow);
 	if (!burst.ok) return 'Too many AI requests. Wait a few minutes.';
 	const day = new Date().toISOString().slice(0, 10);

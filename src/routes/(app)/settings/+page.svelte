@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Choice from '#lib/components/app/Choice.svelte';
 	import { applyAction, enhance } from '$app/forms';
 	import { invalidateAll } from '$app/navigation';
 	import { toast } from 'svelte-sonner';
@@ -305,30 +306,16 @@
 							<legend class="mb-1.5 text-sm font-medium">Provider</legend>
 							<div class="grid gap-2 sm:grid-cols-3">
 								{#each AI_PROVIDERS as p (p)}
-									<label
-										class={cn(
-											'flex h-11 cursor-pointer items-center gap-2.5 rounded-lg border px-3 text-sm font-medium transition-colors has-focus-visible:ring-3 has-focus-visible:ring-ring/50',
-											provider === p
-												? 'border-primary bg-primary/5 text-foreground'
-												: 'text-muted-foreground hover:border-primary/40 hover:text-foreground'
-										)}
+									<Choice
+										name="provider"
+										value={p}
+										checked={provider === p}
+										onchoose={() => changeProvider(p)}
+										mark
+										class="h-11 text-sm font-medium"
 									>
-										<input
-											type="radio"
-											name="provider"
-											value={p}
-											checked={provider === p}
-											onchange={() => changeProvider(p)}
-											class="sr-only"
-										/>
-										<span
-											class={cn(
-												'size-4 shrink-0 rounded-full border',
-												provider === p ? 'border-[5px] border-primary' : 'border-input'
-											)}
-										></span>
 										{providerInfo[p].label}
-									</label>
+									</Choice>
 								{/each}
 							</div>
 						</fieldset>

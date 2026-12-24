@@ -30,6 +30,8 @@
 		threadId?: string | null;
 		/** a new note starts with this tag */
 		tag?: string;
+		/** a new note starts with this title and text */
+		start?: { title: string; text: string };
 		/** let the user pick the project (outside a project page) */
 		chooseProject?: boolean;
 		/** tags already in use, offered as one-click choices */
@@ -44,6 +46,7 @@
 		edit = false,
 		threadId = null,
 		tag = '',
+		start,
 		chooseProject = false,
 		tags = [],
 		among = [],
@@ -72,10 +75,10 @@
 		});
 	});
 	function fill() {
-		title = parts.title;
+		title = note ? parts.title : (start?.title ?? '');
 		tagList = note ? parts.tags : tag ? [tag] : [];
 		tagDraft = '';
-		text = parts.text;
+		text = note ? parts.text : (start?.text ?? '');
 	}
 
 	const offered = $derived(tags.filter((t) => !tagList.includes(t)).slice(0, 8));
