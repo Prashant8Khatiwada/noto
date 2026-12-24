@@ -160,6 +160,8 @@ article (`RoadArticle`): the story, the road, then the same road down the page
   only roads whose author switched it on (`listed`); others stay findable by link. No
   likes or followers: a road shows how many took it along.
   Explore is a grid of cards, each with its road in small (`RoadSketch`), inked when pointed at.
+  Its "…" menu (`RoadCardMenu`) adds it to one's own, copies or shares the link, and reports it;
+  on one's own card it leads to what's published, or takes it out of Explore.
 - **Reporting** needs an account, one each. Three reports take a road out of Explore
   (`hiddenAt`) until someone looked at it (`update "PublishedRoad" set "hiddenAt" = null` and
   delete its `RoadReport`s, or unpublish it). The page itself and its author stay as they are.

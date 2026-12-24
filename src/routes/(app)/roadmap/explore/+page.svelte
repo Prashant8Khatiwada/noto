@@ -11,4 +11,5 @@
 	roads={data.roads}
 	more={data.more}
 	query={data.query}
+	signedIn
 />

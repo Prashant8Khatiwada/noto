@@ -11,6 +11,7 @@
 	import { pageStops } from '#lib/components/roadmap/stops.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import RoadCardMenu from './RoadCardMenu.svelte';
 	import type { ExploreQuery, ExploreRoad } from '#lib/server/repositories/explore.js';
 
 	type Props = {
@@ -19,8 +20,9 @@
 		roads: ExploreRoad[];
 		more: boolean;
 		query: ExploreQuery;
+		signedIn?: boolean;
 	};
-	let { path, roads, more, query }: Props = $props();
+	let { path, roads, more, query, signedIn = false }: Props = $props();
 
 	const link = (to: Partial<ExploreQuery>) => {
 		const { q, sort, show } = { ...query, show: 0, ...to };
@@ -81,7 +83,12 @@
 					<RoadSketch stops={pageStops(road)} />
 				</div>
 				<div class="flex flex-1 flex-col px-5 pt-4 pb-5">
-					<p class="font-hand text-[15px] leading-6 text-primary">by {road.author}</p>
+					<div class="flex items-center justify-between gap-3">
+						<p class="min-w-0 truncate font-hand text-[15px] leading-6 text-primary">
+							by {road.author}{road.project ? ', that’s you' : ''}
+						</p>
+						<div class="relative z-1 -my-1 -mr-2"><RoadCardMenu {road} {signedIn} /></div>
+					</div>
 					<h2 class="text-lg leading-7 font-semibold text-pretty">
 						<a
 							href={resolve('/r/[slug]', { slug: road.slug })}
@@ -97,7 +104,7 @@
 						{road.stops.length}
 						{road.stops.length === 1 ? 'stop' : 'stops'}{road.taken
 							? ` · taken along by ${people(road.taken)}`
-							: ''}
+							: ''}{road.copy ? ' · in your roadmaps' : ''}
 					</p>
 				</div>
 			</li>

@@ -1,4 +1,4 @@
-import { roadPageSchema, type RoadPage } from '#lib/published.js';
+import { choicesSchema, roadPageSchema, type RoadPage } from '#lib/published.js';
 import { db } from '#lib/server/db/client.js';
 
 /** So many different people have to report a road before Explore drops it. */
@@ -18,7 +18,7 @@ export function readExplore(url: URL): ExploreQuery {
 }
 
 /** Public roads whose authors want them found. Nothing about the author but the name on the page. */
-export async function exploreRoads({ q, sort, show }: ExploreQuery) {
+export async function exploreRoads({ q, sort, show }: ExploreQuery, viewer?: string) {
 	const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
 	const rows = await db.$queryRaw<{ slug: string; live: unknown; taken: number }[]>`
 		select p.slug, p.live, (
@@ -43,9 +43,48 @@ export async function exploreRoads({ q, sort, show }: ExploreQuery) {
 		const page = roadPageSchema.safeParse(r.live).data;
 		return page ? [{ slug: r.slug, taken: r.taken, ...brief(page) }] : [];
 	});
-	return { roads, more: rows.length > show };
+	// which of them are the viewer's own, or in their roadmaps already
+	const slugs = roads.map((r) => r.slug);
+	const [own, copies] = viewer
+		? await Promise.all([
+				db.publishedRoad.findMany({
+					where: { userId: viewer, slug: { in: slugs } },
+					select: { slug: true, threadId: true }
+				}),
+				db.roadmap.findMany({
+					where: { userId: viewer, fromSlug: { in: slugs } },
+					orderBy: { createdAt: 'desc' },
+					select: { id: true, fromSlug: true }
+				})
+			])
+		: [[], []];
+	return {
+		roads: roads.map((r) => ({
+			...r,
+			project: own.find((o) => o.slug === r.slug)?.threadId ?? null,
+			copy: copies.find((c) => c.fromSlug === r.slug)?.id ?? null
+		})),
+		more: rows.length > show
+	};
 }
 export type ExploreRoad = Awaited<ReturnType<typeof exploreRoads>>['roads'][number];
+
+/** Its author takes it out of Explore. Its page stays, and publishing again doesn't undo it. */
+export async function unlistRoad(userId: string, threadId: string) {
+	return db.$transaction(async (tx) => {
+		const road = await tx.publishedRoad.findFirst({
+			where: { threadId, userId },
+			select: { id: true, choices: true }
+		});
+		if (!road) return false;
+		const choices = choicesSchema.safeParse(road.choices).data;
+		await tx.publishedRoad.update({
+			where: { id: road.id },
+			data: { listed: false, ...(choices && { choices: { ...choices, listed: false } }) }
+		});
+		return true;
+	});
+}
 
 /** Only what the list shows, not every page of every road. */
 const brief = (p: RoadPage) => ({

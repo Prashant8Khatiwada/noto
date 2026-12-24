@@ -40,6 +40,14 @@ post "$Bj" "/roadmap/add?from=$OLD" "title=Mine" "threadId=" 'ticked=[]' >/dev/n
 post "$A" "/roadmap/add?from=$OLD" "title=Own copy" "threadId=" 'ticked=[]' >/dev/null
 anon "/explore?q=$Q&sort=taken" >/dev/null; [[ $(pos "Older $Q") -lt $(pos "Newer 100% $Q") ]] && shows 'taken along by 1 person' && ok "counts people, not its author" || bad "taken" ""
 
+echo "== from its menu"
+get "$A" "/roadmap/explore?q=$Q" >/dev/null; shows 'by Pen Name, that’s you' && ok "one's own is marked" || bad "own mark" ""
+get "$Bj" "/roadmap/explore?q=$Q" >/dev/null; ! shows 'that’s you' && shows 'in your roadmaps' && ! has "$P" && ok "taken along already; whose it is stays unsaid" || bad "copy mark" ""
+NP=$(q "select \"threadId\" from \"PublishedRoad\" where \"userId\"='$UA' and live->>'title' like 'Newer%'"); NS=$(q "select slug from \"PublishedRoad\" where \"threadId\"='$NP'")
+r=$(act "$Bj" '/roadmap/explore?/unlist' "project=$NP"); [[ $r == *'"status":404'* ]] && ok "only its author takes it out" || bad "FOREIGN UNLIST" "$r"
+act "$A" '/roadmap/explore?/unlist' "project=$NP" >/dev/null; anon "/explore?q=$Q" >/dev/null; ! has "Newer 100% $Q" && [[ $(anon "/r/$NS") == 200 ]] && ok "out of Explore, still published" || bad "unlist" ""
+[[ $(q "select choices->>'listed' from \"PublishedRoad\" where \"threadId\"='$NP'") == false ]] && ok "and it stays out" || bad "choices" ""
+
 echo "== taking it out"
 P=$HP; S=$HS; list "Shown $Q" ',"listed":true'; anon "/explore?q=$Q" >/dev/null; shows "Shown $Q" && ok "switched on later" || bad "on" ""
 act "$A" "/roadmap/publish?/unpublish&project=$P" "x=1" >/dev/null; anon "/explore?q=$Q" >/dev/null; ! has "Shown $Q" && ok "unpublished: gone here too" || bad "unpublished" ""
