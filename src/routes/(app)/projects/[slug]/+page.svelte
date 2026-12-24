@@ -316,6 +316,7 @@
 		{#key data.road.id}
 			<OwnRoad
 				road={data.road}
+				people={data.people}
 				questions={data.open.filter((i) => i.type === 'LOOP')}
 				today={data.today}
 			/>

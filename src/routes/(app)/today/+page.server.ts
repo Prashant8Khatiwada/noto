@@ -1,6 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import { getDay } from '#lib/server/repositories/today.js';
 import { reminderSettings } from '#lib/server/repositories/reminders.js';
+import { walks } from '#lib/server/repositories/walking.js';
 import { createExampleProject } from '#lib/server/repositories/onboarding.js';
 import { userToday } from '#lib/server/user-day.js';
 import { addDays, isDay, weekdayOf } from '#lib/utils/day.js';
@@ -13,13 +14,21 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 	const param = url.searchParams.get('day');
 	const day = param && isDay(param) ? param : today;
 
-	const page = await getDay(user.id, day, today);
+	const [page, along] = await Promise.all([
+		getDay(user.id, day, today),
+		day === today ? walks(user.id) : []
+	]);
+	// the next stop on roads walked along with others
+	const together = along.flatMap(({ id, title, by, stages }) => {
+		const next = stages.find((s) => !s.done);
+		return next ? [{ id, title, by, next: next.title }] : [];
+	});
 	// Nothing written and no projects yet: show the welcome screen
-	const isNew = !page.hasAnything && projects.length === 0;
+	const isNew = !page.hasAnything && projects.length === 0 && !along.length;
 	// once a week there's one to look back at
 	const { weekDay } = await reminderSettings(user.id);
 	const week = day === today && !isNew && weekdayOf(today) === weekDay ? addDays(today, -1) : null;
-	return { day, ...page, isNew, week };
+	return { day, ...page, isNew, week, together: together.slice(0, 3) };
 };
 
 export const actions = {

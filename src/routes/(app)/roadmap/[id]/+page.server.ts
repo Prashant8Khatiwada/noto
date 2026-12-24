@@ -4,17 +4,25 @@ import { requireUser } from '#lib/server/guard.js';
 import { projectOpenItems } from '#lib/server/repositories/items.js';
 import { publishState } from '#lib/server/repositories/published.js';
 import { deleteRoad, ownRoad, tickRoad } from '#lib/server/repositories/roadmaps.js';
+import { closeInvite, company, inviteAlong, leaveRoad } from '#lib/server/repositories/walking.js';
+import { idOf, walkerSchema, waveAction } from '#lib/server/walk-actions.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ parent, params }) => {
 	const { user } = await parent();
 	const road = z.uuid().safeParse(params.id).success ? await ownRoad(user.id, params.id) : null;
 	if (!road) error(404, 'Roadmap not found');
-	const [open, state] = await Promise.all([
+	const [open, state, together] = await Promise.all([
 		projectOpenItems(user.id, road.threadId),
-		publishState(user.id, road.threadId)
+		publishState(user.id, road.threadId),
+		company(user.id, road.id)
 	]);
-	return { road, questions: open.filter((i) => i.type === 'LOOP'), published: !!state.slug };
+	return {
+		road,
+		questions: open.filter((i) => i.type === 'LOOP'),
+		published: !!state.slug,
+		together
+	};
 };
 
 const tickSchema = z.object({ node: z.uuid(), on: z.enum(['0', '1']) });
@@ -33,6 +41,23 @@ export const actions = {
 		if (result === 'missing')
 			return fail(404, { roadError: 'That line is gone. Reload the page.' });
 	},
+
+	// walking together
+	invite: async ({ locals, params }) => {
+		if (!(await inviteAlong(requireUser(locals).id, idOf(params))))
+			return fail(404, { roadError: 'Not found' });
+	},
+	closeInvite: async ({ locals, params }) => {
+		if (!(await closeInvite(requireUser(locals).id, idOf(params))))
+			return fail(404, { roadError: 'Not found' });
+	},
+	takeOff: async ({ request, locals, params }) => {
+		const user = requireUser(locals);
+		const parsed = walkerSchema.safeParse(Object.fromEntries(await request.formData()));
+		if (!parsed.success || !(await leaveRoad(user.id, idOf(params), parsed.data.walker)))
+			return fail(404, { roadError: 'They aren’t on this road any more.' });
+	},
+	wave: waveAction,
 
 	delete: async ({ request, locals, params }) => {
 		const user = requireUser(locals);

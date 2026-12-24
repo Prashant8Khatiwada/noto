@@ -36,6 +36,7 @@ model User {
   chats           Chat[]
   roadmaps        Roadmap[]
   roadReports     RoadReport[]
+  walks           Walker[]
 }
 
 model Session {
@@ -530,6 +531,8 @@ model Roadmap {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt // changes when it's edited, not when a line is ticked
   nodes       RoadNode[]
+  walkToken   String?    @unique // the link to walk along; null = nobody new
+  walkers     Walker[]
 
   @@index([userId, updatedAt])
   @@index([fromSlug])
@@ -561,7 +564,48 @@ model RoadNode {
   note      String       @default("")
   done      Boolean      @default(false) // see readRoad() in #lib/outline.ts
   item      Item?
+  walkTicks WalkTick[]
 
   @@index([roadmapId, position])
   @@index([parentId])
+}
+
+/// Someone on a road: its owner (once they invited somebody) and those who came along.
+model Walker {
+  id        String     @id @default(uuid()) @db.Uuid
+  roadmapId String     @db.Uuid
+  roadmap   Roadmap    @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  userId    String     @db.Uuid
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt  DateTime   @default(now())
+  ticks     WalkTick[] // not the owner's: theirs are the project's to-dos
+  waves     WalkWave[] @relation("From")
+  wavesTo   WalkWave[] @relation("To")
+
+  @@unique([roadmapId, userId])
+  @@index([userId])
+}
+
+/// A line of the road, done by one walker.
+model WalkTick {
+  walkerId String   @db.Uuid
+  walker   Walker   @relation(fields: [walkerId], references: [id], onDelete: Cascade)
+  nodeId   String   @db.Uuid
+  node     RoadNode @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  at       DateTime @default(now())
+
+  @@id([walkerId, nodeId])
+  @@index([nodeId])
+}
+
+/// The last time one waved at the other.
+model WalkWave {
+  fromId String   @db.Uuid
+  from   Walker   @relation("From", fields: [fromId], references: [id], onDelete: Cascade)
+  toId   String   @db.Uuid
+  to     Walker   @relation("To", fields: [toId], references: [id], onDelete: Cascade)
+  at     DateTime
+
+  @@id([fromId, toId])
+  @@index([toId])
 }

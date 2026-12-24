@@ -1,5 +1,6 @@
 import { redirect } from '@sveltejs/kit';
 import { ownRoads } from '#lib/server/repositories/roadmaps.js';
+import { walks } from '#lib/server/repositories/walking.js';
 import type { PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ parent, url }) => {
@@ -11,5 +12,6 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 			303,
 			project.roadmap ? `/roadmap/${project.roadmap.id}` : `/roadmap/edit?project=${project.id}`
 		);
-	return { roads: await ownRoads(user.id) };
+	const [roads, along] = await Promise.all([ownRoads(user.id), walks(user.id)]);
+	return { roads, along };
 };

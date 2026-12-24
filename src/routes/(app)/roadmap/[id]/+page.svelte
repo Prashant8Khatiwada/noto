@@ -6,6 +6,7 @@
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import OwnRoad from '#lib/components/roadmap/OwnRoad.svelte';
 	import OwnRoadMenu from '#lib/components/roadmap/OwnRoadMenu.svelte';
+	import WalkTogether from '#lib/components/roadmap/WalkTogether.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import type { PageProps } from './$types';
 
@@ -47,4 +48,14 @@
 		<OwnRoadMenu {road} />
 	{/snippet}
 </PageHeader>
-{#key road.id}<OwnRoad {road} questions={data.questions} today={data.today} />{/key}
+{#key road.id}
+	<OwnRoad {road} questions={data.questions} today={data.today} people={data.together?.people}>
+		{#snippet below()}
+			<WalkTogether
+				path={resolve('/(app)/roadmap/[id]', { id: road.id })}
+				people={data.together?.people ?? []}
+				invite={{ token: data.together?.token ?? null }}
+			/>
+		{/snippet}
+	</OwnRoad>
+{/key}

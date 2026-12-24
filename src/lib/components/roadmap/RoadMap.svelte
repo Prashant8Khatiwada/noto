@@ -27,6 +27,7 @@
 	import { isRoadIcon } from '#lib/road-icons.js';
 	import { cn } from '#lib/utils.js';
 	import { dayLabel, type Day } from '#lib/utils/day.js';
+	import PersonMark from './PersonMark.svelte';
 	import RoadIcon from './RoadIcon.svelte';
 
 	type Props = {
@@ -38,6 +39,8 @@
 		onselect?: (id: string) => void;
 		/** only the way, nobody walking it: no "you're here" (published roadmaps) */
 		plan?: boolean;
+		/** who else is on it; `at` is how many stops they've got to */
+		people?: { id: string; name: string; at: number; me: boolean }[];
 		/** the road draws itself when the page opens */
 		intro?: boolean;
 		/** Drawing it: names are written in place, rings are pulled, the line takes new stops. */
@@ -57,6 +60,7 @@
 		selected = null,
 		onselect,
 		plan = false,
+		people = [],
 		intro = false,
 		edit
 	}: Props = $props();
@@ -127,6 +131,27 @@
 		});
 	});
 	const pen = $derived(road.pointAt(walk.current));
+
+	// ---- the others: above the line where they are, side by side if it's the same place
+	const others = $derived.by(() => {
+		const placed: { x: number; y: number }[] = [];
+		const me = !plan && !road.upright && stops.length ? road.pointAt(target) : null;
+		return people
+			.filter((p) => !p.me)
+			.map((p) => {
+				const there = p.at >= stops.length;
+				const { x, y } = road.pointAt(there ? road.length : lengthAt(road, p.at));
+				const near = (q: { x: number; y: number }) => Math.hypot(q.x - x, q.y - y) < 40;
+				const beside = placed.filter(near).length;
+				placed.push({ x, y });
+				// on a phone beside the line, and just past a stop they've reached: its name is there
+				if (road.upright && !there)
+					return { ...p, x: x + 28 + beside * 24, y: y + (p.at && p.at % 1 === 0 ? 36 : 0) };
+				// "you're here" is written there
+				const past = me && near(me) && !arrived ? 72 : 0;
+				return { ...p, x: x + past + beside * 24, y: y - (there ? 66 : 42) };
+			});
+	});
 
 	/** Where step k on the way to stop i is; while drawing there's a place left for one more. */
 	function between(i: number, k: number) {
@@ -551,6 +576,17 @@
 			</span>
 		</li>
 	</ol>
+
+	{#each others as p (p.id)}
+		<span
+			class="absolute top-0 left-0 transition-transform duration-1000 ease-in-out motion-reduce:transition-none"
+			style="transform:translate({p.x - 14}px,{p.y - 14}px)"
+			title={p.name}
+		>
+			<PersonMark name={p.name} />
+			<span class="sr-only">{p.name} is here</span>
+		</span>
+	{/each}
 
 	{#if stops.length && !plan && !edit && !arrived && !road.upright}
 		<div

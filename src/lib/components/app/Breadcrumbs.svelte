@@ -38,6 +38,7 @@
 				return [{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') }, { label: 'Add' }];
 			case '/(app)/roadmap/new':
 				return [{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') }, { label: 'New' }];
+			case '/(app)/roadmap/walk/[id]':
 			case '/(app)/roadmap/[id]':
 				return [
 					{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') },

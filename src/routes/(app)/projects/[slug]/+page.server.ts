@@ -10,6 +10,7 @@ import {
 	updateThread
 } from '#lib/server/repositories/thread.js';
 import { projectOpenItems, referenceNotes } from '#lib/server/repositories/items.js';
+import { company } from '#lib/server/repositories/walking.js';
 import { projectRoad } from '#lib/server/repositories/roadmaps.js';
 import { projectTimeline } from '#lib/server/repositories/timeline.js';
 import { activeThreadDecisions } from '#lib/server/repositories/decisions.js';
@@ -76,7 +77,8 @@ export const load: PageServerLoad = async ({ parent, params, url, cookies }) => 
 		comments,
 		progress,
 		reference,
-		road
+		road,
+		people: road ? ((await company(user.id, road.id))?.people ?? []) : []
 	};
 };
 

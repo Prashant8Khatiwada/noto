@@ -233,6 +233,27 @@
 			</Section>
 		{/if}
 
+		{#if data.together.length}
+			<Section title="Walking along">
+				<List>
+					{#each data.together as w (w.id)}
+						<li>
+							<a
+								href={resolve('/(app)/roadmap/walk/[id]', { id: w.id })}
+								class="flex items-start gap-3 px-4 py-3 transition hover:bg-muted/30"
+							>
+								<Milestone class="mt-1 size-4 shrink-0 text-muted-foreground" />
+								<span class="min-w-0">
+									<span class="block text-[15px] leading-6">{w.next}</span>
+									<span class="block text-xs text-muted-foreground">{w.title}, with {w.by}</span>
+								</span>
+							</a>
+						</li>
+					{/each}
+				</List>
+			</Section>
+		{/if}
+
 		<Section
 			title={isToday ? 'Today' : 'On this day'}
 			count={data.items.length ? data.items.length : undefined}

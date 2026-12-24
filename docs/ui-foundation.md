@@ -106,6 +106,21 @@ Not a list of to-dos: a road for anything, and each stop is a page.
 `readRoad` in `#lib/outline.ts` is the only place that works out what is done. An open
 question is never ticked off from the road; what was dropped isn't on it.
 
+### Walking together
+
+One road, its owner's; everyone ticks it off for themselves (`repositories/walking.ts`).
+
+- **An invitation is a link** (`/walk/<token>`, on the road's page). Whoever opens it signs in
+  and walks along at `/roadmap/walk/<id>`: the same `OwnRoad`, with ticks of their own
+  (`WalkTick`). The owner's ticks are the project's to-dos, as ever.
+- **What the others see**: the road, its pages and pictures; of each other a first name and
+  how far they are. Never the project, its to-dos, days or questions, nor an email address.
+  `roadOf` is where the project is taken out: add nothing past it.
+- On the road everyone is a letter in a ring (`PersonMark`), above the line where they are.
+  Under it `WalkTogether` says where, what they reached last, and lets you wave. It isn't a
+  race: no ranking, always in the order in which they came.
+- It looks again every 30 seconds while the page is open.
+
 ### Published roadmaps
 
 `/roadmap/publish` → (`/r/preview/<project>`) → `/r/<slug>`. A published roadmap is an

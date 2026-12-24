@@ -1,6 +1,7 @@
 <script lang="ts">
 	// A project's roadmap: the road, and beside it the stop you're at, with its page, its
 	// steps to tick, the day it's planned for, and what's still to find out.
+	import type { Snippet } from 'svelte';
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import Link from '@lucide/svelte/icons/link';
@@ -15,6 +16,7 @@
 	import type { Stop } from '#lib/roadmap.js';
 	import type { OwnRoadmap } from '#lib/server/repositories/roadmaps.js';
 	import { cn } from '#lib/utils.js';
+	import type { Person } from '#lib/server/repositories/walking.js';
 	import type { ItemRowData } from '#lib/server/repositories/items.js';
 	import DateField from '#lib/components/app/DateField.svelte';
 	import List from '#lib/components/app/List.svelte';
@@ -26,12 +28,18 @@
 	import { stageStop } from './stops.js';
 
 	type Props = {
-		road: OwnRoadmap;
+		road: Pick<OwnRoadmap, 'id' | 'title' | 'stages'> & { thread?: { slug: string } };
 		/** the project's open questions, on the road or not */
 		questions?: ItemRowData[];
 		today: Day;
+		/** who's on it, with how far they are */
+		people?: Person[];
+		/** where ticks go: the road's own page, or the one of who walks along */
+		path?: string;
+		/** under the road */
+		below?: Snippet;
 	};
-	let { road, questions = [], today }: Props = $props();
+	let { road, questions = [], today, people, path, below }: Props = $props();
 
 	const stops = $derived<Stop[]>(road.stages.map(stageStop));
 	const here = $derived(road.stages.find((s) => !s.done) ?? null);
@@ -46,7 +54,10 @@
 	let busy = $state(false);
 	async function set(n: RoadNode, on: boolean) {
 		busy = true;
-		await postRoad(road.id, 'tick', { node: n.id, on: on ? '1' : '0' });
+		await postRoad(path ?? resolve('/(app)/roadmap/[id]', { id: road.id }), 'tick', {
+			node: n.id,
+			on: on ? '1' : '0'
+		});
 		busy = false;
 	}
 
@@ -97,7 +108,7 @@
 {/snippet}
 
 {#snippet asked(n: RoadNode)}
-	{#if isQuestion(n)}
+	{#if isQuestion(n) && road.thread}
 		<a
 			href="{resolve('/(app)/projects/[slug]', { slug: road.thread.slug })}?view=loops"
 			class="text-xs font-medium whitespace-nowrap text-warning hover:underline"
@@ -108,7 +119,17 @@
 {/snippet}
 
 <div class="grid items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_25rem]">
-	<RoadMap {stops} goal={road.title} {today} selected={current?.id ?? null} onselect={select} />
+	<div class="min-w-0">
+		<RoadMap
+			{stops}
+			goal={road.title}
+			{today}
+			{people}
+			selected={current?.id ?? null}
+			onselect={select}
+		/>
+		{#if below}<div class="mt-14">{@render below()}</div>{/if}
+	</div>
 	<aside
 		bind:this={side}
 		class="scroll-mt-20 max-xl:order-first xl:sticky xl:top-22 xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto"

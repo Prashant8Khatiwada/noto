@@ -75,7 +75,10 @@ export const ModelName = {
   RoadReport: 'RoadReport',
   Chat: 'Chat',
   Roadmap: 'Roadmap',
-  RoadNode: 'RoadNode'
+  RoadNode: 'RoadNode',
+  Walker: 'Walker',
+  WalkTick: 'WalkTick',
+  WalkWave: 'WalkWave'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -433,7 +436,8 @@ export const RoadmapScalarFieldEnum = {
   fromSlug: 'fromSlug',
   fromAuthor: 'fromAuthor',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  walkToken: 'walkToken'
 } as const
 
 export type RoadmapScalarFieldEnum = (typeof RoadmapScalarFieldEnum)[keyof typeof RoadmapScalarFieldEnum]
@@ -454,6 +458,34 @@ export const RoadNodeScalarFieldEnum = {
 } as const
 
 export type RoadNodeScalarFieldEnum = (typeof RoadNodeScalarFieldEnum)[keyof typeof RoadNodeScalarFieldEnum]
+
+
+export const WalkerScalarFieldEnum = {
+  id: 'id',
+  roadmapId: 'roadmapId',
+  userId: 'userId',
+  joinedAt: 'joinedAt'
+} as const
+
+export type WalkerScalarFieldEnum = (typeof WalkerScalarFieldEnum)[keyof typeof WalkerScalarFieldEnum]
+
+
+export const WalkTickScalarFieldEnum = {
+  walkerId: 'walkerId',
+  nodeId: 'nodeId',
+  at: 'at'
+} as const
+
+export type WalkTickScalarFieldEnum = (typeof WalkTickScalarFieldEnum)[keyof typeof WalkTickScalarFieldEnum]
+
+
+export const WalkWaveScalarFieldEnum = {
+  fromId: 'fromId',
+  toId: 'toId',
+  at: 'at'
+} as const
+
+export type WalkWaveScalarFieldEnum = (typeof WalkWaveScalarFieldEnum)[keyof typeof WalkWaveScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -167,3 +167,18 @@ export type Roadmap = Prisma.RoadmapModel
  * A line of a roadmap: a stop, what's in it, or a part of that.
  */
 export type RoadNode = Prisma.RoadNodeModel
+/**
+ * Model Walker
+ * Someone on a road: its owner (once they invited somebody) and those who came along.
+ */
+export type Walker = Prisma.WalkerModel
+/**
+ * Model WalkTick
+ * A line of the road, done by one walker.
+ */
+export type WalkTick = Prisma.WalkTickModel
+/**
+ * Model WalkWave
+ * The last time one waved at the other.
+ */
+export type WalkWave = Prisma.WalkWaveModel

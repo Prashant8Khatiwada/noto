@@ -1,11 +1,10 @@
 import { deserialize } from '$app/forms';
 import { invalidateAll } from '$app/navigation';
-import { resolve } from '$app/paths';
 import { toast } from 'svelte-sonner';
 
-/** Posts to a roadmap's own actions from whichever page it's shown on. */
+/** Posts to a roadmap's actions (`path`) from whichever page it's shown on. */
 export async function postRoad(
-	id: string,
+	path: string,
 	action: 'tick',
 	fields: Record<string, string>,
 	success?: string
@@ -13,7 +12,7 @@ export async function postRoad(
 	const body = new FormData();
 	for (const [k, v] of Object.entries(fields)) body.set(k, v);
 	try {
-		const res = await fetch(`${resolve('/(app)/roadmap/[id]', { id })}?/${action}`, {
+		const res = await fetch(`${path}?/${action}`, {
 			method: 'POST',
 			body,
 			headers: { 'x-sveltekit-action': 'true' }

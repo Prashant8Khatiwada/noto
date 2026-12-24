@@ -6,6 +6,7 @@
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import RoadRow from '#lib/components/roadmap/RoadRow.svelte';
+	import Section from '#lib/components/app/Section.svelte';
 	import { stageStop } from '#lib/components/roadmap/stops.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { terms } from '#lib/terms.js';
@@ -16,7 +17,7 @@
 	const create = resolve('/(app)/roadmap/new');
 </script>
 
-{#if data.roads.length}
+{#if data.roads.length || data.along.length}
 	<PageHeader
 		title={terms.roadmap.label}
 		description="The way to something, in stages: how far you are and what comes next."
@@ -26,21 +27,42 @@
 			<Button variant="outline" href={create}><Plus /> New roadmap</Button>
 		{/snippet}
 	</PageHeader>
-	<ul class="divide-y border-t">
-		{#each data.roads as road (road.id)}
-			{@const next = road.stages.find((s) => !s.done)}
-			<RoadRow
-				href={resolve('/(app)/roadmap/[id]', { id: road.id })}
-				title={road.title}
-				hint={next ? `Next: ${next.title}` : 'All done'}
-				meta="{road.stages.filter((s) => s.done).length} of {road.stages.length} stops done{road
-					.thread.status === 'PAUSED'
-					? ' · Paused'
-					: ''}"
-				stops={road.stages.map(stageStop)}
-			/>
-		{/each}
-	</ul>
+	{#if data.roads.length}
+		<ul class="divide-y border-t">
+			{#each data.roads as road (road.id)}
+				{@const next = road.stages.find((s) => !s.done)}
+				<RoadRow
+					href={resolve('/(app)/roadmap/[id]', { id: road.id })}
+					title={road.title}
+					hint={next ? `Next: ${next.title}` : 'All done'}
+					meta="{road.stages.filter((s) => s.done).length} of {road.stages.length} stops done{road
+						.thread.status === 'PAUSED'
+						? ' · Paused'
+						: ''}"
+					stops={road.stages.map(stageStop)}
+				/>
+			{/each}
+		</ul>
+	{/if}
+	{#if data.along.length}
+		<Section title="Walking along" class={data.roads.length ? 'mt-14' : undefined}>
+			<ul class="divide-y border-t">
+				{#each data.along as road (road.id)}
+					{@const next = road.stages.find((s) => !s.done)}
+					<RoadRow
+						href={resolve('/(app)/roadmap/walk/[id]', { id: road.id })}
+						title={road.title}
+						hint={next ? `Next: ${next.title}` : 'All done'}
+						meta="{road.stages.filter((s) => s.done).length} of {road.stages
+							.length} stops done · with {road.by}{road.others > 1
+							? ` and ${road.others - 1} more`
+							: ''}"
+						stops={road.stages.map(stageStop)}
+					/>
+				{/each}
+			</ul>
+		</Section>
+	{/if}
 {:else}
 	<PageHeader title={terms.roadmap.label} description={terms.roadmap.hint} />
 	<EmptyState
