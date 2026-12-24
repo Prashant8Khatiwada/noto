@@ -16,7 +16,12 @@ const listQuery = z.object({
 	status: z.enum(['open', 'done', 'dropped']).optional(),
 	project: z.string().max(120).optional(),
 	tag: z.string().max(40).optional(),
-	before: z.iso.datetime().optional(),
+	// `next` of the page before; a plain time works as well
+	before: z
+		.string()
+		.transform((v) => v.split('_'))
+		.pipe(z.union([z.tuple([z.iso.datetime()]), z.tuple([z.iso.datetime(), z.uuid()])]))
+		.optional(),
 	limit: z.coerce.number().int().min(1).max(100).default(50)
 });
 
@@ -33,7 +38,7 @@ export const GET: RequestHandler = async (event) => {
 			type: type && TYPES[type],
 			status: status && STATUSES[status],
 			tag: tag?.toLowerCase(),
-			before: before ? new Date(before) : undefined
+			before: before && { at: new Date(before[0]), id: before[1] }
 		})
 	);
 };

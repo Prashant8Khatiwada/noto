@@ -33,7 +33,8 @@ export async function validateSession(token: string) {
 	if (!session) return null;
 
 	if (session.expiresAt.getTime() < Date.now()) {
-		await db.session.delete({ where: { id } });
+		// …Many: another request may have removed it already
+		await db.session.deleteMany({ where: { id } });
 		return null;
 	}
 
@@ -43,7 +44,7 @@ export async function validateSession(token: string) {
 	const stale = !session.lastSeenAt || Date.now() - session.lastSeenAt.getTime() > 5 * 60_000;
 	if (extend || stale) {
 		if (extend) session.expiresAt = new Date(Date.now() + SESSION_DAYS * DAY);
-		await db.session.update({
+		await db.session.updateMany({
 			where: { id },
 			data: { expiresAt: session.expiresAt, lastSeenAt: new Date() }
 		});

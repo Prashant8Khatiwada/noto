@@ -35,6 +35,9 @@ export async function exportData(userId: string) {
 				type: true,
 				status: true,
 				body: true,
+				tags: true,
+				stop: true,
+				nodeId: true,
 				color: true,
 				day: true,
 				resolution: true,
@@ -177,7 +180,7 @@ export function toMarkdown(data: Export): string {
 			const level = n.parentId ? (depth.get(n.parentId) ?? 0) + 1 : 0;
 			depth.set(n.id, level);
 			const pad = '  '.repeat(level);
-			out.push(`${pad}- [${n.done ? 'x' : ' '}] ${n.title}`);
+			out.push(`${pad}- [${n.done ? 'x' : ' '}] ${n.title}${n.url && ` ${n.url}`}`);
 			if (n.note) out.push(...n.note.split('\n').map((l) => `${pad}  ${l}`));
 		}
 		out.push(``);

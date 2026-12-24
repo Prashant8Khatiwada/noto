@@ -59,4 +59,12 @@ r=$(get "$A" /today); [[ $r == 303*login* ]] && ok "signed out" || bad "still in
 get "$A" '/register?deleted=1' >/dev/null; shows 'has been deleted' && ok "says it's deleted" || bad "notice" ""
 [[ $(q "select count(*) from \"User\" where email='acct-b-$TS@example.com'") == 1 ]] && ok "other accounts untouched" || bad "b gone" ""
 
+echo "== at the same moment"
+for i in 1 2 3 4; do curl -s -o /dev/null -w '%{http_code}\n' -H "Origin: $B" -H 'accept: text/html' --data "name=R&email=race-$TS@example.com&password=password123" "$B/register" >"$D/r$i" & done; wait
+r=$(cat "$D"/r[1-4] | sort | tr '\n' ' '); [[ $r == '303 400 400 400 ' ]] && ok "registering twice: a message, not an error" || bad "register race" "$r"
+post "$D/x.jar" /login "email=race-$TS@example.com" "password=password123" >/dev/null
+q "update \"Session\" set \"expiresAt\"=now() - interval '1 day' where \"userId\"=(select id from \"User\" where email='race-$TS@example.com')" >/dev/null
+for i in 1 2 3 4 5; do curl -s -o /dev/null -w '%{http_code}\n' -b "$D/x.jar" "$B/today" >"$D/s$i" & done; wait
+r=$(cat "$D"/s[1-5] | sort -u | tr '\n' ' '); [[ $r == '303 ' ]] && ok "an expired session leads to the login" || bad "expired" "$r"
+
 summary

@@ -11,7 +11,8 @@ import {
 	saveAiSetting
 } from '#lib/server/repositories/ai-settings.js';
 import { parseCapture, tagsOf, type ParsedItem } from '#lib/capture/parse.js';
-import { captureItems } from '#lib/server/repositories/items.js';
+import { captureItems, missingProject } from '#lib/server/repositories/items.js';
+import { readText } from '#lib/utils/read-text.js';
 import { userTimeZone, userToday } from '#lib/server/user-day.js';
 import { buildDigest, renderDigest } from '#lib/server/digest.js';
 import { emailReady, sendEmail } from '#lib/server/mailer.js';
@@ -103,25 +104,40 @@ export const actions = {
 		if (wrong) return fail(400, { importError: `${wrong.name} isn't a .md or .txt file.` });
 
 		const today = userToday(cookies);
-		let count = 0;
+		// read and checked as a whole first, so a problem in one file doesn't leave half of them in
+		const all: ParsedItem[] = [];
 		for (const file of files) {
-			const text = (await file.text()).replace(/\r\n?/g, '\n').trim();
+			const text = readText(new Uint8Array(await file.arrayBuffer()));
+			if (text === null)
+				return fail(400, { importError: `${file.name} isn’t a text file Noto can read.` });
 			if (!text) continue;
-			let items: ParsedItem[];
-			if (mode === 'lines') items = parseCapture(text, today);
-			else {
-				// one note per file, titled with the file name unless it starts with a heading
-				const title = file.name.replace(/\.(md|markdown|txt)$/i, '');
-				const body = /^#{1,3}\s/.test(text) ? text : `# ${title}\n${text}`;
-				items = [
-					{ type: 'NOTE', body, project: null, day: undefined, steps: [], tags: tagsOf(body) }
-				];
+			if (mode === 'lines') {
+				const items = parseCapture(text, today);
+				const missing = await missingProject(user.id, items);
+				if (missing)
+					return fail(400, {
+						importError: `${file.name}: No project called #${missing}. Nothing was imported.`
+					});
+				all.push(...items);
+				continue;
 			}
-			for (let i = 0; i < items.length; i += 100) {
-				const result = await captureItems(user.id, items.slice(i, i + 100), today, threadId);
-				if (!result.ok) return fail(400, { importError: `${file.name}: ${result.error}` });
-				count += result.count;
-			}
+			// one note per file, titled with the file name unless it starts with a heading
+			const title = file.name.replace(/\.(md|markdown|txt)$/i, '');
+			const body = /^#{1,3}\s/.test(text) ? text : `# ${title}\n${text}`;
+			all.push({
+				type: 'NOTE',
+				body,
+				project: null,
+				day: undefined,
+				steps: [],
+				tags: tagsOf(body)
+			});
+		}
+		let count = 0;
+		for (let i = 0; i < all.length; i += 100) {
+			const result = await captureItems(user.id, all.slice(i, i + 100), today, threadId);
+			if (!result.ok) return fail(400, { importError: result.error });
+			count += result.count;
 		}
 		return { imported: count };
 	},

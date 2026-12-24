@@ -2,6 +2,7 @@
 // of things in it. Between the saved lines, a pasted list and the editor.
 import { readerKeys, type RoadPage } from './published.js';
 import { iconFor } from './road-icons.js';
+import { MAX_STOPS } from './schemas/roadmap.js';
 import { fit, MAX_LEVEL, parseOutline, type NodeKind, type RoadNode } from './outline.js';
 
 /** Something in a stop. Level 2: an option of a choice, or a part of the thing above it. */
@@ -212,6 +213,16 @@ export function toLines(stops: DraftStop[]): DraftLine[] {
 	return fit(out).map((l) => ({ ...l, level: Math.min(l.level, MAX_LEVEL) }));
 }
 
+/** Formatted text as plain words, for places that show it as it is. */
+export const plainText = (text: string) =>
+	text
+		.replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+		.replace(/\[([^\]]+)\]\(([^)]*)\)/g, '$1')
+		.replace(/^\s*(?:#{1,3}|>|[-*•])\s+/gm, '')
+		.replace(/[*`]|(?<!\w)_|_(?!\w)/g, '')
+		.replace(/\n{3,}/g, '\n\n')
+		.trim();
+
 /**
  * A published page as a roadmap of one's own: its stops, steps and links, and at the
  * end what the author decided and kept. `done` goes with the lines.
@@ -248,8 +259,10 @@ export function linesOfPage(
 		text.length > most ? `${text.slice(0, most)}…` : text;
 	if (kept) {
 		const last = newPart({ title: `What ${page.author} decided and kept`, note: cut(kept, 9900) });
-		put(0, last, { icon: 'idea' });
+		// a road that's full has no room for one more stop: then it's in the last one
+		if (page.stops.length < MAX_STOPS) put(0, last, { icon: 'idea' });
+		else put(1, last);
 	}
-	const intro = page.intro.replace(/[*_`]|^#+\s*/gm, '').trim();
+	const intro = plainText(page.intro);
 	return { description: cut(intro, 1900), lines, done };
 }

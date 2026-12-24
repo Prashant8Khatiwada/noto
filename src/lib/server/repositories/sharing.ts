@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import { db } from '#lib/server/db/client.js';
-import type { MemberRole } from '#lib/server/generated/prisma/client.js';
+import type { MemberRole, Prisma } from '#lib/server/generated/prisma/client.js';
 import { itemSelect } from './items.js';
 
 // Sharing a project: a read-only link, and invited members (viewer or commenter).
@@ -170,39 +170,27 @@ export async function readOnlyProject(threadId: string) {
 	};
 }
 
-/** A file is visible to a non-owner if a line of a project they can see links to it. */
-export async function fileVisibleIn(threadId: string, fileId: string) {
-	const n = await db.item.count({
+/**
+ * A file someone else may open: a line of a project they can see links to it, and it
+ * belongs to that project's owner. Otherwise anybody could link to a stranger's file
+ * in a project of their own and read it there.
+ */
+const linkedFile = (fileId: string, thread: Prisma.ThreadWhereInput) =>
+	db.attachment.findFirst({
 		where: {
-			threadId,
-			OR: [
-				{ body: { contains: `/files/${fileId}` } },
-				{ children: { some: { body: { contains: `/files/${fileId}` } } } }
-			]
-		}
-	});
-	return n > 0;
-}
-
-export async function fileVisibleToMember(userId: string, fileId: string) {
-	const n = await db.item.count({
-		where: {
-			thread: { members: { some: { userId } } },
-			OR: [
-				{ body: { contains: `/files/${fileId}` } },
-				{ children: { some: { body: { contains: `/files/${fileId}` } } } }
-			]
-		}
-	});
-	return n > 0;
-}
-
-export function attachmentById(id: string) {
-	return db.attachment.findUnique({
-		where: { id },
+			id: fileId,
+			user: { threads: { some: { ...thread, items: { some: linksTo(fileId) } } } }
+		},
 		select: { name: true, mime: true, data: true }
 	});
-}
+// steps and replies are in the project too, so this finds them as well
+const linksTo = (fileId: string) => ({ body: { contains: `/files/${fileId}` } });
+
+export const fileInProject = (threadId: string, fileId: string) =>
+	linkedFile(fileId, { id: threadId });
+
+export const fileForMember = (userId: string, fileId: string) =>
+	linkedFile(fileId, { members: { some: { userId } } });
 
 // ---------------------------------------------------------------- comments
 

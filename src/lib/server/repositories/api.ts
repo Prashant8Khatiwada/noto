@@ -43,9 +43,12 @@ export type ItemQuery = {
 	status?: ItemStatus;
 	project?: string;
 	tag?: string;
-	before?: Date;
+	/** the last line of the page before: when it was written, and which it was */
+	before?: { at: Date; id?: string };
 	limit: number;
 };
+
+const cursor = (i: { id: string; createdAt: Date }) => `${i.createdAt.toISOString()}_${i.id}`;
 
 /** Newest first. `next` is the cursor for the following page (pass it as ?before=). */
 export async function apiItems(userId: string, q: ItemQuery) {
@@ -57,16 +60,22 @@ export async function apiItems(userId: string, q: ItemQuery) {
 			...(q.status && { status: q.status }),
 			...(q.project && { thread: { slug: q.project, userId } }),
 			...(q.tag && { tags: { has: q.tag } }),
-			...(q.before && { createdAt: { lt: q.before } })
+			// several lines can be written at the same moment, so the time alone would skip some
+			...(q.before && {
+				OR: [
+					{ createdAt: { lt: q.before.at } },
+					...(q.before.id ? [{ createdAt: q.before.at, id: { lt: q.before.id } }] : [])
+				]
+			})
 		},
-		orderBy: { createdAt: 'desc' },
+		orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
 		take: q.limit + 1,
 		select: itemSelect
 	});
 	const page = rows.slice(0, q.limit);
 	return {
 		items: page.map(itemJson),
-		next: rows.length > q.limit ? page.at(-1)!.createdAt.toISOString() : null
+		next: rows.length > q.limit ? cursor(page.at(-1)!) : null
 	};
 }
 

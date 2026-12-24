@@ -69,6 +69,8 @@
 	// the page as it will be: made here the same way as on the server
 	const choices = $derived(choicesSchema.safeParse(JSON.parse(payload)).data);
 	const seen = $derived(choices ? JSON.stringify(makePage(m, choices)) : '');
+	/** Readers get something else than what's here: written here, or the project moved on. */
+	const changed = $derived(!!live && seen !== data.state.live);
 	/** One stop as readers get it, also while it's off the page. */
 	const shown = $derived<RoadPage['stops']>(
 		makePage(m, {
@@ -364,13 +366,13 @@
 					<input type="hidden" name="seen" value={seen} />
 					<div>
 						<p class="font-hand text-2xl leading-8">
-							{!live ? 'Not public yet' : data.state.changed ? 'Public, with changes' : 'Public'}
+							{!live ? 'Not public yet' : changed ? 'Public, with changes' : 'Public'}
 						</p>
 						<p class="mt-1 text-sm leading-6 text-muted-foreground">
 							{#if !live}
 								This is the page readers will see. Write on it.
-							{:else if data.state.changed || payload !== saved}
-								You have changes you haven’t published.
+							{:else if changed}
+								Readers still get the page as you last published it.
 							{:else}
 								Everyone with the link reads this.
 							{/if}
@@ -391,7 +393,7 @@
 						<p class="text-sm text-destructive" role="alert">{form.publishError}</p>
 					{/if}
 					<div class="grid gap-2">
-						{#if !live || data.state.changed || payload !== saved}
+						{#if !live || changed}
 							<Button onclick={publish}>{live ? 'Publish changes' : 'Publish'}</Button>
 						{/if}
 						<button bind:this={publishing} type="submit" hidden aria-hidden="true" tabindex={-1}

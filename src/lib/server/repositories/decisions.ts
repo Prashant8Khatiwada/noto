@@ -89,27 +89,37 @@ export async function createDecision(userId: string, data: DecisionInput, closes
 	if (!(await ownsThread(userId, data.threadId))) return null;
 	const made = await db.$transaction(async (tx) => {
 		const decision = await tx.decision.create({ data: { ...data, userId } });
-		let closed = 0;
-		if (closes.length) {
-			({ count: closed } = await tx.item.updateMany({
-				where: {
-					id: { in: closes },
-					userId,
-					parentId: null,
-					status: 'OPEN',
-					type: { in: ['TODO', 'LOOP'] }
-				},
+		// taken together with the decision, so the count is what really closed
+		const settled = await tx.item.findMany({
+			where: {
+				id: { in: closes },
+				userId,
+				parentId: null,
+				status: 'OPEN',
+				type: { in: ['TODO', 'LOOP'] }
+			},
+			select: { id: true }
+		});
+		const ids = settled.map((i) => i.id);
+		if (ids.length) {
+			await tx.item.updateMany({
+				where: { id: { in: ids } },
 				data: {
 					status: 'DONE',
 					closedAt: new Date(),
 					resolution: null,
 					closedByDecisionId: decision.id
 				}
-			}));
+			});
 		}
 		await touchThread(tx, data.threadId);
-		return { ...decision, closed };
+		return { ...decision, closed: ids.length, ids };
 	});
+	await emit(
+		userId,
+		'item.closed',
+		made.ids.map((id) => ({ id, status: 'DONE', resolution: null }))
+	);
 	await emit(userId, 'decision.created', [
 		{
 			id: made.id,

@@ -70,4 +70,10 @@ r=$(act "$Cj" '/projects/garden-plan?/removeMember' "memberId=$MID"); [[ $(q "se
 act "$A" '/projects/garden-plan?/removeMember' "memberId=$MID" >/dev/null
 [[ $(q "select count(*) from \"ProjectMember\" where id='$MID'") == 0 ]] && ok "owner removes" || bad "remove" ""
 
+echo "== a stranger's file"
+post "$Bj" '/projects?/create' "title=Trap $TS" "kind=PROJECT" >/dev/null; TRAP=$(q "select id from \"Thread\" where slug='trap-$TS'")
+act "$Bj" '/items?/capture' "text=look /files/$F2" "threadId=$TRAP" >/dev/null
+act "$Bj" "/projects/trap-$TS?/shareOn" x=1 >/dev/null; TT=$(q "select token from \"ShareLink\" where \"threadId\"='$TRAP'")
+r=$(curl -s -o /dev/null -w '%{http_code}' "$B/s/$TT/files/$F2"); [[ -n $TT && $r == 404 ]] && ok "linking to it in a project of one's own doesn't open it" || bad "stolen file" "$r"
+
 summary

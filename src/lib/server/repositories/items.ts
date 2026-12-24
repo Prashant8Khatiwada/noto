@@ -54,6 +54,16 @@ export type CaptureResult =
  * defaultThreadId (the project page you're on) applies to lines without one.
  * Lines without an @date go on `defaultDay` (today unless you're on another day's page).
  */
+/** The first #project in these lines that doesn't exist, if any. */
+export async function missingProject(userId: string, items: ParsedItem[]) {
+	const slugs = [...new Set(items.flatMap((i) => i.project ?? []))];
+	const found = await db.thread.findMany({
+		where: { userId, slug: { in: slugs } },
+		select: { slug: true }
+	});
+	return slugs.find((s) => !found.some((t) => t.slug === s)) ?? null;
+}
+
 export async function captureItems(
 	userId: string,
 	items: ParsedItem[],

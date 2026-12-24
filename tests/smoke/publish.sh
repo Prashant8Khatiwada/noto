@@ -72,7 +72,9 @@ r=$(post "$D/n.jar" "/register?next=%2Froadmap%2Fadd%3Ffrom%3Dway-out-$TS" "name
 r=$(post "$D/m.jar" "/login?next=%2F%2Fevil.example" "email=pub-n-$TS@example.com" "password=password123"); [[ $r == *"/today" ]] && ok "next never leads elsewhere" || bad "open redirect" "$r"
 
 echo "== later"
+get "$A" "/roadmap/publish?project=$P" >/dev/null; shows 'Everyone with the link reads this' && ok "nothing to publish" || bad "nothing" ""
 q "update \"Item\" set body='Changed in private' where id='$I1'" >/dev/null
+get "$A" "/roadmap/publish?project=$P" >/dev/null; shows 'Publish changes' && ok "the project moved on: its owner is told" || bad "moved on" ""
 JSON=$(choices "New name" "Third thoughts"); post "$A" "$SAVE" "data=$JSON" >/dev/null
 anon "/r/way-out-$TS" >/dev/null; shows 'Second thoughts' && ! shows 'Third thoughts' && ! shows 'Changed in private' && ok "later edits stay private" || bad "frozen" ""
 get "$A" "/roadmap/publish?project=$P" >/dev/null; shows 'published' && ok "and the owner is told" || bad "told" ""

@@ -153,3 +153,25 @@ it('a published page becomes a roadmap, with what was ticked', () => {
 		ownRoadSchema.safeParse({ title: 'x', description, threadId: '', version: '', lines }).success
 	).toBe(true);
 });
+
+describe('a full published road', () => {
+	it('can still be copied, with what was kept in its last stop', () => {
+		const stops = Array.from({ length: 80 }, (_, i) => ({
+			phase: '',
+			title: `S${i}`,
+			day: null,
+			note: '',
+			steps: [],
+			links: []
+		}));
+		const intro = 'See [my site](https://a.io)\n![pic](/files/x)\n**Bold** snake_case';
+		const { lines, description } = linesOfPage(
+			{ title: 'T', author: 'M', intro, stops, notes: ['n'], decisions: [] },
+			[]
+		);
+		const road = { title: 'x', description, threadId: '', version: '', lines };
+		expect(ownRoadSchema.safeParse(road).success).toBe(true);
+		expect(lines.at(-1)).toMatchObject({ level: 1, note: 'n' });
+		expect(description).toBe('See my site\n\nBold snake_case');
+	});
+});

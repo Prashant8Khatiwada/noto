@@ -153,8 +153,10 @@ export function parseCapture(input: string, today: Day): ParsedItem[] {
 	const items: ParsedItem[] = [];
 	let inFence = false;
 	let docOpen = false; // the last item takes following lines (after a heading)
+	let dent = 0; // how far the list in the last item was indented
 	let joinable = false; // the last item is a note that list lines may join
-	for (const raw of input.replace(/\r\n?/g, '\n').split('\n')) {
+	// (the database can't hold the character \0)
+	for (const raw of input.replace(/\0/g, '').replace(/\r\n?/g, '\n').split('\n')) {
 		const parent = items.at(-1);
 		if (inFence && parent) {
 			parent.body += `\n${raw}`;
@@ -191,7 +193,13 @@ export function parseCapture(input: string, today: Day): ParsedItem[] {
 			if (!text) continue;
 			// under a to-do: a checklist step; under a note or question: more lines of it
 			if (parent.type === 'TODO') parent.steps.push(text);
-			else parent.body += `\n${raw.trim()}`;
+			else {
+				// a list in a list stays one; what the whole list was indented by goes
+				const deep = raw.length - raw.trimStart().length;
+				const inList = LIST_LINE.test(parent.body.split('\n').at(-1) ?? '');
+				if (!inList) dent = deep;
+				parent.body += `\n${LIST_LINE.test(raw) ? raw.trimEnd().slice(Math.min(deep, dent)) : raw.trim()}`;
+			}
 			continue;
 		}
 		if (parent && parent.type === 'NOTE' && joinable && LIST_LINE.test(raw)) {
@@ -206,6 +214,7 @@ export function parseCapture(input: string, today: Day): ParsedItem[] {
 			docOpen = true;
 		}
 		items.push({ ...item, steps: [], tags: [] });
+		dent = 0;
 		joinable = item.type === 'NOTE';
 	}
 	for (const item of items) item.tags = tagsOf(item.body);

@@ -68,7 +68,8 @@ export async function publishState(userId: string, threadId: string) {
 		/** the public name used last time */
 		author: choicesSchema.safeParse(last?.choices).data?.author ?? '',
 		slug: live ? (row?.slug ?? null) : null,
-		changed: live && stampOf(row?.live) !== stampOf(row?.draft)
+		/** what readers get now, to compare the page on the screen with */
+		live: live ? JSON.stringify(readPage(row?.live)) : ''
 	};
 }
 
