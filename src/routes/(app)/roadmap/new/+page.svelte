@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onDestroy, onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
@@ -8,6 +9,7 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { draftOf, type DraftStop } from '#lib/road-draft.js';
 	import { ROAD_STARTS } from '#lib/road-starts.js';
+	import { forgetTried, triedRoad, triedStops, type TriedRoad } from '#lib/tried-road.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
@@ -20,6 +22,11 @@
 	let text = $state('');
 	let pasted = $state<DraftStop[]>([]);
 	const found = $derived(draftOf(text));
+	// drawn on the front page, before there was an account
+	let tried = $state<TriedRoad | null>();
+	onMount(() => (tried = triedRoad()));
+	onDestroy(() => start === 'mine' && forgetTried());
+
 	const things = $derived(found.reduce((n, s) => n + s.parts.length, 0));
 </script>
 
@@ -48,7 +55,17 @@
 			{/if}
 		</div>
 	</div>
-{:else if start}
+{:else if start === 'mine' && tried !== null}
+	{#if tried}
+		<RoadEditor
+			today={data.today}
+			start={triedStops(tried)}
+			called={tried.goal}
+			waiting={data.waiting}
+			error={form?.roadError}
+		/>
+	{/if}
+{:else if start && start !== 'mine'}
 	{#key start}
 		<RoadEditor
 			today={data.today}

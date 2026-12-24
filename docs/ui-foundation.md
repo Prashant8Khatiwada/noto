@@ -31,6 +31,14 @@ Before removing anything: drop the box around it, set its text at 15px with
 them (`mt-1`). One thing per card is large (its name); one is coloured (the next
 step's label); the rest is muted. Cards have `p-6`/`p-7` and `gap-6` between them.
 
+## The front page
+
+`/` is for people without an account (the others go to Today). It is the product, not a
+picture of it: `TryRoad` draws a real road from what is typed or pasted, keeps it in the
+tab (`tried-road.ts`), and "Keep this road" opens it in the editor after signing up. The
+page runs down its own road (`Reached`), inked as it's read; all of its text is there from
+the start. Say only what's true today: no invented users, numbers or quotes.
+
 ## Tabs and filters
 
 They look different because they do different things:

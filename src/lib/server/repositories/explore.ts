@@ -69,6 +69,15 @@ export async function exploreRoads({ q, sort, show }: ExploreQuery, viewer?: str
 }
 export type ExploreRoad = Awaited<ReturnType<typeof exploreRoads>>['roads'][number];
 
+/** Every road in Explore, for search engines. */
+export const listedRoads = () =>
+	db.publishedRoad.findMany({
+		where: { listed: true, hiddenAt: null, slug: { not: null } },
+		orderBy: { updatedAt: 'desc' },
+		take: 5000,
+		select: { slug: true, updatedAt: true }
+	});
+
 /** Its author takes it out of Explore. Its page stays, and publishing again doesn't undo it. */
 export async function unlistRoad(userId: string, threadId: string) {
 	return db.$transaction(async (tx) => {

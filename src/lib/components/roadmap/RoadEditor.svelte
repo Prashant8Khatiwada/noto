@@ -44,20 +44,31 @@
 		/** what a new one begins with */
 		start?: DraftStop[];
 		example?: string;
+		/** what a new one is called already */
+		called?: string;
 		/** the project a new one is drawn for; without it, a new project is made */
 		project?: { id: string; slug: string; title: string; description?: string | null };
 		/** to-dos that aren't on a road yet */
 		waiting?: { project: TodoRow[]; loose: TodoRow[] };
 		error?: string;
 	};
-	let { today, road, start = [], example = '', project, waiting, error }: Props = $props();
+	let {
+		today,
+		road,
+		start = [],
+		example = '',
+		called = '',
+		project,
+		waiting,
+		error
+	}: Props = $props();
 
 	// the page makes a new editor for another roadmap, so what it starts with is enough
 	// svelte-ignore state_referenced_locally
 	const first = road ? toDraft(road.stages) : start;
 	let stops = $state<DraftStop[]>(first.length ? first : [newStop()]);
 	// svelte-ignore state_referenced_locally
-	let title = $state(road?.title ?? project?.title ?? '');
+	let title = $state(road?.title ?? project?.title ?? called);
 	// svelte-ignore state_referenced_locally
 	let description = $state(road?.description ?? project?.description ?? '');
 	let openKey = $state<string | null>(null);
