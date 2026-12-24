@@ -15,6 +15,18 @@
 <PageHeader title={road.title} description={road.description ?? undefined}>
 	{#snippet meta()}
 		<span class="tabular-nums">{road.done} of {road.total} done</span>
+		{#if road.fromSlug}
+			<span aria-hidden="true">·</span>
+			<span>
+				from
+				<a
+					href={resolve('/r/[slug]', { slug: road.fromSlug })}
+					class="underline decoration-dotted underline-offset-4 hover:text-foreground"
+				>
+					a roadmap by {road.fromAuthor}
+				</a>
+			</span>
+		{/if}
 		{#if road.thread}
 			<span aria-hidden="true">·</span>
 			<span>

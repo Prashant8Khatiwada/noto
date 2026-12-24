@@ -29,6 +29,8 @@ const select = {
 	title: true,
 	description: true,
 	threadId: true,
+	fromSlug: true,
+	fromAuthor: true,
 	updatedAt: true,
 	thread: { select: { id: true, title: true, slug: true, status: true } },
 	nodes: {
@@ -107,7 +109,12 @@ function toRows(roadmapId: string, lines: OwnRoad['lines']) {
 }
 
 /** Null if the project isn't the user's. */
-export async function createRoad(userId: string, road: OwnRoad): Promise<string | null> {
+export async function createRoad(
+	userId: string,
+	road: OwnRoad,
+	/** made of a published one: what was ticked, line by line, and where it's from */
+	copy?: { done: boolean[]; fromSlug: string; fromAuthor: string }
+): Promise<string | null> {
 	if (road.threadId && !(await owns(userId, road.threadId))) return null;
 	const id = randomUUID();
 	// ids sent with a new roadmap would be somebody's existing lines
@@ -119,10 +126,14 @@ export async function createRoad(userId: string, road: OwnRoad): Promise<string 
 				userId,
 				title: road.title,
 				description: road.description || null,
-				threadId: road.threadId || null
+				threadId: road.threadId || null,
+				fromSlug: copy?.fromSlug,
+				fromAuthor: copy?.fromAuthor
 			}
 		}),
-		db.roadNode.createMany({ data: toRows(id, lines) })
+		db.roadNode.createMany({
+			data: toRows(id, lines).map((r, i) => ({ ...r, done: copy?.done[i] ?? false }))
+		})
 	]);
 	return id;
 }

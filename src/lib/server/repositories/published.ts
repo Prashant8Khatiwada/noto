@@ -1,10 +1,14 @@
 import { createHash } from 'node:crypto';
 import { choicesSchema, makePage, roadPageSchema, type Choices } from '#lib/published.js';
+import { linesOfPage } from '#lib/road-draft.js';
+import { ownRoadSchema } from '#lib/schemas/own-road.js';
 import { db } from '#lib/server/db/client.js';
 import { Prisma } from '#lib/server/generated/prisma/client.js';
 import { dateToDay } from '#lib/utils/day.js';
 import { slugify } from '#lib/utils/slug.js';
+import { saveAttachment } from './attachments.js';
 import { roadItems } from './items.js';
+import { createRoad } from './roadmaps.js';
 
 // Publishing a roadmap in two steps: saving makes a draft page, which its owner
 // looks at; publishing copies exactly that draft. Nothing is public in between.
@@ -84,12 +88,16 @@ export async function draftPage(userId: string, threadId: string) {
 export async function saveDraft(
 	userId: string,
 	threadId: string,
-	choices: Choices
+	choices: Choices,
+	/** the page as it was on the screen; if the project changed since, nothing is saved */
+	seen?: string
 ): Promise<string | null> {
 	const material = await publishMaterial(userId, threadId);
 	if (!material) return 'Project not found';
 	const draft = makePage(material, choices);
 	if (!draft.stops.length) return 'Include at least one stop';
+	if (seen !== undefined && seen !== JSON.stringify(draft))
+		return 'The project changed in the meantime. Reload the page and look at it once more.';
 	await db.publishedRoad.upsert({
 		where: { threadId },
 		create: { userId, threadId, choices, draft },
@@ -149,4 +157,62 @@ export async function publicFile(slug: string, id: string) {
 		where: { id, userId: row.userId },
 		select: { name: true, mime: true, data: true }
 	});
+}
+
+/** What the page is to someone signed in: their own, one they have a copy of, or neither. */
+export async function readerOf(slug: string, userId: string) {
+	const [road, copy] = await Promise.all([
+		db.publishedRoad.findFirst({ where: { slug, userId }, select: { threadId: true } }),
+		db.roadmap.findFirst({
+			where: { userId, fromSlug: slug },
+			orderBy: { createdAt: 'desc' },
+			select: { id: true }
+		})
+	]);
+	return { project: road?.threadId ?? null, copy: copy?.id ?? null };
+}
+
+/** Adds a public roadmap to someone's own, with what they ticked and its pictures. */
+export async function copyRoad(
+	userId: string,
+	slug: string,
+	want: { title: string; threadId: string; ticked: string[] }
+): Promise<{ id: string } | { error: string }> {
+	const road = await publicRoad(slug);
+	if (!road) return { error: 'This roadmap is not public any more' };
+	const { description, lines, done } = linesOfPage(road.page, want.ticked);
+	const parsed = ownRoadSchema.safeParse({
+		title: want.title,
+		description,
+		threadId: want.threadId,
+		version: '',
+		lines
+	});
+	if (!parsed.success) return { error: parsed.error.issues[0].message };
+	if (want.threadId && !(await db.thread.count({ where: { id: want.threadId, userId } })))
+		return { error: 'Project not found' };
+	// the author's files stay theirs: the copy gets its own
+	const ids = new Set(JSON.stringify(lines).match(/(?<=\/files\/)[0-9a-f-]{36}/g));
+	const files = new Map<string, string>();
+	for (const id of [...ids].slice(0, 40)) {
+		const file = await publicFile(slug, id);
+		if (!file) continue;
+		const body = new File([new Uint8Array(file.data)], file.name, { type: file.mime });
+		const saved = await saveAttachment(userId, body);
+		if (saved.ok) files.set(id, saved.id);
+	}
+	for (const l of parsed.data.lines)
+		l.note = l.note.replace(
+			/!?\[([^\]\n]*)\]\(\/files\/([0-9a-f-]{36})\)/g,
+			(all: string, label: string, id: string) => {
+				const own = files.get(id);
+				return own ? all.replace(id, own) : label;
+			}
+		);
+	const id = await createRoad(userId, parsed.data, {
+		done,
+		fromSlug: slug,
+		fromAuthor: road.page.author
+	});
+	return id ? { id } : { error: 'Project not found' };
 }

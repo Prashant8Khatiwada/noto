@@ -1,128 +1,188 @@
 <script lang="ts">
-	// A published roadmap, read like an article: the story, the road, then every stop.
+	// A published roadmap: the road on top, then the same road down the page with
+	// everything on it. Readers tick as they go, and the road is inked behind them.
+	import type { Snippet } from 'svelte';
 	import Markdown from '#lib/components/items/Markdown.svelte';
 	import RoadMap from '#lib/components/roadmap/RoadMap.svelte';
-	import type { RoadPage } from '#lib/published.js';
+	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import { readerKeys, tickable, type RoadPage } from '#lib/published.js';
+	import type { Stop } from '#lib/roadmap.js';
+	import { cn } from '#lib/utils.js';
 	import { dayLabel, type Day } from '#lib/utils/day.js';
+	import SpineEnd from './SpineEnd.svelte';
+	import SpineStop from './SpineStop.svelte';
+	import type { ReaderTicks } from './ticks.svelte.js';
 
-	type Props = { page: RoadPage; filesBase?: string; today: Day };
-	let { page, filesBase = '/files/', today }: Props = $props();
+	type Props = {
+		page: RoadPage;
+		filesBase?: string;
+		today: Day;
+		ticks: ReaderTicks;
+		/** beside the stops: how far along, and what to do with it */
+		aside: Snippet<[{ done: number; total: number }]>;
+	};
+	let { page, filesBase = '/files/', today, ticks, aside }: Props = $props();
 
-	const stops = $derived(
+	const keys = $derived(readerKeys(page));
+	const isDone = (i: number) => tickable(keys[i]).every((k) => ticks.done.has(k));
+	const stops = $derived<Stop[]>(
 		page.stops.map((s, i) => ({
 			id: `stop-${i + 1}`,
-			body: s.phase ? `${s.phase}: ${s.title}` : s.title,
+			body: s.title,
+			label: s.phase,
 			day: s.day,
-			done: false,
-			steps: s.steps.map((_, k) => ({ id: `${i}-${k}`, done: false })),
+			done: isDone(i),
+			steps: keys[i].steps.map((id) => ({ id, done: ticks.done.has(id) })),
 			place: i,
 			closed: null
 		}))
 	);
+	const now = $derived(stops.findIndex((s) => !s.done));
+	const all = $derived(keys.flatMap(tickable));
+	const count = $derived({
+		done: all.filter((k) => ticks.done.has(k)).length,
+		total: all.length
+	});
 	const go = (id: string) =>
 		document.getElementById(id)?.scrollIntoView({
 			behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 		});
 </script>
 
-<article class="mx-auto max-w-5xl">
-	<header class="mx-auto max-w-2xl">
-		<h1 class="text-3xl leading-tight font-semibold tracking-tight text-balance sm:text-[2.5rem]">
+<article class="mx-auto max-w-6xl">
+	<header class="max-w-3xl">
+		<p class="font-hand text-xl leading-7 text-primary">A roadmap by {page.author}</p>
+		<h1
+			class="mt-1 text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl sm:leading-14"
+		>
 			{page.title}
 		</h1>
-		<p class="mt-4 text-muted-foreground">
-			A roadmap by <span class="text-foreground">{page.author}</span>, in {page.stops.length}
-			{page.stops.length === 1 ? 'stop' : 'stops'}
-		</p>
 		{#if page.intro}
 			<Markdown
 				text={page.intro}
 				{filesBase}
 				plainTags
-				class="mt-8 gap-4 text-[17px] leading-8 text-pretty"
+				class="mt-6 gap-4 text-lg leading-8 text-pretty text-muted-foreground"
 			/>
 		{/if}
 	</header>
 
-	<div class="mt-16 mb-20">
-		<RoadMap {stops} goal={page.title} {today} plan onselect={go} />
+	<div class="mt-14 mb-16">
+		<RoadMap {stops} goal={page.title} {today} onselect={go} />
 	</div>
 
-	<ol class="mx-auto grid max-w-2xl gap-14">
-		{#each page.stops as s, i (i)}
-			<li id="stop-{i + 1}" class="scroll-mt-32">
-				<p class="font-hand text-lg leading-6 text-primary">
-					{[s.phase || `Stop ${i + 1}`, s.day && dayLabel(s.day, today)].filter(Boolean).join(', ')}
-				</p>
-				<h2 class="mt-1 text-xl leading-7 font-semibold tracking-tight text-pretty">{s.title}</h2>
-				{#if s.note}
-					<Markdown
-						text={s.note}
-						{filesBase}
-						plainTags
-						class="mt-3 gap-3 text-base leading-7 text-pretty"
-					/>
-				{/if}
-				{#if s.steps.length}
-					<ul class="mt-4 grid gap-2 text-muted-foreground">
-						{#each s.steps as step, k (k)}
-							<li class="flex gap-3 leading-7">
-								<span class="mt-3.5 h-px w-3 shrink-0 bg-muted-foreground/70" aria-hidden="true"
-								></span>
-								<Markdown text={step} {filesBase} plainTags class="min-w-0" />
-							</li>
-						{/each}
-					</ul>
-				{/if}
-				{#if s.links.length}
-					<ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
-						{#each s.links as l (l.url)}
-							<li class="min-w-0">
-								<!-- eslint-disable svelte/no-navigation-without-resolve -- another site -->
-								<a
-									href={l.url}
-									target="_blank"
-									rel="noopener noreferrer nofollow ugc"
-									class="break-words text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary"
-								>
-									{l.label}
-								</a>
-								<!-- eslint-enable svelte/no-navigation-without-resolve -->
-							</li>
-						{/each}
-					</ul>
-				{/if}
-			</li>
-		{/each}
-	</ol>
+	<div class="grid items-start gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_19rem]">
+		<div class="min-w-0">
+			<ol>
+				{#each page.stops as s, i (keys[i].key)}
+					{@const done = stops[i].done}
+					<SpineStop
+						id="stop-{i + 1}"
+						number={i + 1}
+						{done}
+						now={i === now}
+						label={s.title}
+						ontick={() => ticks.set(tickable(keys[i]), !done)}
+					>
+						{#if s.phase || s.day}
+							<p class="font-hand text-lg leading-6 text-primary">
+								{[s.phase, s.day && dayLabel(s.day, today)].filter(Boolean).join(', ')}
+							</p>
+						{/if}
+						<h2
+							class={cn(
+								'text-2xl leading-8 font-semibold tracking-tight text-pretty',
+								!s.phase && !s.day && 'pt-1.5',
+								done && 'text-muted-foreground'
+							)}
+						>
+							{s.title}
+						</h2>
+						{#if s.note}
+							<Markdown
+								text={s.note}
+								{filesBase}
+								plainTags
+								class="mt-3 gap-3 text-base leading-7 text-pretty"
+							/>
+						{/if}
+						{#if s.steps.length}
+							<ul class="mt-4 grid gap-1">
+								{#each s.steps as step, k (keys[i].steps[k])}
+									{@const key = keys[i].steps[k]}
+									{@const on = ticks.done.has(key)}
+									<li class="flex items-start gap-3 leading-7">
+										<Checkbox
+											class="mt-1.5"
+											checked={on}
+											onCheckedChange={(v) => ticks.set([key], v === true)}
+											aria-label={step}
+										/>
+										<Markdown
+											text={step}
+											{filesBase}
+											plainTags
+											class={cn('min-w-0', on && 'text-muted-foreground')}
+										/>
+									</li>
+								{/each}
+							</ul>
+						{/if}
+						{#if s.links.length}
+							<ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+								{#each s.links as l (l.url)}
+									<li class="min-w-0">
+										<!-- eslint-disable svelte/no-navigation-without-resolve -- another site -->
+										<a
+											href={l.url}
+											target="_blank"
+											rel="noopener noreferrer nofollow ugc"
+											class="break-words text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary"
+										>
+											{l.label}
+										</a>
+										<!-- eslint-enable svelte/no-navigation-without-resolve -->
+									</li>
+								{/each}
+							</ul>
+						{/if}
+					</SpineStop>
+				{/each}
+			</ol>
+			<SpineEnd goal={page.title} arrived={now < 0} />
 
-	{#if page.decisions.length}
-		<section class="mx-auto mt-20 max-w-2xl">
-			<h2 class="text-2xl font-semibold tracking-tight">What I decided, and why</h2>
-			<div class="mt-6 grid gap-8">
-				{#each page.decisions as d, i (i)}
-					<div>
-						<h3 class="text-lg font-semibold">{d.title}</h3>
-						<Markdown text={d.decision} {filesBase} plainTags class="mt-2 leading-7" />
-						<Markdown
-							text={d.reasoning}
-							{filesBase}
-							plainTags
-							class="mt-2 leading-7 text-muted-foreground"
-						/>
+			{#if page.decisions.length}
+				<section class="mt-20">
+					<h2 class="text-2xl font-semibold tracking-tight">
+						What {page.author} decided, and why
+					</h2>
+					<div class="mt-6 grid gap-8">
+						{#each page.decisions as d, i (i)}
+							<div>
+								<h3 class="text-lg font-semibold">{d.title}</h3>
+								<Markdown text={d.decision} {filesBase} plainTags class="mt-2 leading-7" />
+								<Markdown
+									text={d.reasoning}
+									{filesBase}
+									plainTags
+									class="mt-2 leading-7 text-muted-foreground"
+								/>
+							</div>
+						{/each}
 					</div>
-				{/each}
-			</div>
-		</section>
-	{/if}
-	{#if page.notes.length}
-		<section class="mx-auto mt-20 max-w-2xl">
-			<h2 class="text-2xl font-semibold tracking-tight">Worth keeping</h2>
-			<div class="mt-6 grid gap-8">
-				{#each page.notes as n, i (i)}
-					<Markdown text={n} {filesBase} plainTags class="leading-7" />
-				{/each}
-			</div>
-		</section>
-	{/if}
+				</section>
+			{/if}
+			{#if page.notes.length}
+				<section class="mt-20">
+					<h2 class="text-2xl font-semibold tracking-tight">Worth keeping</h2>
+					<div class="mt-6 grid gap-8">
+						{#each page.notes as n, i (i)}
+							<Markdown text={n} {filesBase} plainTags class="leading-7" />
+						{/each}
+					</div>
+				</section>
+			{/if}
+		</div>
+		<aside class="max-lg:order-first lg:sticky lg:top-22">{@render aside(count)}</aside>
+	</div>
 </article>

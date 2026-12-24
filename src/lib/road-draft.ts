@@ -1,5 +1,6 @@
 // A roadmap while it's being drawn: stops, each with a page to write on and a list
 // of things in it. Between the saved lines, a pasted list and the editor.
+import { readerKeys, type RoadPage } from './published.js';
 import { fit, MAX_LEVEL, parseOutline, type NodeKind, type RoadNode } from './outline.js';
 
 /** Something in a stop. Level 2: an option of a choice, or a part of the thing above it. */
@@ -131,6 +132,11 @@ function written(line: string, kind: NodeKind): Part {
 			files.push(all);
 			return '';
 		})
+		.replace(/https?:\/\/\S+/, (all: string) => {
+			if (url) return all;
+			url = toUrl(all);
+			return '';
+		})
 		.replace(/\*\*|`/g, '')
 		.trim();
 	return newPart({ kind, title: title.slice(0, 200), url, note: files.join('\n') });
@@ -190,4 +196,46 @@ export function toLines(stops: DraftStop[]): DraftLine[] {
 		out.push(...parts);
 	}
 	return fit(out).map((l) => ({ ...l, level: Math.min(l.level, MAX_LEVEL) }));
+}
+
+/**
+ * A published page as a roadmap of one's own: its stops, steps and links, and at the
+ * end what the author decided and kept. `done` goes with the lines.
+ */
+export function linesOfPage(
+	page: RoadPage,
+	ticked: string[]
+): { description: string; lines: DraftLine[]; done: boolean[] } {
+	const has = new Set(ticked);
+	const keys = readerKeys(page);
+	const lines: DraftLine[] = [];
+	const done: boolean[] = [];
+	const put = (level: number, part: Part, more: Partial<DraftLine> = {}, on = false) => {
+		const { kind, url, note } = part;
+		const title = part.title.trim() || hostOf(url) || 'Picture or file';
+		lines.push({ level, kind, title, url, note, label: '', icon: '', ...more });
+		done.push(on);
+	};
+	for (const [i, s] of page.stops.entries()) {
+		const stop = newPart({ title: s.title.slice(0, 200), note: s.note });
+		put(0, stop, { label: s.phase.slice(0, 40) }, has.has(keys[i].key));
+		for (const [k, step] of s.steps.entries())
+			put(1, written(step, 'STEP'), {}, has.has(keys[i].steps[k]));
+		for (const l of s.links) {
+			const url = toUrl(l.url);
+			if (url) put(1, newPart({ kind: 'LINK', title: l.label.slice(0, 200), url }));
+		}
+	}
+	const kept = [
+		...page.decisions.map((d) => `## ${d.title}\n${d.decision}\n\n${d.reasoning}`),
+		...page.notes
+	].join('\n\n');
+	const cut = (text: string, most: number) =>
+		text.length > most ? `${text.slice(0, most)}…` : text;
+	if (kept) {
+		const last = newPart({ title: `What ${page.author} decided and kept`, note: cut(kept, 9900) });
+		put(0, last, { icon: 'idea' });
+	}
+	const intro = page.intro.replace(/[*_`]|^#+\s*/gm, '').trim();
+	return { description: cut(intro, 1900), lines, done };
 }

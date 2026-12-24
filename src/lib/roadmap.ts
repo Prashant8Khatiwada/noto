@@ -8,7 +8,7 @@ export type Stop = {
 	body: string;
 	day: Day | null;
 	done: boolean;
-	steps: { id: string; done: boolean }[];
+	steps: { id: string; done: boolean; name?: string }[];
 	/** its place in the plan */
 	place: number;
 	/** when it was finished */

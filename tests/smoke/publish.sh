@@ -53,6 +53,24 @@ r=$(anon "/r/way-out-$TS/files/$F1"); [[ $r == 200 ]] && ok "its pictures load" 
 r=$(anon "/r/way-out-$TS/files/$F2"); [[ $r == 404 ]] && ok "other files don't" || bad "other file" "$r"
 r=$(anon "/r/way-out-$TS/files/$F3"); [[ $r == 404 ]] && ok "nor another user's, even when written on the page" || bad "foreign file" "$r"
 
+echo "== a reader's own copy"
+ADD="/roadmap/add?from=way-out-$TS"
+r=$(anon "$ADD"); [[ $r == 303 ]] && ok "adding needs an account" || bad "anon add" "$r"
+r=$(get "$Bj" "$ADD"); [[ $r == 200* ]] && shows 'Add it to your roadmaps' && ok "the page to add it" || bad "add page" "$r"
+r=$(get "$Bj" "/roadmap/add?from=nope-$TS"); [[ $r == 404* ]] && ok "only what is public" || bad "add nothing" "$r"
+r=$(act "$Bj" "$ADD" "title=Mine" "threadId=$P" 'ticked=[]'); [[ $r == *'Project not found'* ]] && ok "not into someone else's project" || bad "cross add" "$r"
+r=$(post "$Bj" "$ADD" "title=Mine $TS" "threadId=" 'ticked=["zzz"]'); R=$(q "select id from \"Roadmap\" where \"userId\"='$UB' and title='Mine $TS'")
+[[ $r == 303*"/roadmap/$R" && -n $R ]] && ok "added" || bad "add" "$r"
+c=$(q "select \"fromSlug\"||'|'||\"fromAuthor\" from \"Roadmap\" where id='$R'"); [[ $c == "way-out-$TS|Pen Name" ]] && ok "it knows where it's from" || bad "credit" "$c"
+n=$(q "select string_agg(title||' '||note,' ') from \"RoadNode\" where \"roadmapId\"='$R'")
+[[ $n == *'Second thoughts'* && $n != *'Hidden stop'* && $n != *'Secret step'* ]] && ok "only what was public is in it" || bad "copy LEAK" "$n"
+f=$(echo "$n" | grep -o '/files/[0-9a-f-]*' | head -1)
+[[ -n $f && $n != *"$F1"* && $(get "$Bj" "$f") == 200* ]] && ok "with its own copy of the picture" || bad "copied file" "$f"
+get "$Bj" "/r/way-out-$TS" >/dev/null; shows 'Open my copy' && ok "the page says they have it" || bad "has copy" ""
+get "$A" "/r/way-out-$TS" >/dev/null; shows 'Edit this page' && ok "its author can edit from there" || bad "author" ""
+r=$(post "$D/n.jar" "/register?next=%2Froadmap%2Fadd%3Ffrom%3Dway-out-$TS" "name=N" "email=pub-n-$TS@example.com" "password=password123"); [[ $r == *"/roadmap/add?from=way-out-$TS" ]] && ok "a new account goes on to adding it" || bad "next" "$r"
+r=$(post "$D/m.jar" "/login?next=%2F%2Fevil.example" "email=pub-n-$TS@example.com" "password=password123"); [[ $r == *"/today" ]] && ok "next never leads elsewhere" || bad "open redirect" "$r"
+
 echo "== later"
 q "update \"Item\" set body='Changed in private' where id='$I1'" >/dev/null
 JSON=$(choices "New name" "Third thoughts"); post "$A" "$SAVE" "data=$JSON" >/dev/null
@@ -64,6 +82,9 @@ r=$(act "$Bj" "/roadmap/publish?/unpublish&project=$P" "x=1"); [[ $r == *'"statu
 act "$A" "/roadmap/publish?/unpublish&project=$P" "x=1" >/dev/null
 [[ $(anon "/r/way-out-$TS") == 404 && $(anon "/r/way-out-$TS/files/$F1") == 404 ]] && ok "unpublished: page and files gone at once" || bad "unpublish" ""
 get "$A" "/roadmap/publish?project=$P" >/dev/null; shows 'Third thoughts' && ok "what was written is kept" || bad "kept" ""
+
+[[ $(q "select count(*) from \"RoadNode\" where \"roadmapId\"='$R'") -gt 0 && $(get "$Bj" "$f") == 200* ]] && ok "copies stay" || bad "copy gone" ""
+r=$(act "$A" "/roadmap/publish?/publish&project=$P" "data=$JSON" "seen=other"); [[ $r == *'changed in the meantime'* && $(anon "/r/way-out-$TS") == 404 ]] && ok "publishing from the editor: only what was on the screen" || bad "seen" "$r"
 
 echo "== checks"
 JSON=$(choices "" "x"); r=$(act "$A" "$SAVE" "data=$JSON"); [[ $r == *'Give it a title'* ]] && ok "needs a title" || bad "title" "$r"

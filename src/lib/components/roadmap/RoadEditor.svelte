@@ -2,15 +2,16 @@
 	// Drawing a roadmap: the road itself, where stops are added, named and moved, and
 	// beside it the page of the stop that's open.
 	import { tick } from 'svelte';
-	import { beforeNavigate, goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { confirm } from '#lib/components/app/confirm.svelte.js';
 	import Form from '#lib/components/app/Form.svelte';
+	import { guardUnsaved } from '#lib/components/app/unsaved.svelte.js';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import type { OwnRoadmap } from '#lib/server/repositories/roadmaps.js';
 	import {
 		draftOf,
+		newPart,
 		newStop,
 		toDraft,
 		toLines,
@@ -70,7 +71,7 @@
 			done: road?.stages.find((x) => x.id === s.id)?.done ?? false,
 			steps: s.parts
 				.filter((p) => p.level === 1 && p.kind !== 'LINK')
-				.map((p) => ({ id: p.key, done: false })),
+				.map((p) => ({ id: p.key, done: false, name: p.title })),
 			place,
 			closed: null,
 			label: s.label,
@@ -81,25 +82,9 @@
 	// ---- leaving with something unsaved
 	// svelte-ignore state_referenced_locally
 	const untouched = payload;
-	let leaving = false;
-	beforeNavigate(({ cancel, to, willUnload }) => {
-		if (leaving || payload === untouched) return;
-		cancel(); // when the tab closes, the browser asks by itself
-		if (willUnload || !to) return;
-		void confirm({
-			title: 'Leave without saving?',
-			description: 'What you drew here is lost.',
-			confirmLabel: 'Leave',
-			destructive: true
-		}).then((yes) => {
-			if (!yes) return;
-			leaving = true;
-			// eslint-disable-next-line svelte/no-navigation-without-resolve -- where they were going
-			void goto(to.url);
-		});
-	});
+	const guard = guardUnsaved(() => payload !== untouched, 'What you drew here is lost.');
 	$effect(() => {
-		if (error) leaving = false;
+		if (error) guard.leaving = false;
 	});
 
 	// ---- the road
@@ -109,6 +94,20 @@
 		openKey = stops[at]?.key ?? null;
 		await tick();
 		map?.querySelectorAll<HTMLTextAreaElement>('textarea[data-stop]')[at]?.focus();
+	}
+	/** the step to put the cursor in, once its stop's page is open */
+	let part = $state<string | null>(null);
+	function addStep(at: number) {
+		const step = newPart();
+		// after the other steps, before links and questions
+		const { parts } = stops[at];
+		const last = parts.findLastIndex((p) => p.level === 2 || ['STEP', 'CHOICE'].includes(p.kind));
+		parts.splice(last + 1, 0, step);
+		openStep(at, step.key);
+	}
+	function openStep(at: number, step: string) {
+		openKey = stops[at].key;
+		part = step;
 	}
 	function insert(at: number, ...added: DraftStop[]) {
 		stops.splice(at, 0, ...(added.length ? added : [newStop()]));
@@ -194,7 +193,7 @@
 
 <svelte:head><title>{road ? `Edit ${road.title}` : 'New roadmap'} · Noto</title></svelte:head>
 
-<Form action="?/save" onsubmit={() => (leaving = true)}>
+<Form action="?/save" onsubmit={() => (guard.leaving = true)}>
 	<input type="hidden" name="data" value={payload} />
 	<header class="mb-10 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
 		<div class="min-w-0 flex-1 basis-80">
@@ -241,11 +240,11 @@
 				{today}
 				selected={stops[openAt].key}
 				onselect={open}
-				edit={{ name, insert: (at: number) => insert(at), move }}
+				edit={{ name, insert: (at: number) => insert(at), move, addStep, openStep }}
 			/>
 			<p class="mt-6 text-sm text-muted-foreground max-sm:hidden">
-				Enter makes the next stop. Drag a ring to move it, or press a + on the line to put one in
-				between.
+				The rings are stops, the small marks between them are the steps to get there. Press a + on
+				the line to add either one. Enter makes the next stop, and rings can be dragged.
 			</p>
 		</div>
 		<aside bind:this={sheet} class="scroll-mt-20 xl:sticky xl:top-22" aria-label="This stop">
@@ -256,6 +255,7 @@
 					count={stops.length}
 					onmove={(by: 1 | -1) => move(openAt, openAt + by)}
 					onremove={() => remove(openAt)}
+					bind:part
 				/>
 			{/key}
 		</aside>

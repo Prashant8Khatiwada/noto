@@ -100,3 +100,35 @@ export function makePage(from: Material, choices: Choices): RoadPage {
 			.map(({ title, decision, reasoning }) => ({ title, decision, reasoning }))
 	};
 }
+
+// ---- reading one: what a reader ticked, by names that survive a new version
+
+/** A short name for a text (not a secret, only shorter). */
+function short(text: string): string {
+	let h = 5381;
+	for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) >>> 0;
+	return h.toString(36);
+}
+export type ReaderStop = { key: string; steps: string[] };
+/** The key of every stop and step. The same words twice get a number. */
+export function readerKeys(page: Pick<RoadPage, 'stops'>): ReaderStop[] {
+	const seen = new Map<string, number>();
+	const once = (key: string) => {
+		const n = (seen.get(key) ?? 0) + 1;
+		seen.set(key, n);
+		return n === 1 ? key : `${key}.${n}`;
+	};
+	return page.stops.map((s) => ({
+		key: once(short(s.title)),
+		steps: s.steps.map((t) => once(short(`${s.title}\n${t}`)))
+	}));
+}
+/** What can be ticked in a stop: its steps, or the stop itself if it has none. */
+export const tickable = (s: ReaderStop) => (s.steps.length ? s.steps : [s.key]);
+/** The ticked keys as they were stored or sent; anything else is dropped. */
+export const readTicks = (value: unknown): string[] =>
+	z
+		.array(z.string().regex(/^[a-z0-9.]{1,16}$/))
+		.max(2000)
+		.catch([])
+		.parse(value);

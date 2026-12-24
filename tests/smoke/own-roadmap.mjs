@@ -42,8 +42,12 @@ for (const name of ['A', 'E', 'H']) {
 	await p.waitForTimeout(100);
 }
 check('Enter makes the next stop', (await written()) === 'A E H', await written());
-await p.getByRole('button', { name: 'Add a stop after 1' }).click();
-await p.waitForTimeout(100);
+const way = async (/** @type {number} */ to, /** @type {RegExp} */ what) => {
+	await p.getByRole('button', { name: `Add on the way to stop ${to}` }).click();
+	await p.getByRole('menuitem', { name: what }).click();
+	await p.waitForTimeout(300);
+};
+await way(2, /A stop/);
 await p.keyboard.type('D');
 check('a + puts one in between', (await written()) === 'A D E H', await written());
 await key('Alt+ArrowLeft');
@@ -99,13 +103,21 @@ await p.keyboard.type('C');
 await key('ArrowDown');
 await p.keyboard.type('Z');
 await open(3);
-await put('To-do');
-await p.waitForTimeout(150);
+await way(3, /A step/);
 await p.keyboard.type('F');
 await key('Enter');
 await p.waitForTimeout(150);
 await p.keyboard.type('G');
 await key('Tab');
+const marks = async (/** @type {string} */ name) =>
+	p.getByRole('button', { name: `Open step: ${name}`, exact: true }).count();
+check('a step is a mark on the road', (await marks('F')) === 1);
+check('what is under a step is not', (await marks('G')) === 0);
+await open(1);
+await p.getByRole('button', { name: 'Open step: F' }).click();
+await p.waitForTimeout(300);
+const at = await p.locator('input:focus, textarea:focus').inputValue();
+check('a mark opens its step', at === 'F', at);
 
 await p.getByRole('link', { name: 'Today', exact: true }).first().click();
 const leave = p.getByText('Leave without saving?');

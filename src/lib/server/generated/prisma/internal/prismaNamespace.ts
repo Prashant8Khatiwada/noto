@@ -2574,6 +2574,8 @@ export const RoadmapScalarFieldEnum = {
   threadId: 'threadId',
   title: 'title',
   description: 'description',
+  fromSlug: 'fromSlug',
+  fromAuthor: 'fromAuthor',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

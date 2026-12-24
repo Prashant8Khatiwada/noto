@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linksIn, makePage, type Choices } from './published.js';
+import { linksIn, makePage, readerKeys, readTicks, type Choices } from './published.js';
 
 const from = {
 	stops: [
@@ -71,5 +71,25 @@ describe('makePage', () => {
 describe('linksIn', () => {
 	it('takes only web links', () => {
 		expect(linksIn('[x](javascript:alert(1)) and [f](/files/1)')).toEqual([]);
+	});
+});
+
+describe('what a reader ticked', () => {
+	const stop = (title: string, steps: string[]) => ({
+		...makePage(from, choices).stops[0],
+		title,
+		steps
+	});
+	it('stays with the words when the page changes', () => {
+		const [a, b] = readerKeys({ stops: [stop('One', ['x', 'x']), stop('Two', ['x'])] });
+		expect(new Set([a.key, ...a.steps, b.key, ...b.steps]).size).toBe(5);
+		const later = readerKeys({ stops: [stop('New', []), stop('Two', ['y', 'x'])] })[1];
+		expect(later.key).toBe(b.key);
+		expect(later.steps[1]).toBe(b.steps[0]);
+	});
+	it('is read only if it looks right', () => {
+		expect(readTicks(['ab1', 'ab1.2'])).toEqual(['ab1', 'ab1.2']);
+		expect(readTicks(['<b>'])).toEqual([]);
+		expect(readTicks(null)).toEqual([]);
 	});
 });

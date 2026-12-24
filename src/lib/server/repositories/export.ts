@@ -85,6 +85,8 @@ export async function exportData(userId: string) {
 				threadId: true,
 				title: true,
 				description: true,
+				fromSlug: true,
+				fromAuthor: true,
 				createdAt: true,
 				nodes: {
 					orderBy: { position: 'asc' },

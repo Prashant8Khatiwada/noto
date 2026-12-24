@@ -81,10 +81,12 @@ Not a list of to-dos: a road for anything, and each stop is a page.
   editor with an example to write over (`ROAD_STARTS`); a project, a pasted list and an
   AI chat are there too. A new kind of start is one entry in `road-starts.ts`.
 - **Drawing** (`RoadEditor`): it looks like the finished road, and you write on it. Enter
-  makes the next stop, a + on the line puts one in between, rings are dragged.
+  makes the next stop, rings are dragged. The small marks between rings are steps; a + on
+  the line adds a step on the way to the next stop, or a stop. A mark opens its step.
 - **A stop** (`StopSheet`): words above it ("Day 1"), a picture in its ring
-  (`road-icons.ts`), a free page (the shared rich editor) and things in it: to-do, link,
-  question, pick one (`RoadNode.kind`). Boxes typed on the page become real to-dos.
+  (`road-icons.ts`), a free page (the shared rich editor) and under it the steps on the
+  way there, with links, questions and "pick one" (`RoadNode.kind`). Boxes typed on the
+  page become real steps.
 - Links are never ticked, nor waited for; of a "pick one", one is enough. `road-draft.ts`
   goes between the editor, a pasted list (`parseOutline`) and what is saved.
 
@@ -101,15 +103,26 @@ What a project and a roadmap do with each other:
 
 ### Published roadmaps
 
-`/roadmap/publish` → `/r/preview/<project>` → `/r/<slug>`. A published roadmap is an
-article (`RoadArticle`): the story, the road without "you're here", then every stop.
+`/roadmap/publish` → (`/r/preview/<project>`) → `/r/<slug>`. A published roadmap is an
+article (`RoadArticle`): the story, the road, then the same road down the page
+(`SpineStop`, `SpineEnd`) with everything on it.
 
+- **Publishing is writing on that page**, not filling in a form: it looks the same, and
+  the card beside it holds the few settings. A new choice belongs where it shows.
 - Its page (`RoadPage`, made by `makePage` in `#lib/published.ts`) holds only what was
-  chosen. Stops start ticked, everything else unticked; sticky notes are never offered.
-  Add a field to the page only if the publish form offers it.
-- Publishing copies the draft its owner just looked at, never something newer. Later
+  chosen. Stops start on the page, notes and decisions off it; sticky notes are never
+  offered. Add a field to the page only if the publish page shows it.
+- Publishing makes public what its owner just looked at, never something newer: from the
+  preview by its `stamp`, from the editor by comparing the page (`seen`). Later
   edits stay private until "Publish changes". The address stays the same for good.
 - The name on it is a public name the author types, never the account's name.
+- **Readers** tick things off. Without an account that stays in their browser
+  (`ticks.svelte.ts`), by keys made of the words (`readerKeys`), so it survives a new
+  version of the page.
+- **Adding it to one's own** (`/roadmap/add?from=<slug>`, `copyRoad`): a roadmap on its
+  own, with the ticks, its own copies of the pictures, and a link back to where it came
+  from (`fromSlug`, `fromAuthor`). Unpublishing doesn't touch copies.
+- Login and register take `?next=`; only `safeNext` decides where that may lead.
 
 ## Settings
 

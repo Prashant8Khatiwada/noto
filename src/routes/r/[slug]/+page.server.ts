@@ -1,5 +1,5 @@
 import { error } from '@sveltejs/kit';
-import { publicRoad } from '#lib/server/repositories/published.js';
+import { publicRoad, readerOf } from '#lib/server/repositories/published.js';
 import { todayIn } from '#lib/utils/day.js';
 import type { PageServerLoad } from './$types';
 
@@ -9,5 +9,14 @@ export const load: PageServerLoad = async ({ params, setHeaders, locals }) => {
 	if (!road) error(404, 'This roadmap is not public');
 	// checked each time, so unpublishing works at once
 	setHeaders({ 'cache-control': 'private, no-cache' });
-	return { ...road, slug: params.slug, signedIn: !!locals.user, today: todayIn('UTC') };
+	const reader = locals.user
+		? await readerOf(params.slug, locals.user.id)
+		: { project: null, copy: null };
+	return {
+		...road,
+		...reader,
+		slug: params.slug,
+		signedIn: !!locals.user,
+		today: todayIn('UTC')
+	};
 };

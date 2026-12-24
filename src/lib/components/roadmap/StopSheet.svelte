@@ -13,6 +13,7 @@
 	import Link from '@lucide/svelte/icons/link';
 	import ListChecks from '@lucide/svelte/icons/list-checks';
 	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
+	import Plus from '@lucide/svelte/icons/plus';
 	import Split from '@lucide/svelte/icons/split';
 	import SquareCheck from '@lucide/svelte/icons/square-check';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -35,8 +36,17 @@
 		count: number;
 		onmove: (by: 1 | -1) => void;
 		onremove: () => void;
+		/** a step to go to: the cursor is put in it */
+		part?: string | null;
 	};
-	let { stop = $bindable(), number, count, onmove, onremove }: Props = $props();
+	let {
+		stop = $bindable(),
+		number,
+		count,
+		onmove,
+		onremove,
+		part = $bindable(null)
+	}: Props = $props();
 
 	let page = $state<RichTextApi>();
 	let files = $state<HTMLInputElement>();
@@ -45,7 +55,7 @@
 
 	// ---- the things in it
 	const looks: Record<NodeKind, { icon: typeof Link; label: string; ask: string }> = {
-		STEP: { icon: SquareCheck, label: 'To-do', ask: 'Something to do' },
+		STEP: { icon: SquareCheck, label: 'Step', ask: 'A step to get here' },
 		LINK: { icon: Link, label: 'Link', ask: 'What to call it' },
 		QUESTION: { icon: CircleQuestionMark, label: 'Question', ask: 'What do you want to find out?' },
 		CHOICE: { icon: Split, label: 'Pick one', ask: 'Pick one of these' }
@@ -60,6 +70,16 @@
 		el?.focus();
 		if (el && field === 'title') el.setSelectionRange(all ? 0 : el.value.length, el.value.length);
 	}
+	$effect(() => {
+		const wanted = part && stop.parts.find((p) => p.key === part);
+		if (!wanted) return;
+		part = null;
+		void focus(wanted).then(() =>
+			list
+				?.querySelector(`[data-part="${wanted.key}"]`)
+				?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
+		);
+	});
 	function add(kind: NodeKind) {
 		stop.parts.push(newPart({ kind }));
 		const part = stop.parts[stop.parts.length - 1];
@@ -146,7 +166,7 @@
 		p.title ||= hostOf(text);
 	}
 	const palette = $derived([
-		...(['STEP', 'LINK', 'QUESTION', 'CHOICE'] as const).map((kind) => ({
+		...(['LINK', 'QUESTION', 'CHOICE'] as const).map((kind) => ({
 			icon: looks[kind].icon,
 			label: looks[kind].label,
 			title: undefined,
@@ -270,8 +290,11 @@
 			Uploading…
 		</p>{/if}
 
-	{#if stop.parts.length}
-		<ul bind:this={list} class="border-t py-2">
+	<div class="border-t pt-4 pb-2">
+		<h3 class="px-5 text-sm font-semibold">
+			{number === 1 ? 'Steps to get here' : 'Steps on the way here'}
+		</h3>
+		<ul bind:this={list} class="mt-1">
 			{#each stop.parts as p, i (p.key)}
 				{@const look = looks[p.kind]}
 				{@const option = p.level === 2}
@@ -394,7 +417,14 @@
 				</li>
 			{/each}
 		</ul>
-	{/if}
+		<button
+			type="button"
+			onclick={() => add('STEP')}
+			class="flex w-full items-center gap-3 px-5 py-2 text-left text-[15px] leading-6 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+		>
+			<Plus class="size-4 shrink-0" /> Add a step
+		</button>
+	</div>
 
 	<div
 		class="flex flex-wrap gap-y-0.5 border-t px-3 py-2.5"

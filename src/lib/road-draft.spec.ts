@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { ownRoadSchema } from './schemas/own-road.js';
 import { isRoadIcon } from './road-icons.js';
-import { draftOf, liftParts, newPart, newStop, toLines, toUrl } from './road-draft.js';
+import { draftOf, liftParts, linesOfPage, newPart, newStop, toLines, toUrl } from './road-draft.js';
+import { readerKeys, type RoadPage } from './published.js';
 import { ROAD_STARTS } from './road-starts.js';
 
 const short = (stops: Parameters<typeof toLines>[0]) =>
@@ -86,4 +87,38 @@ it('every start can be saved as it is', () => {
 		expect(ownRoadSchema.safeParse(road).success).toBe(true);
 		expect(lines.every((l) => !l.icon || isRoadIcon(l.icon))).toBe(true);
 	}
+});
+
+it('a published page becomes a roadmap, with what was ticked', () => {
+	const page: RoadPage = {
+		title: 'Bake',
+		author: 'Mira',
+		intro: '**Hello**',
+		stops: [
+			{
+				phase: 'Week 1',
+				title: 'Start',
+				day: null,
+				note: 'Read this',
+				steps: ['See [it](https://a.io)', '![pic](/files/x)'],
+				links: [{ label: 'B', url: 'https://b.io' }]
+			}
+		],
+		notes: ['Keep'],
+		decisions: []
+	};
+	const step = readerKeys(page)[0].steps[0];
+	const { description, lines, done } = linesOfPage(page, [step]);
+	expect(description).toBe('Hello');
+	expect(lines.map((l) => [l.level, l.kind, l.title, l.url, l.label])).toEqual([
+		[0, 'STEP', 'Start', '', 'Week 1'],
+		[1, 'STEP', 'See it', 'https://a.io/', ''],
+		[1, 'STEP', 'Picture or file', '', ''],
+		[1, 'LINK', 'B', 'https://b.io/', ''],
+		[0, 'STEP', 'What Mira decided and kept', '', '']
+	]);
+	expect(done).toEqual([false, true, false, false, false]);
+	expect(
+		ownRoadSchema.safeParse({ title: 'x', description, threadId: '', version: '', lines }).success
+	).toBe(true);
 });

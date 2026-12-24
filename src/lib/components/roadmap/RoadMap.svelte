@@ -3,9 +3,12 @@
 	// What's done is gone over in ink. Short strokes across the line are a stop's
 	// steps, inked one by one as they're ticked.
 	import { onMount, type Snippet } from 'svelte';
+	import Milestone from '@lucide/svelte/icons/milestone';
 	import Plus from '@lucide/svelte/icons/plus';
+	import Tally from '@lucide/svelte/icons/tally-1';
 	import { cubicInOut } from 'svelte/easing';
 	import { prefersReducedMotion, Tween } from 'svelte/motion';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import { layRoad, lengthAt, progress, ring, shaky, stopName, type Stop } from '#lib/roadmap.js';
 	import { isRoadIcon } from '#lib/road-icons.js';
 	import { cn } from '#lib/utils.js';
@@ -26,6 +29,9 @@
 			name: Snippet<[number]>;
 			insert: (at: number) => void;
 			move: (from: number, to: number) => void;
+			/** a new step on the way to this stop */
+			addStep: (at: number) => void;
+			openStep: (at: number, step: string) => void;
 		};
 	};
 	let { stops, goal, today, selected = null, onselect, plan = false, edit }: Props = $props();
@@ -49,20 +55,28 @@
 	});
 	const pen = $derived(road.pointAt(walk.current));
 
+	/** Where step k on the way to stop i is; while drawing there's a place left for one more. */
+	function between(i: number, k: number) {
+		const from = i ? road.stops[i - 1].at : 0;
+		// clear of the rings at both ends
+		const lead = i ? 30 : 0;
+		const places = stops[i].steps.length + (edit ? 2 : 1);
+		return from + lead + ((road.stops[i].at - from - 30 - lead) * (k + 1)) / places;
+	}
 	const strokes = $derived(
-		(edit ? [] : stops).flatMap((s, i) => {
-			const from = i ? road.stops[i - 1].at : 0;
-			const gap = road.stops[i].at - from;
+		stops.flatMap((s, i) => {
 			return s.steps.map((step, k) => {
-				// clear of the rings at both ends
-				const lead = i ? 30 : 0;
-				const at = from + lead + ((gap - 30 - lead) * (k + 1)) / (s.steps.length + 1);
+				const at = between(i, k);
 				const p = road.pointAt(at);
 				const q = road.pointAt(at + 3);
 				const a = Math.atan2(q.y - p.y, q.x - p.x) + Math.PI / 2 + shaky(i * 31 + k) * 0.28;
 				const l = 7 + shaky(i * 17 + k) * 1.5;
 				return {
 					id: step.id,
+					name: step.name,
+					stop: i,
+					x: p.x,
+					y: p.y,
 					done: step.done || s.done,
 					d: `M${p.x - Math.cos(a) * l} ${p.y - Math.sin(a) * l}L${p.x + Math.cos(a) * l} ${p.y + Math.sin(a) * l}`
 				};
@@ -71,14 +85,12 @@
 	);
 	const last = $derived(road.stops[stops.length]);
 
-	// ---- drawing: between any two stops there's room for one more
+	// ---- drawing: on the way to every stop there's room for a step, or for another stop
 	const gaps = $derived(
-		edit
-			? stops.map((_, i) => ({
-					after: i,
-					...road.pointAt((road.stops[i].at + road.stops[i + 1].at) / 2)
-				}))
-			: []
+		edit ? stops.map((s, i) => ({ to: i, ...road.pointAt(between(i, s.steps.length)) })) : []
+	);
+	const beyond = $derived(
+		road.pointAt((road.stops[stops.length - 1].at + road.stops[stops.length].at) / 2)
 	);
 	let map = $state<HTMLElement>();
 	let held = $state<string | null>(null);
@@ -272,7 +284,12 @@
 							>
 								{name.title}
 							</span>{/if}
-						{#if !edit && s.steps.length && !s.done && (now || doneSteps)}
+						{#if edit && s.steps.length}
+							<span class="mt-0.5 block text-xs text-muted-foreground">
+								{s.steps.length}
+								{s.steps.length === 1 ? 'step' : 'steps'}
+							</span>
+						{:else if s.steps.length && !s.done && (now || doneSteps)}
 							<span class="mt-1 block text-xs text-muted-foreground">
 								{doneSteps} of {s.steps.length}
 								{s.steps.length === 1 ? 'step' : 'steps'}
@@ -282,30 +299,78 @@
 				</svelte:element>
 			</li>
 		{/each}
-		{#each gaps as g (g.after)}
-			{@const end = g.after === stops.length - 1}
-			<li class="absolute" style="left:{g.x - 16}px;top:{g.y - 16}px">
+		{#if edit}
+			{#each strokes as k (k.id)}
+				<li class="absolute" style="left:{k.x - 9}px;top:{k.y - 13}px">
+					<button
+						type="button"
+						title={k.name || 'A step without a name'}
+						aria-label="Open step: {k.name || 'no name yet'}"
+						onclick={() => edit.openStep(k.stop, k.id)}
+						class="block h-6.5 w-4.5 rounded-sm outline-none hover:bg-primary/15 focus-visible:ring-3 focus-visible:ring-ring/50"
+					></button>
+				</li>
+			{/each}
+			{#each gaps as g (g.to)}
+				{@const next = stopName(stops[g.to].body).title || `stop ${g.to + 1}`}
+				<li class="absolute" style="left:{g.x - 14}px;top:{g.y - 14}px">
+					<DropdownMenu.Root>
+						<DropdownMenu.Trigger>
+							{#snippet child({ props }: { props: Record<string, unknown> })}
+								<button
+									{...props}
+									type="button"
+									aria-label="Add on the way to stop {g.to + 1}"
+									title="Add a step or a stop here"
+									class="group/gap grid size-7 place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+								>
+									<span
+										class="grid size-4.5 place-items-center rounded-full border border-muted-foreground/50 bg-background text-muted-foreground transition-all group-hover/gap:size-6 group-hover/gap:border-primary group-hover/gap:text-primary group-aria-expanded/gap:size-6 group-aria-expanded/gap:border-primary group-aria-expanded/gap:text-primary"
+									>
+										<Plus class="size-3" />
+									</span>
+								</button>
+							{/snippet}
+						</DropdownMenu.Trigger>
+						<DropdownMenu.Content
+							align="center"
+							class="w-72"
+							onCloseAutoFocus={(e: Event) => e.preventDefault()}
+						>
+							<DropdownMenu.Item onSelect={() => edit.addStep(g.to)}>
+								<Tally />
+								<span class="min-w-0">
+									<span class="block">A step</span>
+									<span class="block truncate text-xs text-muted-foreground">
+										A small mark on the way to {next}
+									</span>
+								</span>
+							</DropdownMenu.Item>
+							<DropdownMenu.Item onSelect={() => edit.insert(g.to)}>
+								<Milestone />
+								<span class="min-w-0">
+									<span class="block">A stop</span>
+									<span class="block truncate text-xs text-muted-foreground">
+										A new ring before {next}
+									</span>
+								</span>
+							</DropdownMenu.Item>
+						</DropdownMenu.Content>
+					</DropdownMenu.Root>
+				</li>
+			{/each}
+			<li class="absolute" style="left:{beyond.x - 16}px;top:{beyond.y - 16}px">
 				<button
 					type="button"
-					aria-label={end ? 'Add a stop' : `Add a stop after ${g.after + 1}`}
-					title={end ? 'Add a stop' : 'Put a stop in here'}
-					onclick={() => edit?.insert(g.after + 1)}
-					class={cn(
-						'group/gap grid size-8 place-items-center rounded-full outline-none',
-						'focus-visible:ring-3 focus-visible:ring-ring/50'
-					)}
+					aria-label="Add a stop"
+					title="Add a stop"
+					onclick={() => edit.insert(stops.length)}
+					class="grid size-8 place-items-center rounded-full border border-muted-foreground/60 bg-background text-muted-foreground outline-none hover:border-primary hover:text-primary focus-visible:ring-3 focus-visible:ring-ring/50"
 				>
-					<span
-						class={cn(
-							'grid place-items-center rounded-full border bg-background text-muted-foreground transition-all group-hover/gap:size-7 group-hover/gap:border-primary group-hover/gap:text-primary',
-							end ? 'size-7 border-muted-foreground/60' : 'size-4 border-muted-foreground/40'
-						)}
-					>
-						<Plus class={end ? 'size-4' : 'size-3 group-hover/gap:size-4'} />
-					</span>
+					<Plus class="size-4" />
 				</button>
 			</li>
-		{/each}
+		{/if}
 		<!-- where it all leads -->
 		<li
 			class={cn(
