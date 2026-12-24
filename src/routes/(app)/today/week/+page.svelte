@@ -27,7 +27,7 @@
 	{#if project}
 		<a
 			href={resolve('/(app)/projects/[slug]', { slug: project.slug })}
-			class="shrink-0 text-sm text-muted-foreground hover:text-foreground hover:underline"
+			class="max-w-2/5 shrink-0 truncate text-sm text-muted-foreground hover:text-foreground hover:underline"
 		>
 			{project.title}
 		</a>

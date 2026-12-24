@@ -104,7 +104,7 @@
 {:else if shown.length === 0}
 	<p class="py-10 text-center text-sm text-muted-foreground">No project matches “{filter}”.</p>
 {:else}
-	<ul class="grid gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+	<ul class="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
 		{#each shown as t (t.id)}
 			{@const href = resolve('/(app)/projects/[slug]', { slug: t.slug })}
 			<li

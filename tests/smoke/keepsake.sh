@@ -23,6 +23,7 @@ r=$(pic "$A"); [[ $r == '200 image/png' && $(head -c 4 "$D/pic" | xxd -p) == 895
 cp "$D/pic" "$D/full"; pic "$A" '?photos=0' >/dev/null; ! cmp -s "$D/pic" "$D/full" && ok "without the photos" || bad "photos off" ""
 cp "$D/pic" "$D/full"; pic "$A" '?photos=0&days=0' >/dev/null; ! cmp -s "$D/pic" "$D/full" && ok "without the days" || bad "days off" ""
 E=$(curl -s -D - -o /dev/null -b "$A" "$B$K/picture.png" | tr -d '\r' | sed -n 's/^etag: //Ip'); r=$(curl -s -o /dev/null -w '%{http_code}' -b "$A" -H "If-None-Match: $E" "$B$K/picture.png"); [[ $r == 304 ]] && ok "drawn once" || bad "etag" "$r"
+H=$(curl -s -D - -o /dev/null -b "$A" "$B$K"); [[ $H == *[Xx]-[Ff]rame-[Oo]ptions:\ DENY* && $H == *nosniff* ]] && ok "can't be put inside another site" || bad "headers" "$H"
 q "update \"Attachment\" set data='broken' where id='$F'" >/dev/null; r=$(pic "$A" '?x=1'); [[ $r == '200 image/png' ]] && ok "a broken photo doesn't break it" || bad "broken photo" "$r"
 r=$(pic "$Bj"); [[ $r == 404* ]] && ok "nobody else's" || bad "KEEPSAKE LEAK" "$r"
 r=$(curl -s -o /dev/null -w '%{http_code}' "$B$K/picture.png"); [[ $r == 303 || $r == 401 ]] && ok "logged out" || bad "anon" "$r"
