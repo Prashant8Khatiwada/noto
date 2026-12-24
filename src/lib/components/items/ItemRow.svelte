@@ -362,7 +362,7 @@
 					</ul>
 				{/if}
 				{#if replying}
-					<form class="mt-2 grid gap-2" onsubmit={submitReply} bind:this={replyForm}>
+					<form class="mt-3 -mr-10 grid gap-2.5 pb-1" onsubmit={submitReply} bind:this={replyForm}>
 						<TextEditor
 							bind:value={replyText}
 							label="Reply"
@@ -379,7 +379,7 @@
 				{/if}
 
 				{#if noting && isQuestion}
-					<form class="mt-2 grid gap-2" onsubmit={finishWithNote}>
+					<form class="mt-3 -mr-10 grid gap-2.5 pb-1" onsubmit={finishWithNote}>
 						<Textarea
 							bind:value={outcome}
 							rows={2}
@@ -392,19 +392,25 @@
 							}}
 							autofocus
 						/>
-						<div class="flex flex-wrap gap-1.5">
+						<div class="flex gap-1.5">
 							<Button type="submit" size="sm" disabled={!outcome.trim()}>Save answer</Button>
-							<Button size="sm" variant="ghost" onclick={() => (deciding = true)}>
-								<Scale /> Make it a decision
-							</Button>
-							<Button size="sm" variant="ghost" onclick={() => setStatus('DROPPED', '', 'Dropped')}>
-								No longer needed
-							</Button>
 							<Button size="sm" variant="ghost" onclick={() => (noting = false)}>Cancel</Button>
 						</div>
+						<!-- the two other ways to close a question, quieter than answering it -->
+						<p class="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs text-muted-foreground">
+							{#each [{ label: 'Make it a decision', run: () => (deciding = true) }, { label: 'No longer needed', run: () => setStatus('DROPPED', '', 'Dropped') }] as other (other.label)}
+								<button
+									type="button"
+									onclick={other.run}
+									class="rounded-sm underline decoration-dotted underline-offset-4 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+								>
+									{other.label}
+								</button>
+							{/each}
+						</p>
 					</form>
 				{:else if noting}
-					<form class="mt-2 flex gap-1.5" onsubmit={finishWithNote}>
+					<form class="mt-3 -mr-10 flex gap-1.5 pb-1" onsubmit={finishWithNote}>
 						<Input
 							bind:value={outcome}
 							placeholder="What was the outcome?"

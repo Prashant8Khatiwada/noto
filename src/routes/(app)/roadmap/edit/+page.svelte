@@ -16,9 +16,11 @@
 	import Picker from '#lib/components/app/Picker.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
+	import RoadSource from '#lib/components/roadmap/RoadSource.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import { MAX_STOPS } from '#lib/schemas/roadmap.js';
 	import { inOrder } from '#lib/roadmap.js';
 	import { cn } from '#lib/utils.js';
 	import type { PageProps } from './$types';
@@ -33,7 +35,14 @@
 		text: i.body.split('\n')[0],
 		done: i.status === 'DONE'
 	});
-	const saved = () =>
+	/** Its roadmap as it is; the first time, all its open to-dos, to take from. */
+	const saved = () => (data.material.own.some((i) => i.stop !== null) ? road() : suggested());
+	const suggested = () =>
+		data.material.own
+			.filter((i) => i.status === 'OPEN')
+			.slice(0, MAX_STOPS)
+			.map(toRow);
+	const road = () =>
 		inOrder(
 			data.material.own
 				.filter((i) => i.stop !== null)
@@ -58,6 +67,7 @@
 		rows = saved();
 	});
 
+	const making = $derived(!data.material.own.some((i) => i.stop !== null));
 	const chosen = $derived(new Set(rows.map((r) => r.id)));
 	const left = $derived(
 		[
@@ -124,14 +134,23 @@
 </script>
 
 <PageHeader
-	title={data.project ? `Roadmap for ${data.project.title}` : 'New roadmap'}
-	description="Choose the to-dos that lead to the goal and put them in order. Anything you leave out stays an ordinary to-do."
+	title={making || !data.project ? 'New roadmap' : `Roadmap for ${data.project.title}`}
+	description={making
+		? undefined
+		: 'Choose the to-dos that lead to the goal and put them in order. Anything you leave out stays an ordinary to-do.'}
 />
+{#if making}<RoadSource value="project" projectId={data.project?.id} />{/if}
 
 <Form action="?/save" class="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
 	<input type="hidden" name="data" value={payload} />
 	<div class="grid min-w-0 gap-10">
 		<Section title="Stops" count={rows.length}>
+			{#if making && data.project && rows.some((r) => r.id)}
+				<p class="mb-3 text-sm text-muted-foreground">
+					Its open to-dos are in already. Put them in order and take out what doesn’t lead there;
+					those stay ordinary to-dos.
+				</p>
+			{/if}
 			<ol bind:this={list} class="grid gap-1">
 				{#each rows as r, i (r.key)}
 					<li
@@ -240,7 +259,7 @@
 
 	<div class="grid gap-6 rounded-2xl border bg-card p-6 max-lg:order-first lg:sticky lg:top-22">
 		<div class="grid gap-1.5">
-			<span class="text-sm font-medium">Leads to</span>
+			<span class="text-sm font-medium">Project</span>
 			<Picker
 				label="Project"
 				value={data.project?.id ?? 'new'}

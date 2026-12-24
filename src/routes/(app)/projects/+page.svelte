@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Archive from '@lucide/svelte/icons/archive';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import Layers from '@lucide/svelte/icons/layers';
@@ -22,7 +23,10 @@
 
 	let { data, form }: PageProps = $props();
 
-	let creating = $state(false);
+	// ?from=<roadmap>: the roadmap's own page sent us to make a project of it
+	const from = $derived(data.roads.find((r) => r.id === page.url.searchParams.get('from'))?.id);
+	// svelte-ignore state_referenced_locally
+	let creating = $state(!!from);
 	$effect(() => {
 		if (form?.errors) creating = true;
 	});
@@ -66,6 +70,8 @@
 </PageHeader>
 
 <NewProjectDialog
+	roads={data.roads}
+	{from}
 	bind:open={creating}
 	errors={form?.errors?.title}
 	title={typeof form?.values?.title === 'string' ? form.values.title : ''}

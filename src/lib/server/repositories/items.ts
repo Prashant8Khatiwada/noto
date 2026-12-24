@@ -1,4 +1,5 @@
 import { MAX_STOPS, type SaveRoad } from '#lib/schemas/roadmap.js';
+import { ownRoads } from '#lib/server/repositories/roadmaps.js';
 import { emit } from '#lib/server/repositories/webhooks.js';
 import type { Json } from '#lib/server/webhook-delivery.js';
 import { db } from '#lib/server/db/client.js';
@@ -434,9 +435,18 @@ export async function roads(userId: string) {
 
 /** The next stop on each roadmap, for Today. */
 export async function nextStops(userId: string, limit = 3) {
-	const ids = (await roads(userId))
-		.filter((p) => p.status === 'ACTIVE') // a paused project waits
-		.flatMap((p) => p.stops.find((s) => !s.done)?.id ?? [])
+	const [paths, own] = await Promise.all([roads(userId), ownRoads(userId)]);
+	const ids = [
+		...paths
+			.filter((p) => p.status === 'ACTIVE') // a paused project waits
+			.map((p) => p.stops.find((s) => !s.done)?.id),
+		// a roadmap that a project was made of: its stages are to-dos too
+		...own
+			.filter((r) => r.thread?.status === 'ACTIVE')
+			.map((r) => r.stages.find((s) => !s.done)?.item)
+			.map((i) => (i?.status === 'OPEN' ? i.id : undefined))
+	]
+		.filter((id) => id !== undefined)
 		.slice(0, limit);
 	const rows = await db.item.findMany({
 		where: { userId, id: { in: ids } },

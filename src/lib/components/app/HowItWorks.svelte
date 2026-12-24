@@ -45,12 +45,12 @@
 		{
 			name: 'Plan a roadmap',
 			icon: Signpost,
-			title: 'The same to-dos, in the order you do them',
-			text: 'Pick a few to-dos from a project and put them in order. The road then shows how far you are and what comes next.',
+			title: 'The way to something, in stages',
+			text: 'It shows how far you are and what comes next. There are two ways to make one.',
 			example: [
-				['Open loops', 'everything unfinished, in no order'],
-				['A roadmap', 'the few that lead to one goal, first to last'],
-				['Tick one off anywhere', 'and the road moves on to the next']
+				['Write your own', 'stages, topics in them and links; on its own or inside a project'],
+				['From a project', 'its to-dos in order; tick one off anywhere and the road moves on'],
+				['Make a project of a roadmap', 'its stages become to-dos, its links become reference']
 			],
 			go: 'Open Roadmap',
 			run: () => goto(resolve('/(app)/roadmap'))

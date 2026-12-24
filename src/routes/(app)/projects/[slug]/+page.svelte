@@ -5,11 +5,15 @@
 	import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import Scale from '@lucide/svelte/icons/scale';
+	import Pencil from '@lucide/svelte/icons/pencil';
 	import PenLine from '@lucide/svelte/icons/pen-line';
 	import Share2 from '@lucide/svelte/icons/share-2';
 	import { toast } from 'svelte-sonner';
 	import ProjectMenu from '#lib/components/projects/ProjectMenu.svelte';
 	import NextStep from '#lib/components/projects/NextStep.svelte';
+	import AddRoad from '#lib/components/roadmap/AddRoad.svelte';
+	import OwnRoad from '#lib/components/roadmap/OwnRoad.svelte';
+	import OwnRoadMenu from '#lib/components/roadmap/OwnRoadMenu.svelte';
 	import RoadView from '#lib/components/roadmap/RoadView.svelte';
 	import { toStop } from '#lib/components/roadmap/stops.js';
 	import { inOrder } from '#lib/roadmap.js';
@@ -23,6 +27,7 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import Form from '#lib/components/app/Form.svelte';
 	import List from '#lib/components/app/List.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
@@ -59,12 +64,34 @@
 	});
 
 	// the first open stop on the roadmap, offered as the next step
-	const nextStop = $derived(inOrder(data.road.map(toStop)).find((s) => !s.done)?.body ?? null);
+	const nextStop = $derived(
+		inOrder(data.road.map(toStop)).find((s) => !s.done)?.body ??
+			data.ownRoads.flatMap((r) => r.stages).find((s) => !s.done)?.title ??
+			null
+	);
+
+	const projectPath = $derived(resolve('/(app)/projects/[slug]', { slug: project.slug }));
+
+	// the project's own to-dos in order, and the roadmaps shown in it: one at a time
+	const asked = $derived(page.url.searchParams.get('road'));
+	const ownRoad = $derived(
+		data.ownRoads.find((r) => r.id === asked) ?? (data.road.length ? null : data.ownRoads[0])
+	);
+	const roadOptions = $derived([
+		...(data.road.length
+			? [{ label: 'This project’s to-dos', href: `${projectPath}?view=roadmap`, active: !ownRoad }]
+			: []),
+		...data.ownRoads.map((r) => ({
+			label: r.title,
+			href: `${projectPath}?view=roadmap&road=${r.id}`,
+			active: r.id === ownRoad?.id,
+			count: `${r.done} of ${r.total}`
+		}))
+	]);
 
 	const empty = $derived(
 		data.timeline.days.every((d) => d.entries.every((e) => e.kind === 'started'))
 	);
-	const projectPath = $derived(resolve('/(app)/projects/[slug]', { slug: project.slug }));
 
 	// one thing at a time, full width; next to the timeline, a short look at the rest
 	const views = ['timeline', 'roadmap', 'loops', 'decisions', 'reference'] as const;
@@ -73,12 +100,13 @@
 	const tabs = $derived([
 		{ label: 'Timeline', href: projectPath, active: view === 'timeline' },
 		// only when someone made one
-		...(data.road.length || view === 'roadmap'
+		...(roadOptions.length || view === 'roadmap'
 			? [
 					{
 						label: terms.roadmap.label,
 						href: `${projectPath}?view=roadmap`,
-						active: view === 'roadmap'
+						active: view === 'roadmap',
+						count: roadOptions.length > 1 ? roadOptions.length : undefined
 					}
 				]
 			: []),
@@ -292,13 +320,42 @@
 		</aside>
 	</div>
 {:else if view === 'roadmap'}
-	<RoadView
-		items={data.road}
-		questions={data.open.filter((i) => i.type === 'LOOP')}
-		goal={project.title}
-		today={data.today}
-		projectId={project.id}
-	/>
+	{#if roadOptions.length}
+		<div class="mb-8 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+			<div class="text-lg font-semibold">
+				{#if roadOptions.length > 1}
+					<FilterWord label="Roadmap" options={roadOptions} quiet />
+				{:else if ownRoad}
+					{ownRoad.title}
+				{/if}
+			</div>
+			<div class="flex items-center gap-2">
+				{#if ownRoad}
+					<Button
+						variant="ghost"
+						href={resolve('/(app)/roadmap/[id]/edit', { id: ownRoad.id })}
+						class="text-muted-foreground"
+					>
+						<Pencil /> Edit
+					</Button>
+				{/if}
+				<AddRoad projectId={project.id} hasPath={!!data.road.length} free={data.freeRoads} />
+				{#if ownRoad}<OwnRoadMenu road={ownRoad} projects={data.projects} />{/if}
+			</div>
+		</div>
+	{/if}
+	{#if ownRoad}
+		{#key ownRoad.id}<OwnRoad road={ownRoad} today={data.today} />{/key}
+	{:else}
+		<RoadView
+			items={data.road}
+			questions={data.open.filter((i) => i.type === 'LOOP')}
+			goal={project.title}
+			today={data.today}
+			projectId={project.id}
+			free={data.freeRoads}
+		/>
+	{/if}
 {:else if view === 'loops'}
 	{#if openGroups.length}
 		<div class={cn('grid gap-10', openGroups.length > 1 && 'xl:grid-cols-2')}>

@@ -72,7 +72,9 @@ export const ModelName = {
   ApiToken: 'ApiToken',
   Webhook: 'Webhook',
   PublishedRoad: 'PublishedRoad',
-  Chat: 'Chat'
+  Chat: 'Chat',
+  Roadmap: 'Roadmap',
+  RoadNode: 'RoadNode'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -207,6 +209,7 @@ export const ItemScalarFieldEnum = {
   tags: 'tags',
   day: 'day',
   stop: 'stop',
+  nodeId: 'nodeId',
   color: 'color',
   resolution: 'resolution',
   closedAt: 'closedAt',
@@ -401,6 +404,32 @@ export const ChatScalarFieldEnum = {
 } as const
 
 export type ChatScalarFieldEnum = (typeof ChatScalarFieldEnum)[keyof typeof ChatScalarFieldEnum]
+
+
+export const RoadmapScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  threadId: 'threadId',
+  title: 'title',
+  description: 'description',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RoadmapScalarFieldEnum = (typeof RoadmapScalarFieldEnum)[keyof typeof RoadmapScalarFieldEnum]
+
+
+export const RoadNodeScalarFieldEnum = {
+  id: 'id',
+  roadmapId: 'roadmapId',
+  parentId: 'parentId',
+  position: 'position',
+  title: 'title',
+  note: 'note',
+  done: 'done'
+} as const
+
+export type RoadNodeScalarFieldEnum = (typeof RoadNodeScalarFieldEnum)[keyof typeof RoadNodeScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -21,7 +21,7 @@
 	import { confirm } from '#lib/components/app/confirm.svelte.js';
 
 	type Props = {
-		project: { id: string; slug: string; title: string; pinned: boolean; status: string };
+		project: { slug: string; title: string; pinned: boolean; status: string };
 		/** show "Open" (on the list) */
 		showOpen?: boolean;
 		onedit?: () => void;
@@ -115,11 +115,9 @@
 			<DropdownMenu.Item onSelect={onshare}><Share2 /> Share…</DropdownMenu.Item>
 		{/if}
 		{#if !archived}
-			<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved here -->
-			<DropdownMenu.Item
-				onSelect={() => goto(`${resolve('/(app)/roadmap/edit')}?project=${project.id}`)}
-			>
-				<Milestone /> Plan a roadmap…
+			<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved above -->
+			<DropdownMenu.Item onSelect={() => goto(`${href}?view=roadmap`)}>
+				<Milestone /> Roadmap
 			</DropdownMenu.Item>
 		{/if}
 		{#if onedit}

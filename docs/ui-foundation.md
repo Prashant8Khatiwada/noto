@@ -51,7 +51,13 @@ pushes another out of sight; on phones only the tabs are there.
 
 ## Roadmap
 
-A project has a roadmap when someone made one, not before: `Item.stop` is a to-do's
+There are two kinds, drawn the same way:
+
+- **A project's path**: its own to-dos in order (`Item.stop`, `/roadmap/edit`). Below.
+- **A roadmap on its own** (`Roadmap`, `RoadNode`, `/roadmap/[id]`): stages, topics,
+  steps, each with an explanation. Further below.
+
+A project has a path when someone made one, not before: `Item.stop` is a to-do's
 place on it, null means not on it, and without stops there is no Roadmap tab.
 Three ways to make one, one result: the editor (`/roadmap/edit`: choose and order
 to-dos, write new ones), "Make a roadmap" in Import a chat, or a to-do's own menu.
@@ -66,6 +72,20 @@ The `/roadmap` page lists them all, each as one small line (`RoadLine`); with on
 it opens that. A road shows one at a time; its heading is the picker, and any
 `FilterWord` with eight or more options can be searched. Today shows the next stop
 of each roadmap.
+
+### Roadmaps on their own
+
+Written in one list (`RoadEditor`): Enter for a line, Tab for a level, a pasted list
+keeps its levels (`parseOutline`). What a project and a roadmap do with each other:
+
+- **Shown in a project** (`threadId`): it appears on the Roadmap tab and makes no
+  to-dos. A project can show many; a roadmap is in one project at most.
+- **A project made of it** (`projectFromRoad`): stages become to-dos without a date,
+  topics their steps, lines ending in "?" open questions, explanations reference
+  notes tagged +roadmap. Its lines are linked to those to-dos (`Item.nodeId`).
+- Linked, the to-do says what is done, and `readRoad` in `#lib/outline.ts` is the only
+  place that works it out. An open question is never ticked off from the road.
+- Lines added later become to-dos too. Nothing in the project is ever deleted by it.
 
 ### Published roadmaps
 

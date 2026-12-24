@@ -10,6 +10,7 @@
 	import { inOrder } from '#lib/roadmap.js';
 	import type { ItemRowData } from '#lib/server/repositories/items.js';
 	import type { Day } from '#lib/utils/day.js';
+	import AddRoad from './AddRoad.svelte';
 	import RoadMap from './RoadMap.svelte';
 	import { toStop } from './stops.js';
 	import { resolve } from '$app/paths';
@@ -19,13 +20,16 @@
 		questions,
 		goal,
 		today,
-		projectId
+		projectId,
+		free = []
 	}: {
 		items: ItemRowData[];
 		questions: ItemRowData[];
 		goal: string;
 		today: Day;
 		projectId: string;
+		/** roadmaps in no project, offered when there is none here */
+		free?: { id: string; title: string }[];
 	} = $props();
 
 	const stops = $derived(inOrder(items.map(toStop)));
@@ -94,10 +98,10 @@
 	<EmptyState
 		icon={Milestone}
 		title="No roadmap here"
-		description="Pick a few of this project's to-dos and put them in order, to see how far you are and what comes next. Good for a goal with stages; a project without any doesn't need one."
+		description="See how far you are and what comes next. Good for a goal with stages; a project without any doesn't need one."
 	>
 		<div class="mt-4 flex flex-wrap justify-center gap-2">
-			<Button href="{resolve('/(app)/roadmap/edit')}?project={projectId}">Make one</Button>
+			<AddRoad {projectId} hasPath={false} {free} variant="default" />
 			<Button variant="outline" href="{resolve('/(app)/import')}?project={projectId}">
 				From an AI chat
 			</Button>

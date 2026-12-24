@@ -199,7 +199,7 @@ for (const step of ['plates', 'glasses']) {
 }
 check(
 	'preview shows to-do, project, day, steps',
-	/to-do.*Example.*Fri.*2 steps/s.test(
+	/to-do.*Example.*(Fri|Today|Tomorrow).*2 steps/s.test(
 		await page.locator(`[id="${await bar.getAttribute('aria-describedby')}"]`).innerText()
 	)
 );
@@ -225,7 +225,7 @@ await shot('04-today');
 await page.getByRole('link', { name: 'Next day' }).click();
 await page.waitForURL(/day=/);
 await settle();
-check('next day page', await page.getByText('Tomorrow', { exact: true }).isVisible());
+check('next day page', await page.getByText('Tomorrow', { exact: true }).first().isVisible());
 check(
 	'bar says it adds to that day',
 	(await bar.locator('[data-placeholder]').first().getAttribute('data-placeholder'))?.includes(
@@ -651,7 +651,7 @@ await page.goto(`${B}/projects`);
 await settle();
 await page.getByRole('button', { name: 'New project' }).first().click();
 await page.getByRole('dialog').getByLabel('Name').fill('Weekend trip');
-await page.getByRole('radio', { name: /Planning a trip/ }).click();
+await page.getByText('Planning a trip').click();
 await shot('26-new-project', false);
 await page.getByRole('dialog').getByRole('button', { name: 'Create project' }).click();
 await page.waitForURL('**/projects/weekend-trip');

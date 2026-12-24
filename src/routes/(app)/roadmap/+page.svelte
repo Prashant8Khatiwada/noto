@@ -7,8 +7,9 @@
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
-	import RoadLine from '#lib/components/roadmap/RoadLine.svelte';
+	import RoadRow from '#lib/components/roadmap/RoadRow.svelte';
 	import RoadView from '#lib/components/roadmap/RoadView.svelte';
+	import { stageStop } from '#lib/components/roadmap/stops.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { stopName } from '#lib/roadmap.js';
 	import { terms } from '#lib/terms.js';
@@ -16,7 +17,7 @@
 
 	let { data }: PageProps = $props();
 	const path = resolve('/(app)/roadmap');
-	const edit = resolve('/(app)/roadmap/edit');
+	const create = resolve('/(app)/roadmap/new');
 	const options = $derived(
 		data.roads.map((r) => {
 			const done = r.stops.filter((s) => s.done).length;
@@ -45,15 +46,15 @@
 		{/snippet}
 		{#snippet meta()}
 			<span>{current.count} stops done</span>
-			{#if options.length > 1}
+			{#if options.length + data.own.length > 1}
 				<span aria-hidden="true">·</span>
 				<a href={path} class="underline-offset-4 hover:text-foreground hover:underline">
-					All {options.length} roadmaps
+					All {options.length + data.own.length} roadmaps
 				</a>
 			{/if}
 		{/snippet}
 		{#snippet actions()}
-			<Button variant="ghost" href={edit}><Plus /> New roadmap</Button>
+			<Button variant="ghost" href={create}><Plus /> New roadmap</Button>
 			<Button
 				variant="outline"
 				href="{resolve('/(app)/roadmap/publish')}?project={data.shown?.id}"
@@ -79,34 +80,37 @@
 			projectId={data.shown.id}
 		/>
 	{/key}
-{:else if options.length}
+{:else if options.length || data.own.length}
 	<PageHeader
 		title={terms.roadmap.label}
-		description="Each road is one project: its main to-dos in order, how far you are, and what comes next."
+		description="The way to something, in stages: how far you are and what comes next."
 	>
 		{#snippet actions()}
-			<Button variant="outline" href={edit}><Plus /> New roadmap</Button>
+			<Button variant="outline" href={create}><Plus /> New roadmap</Button>
 		{/snippet}
 	</PageHeader>
-	<ul class="mx-auto grid max-w-5xl divide-y">
+	<ul class="divide-y border-t">
+		{#each data.own as road (road.id)}
+			{@const next = road.stages.find((s) => !s.done)}
+			<RoadRow
+				href={resolve('/(app)/roadmap/[id]', { id: road.id })}
+				title={road.title}
+				hint={next ? `Next: ${next.title}` : 'All done'}
+				meta="{road.stages.filter((s) => s.done).length} of {road.stages
+					.length} stops done{road.thread ? ` · In ${road.thread.title}` : ''}"
+				stops={road.stages.map(stageStop)}
+			/>
+		{/each}
 		{#each data.roads as road, i (road.id)}
-			<li>
-				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved in options -->
-				<a
-					href={options[i].href}
-					class="group grid items-center gap-x-12 gap-y-4 rounded-xl px-4 py-7 transition-colors outline-none hover:bg-card focus-visible:ring-3 focus-visible:ring-ring/50 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
-				>
-					<span class="min-w-0">
-						<span class="block text-lg leading-7 font-semibold text-pretty">{road.title}</span>
-						<span class="mt-1 block truncate text-muted-foreground">{options[i].hint}</span>
-						<span class="mt-1 block text-sm text-muted-foreground">
-							{options[i].count} stops done{road.status === 'PAUSED' ? ' · Paused' : ''}
-						</span>
-					</span>
-					<RoadLine stops={road.stops} />
-				</a>
-				<!-- eslint-enable svelte/no-navigation-without-resolve -->
-			</li>
+			<RoadRow
+				href={options[i].href}
+				title={road.title}
+				hint={options[i].hint}
+				meta="{options[i].count} stops done · From its to-dos{road.status === 'PAUSED'
+					? ' · Paused'
+					: ''}"
+				stops={road.stops}
+			/>
 		{/each}
 	</ul>
 {:else}
@@ -114,10 +118,10 @@
 	<EmptyState
 		icon={Milestone}
 		title="No roadmap yet"
-		description="It adds nothing new to keep up: pick to-dos from a project and put them in order. Tick one off anywhere and the road moves on."
+		description="Write one for anything you want to learn or do, or let a project’s to-dos make one."
 	>
 		<div class="mt-4 flex flex-wrap justify-center gap-2">
-			<Button href={edit}>Make a roadmap</Button>
+			<Button href={create}>Make a roadmap</Button>
 			<Button variant="outline" href={resolve('/(app)/import')}>From an AI chat</Button>
 		</div>
 	</EmptyState>

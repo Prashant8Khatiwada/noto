@@ -152,3 +152,14 @@ export type PublishedRoad = Prisma.PublishedRoadModel
  * A chat on Knowledge → Ask. The JSON is a list of ChatMessage (#lib/chat.ts).
  */
 export type Chat = Prisma.ChatModel
+/**
+ * Model Roadmap
+ * A roadmap that stands on its own. It can be shown in one project. (A project's
+ * own to-dos in order are its path: Item.stop, not this.)
+ */
+export type Roadmap = Prisma.RoadmapModel
+/**
+ * Model RoadNode
+ * A line of a roadmap: a stage, a topic in it, or a step of that.
+ */
+export type RoadNode = Prisma.RoadNodeModel

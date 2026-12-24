@@ -14,6 +14,7 @@
 			thread?: { title: string };
 			decision?: { title: string };
 			project?: { title: string };
+			road?: { title: string };
 		};
 		const projects = { label: terms.projects.label, href: resolve('/(app)/projects') };
 		const decisions = { label: terms.decisions.label, href: resolve('/(app)/decisions') };
@@ -23,6 +24,14 @@
 				return [{ label: terms.today.label }];
 			case '/(app)/roadmap':
 				return [{ label: terms.roadmap.label }];
+			case '/(app)/roadmap/new':
+				return [{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') }, { label: 'New' }];
+			case '/(app)/roadmap/[id]':
+				return [
+					{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') },
+					{ label: d.road?.title ?? '' }
+				];
+			case '/(app)/roadmap/[id]/edit':
 			case '/(app)/roadmap/edit':
 				return [{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') }, { label: 'Edit' }];
 			case '/(app)/roadmap/publish':

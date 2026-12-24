@@ -3,6 +3,7 @@ import { saveRoadSchema } from '#lib/schemas/roadmap.js';
 import { requireUser } from '#lib/server/guard.js';
 import { roadMaterial, saveRoad } from '#lib/server/repositories/items.js';
 import { createThread } from '#lib/server/repositories/thread.js';
+import { jsonField } from '#lib/utils/json.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ parent, url }) => {
@@ -14,18 +15,10 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 	};
 };
 
-function json(value: FormDataEntryValue | null): unknown {
-	try {
-		return typeof value === 'string' ? JSON.parse(value) : null;
-	} catch {
-		return null;
-	}
-}
-
 export const actions = {
 	save: async ({ request, locals }) => {
 		const user = requireUser(locals);
-		const parsed = saveRoadSchema.safeParse(json((await request.formData()).get('data')));
+		const parsed = saveRoadSchema.safeParse(jsonField((await request.formData()).get('data')));
 		if (!parsed.success) return fail(400, { roadError: parsed.error.issues[0].message });
 		const { target, title, ...road } = parsed.data;
 		if (target === 'new' && !title) return fail(400, { roadError: 'Say where it leads' });

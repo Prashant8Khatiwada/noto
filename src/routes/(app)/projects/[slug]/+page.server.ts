@@ -10,6 +10,7 @@ import {
 	updateThread
 } from '#lib/server/repositories/thread.js';
 import { projectOpenItems, referenceNotes, roadItems } from '#lib/server/repositories/items.js';
+import { freeRoads, ownRoads } from '#lib/server/repositories/roadmaps.js';
 import { projectTimeline } from '#lib/server/repositories/timeline.js';
 import { activeThreadDecisions } from '#lib/server/repositories/decisions.js';
 import { editThreadSchema, nextStepSchema } from '#lib/schemas/thread.js';
@@ -54,7 +55,7 @@ export const load: PageServerLoad = async ({ parent, params, url, cookies }) => 
 	const thread = await requireThread(user.id, params.slug);
 	// the story from the beginning by default; ?order=desc puts the newest first
 	const order = url.searchParams.get('order') === 'desc' ? 'desc' : 'asc';
-	const [timeline, open, decisions, sharing, comments, progress, reference, road] =
+	const [timeline, open, decisions, sharing, comments, progress, reference, road, ownRoad, free] =
 		await Promise.all([
 			projectTimeline(user.id, thread, userTimeZone(cookies), order),
 			projectOpenItems(user.id, thread.id),
@@ -63,9 +64,24 @@ export const load: PageServerLoad = async ({ parent, params, url, cookies }) => 
 			listComments(thread.id),
 			threadProgress(thread.id),
 			referenceNotes(user.id, thread.id),
-			roadItems(user.id, thread.id)
+			roadItems(user.id, thread.id),
+			ownRoads(user.id, thread.id),
+			freeRoads(user.id)
 		]);
-	return { thread, timeline, open, decisions, order, sharing, comments, progress, reference, road };
+	return {
+		thread,
+		timeline,
+		open,
+		decisions,
+		order,
+		sharing,
+		comments,
+		progress,
+		reference,
+		road,
+		ownRoads: ownRoad,
+		freeRoads: free
+	};
 };
 
 export const actions = {
