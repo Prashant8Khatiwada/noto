@@ -6,6 +6,7 @@
 	import { resolve } from '$app/paths';
 	import Check from '@lucide/svelte/icons/check';
 	import Copy from '@lucide/svelte/icons/copy';
+	import Download from '@lucide/svelte/icons/download';
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import Milestone from '@lucide/svelte/icons/milestone';
@@ -423,6 +424,29 @@
 					</div>
 				</Form>
 				{#if live}
+					<figure class="mt-2">
+						<!-- the size keeps the page from jumping; the version loads it again once republished -->
+						<img
+							src="{live}/picture.png?v={data.state.version}"
+							alt="The road, as it shows with a link to it"
+							width="1200"
+							height="630"
+							class="h-auto w-full rounded-xl border"
+						/>
+						<figcaption
+							class="mt-2 flex items-center justify-between gap-2 px-2 text-sm text-muted-foreground"
+						>
+							Shown with the link
+							<Button
+								variant="ghost"
+								size="sm"
+								href="{live}/picture.png"
+								download="{data.state.slug}.png"
+							>
+								<Download /> Save picture
+							</Button>
+						</figcaption>
+					</figure>
 					<div class="flex flex-wrap items-center gap-1 px-2">
 						<Button variant="ghost" size="sm" onclick={copy}>
 							{#if copied}<Check /> Copied{:else}<Copy /> Copy link{/if}

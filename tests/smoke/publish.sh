@@ -53,6 +53,11 @@ r=$(anon "/r/way-out-$TS/files/$F1"); [[ $r == 200 ]] && ok "its pictures load" 
 r=$(anon "/r/way-out-$TS/files/$F2"); [[ $r == 404 ]] && ok "other files don't" || bad "other file" "$r"
 r=$(anon "/r/way-out-$TS/files/$F3"); [[ $r == 404 ]] && ok "nor another user's, even when written on the page" || bad "foreign file" "$r"
 
+[[ $(curl -s "$B/r/way-out-$TS" | grep -c "og:image\" content=\"http[^\"]*/r/way-out-$TS/picture.png") -ge 1 ]] && ok "a link to it has a picture" || bad "og image" ""
+curl -s -D "$D/ph" -o "$D/road.png" "$B/r/way-out-$TS/picture.png"; [[ $(head -c 4 "$D/road.png" | xxd -p) == 89504e47 && $(wc -c <"$D/road.png") -gt 15000 ]] && ok "which is a drawn PNG" || bad "picture" "$(head -1 "$D/ph")"
+E=$(tr -d '\r' <"$D/ph" | sed -n 's/^etag: //Ip'); [[ $(curl -s -o /dev/null -w '%{http_code}' -H "if-none-match: $E" "$B/r/way-out-$TS/picture.png") == 304 ]] && ok "sent once" || bad "etag" "$E"
+[[ $(curl -s -o /dev/null -w '%{http_code}' "$B/r/nope-$TS/picture.png") == 404 ]] && ok "only of what is public" || bad "no picture" ""
+
 echo "== a reader's own copy"
 ADD="/roadmap/add?from=way-out-$TS"
 r=$(anon "$ADD"); [[ $r == 303 ]] && ok "adding needs an account" || bad "anon add" "$r"

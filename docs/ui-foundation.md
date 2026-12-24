@@ -121,6 +121,10 @@ article (`RoadArticle`): the story, the road, then the same road down the page
   preview by its `stamp`, from the editor by comparing the page (`seen`). Later
   edits stay private until "Publish changes". The address stays the same for good.
 - The name on it is a public name the author types, never the account's name.
+- **A link to it shows the road** (`/r/<slug>/picture.png`, `#lib/server/picture`): drawn
+  with the same `ring` and `shaky` as the page, only from what's public. The publish page
+  shows it too. Its letters are outlines of Kalam (`letters.ts`), which writes
+  Latin and Devanagari; a name in another script is left out.
 - **Readers** tick things off. Without an account that stays in their browser
   (`ticks.svelte.ts`), by keys made of the words (`readerKeys`), so it survives a new
   version of the page.
