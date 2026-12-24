@@ -63,3 +63,8 @@ describe('editor text', () => {
 			expect(docToText(textToDoc(t))).toBe(t);
 	});
 });
+
+it.each(['- a\n  - b\n    - c\n  - d\n- e', '1. a\n  - b\n2. c', '- a\n  1. b\n  2. c'])(
+	'keeps lists in lists: %j',
+	(text) => expect(docToText(textToDoc(text))).toBe(text)
+);

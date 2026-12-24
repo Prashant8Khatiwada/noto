@@ -75,4 +75,11 @@ get "$A" '/knowledge' >/dev/null
 shows 'Spokes look bent' && ! shows 'Order parts' && ok "without a search it lists notes" || bad "browse" ""
 r=$(get "$A" "/knowledge?q=$(printf 'x%.0s' $(seq 1 300))"); [[ $r == 200* ]] && ok "an overlong search doesn't error" || bad "long q" "$r"
 
+echo "== addresses"
+post "$A" '/projects?/create' "title=My flat $TS" "kind=PROJECT" >/dev/null
+act "$A" "/projects/my-flat-$TS?/edit" "title=My FLAT, $TS" "description=" >/dev/null
+r=$(q "select slug from \"Thread\" where title='My FLAT, $TS'"); [[ $r == "my-flat-$TS" ]] && ok "another way to write the name keeps the address" || bad "address" "$r"
+for i in 1 2 3 4; do (post "$A" '/projects?/create' "title=Race $TS" "kind=PROJECT" >"$D/race$i") & done; wait
+r=$(q "select count(distinct slug) from \"Thread\" where title='Race $TS'"); [[ $r == 4 ]] && ok "four at the same moment: four addresses" || bad "race" "$r"
+
 summary

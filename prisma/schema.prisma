@@ -35,6 +35,8 @@ model User {
   publishedRoads  PublishedRoad[]
   chats           Chat[]
   roadmaps        Roadmap[]
+  roadReports     RoadReport[]
+  walks           Walker[]
 }
 
 model Session {
@@ -97,7 +99,7 @@ model Thread {
   shareLinks ShareLink[]
   members    ProjectMember[]
   comments   Comment[]
-  roadmaps   Roadmap[]
+  roadmap    Roadmap? // a project and its roadmap are one thing; null = not drawn yet
 
   @@unique([userId, slug]) // slugs are unique per user, not globally
   @@index([userId, status, lastActivityAt])
@@ -234,12 +236,15 @@ model Item {
   // today. Null = someday: no day, never rolls over.
   day DateTime? @db.Date
 
-  // a to-do's place on its project's roadmap; null = not on it
+  // legacy: its place on the roadmap, before roadmaps were drawn. Now see nodeId.
   stop Int?
 
-  // the line of a roadmap this came from, when a project was made of it
-  nodeId String?   @unique @db.Uuid
-  node   RoadNode? @relation(fields: [nodeId], references: [id], onDelete: SetNull)
+  // the line of its project's roadmap this is, if it's on it
+  nodeId   String?   @unique @db.Uuid
+  node     RoadNode? @relation(fields: [nodeId], references: [id], onDelete: SetNull)
+  // written by drawing the roadmap: taking the line off the road removes it again,
+  // unless something was done with it
+  fromRoad Boolean   @default(false)
 
   color String? // a sticky note's paper, one of STICKY_COLORS; null = yellow
 
@@ -324,6 +329,9 @@ model ReminderSetting {
   digestHour   Int       @default(8) // 0-23, local time
   timeZone     String    @default("UTC")
   lastDigestOn DateTime? @db.Date // the local day the last digest went out
+  weekEmail    Boolean   @default(false) // the look back at the week, at the same hour
+  weekDay      Int       @default(0) // 0-6, Sunday first
+  lastWeekOn   DateTime? @db.Date
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 
@@ -461,19 +469,37 @@ model Webhook {
 
 /// A roadmap as a public article at /r/<slug>. The JSON is a RoadPage (#lib/published.ts).
 model PublishedRoad {
-  id          String    @id @default(uuid()) @db.Uuid
-  userId      String    @db.Uuid
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  threadId    String    @unique @db.Uuid
-  thread      Thread    @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  slug        String?   @unique // given at the first publish, then kept
+  id          String       @id @default(uuid()) @db.Uuid
+  userId      String       @db.Uuid
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  threadId    String       @unique @db.Uuid
+  thread      Thread       @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  slug        String?      @unique // given at the first publish, then kept
   choices     Json // what the owner ticked and wrote
   draft       Json // the page made from that, as they last saw it
   live        Json? // the frozen copy everyone reads; null = not public
   publishedAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  listed      Boolean      @default(false) // its author wants it found in Explore
+  hiddenAt    DateTime? // taken out of Explore, as several people reported it
+  reports     RoadReport[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
+  @@index([userId])
+  @@index([listed, publishedAt])
+}
+
+/// Someone says a published roadmap shouldn't be there. One each.
+model RoadReport {
+  id        String        @id @default(uuid()) @db.Uuid
+  roadId    String        @db.Uuid
+  road      PublishedRoad @relation(fields: [roadId], references: [id], onDelete: Cascade)
+  userId    String        @db.Uuid
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reason    String
+  createdAt DateTime      @default(now())
+
+  @@unique([roadId, userId])
   @@index([userId])
 }
 
@@ -490,38 +516,96 @@ model Chat {
   @@index([userId, updatedAt])
 }
 
-/// A roadmap that stands on its own. It can be shown in one project. (A project's
-/// own to-dos in order are its path: Item.stop, not this.)
+// A project's roadmap. Its name and description are the project's, and every stop,
+// step and question on it is a to-do or question there (Item.nodeId).
 model Roadmap {
   id          String     @id @default(uuid()) @db.Uuid
   userId      String     @db.Uuid
   user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  threadId    String?    @db.Uuid
-  thread      Thread?    @relation(fields: [threadId], references: [id], onDelete: SetNull)
-  title       String
-  description String?
+  threadId    String     @unique @db.Uuid
+  thread      Thread     @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  title       String     @default("") // legacy: see the project's
+  description String? // legacy: see the project's
+  fromSlug    String? // a copy of a published roadmap: its address
+  fromAuthor  String? // and the public name on it
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt // changes when it's edited, not when a line is ticked
   nodes       RoadNode[]
+  walkToken   String?    @unique // the link to walk along; null = nobody new
+  walkers     Walker[]
 
   @@index([userId, updatedAt])
-  @@index([threadId])
+  @@index([fromSlug])
 }
 
-/// A line of a roadmap: a stage, a topic in it, or a step of that.
+/// What a line of a roadmap is: something to do, something to open, something to
+/// find out, or a few options of which one is enough.
+enum RoadNodeKind {
+  STEP
+  LINK
+  QUESTION
+  CHOICE
+}
+
+/// A line of a roadmap: a stop, what's in it, or a part of that.
 model RoadNode {
-  id        String     @id @default(uuid()) @db.Uuid
-  roadmapId String     @db.Uuid
-  roadmap   Roadmap    @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
-  parentId  String?    @db.Uuid
-  parent    RoadNode?  @relation("Below", fields: [parentId], references: [id], onDelete: Cascade)
-  children  RoadNode[] @relation("Below")
+  id        String       @id @default(uuid()) @db.Uuid
+  roadmapId String       @db.Uuid
+  roadmap   Roadmap      @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  parentId  String?      @db.Uuid
+  parent    RoadNode?    @relation("Below", fields: [parentId], references: [id], onDelete: Cascade)
+  children  RoadNode[]   @relation("Below")
   position  Int // in the whole roadmap, top to bottom
+  kind      RoadNodeKind @default(STEP)
   title     String
-  note      String     @default("")
-  done      Boolean    @default(false) // see readRoad() in #lib/outline.ts
+  url       String       @default("")
+  label     String       @default("") // on a stop, written above it: "Day 1", "Now"
+  icon      String       @default("") // on a stop, instead of its number: see road-icons.ts
+  note      String       @default("")
+  done      Boolean      @default(false) // see readRoad() in #lib/outline.ts
   item      Item?
+  walkTicks WalkTick[]
 
   @@index([roadmapId, position])
   @@index([parentId])
+}
+
+/// Someone on a road: its owner (once they invited somebody) and those who came along.
+model Walker {
+  id        String     @id @default(uuid()) @db.Uuid
+  roadmapId String     @db.Uuid
+  roadmap   Roadmap    @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  userId    String     @db.Uuid
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  joinedAt  DateTime   @default(now())
+  ticks     WalkTick[] // not the owner's: theirs are the project's to-dos
+  waves     WalkWave[] @relation("From")
+  wavesTo   WalkWave[] @relation("To")
+
+  @@unique([roadmapId, userId])
+  @@index([userId])
+}
+
+/// A line of the road, done by one walker.
+model WalkTick {
+  walkerId String   @db.Uuid
+  walker   Walker   @relation(fields: [walkerId], references: [id], onDelete: Cascade)
+  nodeId   String   @db.Uuid
+  node     RoadNode @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  at       DateTime @default(now())
+
+  @@id([walkerId, nodeId])
+  @@index([nodeId])
+}
+
+/// The last time one waved at the other.
+model WalkWave {
+  fromId String   @db.Uuid
+  from   Walker   @relation("From", fields: [fromId], references: [id], onDelete: Cascade)
+  toId   String   @db.Uuid
+  to     Walker   @relation("To", fields: [toId], references: [id], onDelete: Cascade)
+  at     DateTime
+
+  @@id([fromId, toId])
+  @@index([toId])
 }

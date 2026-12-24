@@ -137,6 +137,36 @@ const INDENTED = /^[ \t]+\S/;
 const STEP = /^(?:[-*•]\s+|\[[\sxX]?\]\s*)/;
 const TICKED = /^\s*\[[xX]\]/;
 
+const isList = (n: JSONContent | undefined): n is JSONContent =>
+	n?.type === 'bulletList' || n?.type === 'orderedList';
+
+/** Puts an indented line where it belongs in the list above: a list in it, or more text. */
+function nest(list: JSONContent, line: string) {
+	const indent = /^[ \t]*/.exec(line)![0].replaceAll('\t', '  ').length;
+	let li = list.content!.at(-1)!;
+	for (let depth = 1; depth < Math.floor(indent / 2); depth++) {
+		const inner = li.content!.at(-1);
+		if (!isList(inner)) break;
+		li = inner.content!.at(-1)!;
+	}
+	const bullet = UL.exec(line);
+	const numbered = bullet ? null : OL.exec(line);
+	if (!bullet && !numbered) {
+		li.content!.push(para(line.trim()));
+		return;
+	}
+	const type = bullet ? 'bulletList' : 'orderedList';
+	const entry = item('listItem', bullet ? bullet[1] : numbered![2]);
+	const inner = li.content!.at(-1);
+	if (inner?.type === type) inner.content!.push(entry);
+	else
+		li.content!.push({
+			type,
+			...(numbered && { attrs: { start: Number(numbered[1]) } }),
+			content: [entry]
+		});
+}
+
 /** Noto's line text as an editor document. */
 export function textToDoc(input: string): JSONContent {
 	const lines = input.replace(/\r\n?/g, '\n').split('\n');
@@ -161,6 +191,8 @@ export function textToDoc(input: string): JSONContent {
 			const steps = todo.content![1] ?? { type: 'taskList', content: [] };
 			steps.content!.push(item('taskItem', line.trim().replace(STEP, ''), TICKED.test(line)));
 			todo.content![1] = steps;
+		} else if (INDENTED.test(line) && isList(prev)) {
+			nest(prev, line);
 		} else if ((m = HEAD.exec(line))) {
 			const content = inlineNodes(m[2]);
 			out.push({ type: 'heading', attrs: { level: m[1].length }, content });

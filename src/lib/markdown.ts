@@ -13,8 +13,9 @@ export type Inline =
 export type Block =
 	| { t: 'h'; level: 1 | 2 | 3; c: Inline[] }
 	| { t: 'p'; lines: Inline[][] }
-	| { t: 'ul'; items: Inline[][] }
-	| { t: 'ol'; start: number; items: Inline[][] }
+	/** levels: how deep each item is, for lists in lists */
+	| { t: 'ul'; items: Inline[][]; levels: number[] }
+	| { t: 'ol'; start: number; items: Inline[][]; level: number }
 	| { t: 'quote'; lines: Inline[][] }
 	| { t: 'code'; lang: string; v: string }
 	| { t: 'hr' };
@@ -48,6 +49,9 @@ const OL = /^\s*(\d+)[.)]\s+(.*)$/;
 const QUOTE = /^\s*>\s?(.*)$/;
 const HEAD = /^(#{1,3})\s+(.*)$/;
 const HR = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/;
+/** Two spaces (or a tab) are one level; more than three can't be told apart on a phone. */
+const depth = (line: string) =>
+	Math.min(3, Math.floor(/^[ \t]*/.exec(line)![0].replaceAll('\t', '  ').length / 2));
 const FENCE = /^\s*```\s*([\w+-]*)\s*$/;
 
 export function parseMarkdown(text: string): Block[] {
@@ -74,11 +78,15 @@ export function parseMarkdown(text: string): Block[] {
 		} else if (HR.test(line)) {
 			blocks.push({ t: 'hr' });
 		} else if ((m = UL.exec(line))) {
-			if (prev?.t === 'ul') prev.items.push(parseInline(m[1]));
-			else blocks.push({ t: 'ul', items: [parseInline(m[1])] });
+			const level = depth(line);
+			if (prev?.t === 'ul') {
+				prev.items.push(parseInline(m[1]));
+				prev.levels.push(level);
+			} else blocks.push({ t: 'ul', items: [parseInline(m[1])], levels: [level] });
 		} else if ((m = OL.exec(line))) {
-			if (prev?.t === 'ol') prev.items.push(parseInline(m[2]));
-			else blocks.push({ t: 'ol', start: Number(m[1]), items: [parseInline(m[2])] });
+			const level = depth(line);
+			if (prev?.t === 'ol' && prev.level === level) prev.items.push(parseInline(m[2]));
+			else blocks.push({ t: 'ol', start: Number(m[1]), items: [parseInline(m[2])], level });
 		} else if ((m = QUOTE.exec(line))) {
 			if (prev?.t === 'quote') prev.lines.push(parseInline(m[1]));
 			else blocks.push({ t: 'quote', lines: [parseInline(m[1])] });

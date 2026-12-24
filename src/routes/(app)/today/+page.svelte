@@ -131,6 +131,20 @@
 	class="mb-10"
 />
 
+{#if data.week}
+	<p class="-mt-4 mb-10 text-muted-foreground">
+		A week has gone by.
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved, with a day -->
+		<a
+			href="{resolve('/(app)/today/week')}?to={data.week}"
+			class="font-medium text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary"
+		>
+			Look back at it
+		</a>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
+	</p>
+{/if}
+
 {#if data.isNew}
 	<!-- First visit: explain the building blocks, then get them started -->
 	<section class="mb-10 rounded-xl border bg-card p-6 shadow-xs" aria-labelledby="welcome-title">
@@ -215,6 +229,27 @@
 				{/snippet}
 				<List>
 					{#each data.upNext as item (item.id)}<ItemRow {item} today={data.today} />{/each}
+				</List>
+			</Section>
+		{/if}
+
+		{#if data.together.length}
+			<Section title="Walking along">
+				<List>
+					{#each data.together as w (w.id)}
+						<li>
+							<a
+								href={resolve('/(app)/roadmap/walk/[id]', { id: w.id })}
+								class="flex items-start gap-3 px-4 py-3 transition hover:bg-muted/30"
+							>
+								<Milestone class="mt-1 size-4 shrink-0 text-muted-foreground" />
+								<span class="min-w-0">
+									<span class="block text-[15px] leading-6">{w.next}</span>
+									<span class="block text-xs text-muted-foreground">{w.title}, with {w.by}</span>
+								</span>
+							</a>
+						</li>
+					{/each}
 				</List>
 			</Section>
 		{/if}

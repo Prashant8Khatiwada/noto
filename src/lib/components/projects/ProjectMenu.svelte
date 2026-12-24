@@ -18,6 +18,7 @@
 	import { toast } from 'svelte-sonner';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import { deleteProjectText } from './delete.js';
 	import { confirm } from '#lib/components/app/confirm.svelte.js';
 
 	type Props = {
@@ -70,12 +71,7 @@
 	}
 
 	async function remove() {
-		const ok = await confirm({
-			title: `Delete “${project.title}”?`,
-			description: 'Its notes, to-dos and decisions are kept, just no longer in a project.',
-			confirmLabel: 'Delete project',
-			destructive: true
-		});
+		const ok = await confirm(deleteProjectText(project.title));
 		if (ok) await post('delete', { confirm: '1' }, 'Project deleted');
 	}
 </script>

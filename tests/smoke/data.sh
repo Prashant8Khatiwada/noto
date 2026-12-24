@@ -58,4 +58,13 @@ r=$(curl -s -b "$A" -H "Origin: $B" -F "file=@$D/big.png;type=image/png" "$B/fil
 [[ $r == *'up to 5 MB'* ]] && ok "over 5 MB refused" || bad "big" "$r"
 r=$(curl -s -o /dev/null -w '%{http_code}' -b "$A" "$B/files/not-a-uuid"); [[ $r == 404 ]] && ok "bad id: 404" || bad "bad id" "$r"
 
+echo "== importing files that aren't right"
+up() { curl -s -b "$A" -H "Origin: $B" -H 'x-sveltekit-action: true' -H 'accept: application/json' "$@" "$B/settings?/importNotes"; }
+printf 'only once %s' "$TS" >"$D/1.txt"; printf 'see ticket #42' >"$D/2.txt"
+r=$(up -F "files=@$D/1.txt" -F "files=@$D/2.txt" -F mode=lines)
+[[ $r == *'Nothing was imported'* && $(q "select count(*) from \"Item\" where body='only once $TS'") == 0 ]] && ok "one bad file: none of them" || bad "half import" "$r"
+printf 'From Notepad %s' "$TS" | iconv -t UTF-16 >"$D/n.txt"; r=$(up -F "files=@$D/n.txt" -F mode=lines)
+[[ $(q "select count(*) from \"Item\" where body='From Notepad $TS'") == 1 ]] && ok "UTF-16 is read" || bad "utf-16" "$r"
+printf '\1\0\2\0' >"$D/b.txt"; r=$(up -F "files=@$D/b.txt" -F mode=notes); [[ $r == *'text file Noto can read'* ]] && ok "something else is refused" || bad "binary" "$r"
+
 summary

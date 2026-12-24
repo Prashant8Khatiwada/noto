@@ -120,8 +120,8 @@ check('an answer pasted as the chat opens the check, with the road', true);
 await page.getByRole('button', { name: 'Save 3 lines' }).click();
 await page.waitForURL('**/projects/garden?view=roadmap');
 const stop = page.getByRole('complementary', { name: 'This stop' });
-await stop.getByRole('button', { name: 'Tick One' }).click();
-await page.getByText('1 of 1 step').waitFor();
+await stop.getByRole('checkbox', { name: 'One' }).click();
+await page.getByText('1 of 3 stops done').waitFor();
 check('ticking a step moves the road along', true);
 await shot('conversations-road');
 

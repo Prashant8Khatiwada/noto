@@ -28,6 +28,38 @@ async function reply(req, res) {
 		res.writeHead(401, { 'content-type': 'application/json' });
 		return res.end('{"type":"error","error":{"type":"authentication_error","message":"no"}}');
 	}
+	// asked for JSON, all at once: steps
+	if (body.output_config?.format) {
+		res.writeHead(200, { 'content-type': 'application/json' });
+		return res.end(
+			JSON.stringify({
+				id: 'msg_1',
+				type: 'message',
+				role: 'assistant',
+				model: body.model,
+				content: [
+					{
+						type: 'text',
+						text: JSON.stringify({
+							steps: content.includes('no time')
+								? ['Block ten minutes tomorrow']
+								: [
+										'Write down one question',
+										'Boots',
+										'Ask one friend',
+										' ',
+										'Look it up',
+										'A fifth'
+									]
+						})
+					}
+				],
+				stop_reason: 'end_turn',
+				stop_sequence: null,
+				usage: { input_tokens: 1, output_tokens: 1 }
+			})
+		);
+	}
 	const slow = asked.includes('slow');
 	const words = slow
 		? Array.from({ length: 200 }, (_, i) => `word${i} `)

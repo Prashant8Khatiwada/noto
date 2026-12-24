@@ -418,9 +418,13 @@ export const ModelName = {
   ApiToken: 'ApiToken',
   Webhook: 'Webhook',
   PublishedRoad: 'PublishedRoad',
+  RoadReport: 'RoadReport',
   Chat: 'Chat',
   Roadmap: 'Roadmap',
-  RoadNode: 'RoadNode'
+  RoadNode: 'RoadNode',
+  Walker: 'Walker',
+  WalkTick: 'WalkTick',
+  WalkWave: 'WalkWave'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -436,7 +440,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "errorLog" | "aiSetting" | "apiToken" | "webhook" | "publishedRoad" | "chat" | "roadmap" | "roadNode"
+    modelProps: "user" | "session" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "errorLog" | "aiSetting" | "apiToken" | "webhook" | "publishedRoad" | "roadReport" | "chat" | "roadmap" | "roadNode" | "walker" | "walkTick" | "walkWave"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1994,6 +1998,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RoadReport: {
+      payload: Prisma.$RoadReportPayload<ExtArgs>
+      fields: Prisma.RoadReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RoadReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RoadReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>
+        }
+        findFirst: {
+          args: Prisma.RoadReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RoadReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>
+        }
+        findMany: {
+          args: Prisma.RoadReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>[]
+        }
+        create: {
+          args: Prisma.RoadReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>
+        }
+        createMany: {
+          args: Prisma.RoadReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RoadReportCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>[]
+        }
+        delete: {
+          args: Prisma.RoadReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>
+        }
+        update: {
+          args: Prisma.RoadReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.RoadReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RoadReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RoadReportUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>[]
+        }
+        upsert: {
+          args: Prisma.RoadReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>
+        }
+        aggregate: {
+          args: Prisma.RoadReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRoadReport>
+        }
+        groupBy: {
+          args: Prisma.RoadReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RoadReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RoadReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RoadReportCountAggregateOutputType> | number
+        }
+      }
+    }
     Chat: {
       payload: Prisma.$ChatPayload<ExtArgs>
       fields: Prisma.ChatFieldRefs
@@ -2216,6 +2294,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Walker: {
+      payload: Prisma.$WalkerPayload<ExtArgs>
+      fields: Prisma.WalkerFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WalkerFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkerPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WalkerFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkerPayload>
+        }
+        findFirst: {
+          args: Prisma.WalkerFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkerPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WalkerFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkerPayload>
+        }
+        findMany: {
+          args: Prisma.WalkerFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkerPayload>[]
+        }
+        create: {
+          args: Prisma.WalkerCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkerPayload>
+        }
+        createMany: {
+          args: Prisma.WalkerCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WalkerCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkerPayload>[]
+        }
+        delete: {
+          args: Prisma.WalkerDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkerPayload>
+        }
+        update: {
+          args: Prisma.WalkerUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkerPayload>
+        }
+        deleteMany: {
+          args: Prisma.WalkerDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WalkerUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WalkerUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkerPayload>[]
+        }
+        upsert: {
+          args: Prisma.WalkerUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkerPayload>
+        }
+        aggregate: {
+          args: Prisma.WalkerAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWalker>
+        }
+        groupBy: {
+          args: Prisma.WalkerGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WalkerGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WalkerCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WalkerCountAggregateOutputType> | number
+        }
+      }
+    }
+    WalkTick: {
+      payload: Prisma.$WalkTickPayload<ExtArgs>
+      fields: Prisma.WalkTickFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WalkTickFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkTickPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WalkTickFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkTickPayload>
+        }
+        findFirst: {
+          args: Prisma.WalkTickFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkTickPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WalkTickFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkTickPayload>
+        }
+        findMany: {
+          args: Prisma.WalkTickFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkTickPayload>[]
+        }
+        create: {
+          args: Prisma.WalkTickCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkTickPayload>
+        }
+        createMany: {
+          args: Prisma.WalkTickCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WalkTickCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkTickPayload>[]
+        }
+        delete: {
+          args: Prisma.WalkTickDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkTickPayload>
+        }
+        update: {
+          args: Prisma.WalkTickUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkTickPayload>
+        }
+        deleteMany: {
+          args: Prisma.WalkTickDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WalkTickUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WalkTickUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkTickPayload>[]
+        }
+        upsert: {
+          args: Prisma.WalkTickUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkTickPayload>
+        }
+        aggregate: {
+          args: Prisma.WalkTickAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWalkTick>
+        }
+        groupBy: {
+          args: Prisma.WalkTickGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WalkTickGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WalkTickCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WalkTickCountAggregateOutputType> | number
+        }
+      }
+    }
+    WalkWave: {
+      payload: Prisma.$WalkWavePayload<ExtArgs>
+      fields: Prisma.WalkWaveFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.WalkWaveFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkWavePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.WalkWaveFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkWavePayload>
+        }
+        findFirst: {
+          args: Prisma.WalkWaveFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkWavePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.WalkWaveFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkWavePayload>
+        }
+        findMany: {
+          args: Prisma.WalkWaveFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkWavePayload>[]
+        }
+        create: {
+          args: Prisma.WalkWaveCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkWavePayload>
+        }
+        createMany: {
+          args: Prisma.WalkWaveCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.WalkWaveCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkWavePayload>[]
+        }
+        delete: {
+          args: Prisma.WalkWaveDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkWavePayload>
+        }
+        update: {
+          args: Prisma.WalkWaveUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkWavePayload>
+        }
+        deleteMany: {
+          args: Prisma.WalkWaveDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.WalkWaveUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.WalkWaveUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkWavePayload>[]
+        }
+        upsert: {
+          args: Prisma.WalkWaveUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$WalkWavePayload>
+        }
+        aggregate: {
+          args: Prisma.WalkWaveAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateWalkWave>
+        }
+        groupBy: {
+          args: Prisma.WalkWaveGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WalkWaveGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.WalkWaveCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.WalkWaveCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2372,6 +2672,7 @@ export const ItemScalarFieldEnum = {
   day: 'day',
   stop: 'stop',
   nodeId: 'nodeId',
+  fromRoad: 'fromRoad',
   color: 'color',
   resolution: 'resolution',
   closedAt: 'closedAt',
@@ -2426,6 +2727,9 @@ export const ReminderSettingScalarFieldEnum = {
   digestHour: 'digestHour',
   timeZone: 'timeZone',
   lastDigestOn: 'lastDigestOn',
+  weekEmail: 'weekEmail',
+  weekDay: 'weekDay',
+  lastWeekOn: 'lastWeekOn',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -2549,11 +2853,24 @@ export const PublishedRoadScalarFieldEnum = {
   draft: 'draft',
   live: 'live',
   publishedAt: 'publishedAt',
+  listed: 'listed',
+  hiddenAt: 'hiddenAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type PublishedRoadScalarFieldEnum = (typeof PublishedRoadScalarFieldEnum)[keyof typeof PublishedRoadScalarFieldEnum]
+
+
+export const RoadReportScalarFieldEnum = {
+  id: 'id',
+  roadId: 'roadId',
+  userId: 'userId',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type RoadReportScalarFieldEnum = (typeof RoadReportScalarFieldEnum)[keyof typeof RoadReportScalarFieldEnum]
 
 
 export const ChatScalarFieldEnum = {
@@ -2574,8 +2891,11 @@ export const RoadmapScalarFieldEnum = {
   threadId: 'threadId',
   title: 'title',
   description: 'description',
+  fromSlug: 'fromSlug',
+  fromAuthor: 'fromAuthor',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  walkToken: 'walkToken'
 } as const
 
 export type RoadmapScalarFieldEnum = (typeof RoadmapScalarFieldEnum)[keyof typeof RoadmapScalarFieldEnum]
@@ -2586,12 +2906,44 @@ export const RoadNodeScalarFieldEnum = {
   roadmapId: 'roadmapId',
   parentId: 'parentId',
   position: 'position',
+  kind: 'kind',
   title: 'title',
+  url: 'url',
+  label: 'label',
+  icon: 'icon',
   note: 'note',
   done: 'done'
 } as const
 
 export type RoadNodeScalarFieldEnum = (typeof RoadNodeScalarFieldEnum)[keyof typeof RoadNodeScalarFieldEnum]
+
+
+export const WalkerScalarFieldEnum = {
+  id: 'id',
+  roadmapId: 'roadmapId',
+  userId: 'userId',
+  joinedAt: 'joinedAt'
+} as const
+
+export type WalkerScalarFieldEnum = (typeof WalkerScalarFieldEnum)[keyof typeof WalkerScalarFieldEnum]
+
+
+export const WalkTickScalarFieldEnum = {
+  walkerId: 'walkerId',
+  nodeId: 'nodeId',
+  at: 'at'
+} as const
+
+export type WalkTickScalarFieldEnum = (typeof WalkTickScalarFieldEnum)[keyof typeof WalkTickScalarFieldEnum]
+
+
+export const WalkWaveScalarFieldEnum = {
+  fromId: 'fromId',
+  toId: 'toId',
+  at: 'at'
+} as const
+
+export type WalkWaveScalarFieldEnum = (typeof WalkWaveScalarFieldEnum)[keyof typeof WalkWaveScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2894,6 +3246,20 @@ export type ListEnumAiProviderFieldRefInput<$PrismaModel> = FieldRefInputType<$P
 
 
 /**
+ * Reference to a field of type 'RoadNodeKind'
+ */
+export type EnumRoadNodeKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RoadNodeKind'>
+    
+
+
+/**
+ * Reference to a field of type 'RoadNodeKind[]'
+ */
+export type ListEnumRoadNodeKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RoadNodeKind[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -3078,9 +3444,13 @@ export type GlobalOmitConfig = {
   apiToken?: Prisma.ApiTokenOmit
   webhook?: Prisma.WebhookOmit
   publishedRoad?: Prisma.PublishedRoadOmit
+  roadReport?: Prisma.RoadReportOmit
   chat?: Prisma.ChatOmit
   roadmap?: Prisma.RoadmapOmit
   roadNode?: Prisma.RoadNodeOmit
+  walker?: Prisma.WalkerOmit
+  walkTick?: Prisma.WalkTickOmit
+  walkWave?: Prisma.WalkWaveOmit
 }
 
 /* Types for Logging */

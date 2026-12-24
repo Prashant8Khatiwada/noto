@@ -167,3 +167,9 @@ describe('+tags', () => {
 		expect(tagsOf('# Doc +real\n```\n+inside\n```')).toEqual(['real']);
 	});
 });
+
+it('a list in a list keeps its shape', () => {
+	expect(parseCapture('- a\n  - b\n- c', today)[0].body).toBe('- a\n  - b\n- c');
+	expect(parseCapture('Trip\n  - a\n    - b\n  - c', today)[0].body).toBe('Trip\n- a\n  - b\n- c');
+	expect(parseCapture('a\0b', today)[0].body).toBe('ab');
+});

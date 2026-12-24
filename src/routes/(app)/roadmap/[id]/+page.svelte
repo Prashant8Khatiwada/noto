@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import FolderPlus from '@lucide/svelte/icons/folder-plus';
+	import Globe from '@lucide/svelte/icons/globe';
+	import ImageIcon from '@lucide/svelte/icons/image';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import OwnRoad from '#lib/components/roadmap/OwnRoad.svelte';
 	import OwnRoadMenu from '#lib/components/roadmap/OwnRoadMenu.svelte';
+	import WalkTogether from '#lib/components/roadmap/WalkTogether.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import type { PageProps } from './$types';
 
@@ -15,17 +17,15 @@
 <PageHeader title={road.title} description={road.description ?? undefined}>
 	{#snippet meta()}
 		<span class="tabular-nums">{road.done} of {road.total} done</span>
-		{#if road.thread}
+		{#if road.fromSlug}
 			<span aria-hidden="true">·</span>
 			<span>
-				in
+				from
 				<a
-					href="{resolve('/(app)/projects/[slug]', {
-						slug: road.thread.slug
-					})}?view=roadmap&road={road.id}"
+					href={resolve('/r/[slug]', { slug: road.fromSlug })}
 					class="underline decoration-dotted underline-offset-4 hover:text-foreground"
 				>
-					{road.thread.title}
+					a roadmap by {road.fromAuthor}
 				</a>
 			</span>
 		{/if}
@@ -34,12 +34,33 @@
 		<Button variant="ghost" href={resolve('/(app)/roadmap/[id]/edit', { id: road.id })}>
 			<Pencil /> Edit
 		</Button>
-		{#if !road.thread}
-			<Button variant="outline" href="{resolve('/(app)/projects')}?from={road.id}">
-				<FolderPlus /> Make a project of it
-			</Button>
-		{/if}
-		<OwnRoadMenu {road} projects={data.projects} />
+		<Button
+			variant="outline"
+			href="{resolve('/(app)/roadmap/publish')}?project={road.threadId}"
+			title="Make it a page others can read"
+		>
+			<Globe />
+			{data.published ? 'Published' : 'Publish'}
+		</Button>
+		<OwnRoadMenu {road} />
 	{/snippet}
 </PageHeader>
-{#key road.id}<OwnRoad {road} today={data.today} />{/key}
+{#key road.id}
+	<OwnRoad {road} questions={data.questions} today={data.today} people={data.together?.people}>
+		{#snippet below()}
+			{#if road.stages.length && road.stages.every((s) => s.done)}
+				<div class="mb-14 flex flex-wrap items-center gap-x-6 gap-y-3">
+					<p class="font-hand text-2xl leading-8 text-primary">You walked the whole road.</p>
+					<Button href={resolve('/(app)/roadmap/[id]/keepsake', { id: road.id })}>
+						<ImageIcon /> Keep it as a picture
+					</Button>
+				</div>
+			{/if}
+			<WalkTogether
+				path={resolve('/(app)/roadmap/[id]', { id: road.id })}
+				people={data.together?.people ?? []}
+				invite={{ token: data.together?.token ?? null }}
+			/>
+		{/snippet}
+	</OwnRoad>
+{/key}

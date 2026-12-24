@@ -2,6 +2,7 @@ import { tagsOf } from '#lib/capture/parse.js';
 import type { SaveConversation } from '#lib/conversations.js';
 import { saveAttachment } from '#lib/server/repositories/attachments.js';
 import { captureItems } from '#lib/server/repositories/items.js';
+import { putOnRoad } from '#lib/server/repositories/roadmaps.js';
 import { createThread, updateNextStep } from '#lib/server/repositories/thread.js';
 import { db } from '#lib/server/db/client.js';
 import type { Day } from '#lib/utils/day.js';
@@ -61,16 +62,13 @@ export async function saveConversation(
 	const captured = await captureItems(userId, lines, today, thread?.id);
 	if (!captured.ok) return captured;
 	if (road && thread) {
-		// after what is on it already, if the project has a roadmap
 		const stops = captured.ids.filter((_, i) => lines[i].type === 'TODO');
-		const last = await db.item.aggregate({
-			where: { userId, threadId: thread.id },
-			_max: { stop: true }
-		});
-		const from = (last._max.stop ?? -1) + 1;
-		await db.$transaction(
-			stops.map((id, i) => db.item.update({ where: { id }, data: { stop: from + i } }))
-		);
+		const { id } = thread;
+		if (!(await db.$transaction((tx) => putOnRoad(tx, userId, id, stops), { timeout: 20_000 })))
+			return {
+				ok: false,
+				error: 'They’re in the project, but its roadmap has no room for that many stops.'
+			};
 	}
 	return { ok: true, slug: thread?.slug ?? null };
 }

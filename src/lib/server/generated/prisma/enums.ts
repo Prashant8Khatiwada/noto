@@ -116,3 +116,13 @@ export const JobStatus = {
 } as const
 
 export type JobStatus = (typeof JobStatus)[keyof typeof JobStatus]
+
+
+export const RoadNodeKind = {
+  STEP: 'STEP',
+  LINK: 'LINK',
+  QUESTION: 'QUESTION',
+  CHOICE: 'CHOICE'
+} as const
+
+export type RoadNodeKind = (typeof RoadNodeKind)[keyof typeof RoadNodeKind]

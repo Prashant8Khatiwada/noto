@@ -27,3 +27,24 @@ describe('isPrivateAddress', () => {
 			expect(isPrivateAddress(ip), ip).toBe(false);
 	});
 });
+
+describe('IPv6 in disguise', () => {
+	it.each([
+		'::ffff:7f00:1',
+		'::ffff:127.0.0.1',
+		'::ffff:a9fe:a9fe',
+		'0:0:0:0:0:ffff:c0a8:1',
+		'::7f00:1',
+		'64:ff9b::7f00:1',
+		'64:ff9b:1::1',
+		'2002:7f00:1::',
+		'2001:db8::1',
+		'fec0::1',
+		'100::1',
+		'fe80::1%en0'
+	])('%s is not public', (ip) => expect(isPrivateAddress(ip)).toBe(true));
+	it.each(['2606:4700::1111', '::ffff:8.8.8.8', '64:ff9b::808:808', '2a00:1450:4001::1'])(
+		'%s is public',
+		(ip) => expect(isPrivateAddress(ip)).toBe(false)
+	);
+});

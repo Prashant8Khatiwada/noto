@@ -248,7 +248,7 @@ export type ThreadWhereInput = {
   shareLinks?: Prisma.ShareLinkListRelationFilter
   members?: Prisma.ProjectMemberListRelationFilter
   comments?: Prisma.CommentListRelationFilter
-  roadmaps?: Prisma.RoadmapListRelationFilter
+  roadmap?: Prisma.XOR<Prisma.RoadmapNullableScalarRelationFilter, Prisma.RoadmapWhereInput> | null
 }
 
 export type ThreadOrderByWithRelationInput = {
@@ -274,7 +274,7 @@ export type ThreadOrderByWithRelationInput = {
   shareLinks?: Prisma.ShareLinkOrderByRelationAggregateInput
   members?: Prisma.ProjectMemberOrderByRelationAggregateInput
   comments?: Prisma.CommentOrderByRelationAggregateInput
-  roadmaps?: Prisma.RoadmapOrderByRelationAggregateInput
+  roadmap?: Prisma.RoadmapOrderByWithRelationInput
 }
 
 export type ThreadWhereUniqueInput = Prisma.AtLeast<{
@@ -304,7 +304,7 @@ export type ThreadWhereUniqueInput = Prisma.AtLeast<{
   shareLinks?: Prisma.ShareLinkListRelationFilter
   members?: Prisma.ProjectMemberListRelationFilter
   comments?: Prisma.CommentListRelationFilter
-  roadmaps?: Prisma.RoadmapListRelationFilter
+  roadmap?: Prisma.XOR<Prisma.RoadmapNullableScalarRelationFilter, Prisma.RoadmapWhereInput> | null
 }, "id" | "userId_slug">
 
 export type ThreadOrderByWithAggregationInput = {
@@ -365,7 +365,7 @@ export type ThreadCreateInput = {
   shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateInput = {
@@ -390,7 +390,7 @@ export type ThreadUncheckedCreateInput = {
   shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapUncheckedCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadUpdateInput = {
@@ -415,7 +415,7 @@ export type ThreadUpdateInput = {
   shareLinks?: Prisma.ShareLinkUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateInput = {
@@ -440,7 +440,7 @@ export type ThreadUncheckedUpdateInput = {
   shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUncheckedUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadCreateManyInput = {
@@ -745,20 +745,18 @@ export type ThreadUpdateOneRequiredWithoutPublishedNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ThreadUpdateToOneWithWhereWithoutPublishedInput, Prisma.ThreadUpdateWithoutPublishedInput>, Prisma.ThreadUncheckedUpdateWithoutPublishedInput>
 }
 
-export type ThreadCreateNestedOneWithoutRoadmapsInput = {
-  create?: Prisma.XOR<Prisma.ThreadCreateWithoutRoadmapsInput, Prisma.ThreadUncheckedCreateWithoutRoadmapsInput>
-  connectOrCreate?: Prisma.ThreadCreateOrConnectWithoutRoadmapsInput
+export type ThreadCreateNestedOneWithoutRoadmapInput = {
+  create?: Prisma.XOR<Prisma.ThreadCreateWithoutRoadmapInput, Prisma.ThreadUncheckedCreateWithoutRoadmapInput>
+  connectOrCreate?: Prisma.ThreadCreateOrConnectWithoutRoadmapInput
   connect?: Prisma.ThreadWhereUniqueInput
 }
 
-export type ThreadUpdateOneWithoutRoadmapsNestedInput = {
-  create?: Prisma.XOR<Prisma.ThreadCreateWithoutRoadmapsInput, Prisma.ThreadUncheckedCreateWithoutRoadmapsInput>
-  connectOrCreate?: Prisma.ThreadCreateOrConnectWithoutRoadmapsInput
-  upsert?: Prisma.ThreadUpsertWithoutRoadmapsInput
-  disconnect?: Prisma.ThreadWhereInput | boolean
-  delete?: Prisma.ThreadWhereInput | boolean
+export type ThreadUpdateOneRequiredWithoutRoadmapNestedInput = {
+  create?: Prisma.XOR<Prisma.ThreadCreateWithoutRoadmapInput, Prisma.ThreadUncheckedCreateWithoutRoadmapInput>
+  connectOrCreate?: Prisma.ThreadCreateOrConnectWithoutRoadmapInput
+  upsert?: Prisma.ThreadUpsertWithoutRoadmapInput
   connect?: Prisma.ThreadWhereUniqueInput
-  update?: Prisma.XOR<Prisma.XOR<Prisma.ThreadUpdateToOneWithWhereWithoutRoadmapsInput, Prisma.ThreadUpdateWithoutRoadmapsInput>, Prisma.ThreadUncheckedUpdateWithoutRoadmapsInput>
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ThreadUpdateToOneWithWhereWithoutRoadmapInput, Prisma.ThreadUpdateWithoutRoadmapInput>, Prisma.ThreadUncheckedUpdateWithoutRoadmapInput>
 }
 
 export type ThreadCreateWithoutUserInput = {
@@ -782,7 +780,7 @@ export type ThreadCreateWithoutUserInput = {
   shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateWithoutUserInput = {
@@ -806,7 +804,7 @@ export type ThreadUncheckedCreateWithoutUserInput = {
   shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapUncheckedCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadCreateOrConnectWithoutUserInput = {
@@ -874,7 +872,7 @@ export type ThreadCreateWithoutEntriesInput = {
   shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateWithoutEntriesInput = {
@@ -898,7 +896,7 @@ export type ThreadUncheckedCreateWithoutEntriesInput = {
   shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapUncheckedCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadCreateOrConnectWithoutEntriesInput = {
@@ -938,7 +936,7 @@ export type ThreadUpdateWithoutEntriesInput = {
   shareLinks?: Prisma.ShareLinkUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateWithoutEntriesInput = {
@@ -962,7 +960,7 @@ export type ThreadUncheckedUpdateWithoutEntriesInput = {
   shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUncheckedUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadCreateWithoutOpenLoopsInput = {
@@ -986,7 +984,7 @@ export type ThreadCreateWithoutOpenLoopsInput = {
   shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateWithoutOpenLoopsInput = {
@@ -1010,7 +1008,7 @@ export type ThreadUncheckedCreateWithoutOpenLoopsInput = {
   shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapUncheckedCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadCreateOrConnectWithoutOpenLoopsInput = {
@@ -1050,7 +1048,7 @@ export type ThreadUpdateWithoutOpenLoopsInput = {
   shareLinks?: Prisma.ShareLinkUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateWithoutOpenLoopsInput = {
@@ -1074,7 +1072,7 @@ export type ThreadUncheckedUpdateWithoutOpenLoopsInput = {
   shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUncheckedUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadCreateWithoutDecisionsInput = {
@@ -1098,7 +1096,7 @@ export type ThreadCreateWithoutDecisionsInput = {
   shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateWithoutDecisionsInput = {
@@ -1122,7 +1120,7 @@ export type ThreadUncheckedCreateWithoutDecisionsInput = {
   shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapUncheckedCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadCreateOrConnectWithoutDecisionsInput = {
@@ -1162,7 +1160,7 @@ export type ThreadUpdateWithoutDecisionsInput = {
   shareLinks?: Prisma.ShareLinkUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateWithoutDecisionsInput = {
@@ -1186,7 +1184,7 @@ export type ThreadUncheckedUpdateWithoutDecisionsInput = {
   shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUncheckedUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadCreateWithoutItemsInput = {
@@ -1210,7 +1208,7 @@ export type ThreadCreateWithoutItemsInput = {
   shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateWithoutItemsInput = {
@@ -1234,7 +1232,7 @@ export type ThreadUncheckedCreateWithoutItemsInput = {
   shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapUncheckedCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadCreateOrConnectWithoutItemsInput = {
@@ -1274,7 +1272,7 @@ export type ThreadUpdateWithoutItemsInput = {
   shareLinks?: Prisma.ShareLinkUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateWithoutItemsInput = {
@@ -1298,7 +1296,7 @@ export type ThreadUncheckedUpdateWithoutItemsInput = {
   shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUncheckedUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadCreateWithoutEventsInput = {
@@ -1322,7 +1320,7 @@ export type ThreadCreateWithoutEventsInput = {
   shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateWithoutEventsInput = {
@@ -1346,7 +1344,7 @@ export type ThreadUncheckedCreateWithoutEventsInput = {
   shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapUncheckedCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadCreateOrConnectWithoutEventsInput = {
@@ -1386,7 +1384,7 @@ export type ThreadUpdateWithoutEventsInput = {
   shareLinks?: Prisma.ShareLinkUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateWithoutEventsInput = {
@@ -1410,7 +1408,7 @@ export type ThreadUncheckedUpdateWithoutEventsInput = {
   shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUncheckedUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadCreateWithoutShareLinksInput = {
@@ -1434,7 +1432,7 @@ export type ThreadCreateWithoutShareLinksInput = {
   published?: Prisma.PublishedRoadCreateNestedOneWithoutThreadInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateWithoutShareLinksInput = {
@@ -1458,7 +1456,7 @@ export type ThreadUncheckedCreateWithoutShareLinksInput = {
   published?: Prisma.PublishedRoadUncheckedCreateNestedOneWithoutThreadInput
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapUncheckedCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadCreateOrConnectWithoutShareLinksInput = {
@@ -1498,7 +1496,7 @@ export type ThreadUpdateWithoutShareLinksInput = {
   published?: Prisma.PublishedRoadUpdateOneWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateWithoutShareLinksInput = {
@@ -1522,7 +1520,7 @@ export type ThreadUncheckedUpdateWithoutShareLinksInput = {
   published?: Prisma.PublishedRoadUncheckedUpdateOneWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUncheckedUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadCreateWithoutMembersInput = {
@@ -1546,7 +1544,7 @@ export type ThreadCreateWithoutMembersInput = {
   published?: Prisma.PublishedRoadCreateNestedOneWithoutThreadInput
   shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateWithoutMembersInput = {
@@ -1570,7 +1568,7 @@ export type ThreadUncheckedCreateWithoutMembersInput = {
   published?: Prisma.PublishedRoadUncheckedCreateNestedOneWithoutThreadInput
   shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapUncheckedCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadCreateOrConnectWithoutMembersInput = {
@@ -1610,7 +1608,7 @@ export type ThreadUpdateWithoutMembersInput = {
   published?: Prisma.PublishedRoadUpdateOneWithoutThreadNestedInput
   shareLinks?: Prisma.ShareLinkUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateWithoutMembersInput = {
@@ -1634,7 +1632,7 @@ export type ThreadUncheckedUpdateWithoutMembersInput = {
   published?: Prisma.PublishedRoadUncheckedUpdateOneWithoutThreadNestedInput
   shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUncheckedUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadCreateWithoutCommentsInput = {
@@ -1658,7 +1656,7 @@ export type ThreadCreateWithoutCommentsInput = {
   published?: Prisma.PublishedRoadCreateNestedOneWithoutThreadInput
   shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateWithoutCommentsInput = {
@@ -1682,7 +1680,7 @@ export type ThreadUncheckedCreateWithoutCommentsInput = {
   published?: Prisma.PublishedRoadUncheckedCreateNestedOneWithoutThreadInput
   shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapUncheckedCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadCreateOrConnectWithoutCommentsInput = {
@@ -1722,7 +1720,7 @@ export type ThreadUpdateWithoutCommentsInput = {
   published?: Prisma.PublishedRoadUpdateOneWithoutThreadNestedInput
   shareLinks?: Prisma.ShareLinkUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateWithoutCommentsInput = {
@@ -1746,7 +1744,7 @@ export type ThreadUncheckedUpdateWithoutCommentsInput = {
   published?: Prisma.PublishedRoadUncheckedUpdateOneWithoutThreadNestedInput
   shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUncheckedUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadCreateWithoutPublishedInput = {
@@ -1770,7 +1768,7 @@ export type ThreadCreateWithoutPublishedInput = {
   shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadUncheckedCreateWithoutPublishedInput = {
@@ -1794,7 +1792,7 @@ export type ThreadUncheckedCreateWithoutPublishedInput = {
   shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutThreadInput
   members?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutThreadInput
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutThreadInput
-  roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutThreadInput
+  roadmap?: Prisma.RoadmapUncheckedCreateNestedOneWithoutThreadInput
 }
 
 export type ThreadCreateOrConnectWithoutPublishedInput = {
@@ -1834,7 +1832,7 @@ export type ThreadUpdateWithoutPublishedInput = {
   shareLinks?: Prisma.ShareLinkUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateWithoutPublishedInput = {
@@ -1858,10 +1856,10 @@ export type ThreadUncheckedUpdateWithoutPublishedInput = {
   shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUncheckedUpdateOneWithoutThreadNestedInput
 }
 
-export type ThreadCreateWithoutRoadmapsInput = {
+export type ThreadCreateWithoutRoadmapInput = {
   id?: string
   title: string
   slug: string
@@ -1885,7 +1883,7 @@ export type ThreadCreateWithoutRoadmapsInput = {
   comments?: Prisma.CommentCreateNestedManyWithoutThreadInput
 }
 
-export type ThreadUncheckedCreateWithoutRoadmapsInput = {
+export type ThreadUncheckedCreateWithoutRoadmapInput = {
   id?: string
   userId: string
   title: string
@@ -1909,23 +1907,23 @@ export type ThreadUncheckedCreateWithoutRoadmapsInput = {
   comments?: Prisma.CommentUncheckedCreateNestedManyWithoutThreadInput
 }
 
-export type ThreadCreateOrConnectWithoutRoadmapsInput = {
+export type ThreadCreateOrConnectWithoutRoadmapInput = {
   where: Prisma.ThreadWhereUniqueInput
-  create: Prisma.XOR<Prisma.ThreadCreateWithoutRoadmapsInput, Prisma.ThreadUncheckedCreateWithoutRoadmapsInput>
+  create: Prisma.XOR<Prisma.ThreadCreateWithoutRoadmapInput, Prisma.ThreadUncheckedCreateWithoutRoadmapInput>
 }
 
-export type ThreadUpsertWithoutRoadmapsInput = {
-  update: Prisma.XOR<Prisma.ThreadUpdateWithoutRoadmapsInput, Prisma.ThreadUncheckedUpdateWithoutRoadmapsInput>
-  create: Prisma.XOR<Prisma.ThreadCreateWithoutRoadmapsInput, Prisma.ThreadUncheckedCreateWithoutRoadmapsInput>
+export type ThreadUpsertWithoutRoadmapInput = {
+  update: Prisma.XOR<Prisma.ThreadUpdateWithoutRoadmapInput, Prisma.ThreadUncheckedUpdateWithoutRoadmapInput>
+  create: Prisma.XOR<Prisma.ThreadCreateWithoutRoadmapInput, Prisma.ThreadUncheckedCreateWithoutRoadmapInput>
   where?: Prisma.ThreadWhereInput
 }
 
-export type ThreadUpdateToOneWithWhereWithoutRoadmapsInput = {
+export type ThreadUpdateToOneWithWhereWithoutRoadmapInput = {
   where?: Prisma.ThreadWhereInput
-  data: Prisma.XOR<Prisma.ThreadUpdateWithoutRoadmapsInput, Prisma.ThreadUncheckedUpdateWithoutRoadmapsInput>
+  data: Prisma.XOR<Prisma.ThreadUpdateWithoutRoadmapInput, Prisma.ThreadUncheckedUpdateWithoutRoadmapInput>
 }
 
-export type ThreadUpdateWithoutRoadmapsInput = {
+export type ThreadUpdateWithoutRoadmapInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   slug?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1949,7 +1947,7 @@ export type ThreadUpdateWithoutRoadmapsInput = {
   comments?: Prisma.CommentUpdateManyWithoutThreadNestedInput
 }
 
-export type ThreadUncheckedUpdateWithoutRoadmapsInput = {
+export type ThreadUncheckedUpdateWithoutRoadmapInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
@@ -2008,7 +2006,7 @@ export type ThreadUpdateWithoutUserInput = {
   shareLinks?: Prisma.ShareLinkUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateWithoutUserInput = {
@@ -2032,7 +2030,7 @@ export type ThreadUncheckedUpdateWithoutUserInput = {
   shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutThreadNestedInput
   members?: Prisma.ProjectMemberUncheckedUpdateManyWithoutThreadNestedInput
   comments?: Prisma.CommentUncheckedUpdateManyWithoutThreadNestedInput
-  roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutThreadNestedInput
+  roadmap?: Prisma.RoadmapUncheckedUpdateOneWithoutThreadNestedInput
 }
 
 export type ThreadUncheckedUpdateManyWithoutUserInput = {
@@ -2063,7 +2061,6 @@ export type ThreadCountOutputType = {
   shareLinks: number
   members: number
   comments: number
-  roadmaps: number
 }
 
 export type ThreadCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2075,7 +2072,6 @@ export type ThreadCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   shareLinks?: boolean | ThreadCountOutputTypeCountShareLinksArgs
   members?: boolean | ThreadCountOutputTypeCountMembersArgs
   comments?: boolean | ThreadCountOutputTypeCountCommentsArgs
-  roadmaps?: boolean | ThreadCountOutputTypeCountRoadmapsArgs
 }
 
 /**
@@ -2144,13 +2140,6 @@ export type ThreadCountOutputTypeCountCommentsArgs<ExtArgs extends runtime.Types
   where?: Prisma.CommentWhereInput
 }
 
-/**
- * ThreadCountOutputType without action
- */
-export type ThreadCountOutputTypeCountRoadmapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  where?: Prisma.RoadmapWhereInput
-}
-
 
 export type ThreadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2175,7 +2164,7 @@ export type ThreadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   shareLinks?: boolean | Prisma.Thread$shareLinksArgs<ExtArgs>
   members?: boolean | Prisma.Thread$membersArgs<ExtArgs>
   comments?: boolean | Prisma.Thread$commentsArgs<ExtArgs>
-  roadmaps?: boolean | Prisma.Thread$roadmapsArgs<ExtArgs>
+  roadmap?: boolean | Prisma.Thread$roadmapArgs<ExtArgs>
   _count?: boolean | Prisma.ThreadCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["thread"]>
 
@@ -2238,7 +2227,7 @@ export type ThreadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   shareLinks?: boolean | Prisma.Thread$shareLinksArgs<ExtArgs>
   members?: boolean | Prisma.Thread$membersArgs<ExtArgs>
   comments?: boolean | Prisma.Thread$commentsArgs<ExtArgs>
-  roadmaps?: boolean | Prisma.Thread$roadmapsArgs<ExtArgs>
+  roadmap?: boolean | Prisma.Thread$roadmapArgs<ExtArgs>
   _count?: boolean | Prisma.ThreadCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ThreadIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2261,7 +2250,7 @@ export type $ThreadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     shareLinks: Prisma.$ShareLinkPayload<ExtArgs>[]
     members: Prisma.$ProjectMemberPayload<ExtArgs>[]
     comments: Prisma.$CommentPayload<ExtArgs>[]
-    roadmaps: Prisma.$RoadmapPayload<ExtArgs>[]
+    roadmap: Prisma.$RoadmapPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -2680,7 +2669,7 @@ export interface Prisma__ThreadClient<T, Null = never, ExtArgs extends runtime.T
   shareLinks<T extends Prisma.Thread$shareLinksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Thread$shareLinksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ShareLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   members<T extends Prisma.Thread$membersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Thread$membersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProjectMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   comments<T extends Prisma.Thread$commentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Thread$commentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
-  roadmaps<T extends Prisma.Thread$roadmapsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Thread$roadmapsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoadmapPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  roadmap<T extends Prisma.Thread$roadmapArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Thread$roadmapArgs<ExtArgs>>): Prisma.Prisma__RoadmapClient<runtime.Types.Result.GetResult<Prisma.$RoadmapPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3334,9 +3323,9 @@ export type Thread$commentsArgs<ExtArgs extends runtime.Types.Extensions.Interna
 }
 
 /**
- * Thread.roadmaps
+ * Thread.roadmap
  */
-export type Thread$roadmapsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+export type Thread$roadmapArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   /**
    * Select specific fields to fetch from the Roadmap
    */
@@ -3350,11 +3339,6 @@ export type Thread$roadmapsArgs<ExtArgs extends runtime.Types.Extensions.Interna
    */
   include?: Prisma.RoadmapInclude<ExtArgs> | null
   where?: Prisma.RoadmapWhereInput
-  orderBy?: Prisma.RoadmapOrderByWithRelationInput | Prisma.RoadmapOrderByWithRelationInput[]
-  cursor?: Prisma.RoadmapWhereUniqueInput
-  take?: number
-  skip?: number
-  distinct?: Prisma.RoadmapScalarFieldEnum | Prisma.RoadmapScalarFieldEnum[]
 }
 
 /**

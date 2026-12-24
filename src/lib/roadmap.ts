@@ -8,11 +8,15 @@ export type Stop = {
 	body: string;
 	day: Day | null;
 	done: boolean;
-	steps: { id: string; done: boolean }[];
+	steps: { id: string; done: boolean; name?: string }[];
 	/** its place in the plan */
 	place: number;
 	/** when it was finished */
 	closed: number | null;
+	/** written by hand above its name: "Day 1" */
+	label?: string;
+	/** drawn in the ring instead of its number: see road-icons.ts */
+	icon?: string;
 };
 
 /** The road as walked: what's done, in the order it was done, then the rest as planned. */
@@ -89,6 +93,17 @@ function between(a: Point, b: Point, c: Point, d: Point, u: number): Point {
 	return mix(mix(ab, bc, 0, t2), mix(bc, cd, t1, t3), t1, t2);
 }
 
+/** Where the first of these rising numbers is that's at least v. */
+function firstFrom(rising: number[], v: number): number {
+	let [lo, hi] = [0, rising.length - 1];
+	while (lo < hi) {
+		const mid = (lo + hi) >> 1;
+		if (rising[mid] < v) lo = mid + 1;
+		else hi = mid;
+	}
+	return lo;
+}
+
 /** Lays `count` stops along a path that wanders down a page `width` wide. */
 export function layRoad(count: number, width: number): Road {
 	const upright = width < 560;
@@ -144,10 +159,7 @@ export function layRoad(count: number, width: number): Road {
 
 	function pointAt(at: number): Point {
 		const l = Math.max(0, Math.min(at, length));
-		const i = Math.max(
-			1,
-			lengths.findIndex((v) => v >= l)
-		);
+		const i = Math.max(1, firstFrom(lengths, l));
 		const [p, q] = [points[i - 1], points[i]];
 		if (!p || !q) return knots[0];
 		const k = (l - lengths[i - 1]) / (lengths[i] - lengths[i - 1] || 1);
@@ -158,6 +170,74 @@ export function layRoad(count: number, width: number): Road {
 	const height = upright ? 60 + count * 108 : TOP + (rows - 1) * ROW + 130;
 	return { d: toPath(points), length, height, column, upright, stops, pointAt };
 }
+
+// ---- a road in motion: while it's drawn, it goes from one shape to the next like a string
+
+type PointAt = (at: number) => Point;
+/** A road as it was at some moment, with where each of its stops was along it. */
+export type Drawn = { pointAt: PointAt; length: number; at: Map<string, number> };
+
+/** Keeps a shape as it is now, also one that is still moving. */
+export function freeze(pointAt: PointAt, road: Road, ids: string[]): Drawn {
+	const n = Math.max(1, Math.ceil(road.length / 6));
+	const points = Array.from({ length: n + 1 }, (_, i) => pointAt((road.length * i) / n));
+	return {
+		length: road.length,
+		at: new Map(road.stops.map((s, i) => [ids[i] ?? 'goal', s.at])),
+		pointAt(at) {
+			const k = (Math.max(0, Math.min(at, road.length)) / (road.length || 1)) * n;
+			const [p, q] = [points[Math.floor(k)], points[Math.min(n, Math.floor(k) + 1)]];
+			const u = k - Math.floor(k);
+			return { x: p.x + (q.x - p.x) * u, y: p.y + (q.y - p.y) * u };
+		}
+	};
+}
+
+/**
+ * The road on its way from one shape to the next, t from 0 to 1. Every stop goes with
+ * its own place on the line; a new one grows out of the line between its neighbours.
+ */
+export function morph(from: Drawn, to: Road, ids: string[], t: number): PointAt {
+	const ends = [0, ...to.stops.map((s) => s.at)];
+	const old: (number | undefined)[] = [0, ...to.stops.map((_, i) => from.at.get(ids[i] ?? 'goal'))];
+	for (let i = 1; i < old.length; i++) {
+		if (old[i] !== undefined) continue;
+		let next = i;
+		while (next < old.length && old[next] === undefined) next++;
+		const [a, b] = [old[i - 1] ?? 0, old[next] ?? from.length];
+		for (let k = i; k < next; k++) old[k] = a + ((b - a) * (k - i + 1)) / (next - i + 1);
+	}
+	return (at) => {
+		const i = Math.max(1, firstFrom(ends, at));
+		const u = (at - ends[i - 1]) / (ends[i] - ends[i - 1] || 1);
+		const [a, b] = [old[i - 1] ?? 0, old[i] ?? from.length];
+		const p = from.pointAt(a + (b - a) * u);
+		const q = to.pointAt(at);
+		return { x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t };
+	};
+}
+
+/** The road with one stop pulled to a point: the line follows, its neighbours stay put. */
+export function bend(pointAt: PointAt, road: Road, stop: number, to: Point, k: number): PointAt {
+	const at = road.stops[stop].at;
+	const before = stop ? road.stops[stop - 1].at : 0;
+	const after = road.stops[stop + 1]?.at ?? road.length;
+	const place = pointAt(at);
+	const [dx, dy] = [(to.x - place.x) * k, (to.y - place.y) * k];
+	return (l) => {
+		const p = pointAt(l);
+		if (l <= before || l >= after) return p;
+		const u = l < at ? (l - before) / (at - before) : (after - l) / (after - at);
+		const give = (1 - Math.cos(Math.PI * u)) / 2;
+		return { x: p.x + dx * give, y: p.y + dy * give };
+	};
+}
+
+/** The line itself, through a moving road. */
+export const trace = (pointAt: PointAt, length: number) => {
+	const n = Math.max(1, Math.ceil(length / 7));
+	return toPath(Array.from({ length: n + 1 }, (_, i) => pointAt((length * i) / n)));
+};
 
 /** Where on the road a progress of e.g. 2.4 stops is. */
 export function lengthAt(road: Road, reached: number): number {

@@ -2,7 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { ownRoadSchema } from '#lib/schemas/own-road.js';
 import { requireUser } from '#lib/server/guard.js';
-import { ownRoad, saveRoad } from '#lib/server/repositories/roadmaps.js';
+import { offRoad, ownRoad, saveRoad } from '#lib/server/repositories/roadmaps.js';
 import { jsonField } from '#lib/utils/json.js';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -10,7 +10,7 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 	const { user } = await parent();
 	const road = z.uuid().safeParse(params.id).success ? await ownRoad(user.id, params.id) : null;
 	if (!road) error(404, 'Roadmap not found');
-	return { road };
+	return { road, waiting: await offRoad(user.id, road.threadId) };
 };
 
 export const actions = {

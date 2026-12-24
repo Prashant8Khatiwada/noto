@@ -5,6 +5,7 @@ import {
 	fit,
 	parseOutline,
 	readRoad,
+	reword,
 	stageNote,
 	tick,
 	type LinkedItem,
@@ -20,8 +21,12 @@ const row = (
 ): NodeRow => ({
 	id,
 	parentId,
+	kind: 'STEP',
 	title: id,
+	url: '',
 	note: '',
+	label: '',
+	icon: '',
 	done,
 	item: item && { id: `i-${id}`, type: 'TODO', status: 'OPEN', ...item }
 });
@@ -62,8 +67,48 @@ describe('done', () => {
 		const whole = readRoad([row('a', null, { status: 'DONE' }), row('b', 'a', {}), row('c', 'b')]);
 		expect(whole[0].children[0].children[0].done).toBe(true);
 	});
-	it('a dropped to-do leaves the line on its own', () => {
-		expect(readRoad([row('a', null, { status: 'DROPPED' }, true)])[0].done).toBe(true);
+	it('what was dropped is not on the road', () => {
+		const road = readRoad([
+			row('a'),
+			row('b', 'a', { status: 'DROPPED' }),
+			row('c', null, { status: 'DROPPED' })
+		]);
+		expect(road.map((s) => [s.id, s.children.length])).toEqual([['a', 0]]);
+	});
+});
+
+describe('what is in a stop', () => {
+	const link = { ...row('l', 'a'), kind: 'LINK' as const, url: 'https://x.io' };
+	const choice = { ...row('c', 'a'), kind: 'CHOICE' as const };
+	it('nobody waits for a link', () => {
+		const road = readRoad([row('a'), link, row('b', 'a', null, true)]);
+		expect(road[0].done).toBe(true);
+		expect(countRoad(road)).toEqual({ done: 1, total: 1 });
+		// only links: the stop is ticked by itself
+		expect(countRoad(readRoad([row('a'), link]))).toEqual({ done: 0, total: 1 });
+	});
+	it('of a choice one is enough', () => {
+		const rows = [row('a'), choice, row('x', 'c'), row('y', 'c')];
+		const change = tick(readRoad(rows), 'x', true);
+		expect(change?.nodes.map((n) => n.id + n.done).join(' ')).toBe('xtrue yfalse ctrue atrue');
+		const after = rows.map((r) => ({ ...r, done: r.id !== 'y' }));
+		expect(readRoad(after)[0].done).toBe(true);
+		expect(countRoad(readRoad(after))).toEqual({ done: 1, total: 1 });
+		const back = tick(readRoad(after), 'x', false);
+		expect(back?.nodes.every((n) => !n.done)).toBe(true);
+	});
+	it('a finished stop does not say which one it was', () => {
+		const road = readRoad([row('a', null, { status: 'DONE' }), choice, row('x', 'c')]);
+		expect(road[0].children[0].done).toBe(true);
+		expect(road[0].children[0].children[0].done).toBe(false);
+		const open = readRoad([row('a'), choice, row('x', 'c')]);
+		expect(tick(open, 'a', true)?.nodes.map((n) => n.id + n.done)).toEqual(['ctrue', 'atrue']);
+		expect(
+			readRoad([row('a', null, null, true), { ...choice, done: true }, row('x', 'c')])[0].done
+		).toBe(true);
+	});
+	it('goes into one reference note', () => {
+		expect(stageNote(readRoad([row('a'), link])[0])).toBe('# a +roadmap\n\n## l\nhttps://x.io');
 	});
 });
 
@@ -107,4 +152,17 @@ it('one note for what a stage explains', () => {
 	const [stage] = readRoad([row('HTTP'), { ...row('Verbs', 'HTTP'), note: 'https://mdn.io' }]);
 	expect(stageNote(stage)).toBe('# HTTP +roadmap\n\n## Verbs\nhttps://mdn.io');
 	expect(stageNote(readRoad([row('HTTP')])[0])).toBe('');
+});
+
+it('a renamed line renames its to-do and keeps the rest of it', () => {
+	const was = { label: 'Week 1', title: 'Read', url: '' };
+	const now = { ...was, title: 'Read it all' };
+	expect(reword('Week 1: Read', was, now)).toBe('Week 1: Read it all');
+	expect(reword('Week 1 — Read https://a.io +ai\nmore', was, now)).toBe(
+		'Week 1 — Read it all https://a.io +ai\nmore'
+	);
+	expect(reword('Week 1 — Read +ai', was, { ...now, label: '' })).toBe('Read it all +ai');
+	expect(
+		reword('Read +ai\nmore', { ...was, label: '' }, { ...was, label: '', url: 'https://b.io' })
+	).toBe('Read +ai https://b.io\nmore');
 });

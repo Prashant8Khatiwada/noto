@@ -7,13 +7,18 @@
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import type { PageProps } from './$types';
 
-	let { form }: PageProps = $props();
+	let { data, form }: PageProps = $props();
+	const adding = $derived(data.next?.startsWith('/roadmap/add'));
 </script>
 
 <svelte:head><title>Log in · Noto</title></svelte:head>
 
 <h1 class="text-lg font-semibold">Welcome back</h1>
-<p class="mb-5 text-sm text-muted-foreground">Log in to pick up where you left off.</p>
+<p class="mb-5 text-sm text-muted-foreground">
+	{adding
+		? 'Log in, and the roadmap is yours with what you ticked.'
+		: 'Log in to pick up where you left off.'}
+</p>
 
 <Form action="" class="grid gap-4">
 	<Field label="Email">
@@ -30,7 +35,11 @@
 
 <p class="mt-5 text-center text-sm text-muted-foreground">
 	New here?
-	<a href={resolve('/(auth)/register')} class="font-medium text-primary hover:underline">
+	<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved -->
+	<a
+		href="{resolve('/(auth)/register')}{data.next ? `?next=${encodeURIComponent(data.next)}` : ''}"
+		class="font-medium text-primary hover:underline"
+	>
 		Create an account
 	</a>
 </p>

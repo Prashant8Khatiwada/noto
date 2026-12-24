@@ -1,4 +1,5 @@
 import { db } from '#lib/server/db/client.js';
+import { isTaken } from '#lib/server/db/taken.js';
 import { hashToken } from '#lib/server/auth/session.js';
 import { AI_LIMITS, aiDayKey, peek } from '#lib/server/rate-limit.js';
 import { MAX_TOTAL_BYTES } from './attachments.js';
@@ -15,7 +16,12 @@ export async function updateProfile(userId: string, data: { name: string; email:
 		select: { id: true }
 	});
 	if (taken) return false;
-	await db.user.update({ where: { id: userId }, data });
+	try {
+		await db.user.update({ where: { id: userId }, data });
+	} catch (e) {
+		if (isTaken(e)) return false;
+		throw e;
+	}
 	return true;
 }
 

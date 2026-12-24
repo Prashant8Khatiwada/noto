@@ -76,3 +76,8 @@ describe('blocks', () => {
 		expect(isSimple(parseMarkdown('# Buy milk'))).toBe(false);
 	});
 });
+
+it('knows how deep a list item is', () => {
+	const [list] = parseMarkdown('- a\n  - b\n- c');
+	expect(list.t === 'ul' && list.levels).toEqual([0, 1, 0]);
+});

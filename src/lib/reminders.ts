@@ -1,4 +1,4 @@
-import { todayIn } from '#lib/utils/day.js';
+import { todayIn, weekdayOf } from '#lib/utils/day.js';
 
 /** The hour (0-23) it is now in a time zone. */
 export function hourIn(timeZone: string, now = new Date()) {
@@ -26,4 +26,13 @@ export function digestDue(
 	const today = todayIn(r.timeZone, now);
 	if (r.lastDigestOn?.toISOString().slice(0, 10) === today) return null;
 	return hourIn(r.timeZone, now) >= r.digestHour ? today : null;
+}
+
+/** The same for the look back at the week: only on its day of the week. */
+export function weekDue(
+	r: { digestHour: number; timeZone: string; weekDay: number; lastWeekOn: Date | null },
+	now = new Date()
+): string | null {
+	const today = digestDue({ ...r, lastDigestOn: r.lastWeekOn }, now);
+	return today && weekdayOf(today) === r.weekDay ? today : null;
 }

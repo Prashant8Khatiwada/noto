@@ -1,4 +1,6 @@
 import { db } from '#lib/server/db/client.js';
+import { isTaken } from '#lib/server/db/taken.js';
+import { emit } from '#lib/server/repositories/webhooks.js';
 import { dayToDate, type Day } from '#lib/utils/day.js';
 import { slugify } from '#lib/utils/slug.js';
 import type { ThreadKind } from '#lib/server/generated/prisma/client.js';
@@ -66,7 +68,14 @@ export function threadOptions(userId: string) {
 	return db.thread.findMany({
 		where: { userId, status: { not: 'ARCHIVED' } },
 		orderBy: [{ pinned: 'desc' }, { lastActivityAt: 'desc' }],
-		select: { id: true, title: true, slug: true, pinned: true }
+		select: {
+			id: true,
+			title: true,
+			description: true,
+			slug: true,
+			pinned: true,
+			roadmap: { select: { id: true } }
+		}
 	});
 }
 
@@ -88,22 +97,37 @@ export async function setArchived(userId: string, id: string, archived: boolean)
 	return count > 0;
 }
 
-async function uniqueSlug(userId: string, title: string) {
+/** A free address for this name. `own`: the project it's for, which may keep its own. */
+async function uniqueSlug(userId: string, title: string, own?: string) {
 	const base = slugify(title);
-	let slug = base;
-	for (let i = 2; await db.thread.findUnique({ where: { userId_slug: { userId, slug } } }); i++) {
-		slug = `${base}-${i}`;
+	for (let i = 1; ; i++) {
+		const slug = i === 1 ? base : `${base}-${i}`;
+		const at = await db.thread.findUnique({
+			where: { userId_slug: { userId, slug } },
+			select: { id: true }
+		});
+		if (!at || at.id === own) return slug;
 	}
-	return slug;
+}
+
+/** Tries again when another project took the address at the same moment. */
+async function withSlug<T>(save: () => Promise<T>): Promise<T> {
+	for (let tries = 0; ; tries++) {
+		try {
+			return await save();
+		} catch (e) {
+			if (!isTaken(e) || tries >= 4) throw e;
+		}
+	}
 }
 
 export async function createThread(
 	userId: string,
 	data: { title: string; kind: ThreadKind; description?: string; nextStep?: string }
 ) {
-	return db.thread.create({
-		data: { ...data, userId, slug: await uniqueSlug(userId, data.title) }
-	});
+	return withSlug(async () =>
+		db.thread.create({ data: { ...data, userId, slug: await uniqueSlug(userId, data.title) } })
+	);
 }
 
 /** Renames a project (its address follows the new name) and/or changes its description. */
@@ -114,21 +138,36 @@ export async function updateThread(
 ) {
 	const current = await db.thread.findFirst({ where: { id, userId }, select: { title: true } });
 	if (!current) return null;
-	const slug = current.title === data.title ? undefined : await uniqueSlug(userId, data.title);
-	return db.thread.update({
-		where: { id },
-		data: { ...data, ...(slug && { slug }) },
-		select: { slug: true }
-	});
+	// only another way of writing the same name: links to it keep working
+	const same = slugify(current.title) === slugify(data.title);
+	return withSlug(async () =>
+		db.thread.update({
+			where: { id },
+			data: { ...data, ...(!same && { slug: await uniqueSlug(userId, data.title, id) }) },
+			select: { slug: true }
+		})
+	);
 }
 
 /**
- * Deletes a project. Its notes, to-dos and decisions are kept, just no longer
- * in a project (onDelete: SetNull); its next-step history goes with it.
+ * Deletes a project with its roadmap. To-dos that were only written by drawing the road go
+ * with it, unless something was done with them; the rest is kept, just no longer in a
+ * project (onDelete: SetNull). Its next-step history goes as well.
  */
 export async function deleteThread(userId: string, id: string) {
-	const { count } = await db.thread.deleteMany({ where: { id, userId } });
-	return count > 0;
+	return db.$transaction(async (tx) => {
+		const untouched = {
+			userId,
+			threadId: id,
+			fromRoad: true,
+			status: 'OPEN',
+			day: null,
+			children: { none: {} }
+		} as const;
+		await tx.item.deleteMany({ where: { ...untouched, parentId: { not: null } } });
+		await tx.item.deleteMany({ where: untouched });
+		return (await tx.thread.deleteMany({ where: { id, userId } })).count > 0;
+	});
 }
 
 /** Sets the next step and, when it actually changed, records it in the project's history. */
@@ -163,21 +202,23 @@ export async function finishNextStep(userId: string, threadId: string, today: Da
 	});
 	const text = thread?.nextStep;
 	if (!text) return false;
-	await db.$transaction(async (tx) => {
+	const id = await db.$transaction(async (tx) => {
 		const same = await tx.item.findFirst({
 			where: { userId, threadId, type: 'TODO', status: 'OPEN', parentId: null, body: text },
 			select: { id: true }
 		});
 		const closed = { status: 'DONE', closedAt: new Date() } as const;
-		if (same) await tx.item.update({ where: { id: same.id }, data: closed });
-		else
-			await tx.item.create({
-				data: { userId, threadId, type: 'TODO', body: text, day: dayToDate(today), ...closed }
-			});
+		const { id } = same
+			? await tx.item.update({ where: { id: same.id }, data: closed })
+			: await tx.item.create({
+					data: { userId, threadId, type: 'TODO', body: text, day: dayToDate(today), ...closed }
+				});
 		await tx.thread.update({
 			where: { id: threadId },
 			data: { nextStep: null, lastActivityAt: new Date() }
 		});
+		return id;
 	});
+	await emit(userId, 'item.closed', [{ id, status: 'DONE', resolution: null }]);
 	return true;
 }

@@ -30,6 +30,8 @@ export type PublishedRoadMinAggregateOutputType = {
   threadId: string | null
   slug: string | null
   publishedAt: Date | null
+  listed: boolean | null
+  hiddenAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -40,6 +42,8 @@ export type PublishedRoadMaxAggregateOutputType = {
   threadId: string | null
   slug: string | null
   publishedAt: Date | null
+  listed: boolean | null
+  hiddenAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -53,6 +57,8 @@ export type PublishedRoadCountAggregateOutputType = {
   draft: number
   live: number
   publishedAt: number
+  listed: number
+  hiddenAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -65,6 +71,8 @@ export type PublishedRoadMinAggregateInputType = {
   threadId?: true
   slug?: true
   publishedAt?: true
+  listed?: true
+  hiddenAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -75,6 +83,8 @@ export type PublishedRoadMaxAggregateInputType = {
   threadId?: true
   slug?: true
   publishedAt?: true
+  listed?: true
+  hiddenAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -88,6 +98,8 @@ export type PublishedRoadCountAggregateInputType = {
   draft?: true
   live?: true
   publishedAt?: true
+  listed?: true
+  hiddenAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -174,6 +186,8 @@ export type PublishedRoadGroupByOutputType = {
   draft: runtime.JsonValue
   live: runtime.JsonValue | null
   publishedAt: Date | null
+  listed: boolean
+  hiddenAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: PublishedRoadCountAggregateOutputType | null
@@ -208,10 +222,13 @@ export type PublishedRoadWhereInput = {
   draft?: Prisma.JsonFilter<"PublishedRoad">
   live?: Prisma.JsonNullableFilter<"PublishedRoad">
   publishedAt?: Prisma.DateTimeNullableFilter<"PublishedRoad"> | Date | string | null
+  listed?: Prisma.BoolFilter<"PublishedRoad"> | boolean
+  hiddenAt?: Prisma.DateTimeNullableFilter<"PublishedRoad"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"PublishedRoad"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PublishedRoad"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   thread?: Prisma.XOR<Prisma.ThreadScalarRelationFilter, Prisma.ThreadWhereInput>
+  reports?: Prisma.RoadReportListRelationFilter
 }
 
 export type PublishedRoadOrderByWithRelationInput = {
@@ -223,10 +240,13 @@ export type PublishedRoadOrderByWithRelationInput = {
   draft?: Prisma.SortOrder
   live?: Prisma.SortOrderInput | Prisma.SortOrder
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  listed?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   thread?: Prisma.ThreadOrderByWithRelationInput
+  reports?: Prisma.RoadReportOrderByRelationAggregateInput
 }
 
 export type PublishedRoadWhereUniqueInput = Prisma.AtLeast<{
@@ -241,10 +261,13 @@ export type PublishedRoadWhereUniqueInput = Prisma.AtLeast<{
   draft?: Prisma.JsonFilter<"PublishedRoad">
   live?: Prisma.JsonNullableFilter<"PublishedRoad">
   publishedAt?: Prisma.DateTimeNullableFilter<"PublishedRoad"> | Date | string | null
+  listed?: Prisma.BoolFilter<"PublishedRoad"> | boolean
+  hiddenAt?: Prisma.DateTimeNullableFilter<"PublishedRoad"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"PublishedRoad"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PublishedRoad"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   thread?: Prisma.XOR<Prisma.ThreadScalarRelationFilter, Prisma.ThreadWhereInput>
+  reports?: Prisma.RoadReportListRelationFilter
 }, "id" | "threadId" | "slug">
 
 export type PublishedRoadOrderByWithAggregationInput = {
@@ -256,6 +279,8 @@ export type PublishedRoadOrderByWithAggregationInput = {
   draft?: Prisma.SortOrder
   live?: Prisma.SortOrderInput | Prisma.SortOrder
   publishedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  listed?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.PublishedRoadCountOrderByAggregateInput
@@ -275,6 +300,8 @@ export type PublishedRoadScalarWhereWithAggregatesInput = {
   draft?: Prisma.JsonWithAggregatesFilter<"PublishedRoad">
   live?: Prisma.JsonNullableWithAggregatesFilter<"PublishedRoad">
   publishedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PublishedRoad"> | Date | string | null
+  listed?: Prisma.BoolWithAggregatesFilter<"PublishedRoad"> | boolean
+  hiddenAt?: Prisma.DateTimeNullableWithAggregatesFilter<"PublishedRoad"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"PublishedRoad"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"PublishedRoad"> | Date | string
 }
@@ -286,10 +313,13 @@ export type PublishedRoadCreateInput = {
   draft: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Date | string | null
+  listed?: boolean
+  hiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPublishedRoadsInput
   thread: Prisma.ThreadCreateNestedOneWithoutPublishedInput
+  reports?: Prisma.RoadReportCreateNestedManyWithoutRoadInput
 }
 
 export type PublishedRoadUncheckedCreateInput = {
@@ -301,8 +331,11 @@ export type PublishedRoadUncheckedCreateInput = {
   draft: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Date | string | null
+  listed?: boolean
+  hiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  reports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutRoadInput
 }
 
 export type PublishedRoadUpdateInput = {
@@ -312,10 +345,13 @@ export type PublishedRoadUpdateInput = {
   draft?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  listed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPublishedRoadsNestedInput
   thread?: Prisma.ThreadUpdateOneRequiredWithoutPublishedNestedInput
+  reports?: Prisma.RoadReportUpdateManyWithoutRoadNestedInput
 }
 
 export type PublishedRoadUncheckedUpdateInput = {
@@ -327,8 +363,11 @@ export type PublishedRoadUncheckedUpdateInput = {
   draft?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  listed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reports?: Prisma.RoadReportUncheckedUpdateManyWithoutRoadNestedInput
 }
 
 export type PublishedRoadCreateManyInput = {
@@ -340,6 +379,8 @@ export type PublishedRoadCreateManyInput = {
   draft: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Date | string | null
+  listed?: boolean
+  hiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -351,6 +392,8 @@ export type PublishedRoadUpdateManyMutationInput = {
   draft?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  listed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -364,6 +407,8 @@ export type PublishedRoadUncheckedUpdateManyInput = {
   draft?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  listed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -392,6 +437,8 @@ export type PublishedRoadCountOrderByAggregateInput = {
   draft?: Prisma.SortOrder
   live?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
+  listed?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -402,6 +449,8 @@ export type PublishedRoadMaxOrderByAggregateInput = {
   threadId?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
+  listed?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -412,8 +461,15 @@ export type PublishedRoadMinOrderByAggregateInput = {
   threadId?: Prisma.SortOrder
   slug?: Prisma.SortOrder
   publishedAt?: Prisma.SortOrder
+  listed?: Prisma.SortOrder
+  hiddenAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type PublishedRoadScalarRelationFilter = {
+  is?: Prisma.PublishedRoadWhereInput
+  isNot?: Prisma.PublishedRoadWhereInput
 }
 
 export type PublishedRoadCreateNestedManyWithoutUserInput = {
@@ -490,6 +546,20 @@ export type PublishedRoadUncheckedUpdateOneWithoutThreadNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PublishedRoadUpdateToOneWithWhereWithoutThreadInput, Prisma.PublishedRoadUpdateWithoutThreadInput>, Prisma.PublishedRoadUncheckedUpdateWithoutThreadInput>
 }
 
+export type PublishedRoadCreateNestedOneWithoutReportsInput = {
+  create?: Prisma.XOR<Prisma.PublishedRoadCreateWithoutReportsInput, Prisma.PublishedRoadUncheckedCreateWithoutReportsInput>
+  connectOrCreate?: Prisma.PublishedRoadCreateOrConnectWithoutReportsInput
+  connect?: Prisma.PublishedRoadWhereUniqueInput
+}
+
+export type PublishedRoadUpdateOneRequiredWithoutReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.PublishedRoadCreateWithoutReportsInput, Prisma.PublishedRoadUncheckedCreateWithoutReportsInput>
+  connectOrCreate?: Prisma.PublishedRoadCreateOrConnectWithoutReportsInput
+  upsert?: Prisma.PublishedRoadUpsertWithoutReportsInput
+  connect?: Prisma.PublishedRoadWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PublishedRoadUpdateToOneWithWhereWithoutReportsInput, Prisma.PublishedRoadUpdateWithoutReportsInput>, Prisma.PublishedRoadUncheckedUpdateWithoutReportsInput>
+}
+
 export type PublishedRoadCreateWithoutUserInput = {
   id?: string
   slug?: string | null
@@ -497,9 +567,12 @@ export type PublishedRoadCreateWithoutUserInput = {
   draft: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Date | string | null
+  listed?: boolean
+  hiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   thread: Prisma.ThreadCreateNestedOneWithoutPublishedInput
+  reports?: Prisma.RoadReportCreateNestedManyWithoutRoadInput
 }
 
 export type PublishedRoadUncheckedCreateWithoutUserInput = {
@@ -510,8 +583,11 @@ export type PublishedRoadUncheckedCreateWithoutUserInput = {
   draft: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Date | string | null
+  listed?: boolean
+  hiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  reports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutRoadInput
 }
 
 export type PublishedRoadCreateOrConnectWithoutUserInput = {
@@ -552,6 +628,8 @@ export type PublishedRoadScalarWhereInput = {
   draft?: Prisma.JsonFilter<"PublishedRoad">
   live?: Prisma.JsonNullableFilter<"PublishedRoad">
   publishedAt?: Prisma.DateTimeNullableFilter<"PublishedRoad"> | Date | string | null
+  listed?: Prisma.BoolFilter<"PublishedRoad"> | boolean
+  hiddenAt?: Prisma.DateTimeNullableFilter<"PublishedRoad"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"PublishedRoad"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PublishedRoad"> | Date | string
 }
@@ -563,9 +641,12 @@ export type PublishedRoadCreateWithoutThreadInput = {
   draft: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Date | string | null
+  listed?: boolean
+  hiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutPublishedRoadsInput
+  reports?: Prisma.RoadReportCreateNestedManyWithoutRoadInput
 }
 
 export type PublishedRoadUncheckedCreateWithoutThreadInput = {
@@ -576,8 +657,11 @@ export type PublishedRoadUncheckedCreateWithoutThreadInput = {
   draft: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Date | string | null
+  listed?: boolean
+  hiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  reports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutRoadInput
 }
 
 export type PublishedRoadCreateOrConnectWithoutThreadInput = {
@@ -603,9 +687,12 @@ export type PublishedRoadUpdateWithoutThreadInput = {
   draft?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  listed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutPublishedRoadsNestedInput
+  reports?: Prisma.RoadReportUpdateManyWithoutRoadNestedInput
 }
 
 export type PublishedRoadUncheckedUpdateWithoutThreadInput = {
@@ -616,6 +703,85 @@ export type PublishedRoadUncheckedUpdateWithoutThreadInput = {
   draft?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  listed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reports?: Prisma.RoadReportUncheckedUpdateManyWithoutRoadNestedInput
+}
+
+export type PublishedRoadCreateWithoutReportsInput = {
+  id?: string
+  slug?: string | null
+  choices: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  draft: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Date | string | null
+  listed?: boolean
+  hiddenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutPublishedRoadsInput
+  thread: Prisma.ThreadCreateNestedOneWithoutPublishedInput
+}
+
+export type PublishedRoadUncheckedCreateWithoutReportsInput = {
+  id?: string
+  userId: string
+  threadId: string
+  slug?: string | null
+  choices: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  draft: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Date | string | null
+  listed?: boolean
+  hiddenAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PublishedRoadCreateOrConnectWithoutReportsInput = {
+  where: Prisma.PublishedRoadWhereUniqueInput
+  create: Prisma.XOR<Prisma.PublishedRoadCreateWithoutReportsInput, Prisma.PublishedRoadUncheckedCreateWithoutReportsInput>
+}
+
+export type PublishedRoadUpsertWithoutReportsInput = {
+  update: Prisma.XOR<Prisma.PublishedRoadUpdateWithoutReportsInput, Prisma.PublishedRoadUncheckedUpdateWithoutReportsInput>
+  create: Prisma.XOR<Prisma.PublishedRoadCreateWithoutReportsInput, Prisma.PublishedRoadUncheckedCreateWithoutReportsInput>
+  where?: Prisma.PublishedRoadWhereInput
+}
+
+export type PublishedRoadUpdateToOneWithWhereWithoutReportsInput = {
+  where?: Prisma.PublishedRoadWhereInput
+  data: Prisma.XOR<Prisma.PublishedRoadUpdateWithoutReportsInput, Prisma.PublishedRoadUncheckedUpdateWithoutReportsInput>
+}
+
+export type PublishedRoadUpdateWithoutReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  choices?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  draft?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  listed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutPublishedRoadsNestedInput
+  thread?: Prisma.ThreadUpdateOneRequiredWithoutPublishedNestedInput
+}
+
+export type PublishedRoadUncheckedUpdateWithoutReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  threadId?: Prisma.StringFieldUpdateOperationsInput | string
+  slug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  choices?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  draft?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  listed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -628,6 +794,8 @@ export type PublishedRoadCreateManyUserInput = {
   draft: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Date | string | null
+  listed?: boolean
+  hiddenAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -639,9 +807,12 @@ export type PublishedRoadUpdateWithoutUserInput = {
   draft?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  listed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   thread?: Prisma.ThreadUpdateOneRequiredWithoutPublishedNestedInput
+  reports?: Prisma.RoadReportUpdateManyWithoutRoadNestedInput
 }
 
 export type PublishedRoadUncheckedUpdateWithoutUserInput = {
@@ -652,8 +823,11 @@ export type PublishedRoadUncheckedUpdateWithoutUserInput = {
   draft?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  listed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reports?: Prisma.RoadReportUncheckedUpdateManyWithoutRoadNestedInput
 }
 
 export type PublishedRoadUncheckedUpdateManyWithoutUserInput = {
@@ -664,10 +838,41 @@ export type PublishedRoadUncheckedUpdateManyWithoutUserInput = {
   draft?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   live?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   publishedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  listed?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  hiddenAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type PublishedRoadCountOutputType
+ */
+
+export type PublishedRoadCountOutputType = {
+  reports: number
+}
+
+export type PublishedRoadCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  reports?: boolean | PublishedRoadCountOutputTypeCountReportsArgs
+}
+
+/**
+ * PublishedRoadCountOutputType without action
+ */
+export type PublishedRoadCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PublishedRoadCountOutputType
+   */
+  select?: Prisma.PublishedRoadCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * PublishedRoadCountOutputType without action
+ */
+export type PublishedRoadCountOutputTypeCountReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RoadReportWhereInput
+}
 
 
 export type PublishedRoadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -679,10 +884,14 @@ export type PublishedRoadSelect<ExtArgs extends runtime.Types.Extensions.Interna
   draft?: boolean
   live?: boolean
   publishedAt?: boolean
+  listed?: boolean
+  hiddenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   thread?: boolean | Prisma.ThreadDefaultArgs<ExtArgs>
+  reports?: boolean | Prisma.PublishedRoad$reportsArgs<ExtArgs>
+  _count?: boolean | Prisma.PublishedRoadCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["publishedRoad"]>
 
 export type PublishedRoadSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -694,6 +903,8 @@ export type PublishedRoadSelectCreateManyAndReturn<ExtArgs extends runtime.Types
   draft?: boolean
   live?: boolean
   publishedAt?: boolean
+  listed?: boolean
+  hiddenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -709,6 +920,8 @@ export type PublishedRoadSelectUpdateManyAndReturn<ExtArgs extends runtime.Types
   draft?: boolean
   live?: boolean
   publishedAt?: boolean
+  listed?: boolean
+  hiddenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -724,14 +937,18 @@ export type PublishedRoadSelectScalar = {
   draft?: boolean
   live?: boolean
   publishedAt?: boolean
+  listed?: boolean
+  hiddenAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type PublishedRoadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "threadId" | "slug" | "choices" | "draft" | "live" | "publishedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["publishedRoad"]>
+export type PublishedRoadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "threadId" | "slug" | "choices" | "draft" | "live" | "publishedAt" | "listed" | "hiddenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["publishedRoad"]>
 export type PublishedRoadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   thread?: boolean | Prisma.ThreadDefaultArgs<ExtArgs>
+  reports?: boolean | Prisma.PublishedRoad$reportsArgs<ExtArgs>
+  _count?: boolean | Prisma.PublishedRoadCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PublishedRoadIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -747,6 +964,7 @@ export type $PublishedRoadPayload<ExtArgs extends runtime.Types.Extensions.Inter
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
     thread: Prisma.$ThreadPayload<ExtArgs>
+    reports: Prisma.$RoadReportPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -757,6 +975,8 @@ export type $PublishedRoadPayload<ExtArgs extends runtime.Types.Extensions.Inter
     draft: runtime.JsonValue
     live: runtime.JsonValue | null
     publishedAt: Date | null
+    listed: boolean
+    hiddenAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["publishedRoad"]>
@@ -1155,6 +1375,7 @@ export interface Prisma__PublishedRoadClient<T, Null = never, ExtArgs extends ru
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   thread<T extends Prisma.ThreadDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ThreadDefaultArgs<ExtArgs>>): Prisma.Prisma__ThreadClient<runtime.Types.Result.GetResult<Prisma.$ThreadPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  reports<T extends Prisma.PublishedRoad$reportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PublishedRoad$reportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoadReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1192,6 +1413,8 @@ export interface PublishedRoadFieldRefs {
   readonly draft: Prisma.FieldRef<"PublishedRoad", 'Json'>
   readonly live: Prisma.FieldRef<"PublishedRoad", 'Json'>
   readonly publishedAt: Prisma.FieldRef<"PublishedRoad", 'DateTime'>
+  readonly listed: Prisma.FieldRef<"PublishedRoad", 'Boolean'>
+  readonly hiddenAt: Prisma.FieldRef<"PublishedRoad", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"PublishedRoad", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"PublishedRoad", 'DateTime'>
 }
@@ -1592,6 +1815,30 @@ export type PublishedRoadDeleteManyArgs<ExtArgs extends runtime.Types.Extensions
    * Limit how many PublishedRoads to delete.
    */
   limit?: number
+}
+
+/**
+ * PublishedRoad.reports
+ */
+export type PublishedRoad$reportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RoadReport
+   */
+  select?: Prisma.RoadReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RoadReport
+   */
+  omit?: Prisma.RoadReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RoadReportInclude<ExtArgs> | null
+  where?: Prisma.RoadReportWhereInput
+  orderBy?: Prisma.RoadReportOrderByWithRelationInput | Prisma.RoadReportOrderByWithRelationInput[]
+  cursor?: Prisma.RoadReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RoadReportScalarFieldEnum | Prisma.RoadReportScalarFieldEnum[]
 }
 
 /**

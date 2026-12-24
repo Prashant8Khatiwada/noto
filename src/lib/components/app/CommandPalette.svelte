@@ -9,6 +9,8 @@
 	import { toggleMode } from 'mode-watcher';
 	import { Command as CommandPrimitive } from 'bits-ui';
 	import Circle from '@lucide/svelte/icons/circle';
+	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
+	import Compass from '@lucide/svelte/icons/compass';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import Code from '@lucide/svelte/icons/code';
@@ -33,6 +35,7 @@
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
 	import { noteLabel } from '#lib/reference.js';
 	import { terms } from '#lib/terms.js';
+	import { matchLine } from '#lib/utils/match-line.js';
 	import type { Hit } from '#lib/server/repositories/search.js';
 	import Highlight from './Highlight.svelte';
 	import { recent } from './recent.svelte.js';
@@ -59,6 +62,18 @@
 
 	const pages: Entry[] = [
 		{ label: terms.today.label, icon: Sun, keys: 'G T', run: to(resolve('/(app)/today')) },
+		{
+			label: 'Look back at the week',
+			icon: CalendarCheck,
+			also: 'done review weekly summary',
+			run: to(resolve('/(app)/today/week'))
+		},
+		{
+			label: 'Explore roadmaps',
+			icon: Compass,
+			also: 'published community find others',
+			run: to(resolve('/(app)/roadmap/explore'))
+		},
 		{
 			label: terms.roadmap.label,
 			icon: Milestone,
@@ -190,6 +205,7 @@
 	const groups = $derived(
 		(
 			[
+				['On your roadmaps', ['road']],
 				['Notes', ['note']],
 				['To-dos and questions', ['todo', 'question']],
 				['Decisions', ['decision']]
@@ -201,14 +217,19 @@
 			}))
 			.filter((g) => g.hits.length)
 	);
-	const hitIcon = { note: FileText, todo: Circle, question: CircleHelp, decision: Scale };
+	const hitIcon = {
+		note: FileText,
+		todo: Circle,
+		question: CircleHelp,
+		decision: Scale,
+		road: Milestone
+	};
 
 	/** The line of a note the match is in, if it isn't already in its title. */
-	function matchLine(h: Hit) {
-		const needle = q.toLowerCase();
-		if (h.kind !== 'note' || noteLabel(h.text).toLowerCase().includes(needle)) return '';
-		const line = h.text.split('\n').find((l) => l.toLowerCase().includes(needle)) ?? '';
-		return line.replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/^\s*[-*#>]+\s*/, '');
+	function lineOf(h: Hit) {
+		if (h.road) return h.road.line;
+		if (h.kind !== 'note' || noteLabel(h.text).toLowerCase().includes(q.toLowerCase())) return '';
+		return matchLine(h.text, q);
 	}
 
 	// Enter opens the best match: the first row, again each time the results change
@@ -236,7 +257,11 @@
 		if (h.kind === 'note') {
 			ui.note = { id: h.id, body: h.text };
 			ui.noteOpen = true;
-		} else if (h.kind === 'decision') return goto(resolve('/(app)/decisions/[id]', { id: h.id }));
+		} else if (h.road)
+			return h.road.along
+				? goto(resolve('/(app)/roadmap/walk/[id]', { id: h.road.id }))
+				: to(`${resolve('/(app)/roadmap/[id]', { id: h.road.id })}?stop=${h.id}`)();
+		else if (h.kind === 'decision') return goto(resolve('/(app)/decisions/[id]', { id: h.id }));
 		else if (h.closed) return to(everything)();
 		else if (h.project) return to(`${projectHref(h.project.slug)}?view=loops`)();
 		else return goto(resolve('/(app)/open-loops'));
@@ -345,7 +370,7 @@
 						<Command.Group heading={g.title}>
 							{#each g.hits as h (h.id)}
 								{@const Icon = hitIcon[h.kind]}
-								{@const line = matchLine(h)}
+								{@const line = lineOf(h)}
 								<Command.Item
 									value="hit {h.id}"
 									onSelect={() => run(() => openHit(h))}

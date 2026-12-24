@@ -14,8 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model Roadmap
- * A roadmap that stands on its own. It can be shown in one project. (A project's
- * own to-dos in order are its path: Item.stop, not this.)
+ * 
  */
 export type RoadmapModel = runtime.Types.Result.DefaultSelection<Prisma.$RoadmapPayload>
 
@@ -31,8 +30,11 @@ export type RoadmapMinAggregateOutputType = {
   threadId: string | null
   title: string | null
   description: string | null
+  fromSlug: string | null
+  fromAuthor: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  walkToken: string | null
 }
 
 export type RoadmapMaxAggregateOutputType = {
@@ -41,8 +43,11 @@ export type RoadmapMaxAggregateOutputType = {
   threadId: string | null
   title: string | null
   description: string | null
+  fromSlug: string | null
+  fromAuthor: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  walkToken: string | null
 }
 
 export type RoadmapCountAggregateOutputType = {
@@ -51,8 +56,11 @@ export type RoadmapCountAggregateOutputType = {
   threadId: number
   title: number
   description: number
+  fromSlug: number
+  fromAuthor: number
   createdAt: number
   updatedAt: number
+  walkToken: number
   _all: number
 }
 
@@ -63,8 +71,11 @@ export type RoadmapMinAggregateInputType = {
   threadId?: true
   title?: true
   description?: true
+  fromSlug?: true
+  fromAuthor?: true
   createdAt?: true
   updatedAt?: true
+  walkToken?: true
 }
 
 export type RoadmapMaxAggregateInputType = {
@@ -73,8 +84,11 @@ export type RoadmapMaxAggregateInputType = {
   threadId?: true
   title?: true
   description?: true
+  fromSlug?: true
+  fromAuthor?: true
   createdAt?: true
   updatedAt?: true
+  walkToken?: true
 }
 
 export type RoadmapCountAggregateInputType = {
@@ -83,8 +97,11 @@ export type RoadmapCountAggregateInputType = {
   threadId?: true
   title?: true
   description?: true
+  fromSlug?: true
+  fromAuthor?: true
   createdAt?: true
   updatedAt?: true
+  walkToken?: true
   _all?: true
 }
 
@@ -163,11 +180,14 @@ export type RoadmapGroupByArgs<ExtArgs extends runtime.Types.Extensions.Internal
 export type RoadmapGroupByOutputType = {
   id: string
   userId: string
-  threadId: string | null
+  threadId: string
   title: string
   description: string | null
+  fromSlug: string | null
+  fromAuthor: string | null
   createdAt: Date
   updatedAt: Date
+  walkToken: string | null
   _count: RoadmapCountAggregateOutputType | null
   _min: RoadmapMinAggregateOutputType | null
   _max: RoadmapMaxAggregateOutputType | null
@@ -194,53 +214,68 @@ export type RoadmapWhereInput = {
   NOT?: Prisma.RoadmapWhereInput | Prisma.RoadmapWhereInput[]
   id?: Prisma.UuidFilter<"Roadmap"> | string
   userId?: Prisma.UuidFilter<"Roadmap"> | string
-  threadId?: Prisma.UuidNullableFilter<"Roadmap"> | string | null
+  threadId?: Prisma.UuidFilter<"Roadmap"> | string
   title?: Prisma.StringFilter<"Roadmap"> | string
   description?: Prisma.StringNullableFilter<"Roadmap"> | string | null
+  fromSlug?: Prisma.StringNullableFilter<"Roadmap"> | string | null
+  fromAuthor?: Prisma.StringNullableFilter<"Roadmap"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Roadmap"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Roadmap"> | Date | string
+  walkToken?: Prisma.StringNullableFilter<"Roadmap"> | string | null
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  thread?: Prisma.XOR<Prisma.ThreadNullableScalarRelationFilter, Prisma.ThreadWhereInput> | null
+  thread?: Prisma.XOR<Prisma.ThreadScalarRelationFilter, Prisma.ThreadWhereInput>
   nodes?: Prisma.RoadNodeListRelationFilter
+  walkers?: Prisma.WalkerListRelationFilter
 }
 
 export type RoadmapOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  threadId?: Prisma.SortOrderInput | Prisma.SortOrder
+  threadId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromSlug?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromAuthor?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  walkToken?: Prisma.SortOrderInput | Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
   thread?: Prisma.ThreadOrderByWithRelationInput
   nodes?: Prisma.RoadNodeOrderByRelationAggregateInput
+  walkers?: Prisma.WalkerOrderByRelationAggregateInput
 }
 
 export type RoadmapWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  threadId?: string
+  walkToken?: string
   AND?: Prisma.RoadmapWhereInput | Prisma.RoadmapWhereInput[]
   OR?: Prisma.RoadmapWhereInput[]
   NOT?: Prisma.RoadmapWhereInput | Prisma.RoadmapWhereInput[]
   userId?: Prisma.UuidFilter<"Roadmap"> | string
-  threadId?: Prisma.UuidNullableFilter<"Roadmap"> | string | null
   title?: Prisma.StringFilter<"Roadmap"> | string
   description?: Prisma.StringNullableFilter<"Roadmap"> | string | null
+  fromSlug?: Prisma.StringNullableFilter<"Roadmap"> | string | null
+  fromAuthor?: Prisma.StringNullableFilter<"Roadmap"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Roadmap"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Roadmap"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
-  thread?: Prisma.XOR<Prisma.ThreadNullableScalarRelationFilter, Prisma.ThreadWhereInput> | null
+  thread?: Prisma.XOR<Prisma.ThreadScalarRelationFilter, Prisma.ThreadWhereInput>
   nodes?: Prisma.RoadNodeListRelationFilter
-}, "id">
+  walkers?: Prisma.WalkerListRelationFilter
+}, "id" | "threadId" | "walkToken">
 
 export type RoadmapOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  threadId?: Prisma.SortOrderInput | Prisma.SortOrder
+  threadId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromSlug?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromAuthor?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  walkToken?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.RoadmapCountOrderByAggregateInput
   _max?: Prisma.RoadmapMaxOrderByAggregateInput
   _min?: Prisma.RoadmapMinOrderByAggregateInput
@@ -252,83 +287,111 @@ export type RoadmapScalarWhereWithAggregatesInput = {
   NOT?: Prisma.RoadmapScalarWhereWithAggregatesInput | Prisma.RoadmapScalarWhereWithAggregatesInput[]
   id?: Prisma.UuidWithAggregatesFilter<"Roadmap"> | string
   userId?: Prisma.UuidWithAggregatesFilter<"Roadmap"> | string
-  threadId?: Prisma.UuidNullableWithAggregatesFilter<"Roadmap"> | string | null
+  threadId?: Prisma.UuidWithAggregatesFilter<"Roadmap"> | string
   title?: Prisma.StringWithAggregatesFilter<"Roadmap"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Roadmap"> | string | null
+  fromSlug?: Prisma.StringNullableWithAggregatesFilter<"Roadmap"> | string | null
+  fromAuthor?: Prisma.StringNullableWithAggregatesFilter<"Roadmap"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Roadmap"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Roadmap"> | Date | string
+  walkToken?: Prisma.StringNullableWithAggregatesFilter<"Roadmap"> | string | null
 }
 
 export type RoadmapCreateInput = {
   id?: string
-  title: string
+  title?: string
   description?: string | null
+  fromSlug?: string | null
+  fromAuthor?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walkToken?: string | null
   user: Prisma.UserCreateNestedOneWithoutRoadmapsInput
-  thread?: Prisma.ThreadCreateNestedOneWithoutRoadmapsInput
+  thread: Prisma.ThreadCreateNestedOneWithoutRoadmapInput
   nodes?: Prisma.RoadNodeCreateNestedManyWithoutRoadmapInput
+  walkers?: Prisma.WalkerCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapUncheckedCreateInput = {
   id?: string
   userId: string
-  threadId?: string | null
-  title: string
+  threadId: string
+  title?: string
   description?: string | null
+  fromSlug?: string | null
+  fromAuthor?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walkToken?: string | null
   nodes?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutRoadmapInput
+  walkers?: Prisma.WalkerUncheckedCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromAuthor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
-  thread?: Prisma.ThreadUpdateOneWithoutRoadmapsNestedInput
+  thread?: Prisma.ThreadUpdateOneRequiredWithoutRoadmapNestedInput
   nodes?: Prisma.RoadNodeUpdateManyWithoutRoadmapNestedInput
+  walkers?: Prisma.WalkerUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  threadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  threadId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromAuthor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nodes?: Prisma.RoadNodeUncheckedUpdateManyWithoutRoadmapNestedInput
+  walkers?: Prisma.WalkerUncheckedUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapCreateManyInput = {
   id?: string
   userId: string
-  threadId?: string | null
-  title: string
+  threadId: string
+  title?: string
   description?: string | null
+  fromSlug?: string | null
+  fromAuthor?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walkToken?: string | null
 }
 
 export type RoadmapUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromAuthor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RoadmapUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  threadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  threadId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromAuthor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type RoadmapListRelationFilter = {
@@ -341,14 +404,22 @@ export type RoadmapOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type RoadmapNullableScalarRelationFilter = {
+  is?: Prisma.RoadmapWhereInput | null
+  isNot?: Prisma.RoadmapWhereInput | null
+}
+
 export type RoadmapCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   threadId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  fromSlug?: Prisma.SortOrder
+  fromAuthor?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  walkToken?: Prisma.SortOrder
 }
 
 export type RoadmapMaxOrderByAggregateInput = {
@@ -357,8 +428,11 @@ export type RoadmapMaxOrderByAggregateInput = {
   threadId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  fromSlug?: Prisma.SortOrder
+  fromAuthor?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  walkToken?: Prisma.SortOrder
 }
 
 export type RoadmapMinOrderByAggregateInput = {
@@ -367,8 +441,11 @@ export type RoadmapMinOrderByAggregateInput = {
   threadId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   description?: Prisma.SortOrder
+  fromSlug?: Prisma.SortOrder
+  fromAuthor?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  walkToken?: Prisma.SortOrder
 }
 
 export type RoadmapScalarRelationFilter = {
@@ -418,46 +495,36 @@ export type RoadmapUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.RoadmapScalarWhereInput | Prisma.RoadmapScalarWhereInput[]
 }
 
-export type RoadmapCreateNestedManyWithoutThreadInput = {
-  create?: Prisma.XOR<Prisma.RoadmapCreateWithoutThreadInput, Prisma.RoadmapUncheckedCreateWithoutThreadInput> | Prisma.RoadmapCreateWithoutThreadInput[] | Prisma.RoadmapUncheckedCreateWithoutThreadInput[]
-  connectOrCreate?: Prisma.RoadmapCreateOrConnectWithoutThreadInput | Prisma.RoadmapCreateOrConnectWithoutThreadInput[]
-  createMany?: Prisma.RoadmapCreateManyThreadInputEnvelope
-  connect?: Prisma.RoadmapWhereUniqueInput | Prisma.RoadmapWhereUniqueInput[]
+export type RoadmapCreateNestedOneWithoutThreadInput = {
+  create?: Prisma.XOR<Prisma.RoadmapCreateWithoutThreadInput, Prisma.RoadmapUncheckedCreateWithoutThreadInput>
+  connectOrCreate?: Prisma.RoadmapCreateOrConnectWithoutThreadInput
+  connect?: Prisma.RoadmapWhereUniqueInput
 }
 
-export type RoadmapUncheckedCreateNestedManyWithoutThreadInput = {
-  create?: Prisma.XOR<Prisma.RoadmapCreateWithoutThreadInput, Prisma.RoadmapUncheckedCreateWithoutThreadInput> | Prisma.RoadmapCreateWithoutThreadInput[] | Prisma.RoadmapUncheckedCreateWithoutThreadInput[]
-  connectOrCreate?: Prisma.RoadmapCreateOrConnectWithoutThreadInput | Prisma.RoadmapCreateOrConnectWithoutThreadInput[]
-  createMany?: Prisma.RoadmapCreateManyThreadInputEnvelope
-  connect?: Prisma.RoadmapWhereUniqueInput | Prisma.RoadmapWhereUniqueInput[]
+export type RoadmapUncheckedCreateNestedOneWithoutThreadInput = {
+  create?: Prisma.XOR<Prisma.RoadmapCreateWithoutThreadInput, Prisma.RoadmapUncheckedCreateWithoutThreadInput>
+  connectOrCreate?: Prisma.RoadmapCreateOrConnectWithoutThreadInput
+  connect?: Prisma.RoadmapWhereUniqueInput
 }
 
-export type RoadmapUpdateManyWithoutThreadNestedInput = {
-  create?: Prisma.XOR<Prisma.RoadmapCreateWithoutThreadInput, Prisma.RoadmapUncheckedCreateWithoutThreadInput> | Prisma.RoadmapCreateWithoutThreadInput[] | Prisma.RoadmapUncheckedCreateWithoutThreadInput[]
-  connectOrCreate?: Prisma.RoadmapCreateOrConnectWithoutThreadInput | Prisma.RoadmapCreateOrConnectWithoutThreadInput[]
-  upsert?: Prisma.RoadmapUpsertWithWhereUniqueWithoutThreadInput | Prisma.RoadmapUpsertWithWhereUniqueWithoutThreadInput[]
-  createMany?: Prisma.RoadmapCreateManyThreadInputEnvelope
-  set?: Prisma.RoadmapWhereUniqueInput | Prisma.RoadmapWhereUniqueInput[]
-  disconnect?: Prisma.RoadmapWhereUniqueInput | Prisma.RoadmapWhereUniqueInput[]
-  delete?: Prisma.RoadmapWhereUniqueInput | Prisma.RoadmapWhereUniqueInput[]
-  connect?: Prisma.RoadmapWhereUniqueInput | Prisma.RoadmapWhereUniqueInput[]
-  update?: Prisma.RoadmapUpdateWithWhereUniqueWithoutThreadInput | Prisma.RoadmapUpdateWithWhereUniqueWithoutThreadInput[]
-  updateMany?: Prisma.RoadmapUpdateManyWithWhereWithoutThreadInput | Prisma.RoadmapUpdateManyWithWhereWithoutThreadInput[]
-  deleteMany?: Prisma.RoadmapScalarWhereInput | Prisma.RoadmapScalarWhereInput[]
+export type RoadmapUpdateOneWithoutThreadNestedInput = {
+  create?: Prisma.XOR<Prisma.RoadmapCreateWithoutThreadInput, Prisma.RoadmapUncheckedCreateWithoutThreadInput>
+  connectOrCreate?: Prisma.RoadmapCreateOrConnectWithoutThreadInput
+  upsert?: Prisma.RoadmapUpsertWithoutThreadInput
+  disconnect?: Prisma.RoadmapWhereInput | boolean
+  delete?: Prisma.RoadmapWhereInput | boolean
+  connect?: Prisma.RoadmapWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RoadmapUpdateToOneWithWhereWithoutThreadInput, Prisma.RoadmapUpdateWithoutThreadInput>, Prisma.RoadmapUncheckedUpdateWithoutThreadInput>
 }
 
-export type RoadmapUncheckedUpdateManyWithoutThreadNestedInput = {
-  create?: Prisma.XOR<Prisma.RoadmapCreateWithoutThreadInput, Prisma.RoadmapUncheckedCreateWithoutThreadInput> | Prisma.RoadmapCreateWithoutThreadInput[] | Prisma.RoadmapUncheckedCreateWithoutThreadInput[]
-  connectOrCreate?: Prisma.RoadmapCreateOrConnectWithoutThreadInput | Prisma.RoadmapCreateOrConnectWithoutThreadInput[]
-  upsert?: Prisma.RoadmapUpsertWithWhereUniqueWithoutThreadInput | Prisma.RoadmapUpsertWithWhereUniqueWithoutThreadInput[]
-  createMany?: Prisma.RoadmapCreateManyThreadInputEnvelope
-  set?: Prisma.RoadmapWhereUniqueInput | Prisma.RoadmapWhereUniqueInput[]
-  disconnect?: Prisma.RoadmapWhereUniqueInput | Prisma.RoadmapWhereUniqueInput[]
-  delete?: Prisma.RoadmapWhereUniqueInput | Prisma.RoadmapWhereUniqueInput[]
-  connect?: Prisma.RoadmapWhereUniqueInput | Prisma.RoadmapWhereUniqueInput[]
-  update?: Prisma.RoadmapUpdateWithWhereUniqueWithoutThreadInput | Prisma.RoadmapUpdateWithWhereUniqueWithoutThreadInput[]
-  updateMany?: Prisma.RoadmapUpdateManyWithWhereWithoutThreadInput | Prisma.RoadmapUpdateManyWithWhereWithoutThreadInput[]
-  deleteMany?: Prisma.RoadmapScalarWhereInput | Prisma.RoadmapScalarWhereInput[]
+export type RoadmapUncheckedUpdateOneWithoutThreadNestedInput = {
+  create?: Prisma.XOR<Prisma.RoadmapCreateWithoutThreadInput, Prisma.RoadmapUncheckedCreateWithoutThreadInput>
+  connectOrCreate?: Prisma.RoadmapCreateOrConnectWithoutThreadInput
+  upsert?: Prisma.RoadmapUpsertWithoutThreadInput
+  disconnect?: Prisma.RoadmapWhereInput | boolean
+  delete?: Prisma.RoadmapWhereInput | boolean
+  connect?: Prisma.RoadmapWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RoadmapUpdateToOneWithWhereWithoutThreadInput, Prisma.RoadmapUpdateWithoutThreadInput>, Prisma.RoadmapUncheckedUpdateWithoutThreadInput>
 }
 
 export type RoadmapCreateNestedOneWithoutNodesInput = {
@@ -474,24 +541,46 @@ export type RoadmapUpdateOneRequiredWithoutNodesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.RoadmapUpdateToOneWithWhereWithoutNodesInput, Prisma.RoadmapUpdateWithoutNodesInput>, Prisma.RoadmapUncheckedUpdateWithoutNodesInput>
 }
 
+export type RoadmapCreateNestedOneWithoutWalkersInput = {
+  create?: Prisma.XOR<Prisma.RoadmapCreateWithoutWalkersInput, Prisma.RoadmapUncheckedCreateWithoutWalkersInput>
+  connectOrCreate?: Prisma.RoadmapCreateOrConnectWithoutWalkersInput
+  connect?: Prisma.RoadmapWhereUniqueInput
+}
+
+export type RoadmapUpdateOneRequiredWithoutWalkersNestedInput = {
+  create?: Prisma.XOR<Prisma.RoadmapCreateWithoutWalkersInput, Prisma.RoadmapUncheckedCreateWithoutWalkersInput>
+  connectOrCreate?: Prisma.RoadmapCreateOrConnectWithoutWalkersInput
+  upsert?: Prisma.RoadmapUpsertWithoutWalkersInput
+  connect?: Prisma.RoadmapWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RoadmapUpdateToOneWithWhereWithoutWalkersInput, Prisma.RoadmapUpdateWithoutWalkersInput>, Prisma.RoadmapUncheckedUpdateWithoutWalkersInput>
+}
+
 export type RoadmapCreateWithoutUserInput = {
   id?: string
-  title: string
+  title?: string
   description?: string | null
+  fromSlug?: string | null
+  fromAuthor?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  thread?: Prisma.ThreadCreateNestedOneWithoutRoadmapsInput
+  walkToken?: string | null
+  thread: Prisma.ThreadCreateNestedOneWithoutRoadmapInput
   nodes?: Prisma.RoadNodeCreateNestedManyWithoutRoadmapInput
+  walkers?: Prisma.WalkerCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapUncheckedCreateWithoutUserInput = {
   id?: string
-  threadId?: string | null
-  title: string
+  threadId: string
+  title?: string
   description?: string | null
+  fromSlug?: string | null
+  fromAuthor?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walkToken?: string | null
   nodes?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutRoadmapInput
+  walkers?: Prisma.WalkerUncheckedCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapCreateOrConnectWithoutUserInput = {
@@ -526,31 +615,42 @@ export type RoadmapScalarWhereInput = {
   NOT?: Prisma.RoadmapScalarWhereInput | Prisma.RoadmapScalarWhereInput[]
   id?: Prisma.UuidFilter<"Roadmap"> | string
   userId?: Prisma.UuidFilter<"Roadmap"> | string
-  threadId?: Prisma.UuidNullableFilter<"Roadmap"> | string | null
+  threadId?: Prisma.UuidFilter<"Roadmap"> | string
   title?: Prisma.StringFilter<"Roadmap"> | string
   description?: Prisma.StringNullableFilter<"Roadmap"> | string | null
+  fromSlug?: Prisma.StringNullableFilter<"Roadmap"> | string | null
+  fromAuthor?: Prisma.StringNullableFilter<"Roadmap"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Roadmap"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Roadmap"> | Date | string
+  walkToken?: Prisma.StringNullableFilter<"Roadmap"> | string | null
 }
 
 export type RoadmapCreateWithoutThreadInput = {
   id?: string
-  title: string
+  title?: string
   description?: string | null
+  fromSlug?: string | null
+  fromAuthor?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walkToken?: string | null
   user: Prisma.UserCreateNestedOneWithoutRoadmapsInput
   nodes?: Prisma.RoadNodeCreateNestedManyWithoutRoadmapInput
+  walkers?: Prisma.WalkerCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapUncheckedCreateWithoutThreadInput = {
   id?: string
   userId: string
-  title: string
+  title?: string
   description?: string | null
+  fromSlug?: string | null
+  fromAuthor?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walkToken?: string | null
   nodes?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutRoadmapInput
+  walkers?: Prisma.WalkerUncheckedCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapCreateOrConnectWithoutThreadInput = {
@@ -558,45 +658,71 @@ export type RoadmapCreateOrConnectWithoutThreadInput = {
   create: Prisma.XOR<Prisma.RoadmapCreateWithoutThreadInput, Prisma.RoadmapUncheckedCreateWithoutThreadInput>
 }
 
-export type RoadmapCreateManyThreadInputEnvelope = {
-  data: Prisma.RoadmapCreateManyThreadInput | Prisma.RoadmapCreateManyThreadInput[]
-  skipDuplicates?: boolean
-}
-
-export type RoadmapUpsertWithWhereUniqueWithoutThreadInput = {
-  where: Prisma.RoadmapWhereUniqueInput
+export type RoadmapUpsertWithoutThreadInput = {
   update: Prisma.XOR<Prisma.RoadmapUpdateWithoutThreadInput, Prisma.RoadmapUncheckedUpdateWithoutThreadInput>
   create: Prisma.XOR<Prisma.RoadmapCreateWithoutThreadInput, Prisma.RoadmapUncheckedCreateWithoutThreadInput>
+  where?: Prisma.RoadmapWhereInput
 }
 
-export type RoadmapUpdateWithWhereUniqueWithoutThreadInput = {
-  where: Prisma.RoadmapWhereUniqueInput
+export type RoadmapUpdateToOneWithWhereWithoutThreadInput = {
+  where?: Prisma.RoadmapWhereInput
   data: Prisma.XOR<Prisma.RoadmapUpdateWithoutThreadInput, Prisma.RoadmapUncheckedUpdateWithoutThreadInput>
 }
 
-export type RoadmapUpdateManyWithWhereWithoutThreadInput = {
-  where: Prisma.RoadmapScalarWhereInput
-  data: Prisma.XOR<Prisma.RoadmapUpdateManyMutationInput, Prisma.RoadmapUncheckedUpdateManyWithoutThreadInput>
+export type RoadmapUpdateWithoutThreadInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromAuthor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
+  nodes?: Prisma.RoadNodeUpdateManyWithoutRoadmapNestedInput
+  walkers?: Prisma.WalkerUpdateManyWithoutRoadmapNestedInput
+}
+
+export type RoadmapUncheckedUpdateWithoutThreadInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromAuthor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nodes?: Prisma.RoadNodeUncheckedUpdateManyWithoutRoadmapNestedInput
+  walkers?: Prisma.WalkerUncheckedUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapCreateWithoutNodesInput = {
   id?: string
-  title: string
+  title?: string
   description?: string | null
+  fromSlug?: string | null
+  fromAuthor?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walkToken?: string | null
   user: Prisma.UserCreateNestedOneWithoutRoadmapsInput
-  thread?: Prisma.ThreadCreateNestedOneWithoutRoadmapsInput
+  thread: Prisma.ThreadCreateNestedOneWithoutRoadmapInput
+  walkers?: Prisma.WalkerCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapUncheckedCreateWithoutNodesInput = {
   id?: string
   userId: string
-  threadId?: string | null
-  title: string
+  threadId: string
+  title?: string
   description?: string | null
+  fromSlug?: string | null
+  fromAuthor?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walkToken?: string | null
+  walkers?: Prisma.WalkerUncheckedCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapCreateOrConnectWithoutNodesInput = {
@@ -619,96 +745,152 @@ export type RoadmapUpdateWithoutNodesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromAuthor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   user?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
-  thread?: Prisma.ThreadUpdateOneWithoutRoadmapsNestedInput
+  thread?: Prisma.ThreadUpdateOneRequiredWithoutRoadmapNestedInput
+  walkers?: Prisma.WalkerUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapUncheckedUpdateWithoutNodesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  threadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  threadId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromAuthor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  walkers?: Prisma.WalkerUncheckedUpdateManyWithoutRoadmapNestedInput
+}
+
+export type RoadmapCreateWithoutWalkersInput = {
+  id?: string
+  title?: string
+  description?: string | null
+  fromSlug?: string | null
+  fromAuthor?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  walkToken?: string | null
+  user: Prisma.UserCreateNestedOneWithoutRoadmapsInput
+  thread: Prisma.ThreadCreateNestedOneWithoutRoadmapInput
+  nodes?: Prisma.RoadNodeCreateNestedManyWithoutRoadmapInput
+}
+
+export type RoadmapUncheckedCreateWithoutWalkersInput = {
+  id?: string
+  userId: string
+  threadId: string
+  title?: string
+  description?: string | null
+  fromSlug?: string | null
+  fromAuthor?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  walkToken?: string | null
+  nodes?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutRoadmapInput
+}
+
+export type RoadmapCreateOrConnectWithoutWalkersInput = {
+  where: Prisma.RoadmapWhereUniqueInput
+  create: Prisma.XOR<Prisma.RoadmapCreateWithoutWalkersInput, Prisma.RoadmapUncheckedCreateWithoutWalkersInput>
+}
+
+export type RoadmapUpsertWithoutWalkersInput = {
+  update: Prisma.XOR<Prisma.RoadmapUpdateWithoutWalkersInput, Prisma.RoadmapUncheckedUpdateWithoutWalkersInput>
+  create: Prisma.XOR<Prisma.RoadmapCreateWithoutWalkersInput, Prisma.RoadmapUncheckedCreateWithoutWalkersInput>
+  where?: Prisma.RoadmapWhereInput
+}
+
+export type RoadmapUpdateToOneWithWhereWithoutWalkersInput = {
+  where?: Prisma.RoadmapWhereInput
+  data: Prisma.XOR<Prisma.RoadmapUpdateWithoutWalkersInput, Prisma.RoadmapUncheckedUpdateWithoutWalkersInput>
+}
+
+export type RoadmapUpdateWithoutWalkersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromAuthor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
+  thread?: Prisma.ThreadUpdateOneRequiredWithoutRoadmapNestedInput
+  nodes?: Prisma.RoadNodeUpdateManyWithoutRoadmapNestedInput
+}
+
+export type RoadmapUncheckedUpdateWithoutWalkersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  threadId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromAuthor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nodes?: Prisma.RoadNodeUncheckedUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapCreateManyUserInput = {
   id?: string
-  threadId?: string | null
-  title: string
+  threadId: string
+  title?: string
   description?: string | null
+  fromSlug?: string | null
+  fromAuthor?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  walkToken?: string | null
 }
 
 export type RoadmapUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromAuthor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  thread?: Prisma.ThreadUpdateOneWithoutRoadmapsNestedInput
+  walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  thread?: Prisma.ThreadUpdateOneRequiredWithoutRoadmapNestedInput
   nodes?: Prisma.RoadNodeUpdateManyWithoutRoadmapNestedInput
+  walkers?: Prisma.WalkerUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  threadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  threadId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromAuthor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nodes?: Prisma.RoadNodeUncheckedUpdateManyWithoutRoadmapNestedInput
+  walkers?: Prisma.WalkerUncheckedUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  threadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  threadId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromAuthor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type RoadmapCreateManyThreadInput = {
-  id?: string
-  userId: string
-  title: string
-  description?: string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-}
-
-export type RoadmapUpdateWithoutThreadInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  user?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
-  nodes?: Prisma.RoadNodeUpdateManyWithoutRoadmapNestedInput
-}
-
-export type RoadmapUncheckedUpdateWithoutThreadInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  nodes?: Prisma.RoadNodeUncheckedUpdateManyWithoutRoadmapNestedInput
-}
-
-export type RoadmapUncheckedUpdateManyWithoutThreadInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 
@@ -718,10 +900,12 @@ export type RoadmapUncheckedUpdateManyWithoutThreadInput = {
 
 export type RoadmapCountOutputType = {
   nodes: number
+  walkers: number
 }
 
 export type RoadmapCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   nodes?: boolean | RoadmapCountOutputTypeCountNodesArgs
+  walkers?: boolean | RoadmapCountOutputTypeCountWalkersArgs
 }
 
 /**
@@ -741,6 +925,13 @@ export type RoadmapCountOutputTypeCountNodesArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.RoadNodeWhereInput
 }
 
+/**
+ * RoadmapCountOutputType without action
+ */
+export type RoadmapCountOutputTypeCountWalkersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.WalkerWhereInput
+}
+
 
 export type RoadmapSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -748,11 +939,15 @@ export type RoadmapSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   threadId?: boolean
   title?: boolean
   description?: boolean
+  fromSlug?: boolean
+  fromAuthor?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  walkToken?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  thread?: boolean | Prisma.Roadmap$threadArgs<ExtArgs>
+  thread?: boolean | Prisma.ThreadDefaultArgs<ExtArgs>
   nodes?: boolean | Prisma.Roadmap$nodesArgs<ExtArgs>
+  walkers?: boolean | Prisma.Roadmap$walkersArgs<ExtArgs>
   _count?: boolean | Prisma.RoadmapCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["roadmap"]>
 
@@ -762,10 +957,13 @@ export type RoadmapSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   threadId?: boolean
   title?: boolean
   description?: boolean
+  fromSlug?: boolean
+  fromAuthor?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  walkToken?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  thread?: boolean | Prisma.Roadmap$threadArgs<ExtArgs>
+  thread?: boolean | Prisma.ThreadDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["roadmap"]>
 
 export type RoadmapSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -774,10 +972,13 @@ export type RoadmapSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   threadId?: boolean
   title?: boolean
   description?: boolean
+  fromSlug?: boolean
+  fromAuthor?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  walkToken?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  thread?: boolean | Prisma.Roadmap$threadArgs<ExtArgs>
+  thread?: boolean | Prisma.ThreadDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["roadmap"]>
 
 export type RoadmapSelectScalar = {
@@ -786,41 +987,49 @@ export type RoadmapSelectScalar = {
   threadId?: boolean
   title?: boolean
   description?: boolean
+  fromSlug?: boolean
+  fromAuthor?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  walkToken?: boolean
 }
 
-export type RoadmapOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "threadId" | "title" | "description" | "createdAt" | "updatedAt", ExtArgs["result"]["roadmap"]>
+export type RoadmapOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "threadId" | "title" | "description" | "fromSlug" | "fromAuthor" | "createdAt" | "updatedAt" | "walkToken", ExtArgs["result"]["roadmap"]>
 export type RoadmapInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  thread?: boolean | Prisma.Roadmap$threadArgs<ExtArgs>
+  thread?: boolean | Prisma.ThreadDefaultArgs<ExtArgs>
   nodes?: boolean | Prisma.Roadmap$nodesArgs<ExtArgs>
+  walkers?: boolean | Prisma.Roadmap$walkersArgs<ExtArgs>
   _count?: boolean | Prisma.RoadmapCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RoadmapIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  thread?: boolean | Prisma.Roadmap$threadArgs<ExtArgs>
+  thread?: boolean | Prisma.ThreadDefaultArgs<ExtArgs>
 }
 export type RoadmapIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
-  thread?: boolean | Prisma.Roadmap$threadArgs<ExtArgs>
+  thread?: boolean | Prisma.ThreadDefaultArgs<ExtArgs>
 }
 
 export type $RoadmapPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Roadmap"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
-    thread: Prisma.$ThreadPayload<ExtArgs> | null
+    thread: Prisma.$ThreadPayload<ExtArgs>
     nodes: Prisma.$RoadNodePayload<ExtArgs>[]
+    walkers: Prisma.$WalkerPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
-    threadId: string | null
+    threadId: string
     title: string
     description: string | null
+    fromSlug: string | null
+    fromAuthor: string | null
     createdAt: Date
     updatedAt: Date
+    walkToken: string | null
   }, ExtArgs["result"]["roadmap"]>
   composites: {}
 }
@@ -1216,8 +1425,9 @@ readonly fields: RoadmapFieldRefs;
 export interface Prisma__RoadmapClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  thread<T extends Prisma.Roadmap$threadArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Roadmap$threadArgs<ExtArgs>>): Prisma.Prisma__ThreadClient<runtime.Types.Result.GetResult<Prisma.$ThreadPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  thread<T extends Prisma.ThreadDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ThreadDefaultArgs<ExtArgs>>): Prisma.Prisma__ThreadClient<runtime.Types.Result.GetResult<Prisma.$ThreadPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   nodes<T extends Prisma.Roadmap$nodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Roadmap$nodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoadNodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  walkers<T extends Prisma.Roadmap$walkersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Roadmap$walkersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalkerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1252,8 +1462,11 @@ export interface RoadmapFieldRefs {
   readonly threadId: Prisma.FieldRef<"Roadmap", 'String'>
   readonly title: Prisma.FieldRef<"Roadmap", 'String'>
   readonly description: Prisma.FieldRef<"Roadmap", 'String'>
+  readonly fromSlug: Prisma.FieldRef<"Roadmap", 'String'>
+  readonly fromAuthor: Prisma.FieldRef<"Roadmap", 'String'>
   readonly createdAt: Prisma.FieldRef<"Roadmap", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Roadmap", 'DateTime'>
+  readonly walkToken: Prisma.FieldRef<"Roadmap", 'String'>
 }
     
 
@@ -1655,25 +1868,6 @@ export type RoadmapDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
 }
 
 /**
- * Roadmap.thread
- */
-export type Roadmap$threadArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
-  /**
-   * Select specific fields to fetch from the Thread
-   */
-  select?: Prisma.ThreadSelect<ExtArgs> | null
-  /**
-   * Omit specific fields from the Thread
-   */
-  omit?: Prisma.ThreadOmit<ExtArgs> | null
-  /**
-   * Choose, which related nodes to fetch as well
-   */
-  include?: Prisma.ThreadInclude<ExtArgs> | null
-  where?: Prisma.ThreadWhereInput
-}
-
-/**
  * Roadmap.nodes
  */
 export type Roadmap$nodesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1695,6 +1889,30 @@ export type Roadmap$nodesArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.RoadNodeScalarFieldEnum | Prisma.RoadNodeScalarFieldEnum[]
+}
+
+/**
+ * Roadmap.walkers
+ */
+export type Roadmap$walkersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Walker
+   */
+  select?: Prisma.WalkerSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Walker
+   */
+  omit?: Prisma.WalkerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.WalkerInclude<ExtArgs> | null
+  where?: Prisma.WalkerWhereInput
+  orderBy?: Prisma.WalkerOrderByWithRelationInput | Prisma.WalkerOrderByWithRelationInput[]
+  cursor?: Prisma.WalkerWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.WalkerScalarFieldEnum | Prisma.WalkerScalarFieldEnum[]
 }
 
 /**

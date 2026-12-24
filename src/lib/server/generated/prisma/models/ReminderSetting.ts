@@ -28,10 +28,12 @@ export type AggregateReminderSetting = {
 
 export type ReminderSettingAvgAggregateOutputType = {
   digestHour: number | null
+  weekDay: number | null
 }
 
 export type ReminderSettingSumAggregateOutputType = {
   digestHour: number | null
+  weekDay: number | null
 }
 
 export type ReminderSettingMinAggregateOutputType = {
@@ -41,6 +43,9 @@ export type ReminderSettingMinAggregateOutputType = {
   digestHour: number | null
   timeZone: string | null
   lastDigestOn: Date | null
+  weekEmail: boolean | null
+  weekDay: number | null
+  lastWeekOn: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,6 +57,9 @@ export type ReminderSettingMaxAggregateOutputType = {
   digestHour: number | null
   timeZone: string | null
   lastDigestOn: Date | null
+  weekEmail: boolean | null
+  weekDay: number | null
+  lastWeekOn: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -63,6 +71,9 @@ export type ReminderSettingCountAggregateOutputType = {
   digestHour: number
   timeZone: number
   lastDigestOn: number
+  weekEmail: number
+  weekDay: number
+  lastWeekOn: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -71,10 +82,12 @@ export type ReminderSettingCountAggregateOutputType = {
 
 export type ReminderSettingAvgAggregateInputType = {
   digestHour?: true
+  weekDay?: true
 }
 
 export type ReminderSettingSumAggregateInputType = {
   digestHour?: true
+  weekDay?: true
 }
 
 export type ReminderSettingMinAggregateInputType = {
@@ -84,6 +97,9 @@ export type ReminderSettingMinAggregateInputType = {
   digestHour?: true
   timeZone?: true
   lastDigestOn?: true
+  weekEmail?: true
+  weekDay?: true
+  lastWeekOn?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -95,6 +111,9 @@ export type ReminderSettingMaxAggregateInputType = {
   digestHour?: true
   timeZone?: true
   lastDigestOn?: true
+  weekEmail?: true
+  weekDay?: true
+  lastWeekOn?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -106,6 +125,9 @@ export type ReminderSettingCountAggregateInputType = {
   digestHour?: true
   timeZone?: true
   lastDigestOn?: true
+  weekEmail?: true
+  weekDay?: true
+  lastWeekOn?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -204,6 +226,9 @@ export type ReminderSettingGroupByOutputType = {
   digestHour: number
   timeZone: string
   lastDigestOn: Date | null
+  weekEmail: boolean
+  weekDay: number
+  lastWeekOn: Date | null
   createdAt: Date
   updatedAt: Date
   _count: ReminderSettingCountAggregateOutputType | null
@@ -238,6 +263,9 @@ export type ReminderSettingWhereInput = {
   digestHour?: Prisma.IntFilter<"ReminderSetting"> | number
   timeZone?: Prisma.StringFilter<"ReminderSetting"> | string
   lastDigestOn?: Prisma.DateTimeNullableFilter<"ReminderSetting"> | Date | string | null
+  weekEmail?: Prisma.BoolFilter<"ReminderSetting"> | boolean
+  weekDay?: Prisma.IntFilter<"ReminderSetting"> | number
+  lastWeekOn?: Prisma.DateTimeNullableFilter<"ReminderSetting"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ReminderSetting"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ReminderSetting"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -250,6 +278,9 @@ export type ReminderSettingOrderByWithRelationInput = {
   digestHour?: Prisma.SortOrder
   timeZone?: Prisma.SortOrder
   lastDigestOn?: Prisma.SortOrderInput | Prisma.SortOrder
+  weekEmail?: Prisma.SortOrder
+  weekDay?: Prisma.SortOrder
+  lastWeekOn?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -265,6 +296,9 @@ export type ReminderSettingWhereUniqueInput = Prisma.AtLeast<{
   digestHour?: Prisma.IntFilter<"ReminderSetting"> | number
   timeZone?: Prisma.StringFilter<"ReminderSetting"> | string
   lastDigestOn?: Prisma.DateTimeNullableFilter<"ReminderSetting"> | Date | string | null
+  weekEmail?: Prisma.BoolFilter<"ReminderSetting"> | boolean
+  weekDay?: Prisma.IntFilter<"ReminderSetting"> | number
+  lastWeekOn?: Prisma.DateTimeNullableFilter<"ReminderSetting"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"ReminderSetting"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ReminderSetting"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -277,6 +311,9 @@ export type ReminderSettingOrderByWithAggregationInput = {
   digestHour?: Prisma.SortOrder
   timeZone?: Prisma.SortOrder
   lastDigestOn?: Prisma.SortOrderInput | Prisma.SortOrder
+  weekEmail?: Prisma.SortOrder
+  weekDay?: Prisma.SortOrder
+  lastWeekOn?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ReminderSettingCountOrderByAggregateInput
@@ -296,6 +333,9 @@ export type ReminderSettingScalarWhereWithAggregatesInput = {
   digestHour?: Prisma.IntWithAggregatesFilter<"ReminderSetting"> | number
   timeZone?: Prisma.StringWithAggregatesFilter<"ReminderSetting"> | string
   lastDigestOn?: Prisma.DateTimeNullableWithAggregatesFilter<"ReminderSetting"> | Date | string | null
+  weekEmail?: Prisma.BoolWithAggregatesFilter<"ReminderSetting"> | boolean
+  weekDay?: Prisma.IntWithAggregatesFilter<"ReminderSetting"> | number
+  lastWeekOn?: Prisma.DateTimeNullableWithAggregatesFilter<"ReminderSetting"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ReminderSetting"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ReminderSetting"> | Date | string
 }
@@ -306,6 +346,9 @@ export type ReminderSettingCreateInput = {
   digestHour?: number
   timeZone?: string
   lastDigestOn?: Date | string | null
+  weekEmail?: boolean
+  weekDay?: number
+  lastWeekOn?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutReminderSettingInput
@@ -318,6 +361,9 @@ export type ReminderSettingUncheckedCreateInput = {
   digestHour?: number
   timeZone?: string
   lastDigestOn?: Date | string | null
+  weekEmail?: boolean
+  weekDay?: number
+  lastWeekOn?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -328,6 +374,9 @@ export type ReminderSettingUpdateInput = {
   digestHour?: Prisma.IntFieldUpdateOperationsInput | number
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   lastDigestOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weekEmail?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekDay?: Prisma.IntFieldUpdateOperationsInput | number
+  lastWeekOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutReminderSettingNestedInput
@@ -340,6 +389,9 @@ export type ReminderSettingUncheckedUpdateInput = {
   digestHour?: Prisma.IntFieldUpdateOperationsInput | number
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   lastDigestOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weekEmail?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekDay?: Prisma.IntFieldUpdateOperationsInput | number
+  lastWeekOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -351,6 +403,9 @@ export type ReminderSettingCreateManyInput = {
   digestHour?: number
   timeZone?: string
   lastDigestOn?: Date | string | null
+  weekEmail?: boolean
+  weekDay?: number
+  lastWeekOn?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -361,6 +416,9 @@ export type ReminderSettingUpdateManyMutationInput = {
   digestHour?: Prisma.IntFieldUpdateOperationsInput | number
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   lastDigestOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weekEmail?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekDay?: Prisma.IntFieldUpdateOperationsInput | number
+  lastWeekOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -372,6 +430,9 @@ export type ReminderSettingUncheckedUpdateManyInput = {
   digestHour?: Prisma.IntFieldUpdateOperationsInput | number
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   lastDigestOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weekEmail?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekDay?: Prisma.IntFieldUpdateOperationsInput | number
+  lastWeekOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -388,12 +449,16 @@ export type ReminderSettingCountOrderByAggregateInput = {
   digestHour?: Prisma.SortOrder
   timeZone?: Prisma.SortOrder
   lastDigestOn?: Prisma.SortOrder
+  weekEmail?: Prisma.SortOrder
+  weekDay?: Prisma.SortOrder
+  lastWeekOn?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type ReminderSettingAvgOrderByAggregateInput = {
   digestHour?: Prisma.SortOrder
+  weekDay?: Prisma.SortOrder
 }
 
 export type ReminderSettingMaxOrderByAggregateInput = {
@@ -403,6 +468,9 @@ export type ReminderSettingMaxOrderByAggregateInput = {
   digestHour?: Prisma.SortOrder
   timeZone?: Prisma.SortOrder
   lastDigestOn?: Prisma.SortOrder
+  weekEmail?: Prisma.SortOrder
+  weekDay?: Prisma.SortOrder
+  lastWeekOn?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -414,12 +482,16 @@ export type ReminderSettingMinOrderByAggregateInput = {
   digestHour?: Prisma.SortOrder
   timeZone?: Prisma.SortOrder
   lastDigestOn?: Prisma.SortOrder
+  weekEmail?: Prisma.SortOrder
+  weekDay?: Prisma.SortOrder
+  lastWeekOn?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
 export type ReminderSettingSumOrderByAggregateInput = {
   digestHour?: Prisma.SortOrder
+  weekDay?: Prisma.SortOrder
 }
 
 export type ReminderSettingCreateNestedOneWithoutUserInput = {
@@ -460,6 +532,9 @@ export type ReminderSettingCreateWithoutUserInput = {
   digestHour?: number
   timeZone?: string
   lastDigestOn?: Date | string | null
+  weekEmail?: boolean
+  weekDay?: number
+  lastWeekOn?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -470,6 +545,9 @@ export type ReminderSettingUncheckedCreateWithoutUserInput = {
   digestHour?: number
   timeZone?: string
   lastDigestOn?: Date | string | null
+  weekEmail?: boolean
+  weekDay?: number
+  lastWeekOn?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -496,6 +574,9 @@ export type ReminderSettingUpdateWithoutUserInput = {
   digestHour?: Prisma.IntFieldUpdateOperationsInput | number
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   lastDigestOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weekEmail?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekDay?: Prisma.IntFieldUpdateOperationsInput | number
+  lastWeekOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -506,6 +587,9 @@ export type ReminderSettingUncheckedUpdateWithoutUserInput = {
   digestHour?: Prisma.IntFieldUpdateOperationsInput | number
   timeZone?: Prisma.StringFieldUpdateOperationsInput | string
   lastDigestOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  weekEmail?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  weekDay?: Prisma.IntFieldUpdateOperationsInput | number
+  lastWeekOn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -519,6 +603,9 @@ export type ReminderSettingSelect<ExtArgs extends runtime.Types.Extensions.Inter
   digestHour?: boolean
   timeZone?: boolean
   lastDigestOn?: boolean
+  weekEmail?: boolean
+  weekDay?: boolean
+  lastWeekOn?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -531,6 +618,9 @@ export type ReminderSettingSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   digestHour?: boolean
   timeZone?: boolean
   lastDigestOn?: boolean
+  weekEmail?: boolean
+  weekDay?: boolean
+  lastWeekOn?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -543,6 +633,9 @@ export type ReminderSettingSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   digestHour?: boolean
   timeZone?: boolean
   lastDigestOn?: boolean
+  weekEmail?: boolean
+  weekDay?: boolean
+  lastWeekOn?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -555,11 +648,14 @@ export type ReminderSettingSelectScalar = {
   digestHour?: boolean
   timeZone?: boolean
   lastDigestOn?: boolean
+  weekEmail?: boolean
+  weekDay?: boolean
+  lastWeekOn?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ReminderSettingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "emailDigest" | "digestHour" | "timeZone" | "lastDigestOn" | "createdAt" | "updatedAt", ExtArgs["result"]["reminderSetting"]>
+export type ReminderSettingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "emailDigest" | "digestHour" | "timeZone" | "lastDigestOn" | "weekEmail" | "weekDay" | "lastWeekOn" | "createdAt" | "updatedAt", ExtArgs["result"]["reminderSetting"]>
 export type ReminderSettingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -582,6 +678,9 @@ export type $ReminderSettingPayload<ExtArgs extends runtime.Types.Extensions.Int
     digestHour: number
     timeZone: string
     lastDigestOn: Date | null
+    weekEmail: boolean
+    weekDay: number
+    lastWeekOn: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["reminderSetting"]>
@@ -1014,6 +1113,9 @@ export interface ReminderSettingFieldRefs {
   readonly digestHour: Prisma.FieldRef<"ReminderSetting", 'Int'>
   readonly timeZone: Prisma.FieldRef<"ReminderSetting", 'String'>
   readonly lastDigestOn: Prisma.FieldRef<"ReminderSetting", 'DateTime'>
+  readonly weekEmail: Prisma.FieldRef<"ReminderSetting", 'Boolean'>
+  readonly weekDay: Prisma.FieldRef<"ReminderSetting", 'Int'>
+  readonly lastWeekOn: Prisma.FieldRef<"ReminderSetting", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"ReminderSetting", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ReminderSetting", 'DateTime'>
 }

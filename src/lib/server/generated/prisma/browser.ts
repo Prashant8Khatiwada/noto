@@ -124,18 +124,37 @@ export type Webhook = Prisma.WebhookModel
  */
 export type PublishedRoad = Prisma.PublishedRoadModel
 /**
+ * Model RoadReport
+ * Someone says a published roadmap shouldn't be there. One each.
+ */
+export type RoadReport = Prisma.RoadReportModel
+/**
  * Model Chat
  * A chat on Knowledge → Ask. The JSON is a list of ChatMessage (#lib/chat.ts).
  */
 export type Chat = Prisma.ChatModel
 /**
  * Model Roadmap
- * A roadmap that stands on its own. It can be shown in one project. (A project's
- * own to-dos in order are its path: Item.stop, not this.)
+ * 
  */
 export type Roadmap = Prisma.RoadmapModel
 /**
  * Model RoadNode
- * A line of a roadmap: a stage, a topic in it, or a step of that.
+ * A line of a roadmap: a stop, what's in it, or a part of that.
  */
 export type RoadNode = Prisma.RoadNodeModel
+/**
+ * Model Walker
+ * Someone on a road: its owner (once they invited somebody) and those who came along.
+ */
+export type Walker = Prisma.WalkerModel
+/**
+ * Model WalkTick
+ * A line of the road, done by one walker.
+ */
+export type WalkTick = Prisma.WalkTickModel
+/**
+ * Model WalkWave
+ * The last time one waved at the other.
+ */
+export type WalkWave = Prisma.WalkWaveModel

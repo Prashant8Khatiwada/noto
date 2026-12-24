@@ -107,4 +107,10 @@ jobs_run
 [[ $(q "select status from \"Job\" where type='webhook' and payload->>'webhookId'='$HID' order by \"createdAt\" desc limit 1") == DONE ]] && ok "a deleted webhook's jobs just finish" || bad "deleted job" ""
 q "delete from \"Job\" where type='webhook' and payload->>'webhookId'='$HID'" >/dev/null
 
+echo "== every line once"
+act "$A" '/items?/capture' "text=$(printf 'page %s\n' 1 2 3 4 5 6)" >/dev/null
+q "update \"Item\" set \"createdAt\"='2031-01-01' where \"userId\"='$(q "select \"userId\" from \"Item\" where body='page 1' order by \"createdAt\" desc limit 1")' and body like 'page _'" >/dev/null
+seen=""; c=""; for i in 1 2 3; do api "$T2" GET "/api/v1/items?limit=2$c" >/dev/null; seen="$seen $(js 'd.items.map(i=>i.body).join(" ")')"; c="&before=$(js d.next)"; done
+r=$(echo $seen | tr ' ' '\n' | grep -c '^[1-6]$'); u=$(echo $seen | tr ' ' '\n' | grep '^[1-6]$' | sort -u | wc -l | tr -d ' '); [[ $r == 6 && $u == 6 ]] && ok "lines written at the same moment aren't skipped" || bad "paging" "$seen"
+
 summary

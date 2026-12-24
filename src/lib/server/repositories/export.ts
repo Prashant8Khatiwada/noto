@@ -35,6 +35,8 @@ export async function exportData(userId: string) {
 				type: true,
 				status: true,
 				body: true,
+				tags: true,
+				nodeId: true,
 				color: true,
 				day: true,
 				resolution: true,
@@ -83,12 +85,23 @@ export async function exportData(userId: string) {
 			select: {
 				id: true,
 				threadId: true,
-				title: true,
-				description: true,
+				thread: { select: { title: true } },
+				fromSlug: true,
+				fromAuthor: true,
 				createdAt: true,
 				nodes: {
 					orderBy: { position: 'asc' },
-					select: { id: true, parentId: true, title: true, note: true, done: true }
+					select: {
+						id: true,
+						parentId: true,
+						kind: true,
+						title: true,
+						url: true,
+						note: true,
+						label: true,
+						icon: true,
+						done: true
+					}
 				}
 			}
 		})
@@ -103,7 +116,7 @@ export async function exportData(userId: string) {
 		events,
 		published,
 		chats,
-		roadmaps
+		roadmaps: roadmaps.map(({ thread, ...r }) => ({ ...r, title: thread.title }))
 	};
 }
 
@@ -159,13 +172,12 @@ export function toMarkdown(data: Export): string {
 	if (data.roadmaps.length) out.push(`## Roadmaps`, ``);
 	for (const r of data.roadmaps) {
 		out.push(`### ${r.title}`, ``);
-		if (r.description) out.push(r.description, ``);
 		const depth = new Map<string, number>();
 		for (const n of r.nodes) {
 			const level = n.parentId ? (depth.get(n.parentId) ?? 0) + 1 : 0;
 			depth.set(n.id, level);
 			const pad = '  '.repeat(level);
-			out.push(`${pad}- [${n.done ? 'x' : ' '}] ${n.title}`);
+			out.push(`${pad}- [${n.done ? 'x' : ' '}] ${n.title}${n.url && ` ${n.url}`}`);
 			if (n.note) out.push(...n.note.split('\n').map((l) => `${pad}  ${l}`));
 		}
 		out.push(``);

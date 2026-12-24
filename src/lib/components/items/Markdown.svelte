@@ -99,7 +99,7 @@
 						{@const box = first?.t === 'text' ? /^\[([ x]?)\]\s+/i.exec(first.v) : null}
 						{#if box && first?.t === 'text'}
 							<!-- a checklist, for reading -->
-							<li class="-ml-5 flex list-none gap-2.5">
+							<li class="flex list-none gap-2.5" style:margin-left="{b.levels[i] * 1.25 - 1.25}rem">
 								<Checkbox
 									checked={!!box[1].trim()}
 									disabled
@@ -114,12 +114,16 @@
 								</span>
 							</li>
 						{:else}
-							<li>{@render inline(item)}</li>
+							<li style:margin-left="{b.levels[i] * 1.25}rem">{@render inline(item)}</li>
 						{/if}
 					{/each}
 				</ul>
 			{:else if b.t === 'ol'}
-				<ol class="grid list-decimal gap-0.5 pl-5 marker:text-muted-foreground" start={b.start}>
+				<ol
+					class="grid list-decimal gap-0.5 pl-5 marker:text-muted-foreground"
+					start={b.start}
+					style:margin-left="{b.level * 1.25}rem"
+				>
 					{#each b.items as item, i (i)}<li>{@render inline(item)}</li>{/each}
 				</ol>
 			{:else if b.t === 'quote'}

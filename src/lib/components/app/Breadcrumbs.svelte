@@ -22,14 +22,32 @@
 		switch (id) {
 			case '/(app)/today':
 				return [{ label: terms.today.label }];
+			case '/(app)/today/week':
+				return [
+					{ label: terms.today.label, href: resolve('/(app)/today') },
+					{ label: 'Look back' }
+				];
 			case '/(app)/roadmap':
 				return [{ label: terms.roadmap.label }];
+			case '/(app)/roadmap/explore':
+				return [
+					{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') },
+					{ label: 'Explore' }
+				];
+			case '/(app)/roadmap/add':
+				return [{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') }, { label: 'Add' }];
 			case '/(app)/roadmap/new':
 				return [{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') }, { label: 'New' }];
+			case '/(app)/roadmap/walk/[id]':
 			case '/(app)/roadmap/[id]':
 				return [
 					{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') },
 					{ label: d.road?.title ?? '' }
+				];
+			case '/(app)/roadmap/[id]/keepsake':
+				return [
+					{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') },
+					{ label: 'Keepsake' }
 				];
 			case '/(app)/roadmap/[id]/edit':
 			case '/(app)/roadmap/edit':

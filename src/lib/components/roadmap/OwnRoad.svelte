@@ -1,37 +1,72 @@
 <script lang="ts">
-	// A roadmap that stands on its own: the road, and beside it the stage you're at,
-	// with its topics to open and tick.
+	// A project's roadmap: the road, and beside it the stop you're at, with its page, its
+	// steps to tick, the day it's planned for, and what's still to find out.
+	import type { Snippet } from 'svelte';
+	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
+	import ExternalLink from '@lucide/svelte/icons/external-link';
+	import Link from '@lucide/svelte/icons/link';
+	import Split from '@lucide/svelte/icons/split';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Section from '#lib/components/app/Section.svelte';
 	import Markdown from '#lib/components/items/Markdown.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
-	import { isQuestion, type RoadNode } from '#lib/outline.js';
+	import { everyNode, isQuestion, ticks, type RoadNode } from '#lib/outline.js';
 	import type { Stop } from '#lib/roadmap.js';
 	import type { OwnRoadmap } from '#lib/server/repositories/roadmaps.js';
 	import { cn } from '#lib/utils.js';
-	import type { Day } from '#lib/utils/day.js';
+	import type { Person } from '#lib/server/repositories/walking.js';
+	import type { ItemRowData } from '#lib/server/repositories/items.js';
+	import DateField from '#lib/components/app/DateField.svelte';
+	import List from '#lib/components/app/List.svelte';
+	import ItemRow from '#lib/components/items/ItemRow.svelte';
+	import { postItem } from '#lib/components/items/post.js';
+	import { dateToDay, type Day } from '#lib/utils/day.js';
 	import { postRoad } from './post.js';
 	import RoadMap from './RoadMap.svelte';
+	import StuckHere from './StuckHere.svelte';
 	import { stageStop } from './stops.js';
 
-	let { road, today }: { road: OwnRoadmap; today: Day } = $props();
+	type Props = {
+		road: Pick<OwnRoadmap, 'id' | 'title' | 'stages'> & { thread?: { slug: string } };
+		/** the project's open questions, on the road or not */
+		questions?: ItemRowData[];
+		today: Day;
+		/** who's on it, with how far they are */
+		people?: Person[];
+		/** where ticks go: the road's own page, or the one of who walks along */
+		path?: string;
+		/** under the road */
+		below?: Snippet;
+	};
+	let { road, questions = [], today, people, path, below }: Props = $props();
 
 	const stops = $derived<Stop[]>(road.stages.map(stageStop));
 	const here = $derived(road.stages.find((s) => !s.done) ?? null);
-	let picked = $state<string | null>(null);
+	// a search leads to ?stop=, which can be a line inside a stop too
+	const sought = $derived(path ? null : page.url.searchParams.get('stop'));
+	const found = $derived(
+		sought && road.stages.find((s) => everyNode([s]).some((n) => n.id === sought))
+	);
+	let picked = $derived<string | null>(found ? found.id : null);
 	const current = $derived(road.stages.find((s) => s.id === picked) ?? here ?? road.stages.at(-1));
 
 	// what you opened or closed yourself; otherwise only the topic that's next is open
 	let opened = $state<Record<string, boolean>>({});
-	const next = $derived(current?.children.find((c) => !c.done)?.id);
-	const isOpen = (n: RoadNode) => opened[n.id] ?? n.id === next;
+	const next = $derived(current?.children.find((c) => ticks(c) && !c.done)?.id);
+	const isOpen = (n: RoadNode) =>
+		opened[n.id] ??
+		(n.id === next || !ticks(n) || (!!sought && everyNode([n]).some((x) => x.id === sought)));
 
 	let busy = $state(false);
 	async function set(n: RoadNode, on: boolean) {
 		busy = true;
-		await postRoad(road.id, 'tick', { node: n.id, on: on ? '1' : '0' });
+		await postRoad(path ?? resolve('/(app)/roadmap/[id]', { id: road.id }), 'tick', {
+			node: n.id,
+			on: on ? '1' : '0'
+		});
 		busy = false;
 	}
 
@@ -44,7 +79,33 @@
 	}
 </script>
 
+<!-- eslint-disable svelte/no-navigation-without-resolve -- links to other sites -->
+{#snippet out(n: RoadNode)}
+	{#if n.url}
+		<a
+			href={n.url}
+			target="_blank"
+			rel="noopener noreferrer nofollow"
+			class="rounded-sm underline decoration-muted-foreground/40 underline-offset-4 outline-none hover:text-primary hover:decoration-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+		>
+			{n.title}<ExternalLink class="ml-1.5 inline size-3.5 text-muted-foreground" />
+		</a>
+	{:else}{n.title}{/if}
+{/snippet}
+<!-- eslint-enable svelte/no-navigation-without-resolve -->
+
 {#snippet box(n: RoadNode)}
+	{#if n.kind === 'LINK'}
+		<Link class="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+	{:else if n.kind === 'CHOICE' && n.children.length}
+		<Split
+			class={cn('mt-1 size-4 shrink-0', n.done ? 'text-success' : 'text-muted-foreground')}
+			aria-hidden="true"
+		/>
+	{:else}{@render tickBox(n)}{/if}
+{/snippet}
+
+{#snippet tickBox(n: RoadNode)}
 	<Checkbox
 		checked={n.done}
 		disabled={busy || isQuestion(n)}
@@ -67,11 +128,21 @@
 {/snippet}
 
 <div class="grid items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_25rem]">
-	<RoadMap {stops} goal={road.title} {today} selected={current?.id ?? null} onselect={select} />
+	<div class="min-w-0">
+		<RoadMap
+			{stops}
+			goal={road.title}
+			{today}
+			{people}
+			selected={current?.id ?? null}
+			onselect={select}
+		/>
+		{#if below}<div class="mt-14">{@render below()}</div>{/if}
+	</div>
 	<aside
 		bind:this={side}
-		class="scroll-mt-20 max-xl:order-first xl:sticky xl:top-22"
-		aria-label="This stage"
+		class="scroll-mt-20 max-xl:order-first xl:sticky xl:top-22 xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto"
+		aria-label="This stop"
 	>
 		{#if current}
 			<Section title={current === here ? 'Your next stop' : 'This stop'}>
@@ -87,10 +158,13 @@
 						</Button>
 					{/if}
 				{/snippet}
-				<div class="rounded-xl border bg-card xl:max-h-[calc(100dvh-11rem)] xl:overflow-y-auto">
+				<div class="rounded-xl border bg-card">
 					<div class="flex items-start gap-3 px-5 pt-4 pb-4">
 						{@render box(current)}
 						<div class="min-w-0 flex-1">
+							{#if current.label}
+								<p class="font-hand text-[15px] leading-5 text-primary">{current.label}</p>
+							{/if}
 							<h3
 								class={cn(
 									'text-base leading-6 font-medium',
@@ -101,10 +175,7 @@
 								{@render asked(current)}
 							</h3>
 							{#if current.note}
-								<Markdown
-									text={current.note}
-									class="mt-1.5 text-sm leading-6 text-muted-foreground"
-								/>
+								<Markdown text={current.note} class="mt-2 text-[15px] leading-7" />
 							{/if}
 						</div>
 					</div>
@@ -112,10 +183,11 @@
 						<ul class="border-t py-2 text-[15px]">
 							{#each current.children as topic (topic.id)}
 								{@const more = !!topic.note || topic.children.length > 0}
+								{@const choice = topic.kind === 'CHOICE' && topic.children.length > 0}
 								<li class="px-5 py-1.5">
 									<div class="flex items-start gap-3">
 										{@render box(topic)}
-										{#if more}
+										{#if more && !topic.url && !choice}
 											<button
 												type="button"
 												aria-expanded={isOpen(topic)}
@@ -139,12 +211,23 @@
 													topic.done && 'text-muted-foreground'
 												)}
 											>
-												{topic.title}
+												{@render out(topic)}
 												{@render asked(topic)}
+												{#if topic.kind === 'QUESTION' && !isQuestion(topic) && !topic.done}
+													<CircleQuestionMark
+														class="ml-1 inline size-4 text-muted-foreground"
+														aria-label="Question"
+													/>
+												{/if}
+												{#if choice}
+													<span class="ml-1 text-xs whitespace-nowrap text-muted-foreground">
+														one is enough
+													</span>
+												{/if}
 											</span>
 										{/if}
 									</div>
-									{#if more && isOpen(topic)}
+									{#if more && (isOpen(topic) || topic.url || choice)}
 										<div class="mt-1 mb-2 ml-7 grid gap-2">
 											{#if topic.note}
 												<Markdown
@@ -160,7 +243,7 @@
 															<div
 																class={cn('min-w-0 flex-1', step.done && 'text-muted-foreground')}
 															>
-																{step.title}
+																{@render out(step)}
 																{@render asked(step)}
 																{#if step.note}
 																	<Markdown
@@ -180,7 +263,37 @@
 						</ul>
 					{/if}
 				</div>
+				{#if current.item?.type === 'TODO' && !current.done}
+					{@const id = current.item.id}
+					<div
+						class="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 px-1 text-sm text-muted-foreground"
+					>
+						<!-- on that day it's on Today, like any to-do -->
+						<DateField
+							size="sm"
+							label="Plan this stop for a day"
+							placeholder="Plan it for a day"
+							value={current.item.day ? dateToDay(current.item.day) : ''}
+							onchange={(day: string) =>
+								postItem('move', { id, day }, day ? 'Planned' : 'No day any more')}
+						/>
+						{#if page.data.aiEnabled === true}
+							{#key current.id}<StuckHere road={road.id} stop={current.id} />{/key}
+						{/if}
+					</div>
+				{/if}
 			</Section>
+		{/if}
+		{#if questions.length}
+			<div class="mt-8">
+				<Section title="Still to find out" count={questions.length}>
+					<List>
+						{#each questions.slice(0, 4) as q (q.id)}
+							<ItemRow item={q} {today} showProject={false} />
+						{/each}
+					</List>
+				</Section>
+			</div>
 		{/if}
 	</aside>
 </div>
