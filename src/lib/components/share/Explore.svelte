@@ -74,7 +74,7 @@
 </form>
 
 {#if roads.length}
-	<ul class="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+	<ul class="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
 		{#each roads as road (road.slug)}
 			<li
 				class="group relative flex flex-col overflow-hidden rounded-xl border bg-card transition hover:border-foreground/25 hover:shadow-md"

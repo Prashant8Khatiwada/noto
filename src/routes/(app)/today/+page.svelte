@@ -153,7 +153,7 @@
 			Write things down as they come up. Group them into projects, keep open questions in sight
 			until they're answered, and record what you decided and why.
 		</p>
-		<ul class="mt-5 grid gap-4 sm:grid-cols-2">
+		<ul class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
 			{#each concepts as c (c.label)}
 				<li class="flex gap-3">
 					<span class="grid size-9 shrink-0 place-items-center rounded-lg {c.tone}">
