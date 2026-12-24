@@ -36,6 +36,7 @@
 	import { drop } from '#lib/components/items/sticky.svelte.js';
 	import StickyNotes from '#lib/components/items/StickyNotes.svelte';
 	import ThemeToggle from '#lib/components/app/ThemeToggle.svelte';
+	import Logo from '#lib/components/app/Logo.svelte';
 	import { terms } from '#lib/terms.js';
 	import { cn } from '#lib/utils.js';
 	import type { LayoutProps } from './$types';
@@ -121,11 +122,7 @@
 
 {#snippet logo()}
 	<a href={resolve('/(app)/today')} class="flex items-center gap-2 font-semibold tracking-tight">
-		<span
-			class="grid size-7 place-items-center rounded-lg bg-primary text-sm font-bold text-primary-foreground"
-		>
-			N
-		</span>
+		<Logo size="md" />
 		Noto
 	</a>
 {/snippet}
