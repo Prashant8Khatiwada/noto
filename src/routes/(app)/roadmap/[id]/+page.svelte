@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Globe from '@lucide/svelte/icons/globe';
+	import ImageIcon from '@lucide/svelte/icons/image';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import OwnRoad from '#lib/components/roadmap/OwnRoad.svelte';
@@ -47,6 +48,14 @@
 {#key road.id}
 	<OwnRoad {road} questions={data.questions} today={data.today} people={data.together?.people}>
 		{#snippet below()}
+			{#if road.stages.length && road.stages.every((s) => s.done)}
+				<div class="mb-14 flex flex-wrap items-center gap-x-6 gap-y-3">
+					<p class="font-hand text-2xl leading-8 text-primary">You walked the whole road.</p>
+					<Button href={resolve('/(app)/roadmap/[id]/keepsake', { id: road.id })}>
+						<ImageIcon /> Keep it as a picture
+					</Button>
+				</div>
+			{/if}
 			<WalkTogether
 				path={resolve('/(app)/roadmap/[id]', { id: road.id })}
 				people={data.together?.people ?? []}

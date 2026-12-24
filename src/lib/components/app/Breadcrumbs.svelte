@@ -44,6 +44,11 @@
 					{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') },
 					{ label: d.road?.title ?? '' }
 				];
+			case '/(app)/roadmap/[id]/keepsake':
+				return [
+					{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') },
+					{ label: 'Keepsake' }
+				];
 			case '/(app)/roadmap/[id]/edit':
 			case '/(app)/roadmap/edit':
 				return [{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') }, { label: 'Edit' }];

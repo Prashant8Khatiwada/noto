@@ -111,6 +111,11 @@ question is never ticked off from the road; what was dropped isn't on it.
 you're looking at, from the road, its page and what you say is in the way. Only what you pick is
 put on the road (`addSteps`), before what's still to do there.
 
+**A finished road is a keepsake** (`/roadmap/<id>/keepsake`): one tall picture in ink, with the
+day each stop was reached and a photo from it (a reply's, else its page's), to save or share.
+It's drawn on the server (`picture/keepsake.ts`, photos made small in `picture/photo.ts`) and only
+its owner can load it: what is shared is the file.
+
 ### Walking together
 
 One road, its owner's; everyone ticks it off for themselves (`repositories/walking.ts`).

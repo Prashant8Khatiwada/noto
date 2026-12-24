@@ -1,6 +1,7 @@
 import { everyNode } from '#lib/outline.js';
 import { stopName } from '#lib/roadmap.js';
 import { db } from '#lib/server/db/client.js';
+import { reachedAt } from '#lib/server/repositories/keepsake.js';
 import { ownRoads } from '#lib/server/repositories/roadmaps.js';
 import { addDays, dayToDate, todayIn, type Day } from '#lib/utils/day.js';
 
@@ -78,8 +79,7 @@ export async function lookBack(userId: string, to: Day, timeZone: string) {
 		if (!steps) return [];
 		// reached in the week in which the last thing in it was done
 		const reached = r.stages.filter((s) => {
-			const times = everyNode([s]).map((n) => n.item?.closedAt?.getTime() ?? 0);
-			return s.done && inWeek(new Date(Math.max(...times)));
+			return s.done && inWeek(reachedAt(s));
 		}).length;
 		const next = r.stages.find((s) => !s.done)?.title ?? null;
 		return [{ id: r.id, title: r.title, stages: r.stages, steps, reached, next }];
