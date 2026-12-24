@@ -1,7 +1,8 @@
 import { db } from '#lib/server/db/client.js';
 import { buildDigest, isEmpty, renderDigest } from '#lib/server/digest.js';
 import { sendEmail } from '#lib/server/mailer.js';
-import { inviteEmail } from '#lib/server/emails.js';
+import { inviteEmail, weekEmail } from '#lib/server/emails.js';
+import { isQuiet, lookBack } from '#lib/server/repositories/look-back.js';
 import { deliver, type WebhookJob } from '#lib/server/webhook-delivery.js';
 
 // A small job queue in Postgres. enqueue() adds work; runDueJobs() claims due
@@ -10,6 +11,7 @@ import { deliver, type WebhookJob } from '#lib/server/webhook-delivery.js';
 
 type Handlers = {
 	digest: { userId: string; day: string };
+	week: { userId: string; to: string; timeZone: string };
 	'invite-email': { to: string; inviter: string; project: string };
 	webhook: WebhookJob;
 };
@@ -25,6 +27,17 @@ const handlers: { [K in JobType]: (p: Handlers[K]) => Promise<void> } = {
 		const digest = await buildDigest(userId, day);
 		if (isEmpty(digest)) return;
 		const sent = await sendEmail({ to: user.email, ...renderDigest(digest, user.name) });
+		if (!sent.ok) throw new Error(sent.error);
+	},
+	async week({ userId, to, timeZone }) {
+		const user = await db.user.findUnique({
+			where: { id: userId },
+			select: { email: true, name: true }
+		});
+		if (!user) return;
+		const week = await lookBack(userId, to, timeZone);
+		if (isQuiet(week)) return;
+		const sent = await sendEmail({ to: user.email, ...weekEmail(week, user.name) });
 		if (!sent.ok) throw new Error(sent.error);
 	},
 	async 'invite-email'(p) {

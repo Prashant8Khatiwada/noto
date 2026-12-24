@@ -22,6 +22,11 @@
 		switch (id) {
 			case '/(app)/today':
 				return [{ label: terms.today.label }];
+			case '/(app)/today/week':
+				return [
+					{ label: terms.today.label, href: resolve('/(app)/today') },
+					{ label: 'Look back' }
+				];
 			case '/(app)/roadmap':
 				return [{ label: terms.roadmap.label }];
 			case '/(app)/roadmap/explore':

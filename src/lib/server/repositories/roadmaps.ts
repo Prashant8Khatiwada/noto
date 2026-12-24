@@ -54,6 +54,7 @@ const select = {
 					type: true,
 					status: true,
 					day: true,
+					closedAt: true,
 					body: true,
 					parentId: true,
 					position: true

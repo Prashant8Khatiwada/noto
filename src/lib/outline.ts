@@ -49,6 +49,7 @@ export type LinkedItem = {
 	status: 'OPEN' | 'DONE' | 'DROPPED' | null;
 	/** the day it's planned for */
 	day?: Date | null;
+	closedAt?: Date | null;
 };
 export type NodeRow = {
 	id: string;

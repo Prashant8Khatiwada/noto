@@ -131,6 +131,20 @@
 	class="mb-10"
 />
 
+{#if data.week}
+	<p class="-mt-4 mb-10 text-muted-foreground">
+		A week has gone by.
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved, with a day -->
+		<a
+			href="{resolve('/(app)/today/week')}?to={data.week}"
+			class="font-medium text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary"
+		>
+			Look back at it
+		</a>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
+	</p>
+{/if}
+
 {#if data.isNew}
 	<!-- First visit: explain the building blocks, then get them started -->
 	<section class="mb-10 rounded-xl border bg-card p-6 shadow-xs" aria-labelledby="welcome-title">

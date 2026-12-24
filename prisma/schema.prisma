@@ -328,6 +328,9 @@ model ReminderSetting {
   digestHour   Int       @default(8) // 0-23, local time
   timeZone     String    @default("UTC")
   lastDigestOn DateTime? @db.Date // the local day the last digest went out
+  weekEmail    Boolean   @default(false) // the look back at the week, at the same hour
+  weekDay      Int       @default(0) // 0-6, Sunday first
+  lastWeekOn   DateTime? @db.Date
   createdAt    DateTime  @default(now())
   updatedAt    DateTime  @updatedAt
 

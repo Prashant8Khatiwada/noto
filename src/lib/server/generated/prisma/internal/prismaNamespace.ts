@@ -2502,6 +2502,9 @@ export const ReminderSettingScalarFieldEnum = {
   digestHour: 'digestHour',
   timeZone: 'timeZone',
   lastDigestOn: 'lastDigestOn',
+  weekEmail: 'weekEmail',
+  weekDay: 'weekDay',
+  lastWeekOn: 'lastWeekOn',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

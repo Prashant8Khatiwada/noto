@@ -1,8 +1,9 @@
 import { redirect } from '@sveltejs/kit';
 import { getDay } from '#lib/server/repositories/today.js';
+import { reminderSettings } from '#lib/server/repositories/reminders.js';
 import { createExampleProject } from '#lib/server/repositories/onboarding.js';
 import { userToday } from '#lib/server/user-day.js';
-import { isDay } from '#lib/utils/day.js';
+import { addDays, isDay, weekdayOf } from '#lib/utils/day.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ parent, url }) => {
@@ -15,7 +16,10 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 	const page = await getDay(user.id, day, today);
 	// Nothing written and no projects yet: show the welcome screen
 	const isNew = !page.hasAnything && projects.length === 0;
-	return { day, ...page, isNew };
+	// once a week there's one to look back at
+	const { weekDay } = await reminderSettings(user.id);
+	const week = day === today && !isNew && weekdayOf(today) === weekDay ? addDays(today, -1) : null;
+	return { day, ...page, isNew, week };
 };
 
 export const actions = {

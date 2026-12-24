@@ -70,8 +70,22 @@
 	// reminders: Save shows once something changed
 	let emailDigest = $derived(data.reminders.emailDigest);
 	let digestHour = $derived(String(data.reminders.digestHour));
+	let weekEmail = $derived(data.reminders.weekEmail);
+	let weekDay = $derived(String(data.reminders.weekDay));
+	const weekdays = [
+		'Sunday',
+		'Monday',
+		'Tuesday',
+		'Wednesday',
+		'Thursday',
+		'Friday',
+		'Saturday'
+	].map((label, i) => ({ value: String(i), label }));
 	const remindersChanged = $derived(
-		emailDigest !== data.reminders.emailDigest || digestHour !== String(data.reminders.digestHour)
+		emailDigest !== data.reminders.emailDigest ||
+			digestHour !== String(data.reminders.digestHour) ||
+			weekEmail !== data.reminders.weekEmail ||
+			weekDay !== String(data.reminders.weekDay)
 	);
 
 	let files = $state<FileList>();
@@ -84,7 +98,7 @@
 		title="Reminders"
 		description="A morning note with what's on today, what slipped and decisions to look at again. Nothing on empty days."
 	>
-		<Form action="?section=reminders&/saveReminders" success="Reminders saved">
+		<Form action="?section=reminders&/saveReminders" success="Reminders saved" class="grid gap-10">
 			<SettingsSection title="Daily digest">
 				<SettingRow label="Email me a daily digest" for="email-digest">
 					{#snippet hint()}
@@ -117,6 +131,27 @@
 							</Button>
 						{/if}
 					</div>
+				</SettingRow>
+			</SettingsSection>
+			<SettingsSection title="Look back at the week">
+				<SettingRow
+					label="Email me a look back"
+					for="week-email"
+					hint="What you got done, how far your roads went, what you found out. At the same hour."
+				>
+					<Switch id="week-email" name="weekEmail" bind:checked={weekEmail} />
+				</SettingRow>
+				<SettingRow label="Day" hint="It covers the seven days before.">
+					<Picker
+						name="weekDay"
+						label="Day of the look back"
+						class="w-36"
+						bind:value={weekDay}
+						options={weekdays}
+					/>
+				</SettingRow>
+				<SettingRow label="This week" hint="It’s a page too, any time.">
+					<Button variant="outline" href={resolve('/(app)/today/week')}>Look back</Button>
 				</SettingRow>
 			</SettingsSection>
 			{#if form && 'remindersError' in form}

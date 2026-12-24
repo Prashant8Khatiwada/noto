@@ -52,6 +52,20 @@ export function dayLabel(day: Day, today: Day): string {
 	});
 }
 
+/** 0 for Sunday, 6 for Saturday. */
+export const weekdayOf = (day: Day) => dayToDate(day).getUTCDay();
+
+/** 'December 14 – 20', 'December 28 – January 3' */
+export function spanLabel(from: Day, to: Day): string {
+	const say = (day: Day, month: boolean) =>
+		dayToDate(day).toLocaleDateString('en', {
+			...(month && { month: 'long' }),
+			day: 'numeric',
+			timeZone: 'UTC'
+		});
+	return `${say(from, true)} – ${say(to, from.slice(0, 7) !== to.slice(0, 7))}`;
+}
+
 /** 'Monday, December 21' */
 export const longDayLabel = (day: Day) =>
 	dayToDate(day).toLocaleDateString('en', {

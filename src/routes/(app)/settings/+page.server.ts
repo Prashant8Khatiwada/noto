@@ -62,7 +62,12 @@ const remindersSchema = z.object({
 		.literal('on')
 		.optional()
 		.transform((v) => v === 'on'),
-	digestHour: z.coerce.number().int().min(0).max(23)
+	digestHour: z.coerce.number().int().min(0).max(23),
+	weekEmail: z
+		.literal('on')
+		.optional()
+		.transform((v) => v === 'on'),
+	weekDay: z.coerce.number().int().min(0).max(6).default(0)
 });
 
 const MAX_FILES = 20;
@@ -72,7 +77,7 @@ export const actions = {
 	saveReminders: async ({ request, locals, cookies }) => {
 		const user = requireUser(locals);
 		const parsed = remindersSchema.safeParse(Object.fromEntries(await request.formData()));
-		if (!parsed.success) return fail(400, { remindersError: 'Pick an hour for the digest.' });
+		if (!parsed.success) return fail(400, { remindersError: 'Pick an hour and a day.' });
 		const tz = userTimeZone(cookies);
 		await saveReminderSettings(user.id, { ...parsed.data, timeZone: validZone(tz) ? tz : 'UTC' });
 		return { remindersSaved: true };

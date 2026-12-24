@@ -139,6 +139,13 @@ article (`RoadArticle`): the story, the road, then the same road down the page
   delete its `RoadReport`s, or unpublish it). The page itself and its author stay as they are.
 - Login and register take `?next=`; only `safeNext` decides where that may lead.
 
+## Looking back
+
+`/today/week?to=<day>`: the seven days up to that day (`lookBack`), and the same in an email
+once a week if switched on (`weekEmail` in Settings → Reminders, job `week`). It says what
+moved, never what didn't: no streaks, scores or red numbers. On its day of the week Today has
+one line that leads there.
+
 ## Settings
 
 `SettingsShell`: a menu of topics (AI assistant, Reminders, Your data, Account,

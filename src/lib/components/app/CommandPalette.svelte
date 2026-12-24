@@ -9,6 +9,8 @@
 	import { toggleMode } from 'mode-watcher';
 	import { Command as CommandPrimitive } from 'bits-ui';
 	import Circle from '@lucide/svelte/icons/circle';
+	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
+	import Compass from '@lucide/svelte/icons/compass';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import Code from '@lucide/svelte/icons/code';
@@ -59,6 +61,18 @@
 
 	const pages: Entry[] = [
 		{ label: terms.today.label, icon: Sun, keys: 'G T', run: to(resolve('/(app)/today')) },
+		{
+			label: 'Look back at the week',
+			icon: CalendarCheck,
+			also: 'done review weekly summary',
+			run: to(resolve('/(app)/today/week'))
+		},
+		{
+			label: 'Explore roadmaps',
+			icon: Compass,
+			also: 'published community find others',
+			run: to(resolve('/(app)/roadmap/explore'))
+		},
 		{
 			label: terms.roadmap.label,
 			icon: Milestone,
