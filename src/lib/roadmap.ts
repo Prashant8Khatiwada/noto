@@ -13,6 +13,10 @@ export type Stop = {
 	place: number;
 	/** when it was finished */
 	closed: number | null;
+	/** written by hand above its name: "Day 1" */
+	label?: string;
+	/** drawn in the ring instead of its number: see road-icons.ts */
+	icon?: string;
 };
 
 /** The road as walked: what's done, in the order it was done, then the rest as planned. */

@@ -48,9 +48,9 @@
 			title: 'The way to something, in stages',
 			text: 'It shows how far you are and what comes next. There are two ways to make one.',
 			example: [
-				['Write your own', 'stages, topics in them and links; on its own or inside a project'],
+				['Draw your own', 'every stop is a page: words, pictures, links, questions, to-dos'],
 				['From a project', 'its to-dos in order; tick one off anywhere and the road moves on'],
-				['Make a project of a roadmap', 'its stages become to-dos, its links become reference']
+				['Make a project of a roadmap', 'its stops become to-dos, its links become reference']
 			],
 			go: 'Open Roadmap',
 			run: () => goto(resolve('/(app)/roadmap'))

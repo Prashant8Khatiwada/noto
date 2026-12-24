@@ -20,8 +20,12 @@ const row = (
 ): NodeRow => ({
 	id,
 	parentId,
+	kind: 'STEP',
 	title: id,
+	url: '',
 	note: '',
+	label: '',
+	icon: '',
 	done,
 	item: item && { id: `i-${id}`, type: 'TODO', status: 'OPEN', ...item }
 });
@@ -64,6 +68,41 @@ describe('done', () => {
 	});
 	it('a dropped to-do leaves the line on its own', () => {
 		expect(readRoad([row('a', null, { status: 'DROPPED' }, true)])[0].done).toBe(true);
+	});
+});
+
+describe('what is in a stop', () => {
+	const link = { ...row('l', 'a'), kind: 'LINK' as const, url: 'https://x.io' };
+	const choice = { ...row('c', 'a'), kind: 'CHOICE' as const };
+	it('nobody waits for a link', () => {
+		const road = readRoad([row('a'), link, row('b', 'a', null, true)]);
+		expect(road[0].done).toBe(true);
+		expect(countRoad(road)).toEqual({ done: 1, total: 1 });
+		// only links: the stop is ticked by itself
+		expect(countRoad(readRoad([row('a'), link]))).toEqual({ done: 0, total: 1 });
+	});
+	it('of a choice one is enough', () => {
+		const rows = [row('a'), choice, row('x', 'c'), row('y', 'c')];
+		const change = tick(readRoad(rows), 'x', true);
+		expect(change?.nodes.map((n) => n.id + n.done).join(' ')).toBe('xtrue yfalse ctrue atrue');
+		const after = rows.map((r) => ({ ...r, done: r.id !== 'y' }));
+		expect(readRoad(after)[0].done).toBe(true);
+		expect(countRoad(readRoad(after))).toEqual({ done: 1, total: 1 });
+		const back = tick(readRoad(after), 'x', false);
+		expect(back?.nodes.every((n) => !n.done)).toBe(true);
+	});
+	it('a finished stop does not say which one it was', () => {
+		const road = readRoad([row('a', null, { status: 'DONE' }), choice, row('x', 'c')]);
+		expect(road[0].children[0].done).toBe(true);
+		expect(road[0].children[0].children[0].done).toBe(false);
+		const open = readRoad([row('a'), choice, row('x', 'c')]);
+		expect(tick(open, 'a', true)?.nodes.map((n) => n.id + n.done)).toEqual(['ctrue', 'atrue']);
+		expect(
+			readRoad([row('a', null, null, true), { ...choice, done: true }, row('x', 'c')])[0].done
+		).toBe(true);
+	});
+	it('goes into one reference note', () => {
+		expect(stageNote(readRoad([row('a'), link])[0])).toBe('# a +roadmap\n\n## l\nhttps://x.io');
 	});
 });
 

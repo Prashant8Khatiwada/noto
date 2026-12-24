@@ -424,7 +424,11 @@ export const RoadNodeScalarFieldEnum = {
   roadmapId: 'roadmapId',
   parentId: 'parentId',
   position: 'position',
+  kind: 'kind',
   title: 'title',
+  url: 'url',
+  label: 'label',
+  icon: 'icon',
   note: 'note',
   done: 'done'
 } as const

@@ -14,7 +14,7 @@ import type * as Prisma from "../internal/prismaNamespace.ts"
 
 /**
  * Model RoadNode
- * A line of a roadmap: a stage, a topic in it, or a step of that.
+ * A line of a roadmap: a stop, what's in it, or a part of that.
  */
 export type RoadNodeModel = runtime.Types.Result.DefaultSelection<Prisma.$RoadNodePayload>
 
@@ -39,7 +39,11 @@ export type RoadNodeMinAggregateOutputType = {
   roadmapId: string | null
   parentId: string | null
   position: number | null
+  kind: $Enums.RoadNodeKind | null
   title: string | null
+  url: string | null
+  label: string | null
+  icon: string | null
   note: string | null
   done: boolean | null
 }
@@ -49,7 +53,11 @@ export type RoadNodeMaxAggregateOutputType = {
   roadmapId: string | null
   parentId: string | null
   position: number | null
+  kind: $Enums.RoadNodeKind | null
   title: string | null
+  url: string | null
+  label: string | null
+  icon: string | null
   note: string | null
   done: boolean | null
 }
@@ -59,7 +67,11 @@ export type RoadNodeCountAggregateOutputType = {
   roadmapId: number
   parentId: number
   position: number
+  kind: number
   title: number
+  url: number
+  label: number
+  icon: number
   note: number
   done: number
   _all: number
@@ -79,7 +91,11 @@ export type RoadNodeMinAggregateInputType = {
   roadmapId?: true
   parentId?: true
   position?: true
+  kind?: true
   title?: true
+  url?: true
+  label?: true
+  icon?: true
   note?: true
   done?: true
 }
@@ -89,7 +105,11 @@ export type RoadNodeMaxAggregateInputType = {
   roadmapId?: true
   parentId?: true
   position?: true
+  kind?: true
   title?: true
+  url?: true
+  label?: true
+  icon?: true
   note?: true
   done?: true
 }
@@ -99,7 +119,11 @@ export type RoadNodeCountAggregateInputType = {
   roadmapId?: true
   parentId?: true
   position?: true
+  kind?: true
   title?: true
+  url?: true
+  label?: true
+  icon?: true
   note?: true
   done?: true
   _all?: true
@@ -196,7 +220,11 @@ export type RoadNodeGroupByOutputType = {
   roadmapId: string
   parentId: string | null
   position: number
+  kind: $Enums.RoadNodeKind
   title: string
+  url: string
+  label: string
+  icon: string
   note: string
   done: boolean
   _count: RoadNodeCountAggregateOutputType | null
@@ -229,7 +257,11 @@ export type RoadNodeWhereInput = {
   roadmapId?: Prisma.UuidFilter<"RoadNode"> | string
   parentId?: Prisma.UuidNullableFilter<"RoadNode"> | string | null
   position?: Prisma.IntFilter<"RoadNode"> | number
+  kind?: Prisma.EnumRoadNodeKindFilter<"RoadNode"> | $Enums.RoadNodeKind
   title?: Prisma.StringFilter<"RoadNode"> | string
+  url?: Prisma.StringFilter<"RoadNode"> | string
+  label?: Prisma.StringFilter<"RoadNode"> | string
+  icon?: Prisma.StringFilter<"RoadNode"> | string
   note?: Prisma.StringFilter<"RoadNode"> | string
   done?: Prisma.BoolFilter<"RoadNode"> | boolean
   roadmap?: Prisma.XOR<Prisma.RoadmapScalarRelationFilter, Prisma.RoadmapWhereInput>
@@ -243,7 +275,11 @@ export type RoadNodeOrderByWithRelationInput = {
   roadmapId?: Prisma.SortOrder
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  url?: Prisma.SortOrder
+  label?: Prisma.SortOrder
+  icon?: Prisma.SortOrder
   note?: Prisma.SortOrder
   done?: Prisma.SortOrder
   roadmap?: Prisma.RoadmapOrderByWithRelationInput
@@ -260,7 +296,11 @@ export type RoadNodeWhereUniqueInput = Prisma.AtLeast<{
   roadmapId?: Prisma.UuidFilter<"RoadNode"> | string
   parentId?: Prisma.UuidNullableFilter<"RoadNode"> | string | null
   position?: Prisma.IntFilter<"RoadNode"> | number
+  kind?: Prisma.EnumRoadNodeKindFilter<"RoadNode"> | $Enums.RoadNodeKind
   title?: Prisma.StringFilter<"RoadNode"> | string
+  url?: Prisma.StringFilter<"RoadNode"> | string
+  label?: Prisma.StringFilter<"RoadNode"> | string
+  icon?: Prisma.StringFilter<"RoadNode"> | string
   note?: Prisma.StringFilter<"RoadNode"> | string
   done?: Prisma.BoolFilter<"RoadNode"> | boolean
   roadmap?: Prisma.XOR<Prisma.RoadmapScalarRelationFilter, Prisma.RoadmapWhereInput>
@@ -274,7 +314,11 @@ export type RoadNodeOrderByWithAggregationInput = {
   roadmapId?: Prisma.SortOrder
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
   position?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  url?: Prisma.SortOrder
+  label?: Prisma.SortOrder
+  icon?: Prisma.SortOrder
   note?: Prisma.SortOrder
   done?: Prisma.SortOrder
   _count?: Prisma.RoadNodeCountOrderByAggregateInput
@@ -292,7 +336,11 @@ export type RoadNodeScalarWhereWithAggregatesInput = {
   roadmapId?: Prisma.UuidWithAggregatesFilter<"RoadNode"> | string
   parentId?: Prisma.UuidNullableWithAggregatesFilter<"RoadNode"> | string | null
   position?: Prisma.IntWithAggregatesFilter<"RoadNode"> | number
+  kind?: Prisma.EnumRoadNodeKindWithAggregatesFilter<"RoadNode"> | $Enums.RoadNodeKind
   title?: Prisma.StringWithAggregatesFilter<"RoadNode"> | string
+  url?: Prisma.StringWithAggregatesFilter<"RoadNode"> | string
+  label?: Prisma.StringWithAggregatesFilter<"RoadNode"> | string
+  icon?: Prisma.StringWithAggregatesFilter<"RoadNode"> | string
   note?: Prisma.StringWithAggregatesFilter<"RoadNode"> | string
   done?: Prisma.BoolWithAggregatesFilter<"RoadNode"> | boolean
 }
@@ -300,7 +348,11 @@ export type RoadNodeScalarWhereWithAggregatesInput = {
 export type RoadNodeCreateInput = {
   id?: string
   position: number
+  kind?: $Enums.RoadNodeKind
   title: string
+  url?: string
+  label?: string
+  icon?: string
   note?: string
   done?: boolean
   roadmap: Prisma.RoadmapCreateNestedOneWithoutNodesInput
@@ -314,7 +366,11 @@ export type RoadNodeUncheckedCreateInput = {
   roadmapId: string
   parentId?: string | null
   position: number
+  kind?: $Enums.RoadNodeKind
   title: string
+  url?: string
+  label?: string
+  icon?: string
   note?: string
   done?: boolean
   children?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutParentInput
@@ -324,7 +380,11 @@ export type RoadNodeUncheckedCreateInput = {
 export type RoadNodeUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutNodesNestedInput
@@ -338,7 +398,11 @@ export type RoadNodeUncheckedUpdateInput = {
   roadmapId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   children?: Prisma.RoadNodeUncheckedUpdateManyWithoutParentNestedInput
@@ -350,7 +414,11 @@ export type RoadNodeCreateManyInput = {
   roadmapId: string
   parentId?: string | null
   position: number
+  kind?: $Enums.RoadNodeKind
   title: string
+  url?: string
+  label?: string
+  icon?: string
   note?: string
   done?: boolean
 }
@@ -358,7 +426,11 @@ export type RoadNodeCreateManyInput = {
 export type RoadNodeUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
@@ -368,7 +440,11 @@ export type RoadNodeUncheckedUpdateManyInput = {
   roadmapId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
@@ -393,7 +469,11 @@ export type RoadNodeCountOrderByAggregateInput = {
   roadmapId?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
   position?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  url?: Prisma.SortOrder
+  label?: Prisma.SortOrder
+  icon?: Prisma.SortOrder
   note?: Prisma.SortOrder
   done?: Prisma.SortOrder
 }
@@ -407,7 +487,11 @@ export type RoadNodeMaxOrderByAggregateInput = {
   roadmapId?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
   position?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  url?: Prisma.SortOrder
+  label?: Prisma.SortOrder
+  icon?: Prisma.SortOrder
   note?: Prisma.SortOrder
   done?: Prisma.SortOrder
 }
@@ -417,7 +501,11 @@ export type RoadNodeMinOrderByAggregateInput = {
   roadmapId?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
   position?: Prisma.SortOrder
+  kind?: Prisma.SortOrder
   title?: Prisma.SortOrder
+  url?: Prisma.SortOrder
+  label?: Prisma.SortOrder
+  icon?: Prisma.SortOrder
   note?: Prisma.SortOrder
   done?: Prisma.SortOrder
 }
@@ -504,6 +592,10 @@ export type RoadNodeUncheckedCreateNestedManyWithoutParentInput = {
   connect?: Prisma.RoadNodeWhereUniqueInput | Prisma.RoadNodeWhereUniqueInput[]
 }
 
+export type EnumRoadNodeKindFieldUpdateOperationsInput = {
+  set?: $Enums.RoadNodeKind
+}
+
 export type RoadNodeUpdateOneWithoutChildrenNestedInput = {
   create?: Prisma.XOR<Prisma.RoadNodeCreateWithoutChildrenInput, Prisma.RoadNodeUncheckedCreateWithoutChildrenInput>
   connectOrCreate?: Prisma.RoadNodeCreateOrConnectWithoutChildrenInput
@@ -545,7 +637,11 @@ export type RoadNodeUncheckedUpdateManyWithoutParentNestedInput = {
 export type RoadNodeCreateWithoutItemInput = {
   id?: string
   position: number
+  kind?: $Enums.RoadNodeKind
   title: string
+  url?: string
+  label?: string
+  icon?: string
   note?: string
   done?: boolean
   roadmap: Prisma.RoadmapCreateNestedOneWithoutNodesInput
@@ -558,7 +654,11 @@ export type RoadNodeUncheckedCreateWithoutItemInput = {
   roadmapId: string
   parentId?: string | null
   position: number
+  kind?: $Enums.RoadNodeKind
   title: string
+  url?: string
+  label?: string
+  icon?: string
   note?: string
   done?: boolean
   children?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutParentInput
@@ -583,7 +683,11 @@ export type RoadNodeUpdateToOneWithWhereWithoutItemInput = {
 export type RoadNodeUpdateWithoutItemInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutNodesNestedInput
@@ -596,7 +700,11 @@ export type RoadNodeUncheckedUpdateWithoutItemInput = {
   roadmapId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   children?: Prisma.RoadNodeUncheckedUpdateManyWithoutParentNestedInput
@@ -605,7 +713,11 @@ export type RoadNodeUncheckedUpdateWithoutItemInput = {
 export type RoadNodeCreateWithoutRoadmapInput = {
   id?: string
   position: number
+  kind?: $Enums.RoadNodeKind
   title: string
+  url?: string
+  label?: string
+  icon?: string
   note?: string
   done?: boolean
   parent?: Prisma.RoadNodeCreateNestedOneWithoutChildrenInput
@@ -617,7 +729,11 @@ export type RoadNodeUncheckedCreateWithoutRoadmapInput = {
   id?: string
   parentId?: string | null
   position: number
+  kind?: $Enums.RoadNodeKind
   title: string
+  url?: string
+  label?: string
+  icon?: string
   note?: string
   done?: boolean
   children?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutParentInput
@@ -658,7 +774,11 @@ export type RoadNodeScalarWhereInput = {
   roadmapId?: Prisma.UuidFilter<"RoadNode"> | string
   parentId?: Prisma.UuidNullableFilter<"RoadNode"> | string | null
   position?: Prisma.IntFilter<"RoadNode"> | number
+  kind?: Prisma.EnumRoadNodeKindFilter<"RoadNode"> | $Enums.RoadNodeKind
   title?: Prisma.StringFilter<"RoadNode"> | string
+  url?: Prisma.StringFilter<"RoadNode"> | string
+  label?: Prisma.StringFilter<"RoadNode"> | string
+  icon?: Prisma.StringFilter<"RoadNode"> | string
   note?: Prisma.StringFilter<"RoadNode"> | string
   done?: Prisma.BoolFilter<"RoadNode"> | boolean
 }
@@ -666,7 +786,11 @@ export type RoadNodeScalarWhereInput = {
 export type RoadNodeCreateWithoutChildrenInput = {
   id?: string
   position: number
+  kind?: $Enums.RoadNodeKind
   title: string
+  url?: string
+  label?: string
+  icon?: string
   note?: string
   done?: boolean
   roadmap: Prisma.RoadmapCreateNestedOneWithoutNodesInput
@@ -679,7 +803,11 @@ export type RoadNodeUncheckedCreateWithoutChildrenInput = {
   roadmapId: string
   parentId?: string | null
   position: number
+  kind?: $Enums.RoadNodeKind
   title: string
+  url?: string
+  label?: string
+  icon?: string
   note?: string
   done?: boolean
   item?: Prisma.ItemUncheckedCreateNestedOneWithoutNodeInput
@@ -693,7 +821,11 @@ export type RoadNodeCreateOrConnectWithoutChildrenInput = {
 export type RoadNodeCreateWithoutParentInput = {
   id?: string
   position: number
+  kind?: $Enums.RoadNodeKind
   title: string
+  url?: string
+  label?: string
+  icon?: string
   note?: string
   done?: boolean
   roadmap: Prisma.RoadmapCreateNestedOneWithoutNodesInput
@@ -705,7 +837,11 @@ export type RoadNodeUncheckedCreateWithoutParentInput = {
   id?: string
   roadmapId: string
   position: number
+  kind?: $Enums.RoadNodeKind
   title: string
+  url?: string
+  label?: string
+  icon?: string
   note?: string
   done?: boolean
   children?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutParentInput
@@ -736,7 +872,11 @@ export type RoadNodeUpdateToOneWithWhereWithoutChildrenInput = {
 export type RoadNodeUpdateWithoutChildrenInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutNodesNestedInput
@@ -749,7 +889,11 @@ export type RoadNodeUncheckedUpdateWithoutChildrenInput = {
   roadmapId?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   item?: Prisma.ItemUncheckedUpdateOneWithoutNodeNestedInput
@@ -775,7 +919,11 @@ export type RoadNodeCreateManyRoadmapInput = {
   id?: string
   parentId?: string | null
   position: number
+  kind?: $Enums.RoadNodeKind
   title: string
+  url?: string
+  label?: string
+  icon?: string
   note?: string
   done?: boolean
 }
@@ -783,7 +931,11 @@ export type RoadNodeCreateManyRoadmapInput = {
 export type RoadNodeUpdateWithoutRoadmapInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   parent?: Prisma.RoadNodeUpdateOneWithoutChildrenNestedInput
@@ -795,7 +947,11 @@ export type RoadNodeUncheckedUpdateWithoutRoadmapInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   children?: Prisma.RoadNodeUncheckedUpdateManyWithoutParentNestedInput
@@ -806,7 +962,11 @@ export type RoadNodeUncheckedUpdateManyWithoutRoadmapInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
@@ -815,7 +975,11 @@ export type RoadNodeCreateManyParentInput = {
   id?: string
   roadmapId: string
   position: number
+  kind?: $Enums.RoadNodeKind
   title: string
+  url?: string
+  label?: string
+  icon?: string
   note?: string
   done?: boolean
 }
@@ -823,7 +987,11 @@ export type RoadNodeCreateManyParentInput = {
 export type RoadNodeUpdateWithoutParentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutNodesNestedInput
@@ -835,7 +1003,11 @@ export type RoadNodeUncheckedUpdateWithoutParentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   roadmapId?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
   children?: Prisma.RoadNodeUncheckedUpdateManyWithoutParentNestedInput
@@ -846,7 +1018,11 @@ export type RoadNodeUncheckedUpdateManyWithoutParentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   roadmapId?: Prisma.StringFieldUpdateOperationsInput | string
   position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
   title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
@@ -887,7 +1063,11 @@ export type RoadNodeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   roadmapId?: boolean
   parentId?: boolean
   position?: boolean
+  kind?: boolean
   title?: boolean
+  url?: boolean
+  label?: boolean
+  icon?: boolean
   note?: boolean
   done?: boolean
   roadmap?: boolean | Prisma.RoadmapDefaultArgs<ExtArgs>
@@ -902,7 +1082,11 @@ export type RoadNodeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   roadmapId?: boolean
   parentId?: boolean
   position?: boolean
+  kind?: boolean
   title?: boolean
+  url?: boolean
+  label?: boolean
+  icon?: boolean
   note?: boolean
   done?: boolean
   roadmap?: boolean | Prisma.RoadmapDefaultArgs<ExtArgs>
@@ -914,7 +1098,11 @@ export type RoadNodeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   roadmapId?: boolean
   parentId?: boolean
   position?: boolean
+  kind?: boolean
   title?: boolean
+  url?: boolean
+  label?: boolean
+  icon?: boolean
   note?: boolean
   done?: boolean
   roadmap?: boolean | Prisma.RoadmapDefaultArgs<ExtArgs>
@@ -926,12 +1114,16 @@ export type RoadNodeSelectScalar = {
   roadmapId?: boolean
   parentId?: boolean
   position?: boolean
+  kind?: boolean
   title?: boolean
+  url?: boolean
+  label?: boolean
+  icon?: boolean
   note?: boolean
   done?: boolean
 }
 
-export type RoadNodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roadmapId" | "parentId" | "position" | "title" | "note" | "done", ExtArgs["result"]["roadNode"]>
+export type RoadNodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roadmapId" | "parentId" | "position" | "kind" | "title" | "url" | "label" | "icon" | "note" | "done", ExtArgs["result"]["roadNode"]>
 export type RoadNodeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   roadmap?: boolean | Prisma.RoadmapDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.RoadNode$parentArgs<ExtArgs>
@@ -961,7 +1153,11 @@ export type $RoadNodePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     roadmapId: string
     parentId: string | null
     position: number
+    kind: $Enums.RoadNodeKind
     title: string
+    url: string
+    label: string
+    icon: string
     note: string
     done: boolean
   }, ExtArgs["result"]["roadNode"]>
@@ -1395,7 +1591,11 @@ export interface RoadNodeFieldRefs {
   readonly roadmapId: Prisma.FieldRef<"RoadNode", 'String'>
   readonly parentId: Prisma.FieldRef<"RoadNode", 'String'>
   readonly position: Prisma.FieldRef<"RoadNode", 'Int'>
+  readonly kind: Prisma.FieldRef<"RoadNode", 'RoadNodeKind'>
   readonly title: Prisma.FieldRef<"RoadNode", 'String'>
+  readonly url: Prisma.FieldRef<"RoadNode", 'String'>
+  readonly label: Prisma.FieldRef<"RoadNode", 'String'>
+  readonly icon: Prisma.FieldRef<"RoadNode", 'String'>
   readonly note: Prisma.FieldRef<"RoadNode", 'String'>
   readonly done: Prisma.FieldRef<"RoadNode", 'Boolean'>
 }

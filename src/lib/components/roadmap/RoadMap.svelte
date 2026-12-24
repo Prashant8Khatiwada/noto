@@ -2,12 +2,15 @@
 	// A plan drawn by hand. What's ahead is in pencil: a dashed line, thin rings.
 	// What's done is gone over in ink. Short strokes across the line are a stop's
 	// steps, inked one by one as they're ticked.
-	import { onMount } from 'svelte';
+	import { onMount, type Snippet } from 'svelte';
+	import Plus from '@lucide/svelte/icons/plus';
 	import { cubicInOut } from 'svelte/easing';
 	import { prefersReducedMotion, Tween } from 'svelte/motion';
 	import { layRoad, lengthAt, progress, ring, shaky, stopName, type Stop } from '#lib/roadmap.js';
+	import { isRoadIcon } from '#lib/road-icons.js';
 	import { cn } from '#lib/utils.js';
 	import { dayLabel, type Day } from '#lib/utils/day.js';
+	import RoadIcon from './RoadIcon.svelte';
 
 	type Props = {
 		/** in order: see inOrder() */
@@ -18,8 +21,14 @@
 		onselect?: (id: string) => void;
 		/** only the way, nobody walking it: no "you're here" (published roadmaps) */
 		plan?: boolean;
+		/** Drawing it: names are written in place, rings are pulled, the line takes new stops. */
+		edit?: {
+			name: Snippet<[number]>;
+			insert: (at: number) => void;
+			move: (from: number, to: number) => void;
+		};
 	};
-	let { stops, goal, today, selected = null, onselect, plan = false }: Props = $props();
+	let { stops, goal, today, selected = null, onselect, plan = false, edit }: Props = $props();
 
 	let width = $state(0);
 	const road = $derived(layRoad(stops.length + 1, width || 1080));
@@ -41,7 +50,7 @@
 	const pen = $derived(road.pointAt(walk.current));
 
 	const strokes = $derived(
-		stops.flatMap((s, i) => {
+		(edit ? [] : stops).flatMap((s, i) => {
 			const from = i ? road.stops[i - 1].at : 0;
 			const gap = road.stops[i].at - from;
 			return s.steps.map((step, k) => {
@@ -61,9 +70,52 @@
 		})
 	);
 	const last = $derived(road.stops[stops.length]);
+
+	// ---- drawing: between any two stops there's room for one more
+	const gaps = $derived(
+		edit
+			? stops.map((_, i) => ({
+					after: i,
+					...road.pointAt((road.stops[i].at + road.stops[i + 1].at) / 2)
+				}))
+			: []
+	);
+	let map = $state<HTMLElement>();
+	let held = $state<string | null>(null);
+	/** Pull a ring to another place on the road; a click only opens it. */
+	function grab(e: PointerEvent, id: string) {
+		if (!edit || e.button !== 0) return;
+		const begin = { x: e.clientX, y: e.clientY };
+		const stop = new AbortController();
+		const onmove = (m: PointerEvent) => {
+			if (!held && Math.hypot(m.clientX - begin.x, m.clientY - begin.y) < 8) return;
+			held = id;
+			const box = map?.getBoundingClientRect();
+			const from = stops.findIndex((s) => s.id === id);
+			if (!box || from < 0) return;
+			const away = (i: number) =>
+				Math.hypot(m.clientX - box.left - road.stops[i].x, m.clientY - box.top - road.stops[i].y);
+			let to = from;
+			for (let i = 0; i < stops.length; i++) if (away(i) < away(to)) to = i;
+			// clearly nearer to the other place, so it doesn't jump back and forth
+			if (to !== from && away(to) < away(from) * 0.7) edit.move(from, to);
+		};
+		const letGo = () => {
+			stop.abort();
+			held = null;
+		};
+		window.addEventListener('pointermove', onmove, { signal: stop.signal });
+		window.addEventListener('pointerup', letGo, { signal: stop.signal });
+		window.addEventListener('pointercancel', letGo, { signal: stop.signal });
+	}
 </script>
 
-<div bind:clientWidth={width} class="relative w-full" style="height:{road.height}px">
+<div
+	bind:this={map}
+	bind:clientWidth={width}
+	class="relative w-full"
+	style="height:{road.height}px"
+>
 	<svg
 		class="absolute inset-0 size-full overflow-visible"
 		viewBox="0 0 {width || 1080} {road.height}"
@@ -106,25 +158,40 @@
 		{#each stops as s, i (s.id)}
 			{@const at = road.stops[i]}
 			{@const name = stopName(s.body)}
-			{@const now = i === here}
+			{@const now = edit ? s.id === selected : i === here}
 			{@const doneSteps = s.steps.filter((x) => x.done).length}
 			<li>
 				<svelte:element
-					this={onselect ? 'button' : 'div'}
-					type={onselect ? 'button' : undefined}
-					role={onselect ? undefined : 'group'}
-					aria-pressed={onselect && !plan ? selected === s.id : undefined}
-					onclick={onselect ? () => onselect(s.id) : undefined}
+					this={onselect && !edit ? 'button' : 'div'}
+					type={onselect && !edit ? 'button' : undefined}
+					role={onselect && !edit ? undefined : 'group'}
+					aria-pressed={onselect && !edit && !plan ? selected === s.id : undefined}
+					onclick={onselect && !edit ? () => onselect(s.id) : undefined}
 					class={cn(
 						'group/stop absolute flex rounded-md outline-none',
-						road.upright ? 'items-start gap-5 text-left' : 'flex-col items-center text-center'
+						road.upright ? 'items-start gap-5 text-left' : 'flex-col items-center text-center',
+						edit && 'transition-[left,top] duration-200 motion-reduce:transition-none',
+						held === s.id && 'z-1'
 					)}
 					style={road.upright
 						? `left:${at.x - 22}px;top:${at.y - 22}px;width:${(width || 360) - 12}px`
 						: `left:${at.x - (road.column - 56) / 2}px;top:${at.y - 22}px;width:${road.column - 56}px`}
 				>
-					<span
-						class="relative grid size-11 shrink-0 place-items-center transition-transform group-hover/stop:scale-108"
+					<svelte:element
+						this={edit ? 'button' : 'span'}
+						type={edit ? 'button' : undefined}
+						role={edit ? undefined : 'presentation'}
+						aria-label={edit ? `Open stop ${i + 1}: ${name.title || 'no name yet'}` : undefined}
+						aria-pressed={edit ? selected === s.id : undefined}
+						title={edit ? 'Open it, or drag it along the road' : undefined}
+						onclick={edit ? () => onselect?.(s.id) : undefined}
+						onpointerdown={edit ? (e: PointerEvent) => grab(e, s.id) : undefined}
+						class={cn(
+							'relative grid size-11 shrink-0 place-items-center transition-transform group-hover/stop:scale-108',
+							edit &&
+								'cursor-grab touch-none rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:cursor-grabbing',
+							held === s.id && 'scale-125'
+						)}
 					>
 						<svg
 							viewBox="-22 -22 44 44"
@@ -169,44 +236,74 @@
 						{#if !s.done}
 							<span
 								class={cn(
-									'relative translate-y-0.5 font-hand text-lg leading-none',
+									'relative font-hand text-lg leading-none',
+									!isRoadIcon(s.icon) && 'translate-y-0.5',
 									now ? 'text-primary' : 'text-muted-foreground'
 								)}
 							>
-								{i + 1}
+								{#if isRoadIcon(s.icon)}<RoadIcon name={s.icon} />{:else}{i + 1}{/if}
 							</span>
 						{/if}
-					</span>
-					<span class={cn('min-w-0', road.upright ? 'flex-1 pt-1 pr-3' : 'mt-1.5 w-full')}>
-						{#if s.day || name.phase}
+					</svelte:element>
+					<svelte:element
+						this={edit ? 'div' : 'span'}
+						class={cn('min-w-0', road.upright ? 'flex-1 pt-1 pr-3' : 'mt-1.5 w-full')}
+					>
+						{#if s.day || s.label || name.phase}
 							<span
 								class={cn(
 									'block font-hand text-[15px] leading-5',
 									now ? 'text-primary' : 'text-muted-foreground'
 								)}
 							>
-								{[name.phase, s.day && !s.done && dayLabel(s.day, today)]
+								{[s.label || name.phase, s.day && !s.done && dayLabel(s.day, today)]
 									.filter(Boolean)
 									.join(', ')}
 							</span>
 						{/if}
-						<span
-							class={cn(
-								'mt-0.5 line-clamp-3 text-sm leading-5 text-pretty underline-offset-4 group-hover/stop:underline',
-								now ? 'font-medium' : 'text-foreground/80',
-								s.done && 'text-muted-foreground'
-							)}
-						>
-							{name.title}
-						</span>
-						{#if s.steps.length && !s.done && (now || doneSteps)}
+						{#if edit}
+							{@render edit.name(i)}
+						{:else}<span
+								class={cn(
+									'mt-0.5 line-clamp-3 text-sm leading-5 text-pretty underline-offset-4 group-hover/stop:underline',
+									now ? 'font-medium' : 'text-foreground/80',
+									s.done && 'text-muted-foreground'
+								)}
+							>
+								{name.title}
+							</span>{/if}
+						{#if !edit && s.steps.length && !s.done && (now || doneSteps)}
 							<span class="mt-1 block text-xs text-muted-foreground">
 								{doneSteps} of {s.steps.length}
 								{s.steps.length === 1 ? 'step' : 'steps'}
 							</span>
 						{/if}
-					</span>
+					</svelte:element>
 				</svelte:element>
+			</li>
+		{/each}
+		{#each gaps as g (g.after)}
+			{@const end = g.after === stops.length - 1}
+			<li class="absolute" style="left:{g.x - 16}px;top:{g.y - 16}px">
+				<button
+					type="button"
+					aria-label={end ? 'Add a stop' : `Add a stop after ${g.after + 1}`}
+					title={end ? 'Add a stop' : 'Put a stop in here'}
+					onclick={() => edit?.insert(g.after + 1)}
+					class={cn(
+						'group/gap grid size-8 place-items-center rounded-full outline-none',
+						'focus-visible:ring-3 focus-visible:ring-ring/50'
+					)}
+				>
+					<span
+						class={cn(
+							'grid place-items-center rounded-full border bg-background text-muted-foreground transition-all group-hover/gap:size-7 group-hover/gap:border-primary group-hover/gap:text-primary',
+							end ? 'size-7 border-muted-foreground/60' : 'size-4 border-muted-foreground/40'
+						)}
+					>
+						<Plus class={end ? 'size-4' : 'size-3 group-hover/gap:size-4'} />
+					</span>
+				</button>
 			</li>
 		{/each}
 		<!-- where it all leads -->
@@ -244,7 +341,7 @@
 		</li>
 	</ol>
 
-	{#if stops.length && !plan && !arrived && !road.upright}
+	{#if stops.length && !plan && !edit && !arrived && !road.upright}
 		<div
 			class="pointer-events-none absolute font-hand text-[15px] whitespace-nowrap text-primary"
 			style="transform:translate({Math.max(4, pen.x - 34)}px,{pen.y - 58}px)"

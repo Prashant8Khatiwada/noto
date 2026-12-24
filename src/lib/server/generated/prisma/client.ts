@@ -160,6 +160,6 @@ export type Chat = Prisma.ChatModel
 export type Roadmap = Prisma.RoadmapModel
 /**
  * Model RoadNode
- * A line of a roadmap: a stage, a topic in it, or a step of that.
+ * A line of a roadmap: a stop, what's in it, or a part of that.
  */
 export type RoadNode = Prisma.RoadNodeModel

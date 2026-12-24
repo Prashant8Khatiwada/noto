@@ -579,6 +579,23 @@ export type JsonNullableWithAggregatesFilterBase<$PrismaModel = never> = {
   _max?: Prisma.NestedJsonNullableFilter<$PrismaModel>
 }
 
+export type EnumRoadNodeKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoadNodeKind | Prisma.EnumRoadNodeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.RoadNodeKind[] | Prisma.ListEnumRoadNodeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RoadNodeKind[] | Prisma.ListEnumRoadNodeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRoadNodeKindFilter<$PrismaModel> | $Enums.RoadNodeKind
+}
+
+export type EnumRoadNodeKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoadNodeKind | Prisma.EnumRoadNodeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.RoadNodeKind[] | Prisma.ListEnumRoadNodeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RoadNodeKind[] | Prisma.ListEnumRoadNodeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRoadNodeKindWithAggregatesFilter<$PrismaModel> | $Enums.RoadNodeKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRoadNodeKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRoadNodeKindFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1097,6 +1114,23 @@ export type NestedJsonNullableFilterBase<$PrismaModel = never> = {
   gt?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   gte?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel>
   not?: runtime.InputJsonValue | Prisma.JsonFieldRefInput<$PrismaModel> | Prisma.JsonNullValueFilter
+}
+
+export type NestedEnumRoadNodeKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoadNodeKind | Prisma.EnumRoadNodeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.RoadNodeKind[] | Prisma.ListEnumRoadNodeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RoadNodeKind[] | Prisma.ListEnumRoadNodeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRoadNodeKindFilter<$PrismaModel> | $Enums.RoadNodeKind
+}
+
+export type NestedEnumRoadNodeKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.RoadNodeKind | Prisma.EnumRoadNodeKindFieldRefInput<$PrismaModel>
+  in?: $Enums.RoadNodeKind[] | Prisma.ListEnumRoadNodeKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.RoadNodeKind[] | Prisma.ListEnumRoadNodeKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumRoadNodeKindWithAggregatesFilter<$PrismaModel> | $Enums.RoadNodeKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumRoadNodeKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumRoadNodeKindFilter<$PrismaModel>
 }
 
 

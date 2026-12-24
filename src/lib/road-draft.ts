@@ -1,0 +1,193 @@
+// A roadmap while it's being drawn: stops, each with a page to write on and a list
+// of things in it. Between the saved lines, a pasted list and the editor.
+import { fit, MAX_LEVEL, parseOutline, type NodeKind, type RoadNode } from './outline.js';
+
+/** Something in a stop. Level 2: an option of a choice, or a part of the thing above it. */
+export type Part = {
+	key: string;
+	id?: string;
+	level: 1 | 2;
+	kind: NodeKind;
+	title: string;
+	url: string;
+	note: string;
+};
+export type DraftStop = {
+	key: string;
+	id?: string;
+	title: string;
+	label: string;
+	icon: string;
+	/** the page: anything, as Markdown */
+	note: string;
+	parts: Part[];
+};
+export type DraftLine = {
+	id?: string;
+	level: number;
+	kind: NodeKind;
+	title: string;
+	url: string;
+	note: string;
+	label: string;
+	icon: string;
+};
+
+let n = 0;
+const key = () => `new-${n++}`;
+export const newPart = (part: Partial<Part> = {}): Part => ({
+	key: key(),
+	level: 1,
+	kind: 'STEP',
+	title: '',
+	url: '',
+	note: '',
+	...part
+});
+export const newStop = (stop: Partial<DraftStop> = {}): DraftStop => ({
+	key: key(),
+	title: '',
+	label: '',
+	icon: '',
+	note: '',
+	parts: [],
+	...stop
+});
+
+export const toDraft = (stages: RoadNode[]): DraftStop[] =>
+	stages.map((s) => ({
+		key: s.id,
+		id: s.id,
+		title: s.title,
+		label: s.label,
+		icon: s.icon,
+		note: s.note,
+		parts: s.children.flatMap((c) => [c, ...c.children].map((p) => partOf(p, p === c ? 1 : 2)))
+	}));
+const partOf = ({ id, kind, title, url, note }: RoadNode, level: 1 | 2): Part => ({
+	key: id,
+	id,
+	level,
+	kind,
+	title,
+	url,
+	note
+});
+
+/** A pasted list: its top lines are stops, what's under them is in them. */
+export function draftOf(text: string): DraftStop[] {
+	const lines = parseOutline(text);
+	// one heading over everything is what the list is about, not a stop
+	const tops = lines.filter((l) => !l.level).length;
+	const by = tops === 1 && lines.some((l) => l.level === 1) ? 1 : 0;
+	const stops: DraftStop[] = [];
+	for (const l of lines.slice(by)) {
+		const level = l.level - by;
+		const url = /https?:\/\/\S+/.exec(l.title)?.[0] ?? '';
+		const title =
+			(url ? l.title.replace(url, '').replace(/[\s:–—-]+$/, '') : l.title) || hostOf(url);
+		if (!level) {
+			const parts = url ? [newPart({ kind: 'LINK', title: hostOf(url), url })] : [];
+			stops.push(newStop({ title, parts }));
+		} else {
+			const kind = title.endsWith('?') && !url ? 'QUESTION' : 'STEP';
+			stops.at(-1)?.parts.push(newPart({ level: level === 1 ? 1 : 2, kind, title, url }));
+		}
+	}
+	return stops;
+}
+
+/** "example.com/x" as typed → a full address; '' if it isn't one. */
+export function toUrl(text: string): string {
+	const t = text.trim();
+	if (!t || /\s/.test(t)) return '';
+	try {
+		const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(t) ? t : `https://${t}`);
+		return /^https?:$/.test(url.protocol) && url.hostname.includes('.') ? url.href : '';
+	} catch {
+		return '';
+	}
+}
+export function hostOf(url: string): string {
+	try {
+		return new URL(url).hostname.replace(/^www\./, '');
+	} catch {
+		return '';
+	}
+}
+
+const BOX = /^\s*(?:[-*]\s+)?\[[ x]?\]\s+(\S.*)$/i;
+const ASK = /^\?\s+(\S.*)$/;
+/** A line written with formatting as a part: plain words, its link, its pictures and files. */
+function written(line: string, kind: NodeKind): Part {
+	const files: string[] = [];
+	let url = '';
+	const title = line
+		.replace(/!?\[([^\]]*)\]\(([^)\s]+)\)/g, (all: string, label: string, to: string) => {
+			if (!to.startsWith('/files/')) {
+				url ||= toUrl(to);
+				return label;
+			}
+			files.push(all);
+			return '';
+		})
+		.replace(/\*\*|`/g, '')
+		.trim();
+	return newPart({ kind, title: title.slice(0, 200), url, note: files.join('\n') });
+}
+/** Boxes and questions written on a stop's page: real ones, so they can be ticked and answered. */
+export function liftParts(note: string): { note: string; parts: Part[] } {
+	const parts: Part[] = [];
+	let code = false;
+	const kept = note.split('\n').filter((line) => {
+		if (/^\s*```/.test(line)) code = !code;
+		if (code) return true;
+		const box = BOX.exec(line);
+		const ask = box ? null : ASK.exec(line);
+		if (box) parts.push(written(box[1], 'STEP'));
+		if (ask) parts.push(written(ask[1], 'QUESTION'));
+		return !box && !ask;
+	});
+	return { note: parts.length ? kept.join('\n').trim() : note, parts };
+}
+
+const firstLine = (text: string) =>
+	(text.split('\n').find((l) => l.trim()) ?? '').replace(/^[#>\-*\s]+/, '').slice(0, 200);
+
+/** What gets saved. Empty things are left out; something without a name gets one. */
+export function toLines(stops: DraftStop[]): DraftLine[] {
+	const out: DraftLine[] = [];
+	for (const [i, s] of stops.entries()) {
+		const page = liftParts(s.note);
+		const kept: DraftLine[] = [];
+		for (const { id, level, kind, title, url, note } of [...s.parts, ...page.parts]) {
+			// not an address: kept as typed, and saving says so
+			const address = toUrl(url) || url.trim();
+			const name =
+				title.trim() ||
+				hostOf(address) ||
+				(note.includes('](/files/') ? 'Picture or file' : firstLine(note)) ||
+				// a choice counts by its options
+				(kind === 'CHOICE' ? 'Pick one' : '');
+			if (name)
+				kept.push({ id, level, kind, title: name, url: address, note, label: '', icon: '' });
+		}
+		// a choice nobody filled in
+		const parts = kept.filter(
+			(p, k) => p.title !== 'Pick one' || (kept[k + 1]?.level ?? 0) > p.level
+		);
+		if (!s.title.trim() && !s.label.trim() && !page.note.trim() && !parts.length) continue;
+		out.push({
+			id: s.id,
+			level: 0,
+			kind: 'STEP',
+			title: s.title.trim() || s.label.trim() || `Stop ${i + 1}`,
+			url: '',
+			note: page.note,
+			label: s.title.trim() ? s.label.trim() : '',
+			icon: s.icon
+		});
+		out.push(...parts);
+	}
+	return fit(out).map((l) => ({ ...l, level: Math.min(l.level, MAX_LEVEL) }));
+}

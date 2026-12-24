@@ -1,4 +1,4 @@
-// A roadmap written as a list with levels: stages, topics in them, steps of those.
+// A roadmap written as a list with levels: stops, what's in them, parts of those.
 // This file is that list, and what counts as done when a project was made of it.
 
 export const MAX_LEVEL = 2;
@@ -27,17 +27,21 @@ export function parseOutline(text: string): Line[] {
 	const open: number[] = [];
 	const out: Line[] = [];
 	for (const raw of text.replace(/\t/g, '    ').split(/\r?\n/)) {
-		const m = /^(\s*)(?:(#{1,6})\s+)?(?:(?:[-*+•]|\d+[.)])\s+)?(?:\[[ x]?\]\s+)?(.*)$/i.exec(raw);
-		const title = m?.[3].replace(/\*\*|__/g, '').trim();
+		const m = /^(\s*)(?:(#{1,6})\s+)?((?:[-*+•]|\d+[.)])\s+)?(?:\[[ x]?\]\s+)?(.*)$/i.exec(raw);
+		const title = m?.[4].replace(/\*\*|__/g, '').trim();
 		if (!m || !title || /^[-*_=]{3,}$/.test(title)) continue;
-		// a heading is above any list line; among lists the indent decides
-		const weight = m[2] ? m[2].length : 10 + m[1].length;
+		// a heading is above any list line; among lists the indent decides, and a plain
+		// line is above the bullets right under it
+		const weight = m[2] ? m[2].length : 10 + m[1].length * 2 + (m[3] ? 1 : 0);
 		while (open.length && open[open.length - 1] >= weight) open.pop();
 		out.push({ level: Math.min(open.length, MAX_LEVEL), title: title.slice(0, 200), note: '' });
 		open.push(weight);
 	}
 	return out;
 }
+
+/** What a line is. Links are there to open: they are never ticked, nor waited for. */
+export type NodeKind = 'STEP' | 'LINK' | 'QUESTION' | 'CHOICE';
 
 export type LinkedItem = {
 	id: string;
@@ -47,8 +51,12 @@ export type LinkedItem = {
 export type NodeRow = {
 	id: string;
 	parentId: string | null;
+	kind: NodeKind;
 	title: string;
+	url: string;
 	note: string;
+	label: string;
+	icon: string;
 	done: boolean;
 	item: LinkedItem | null;
 };
@@ -57,7 +65,8 @@ export type RoadNode = NodeRow & { children: RoadNode[] };
 /**
  * The rows (in order) as a tree, with `done` as it really is. A line that is also a
  * to-do in a project is done when that to-do is; a line with others under it when
- * all of them are; and whatever is under a finished to-do is finished too.
+ * all of them are; and whatever is under a finished to-do is finished too. Of a
+ * choice one is enough, and only what was really picked is ticked.
  */
 export function readRoad(rows: NodeRow[]): RoadNode[] {
 	const below = new Map<string | null, NodeRow[]>();
@@ -65,12 +74,18 @@ export function readRoad(rows: NodeRow[]): RoadNode[] {
 	const build = (row: NodeRow, above: boolean): RoadNode => {
 		const live = row.item?.status === 'DROPPED' ? null : row.item;
 		const ticked = above || live?.status === 'DONE';
-		const children = (below.get(row.id) ?? []).map((c) => build(c, ticked));
-		const done = children.length ? children.every((c) => c.done) : ticked || (!live && row.done);
-		return { ...row, children, done };
+		const choice = row.kind === 'CHOICE';
+		const children = (below.get(row.id) ?? []).map((c) => build(c, ticked && !choice));
+		const own = ticked || (!live && row.done);
+		const parts = children.filter(ticks);
+		if (choice) return { ...row, children, done: own || parts.some((c) => c.done) };
+		return { ...row, children, done: parts.length ? parts.every((c) => c.done) : own };
 	};
 	return (below.get(null) ?? []).map((r) => build(r, false));
 }
+
+/** Whether a line can be done at all. */
+export const ticks = (n: { kind: NodeKind }) => n.kind !== 'LINK';
 
 /** An open question is answered in its project, never ticked off here. */
 export const isQuestion = (n: RoadNode) => n.item?.type === 'LOOP' && n.item.status === 'OPEN';
@@ -90,11 +105,15 @@ export function tick(
 	const items: { id: string; done: boolean }[] = [];
 	const visit = (n: RoadNode, inside: boolean): boolean => {
 		const hit = inside || n.id === id;
-		const done = n.children.length
-			? n.children.map((c) => visit(c, hit)).every(Boolean)
-			: hit && !isQuestion(n)
-				? on
-				: n.done;
+		const parts = n.children.filter(ticks);
+		let done = hit && !isQuestion(n) ? on : n.done;
+		if (n.kind === 'CHOICE' && parts.length) {
+			// done as a whole: which one it was stays open
+			if (!(hit && on)) {
+				const now = parts.map((c) => visit(c, hit));
+				if (now.some((v, i) => v !== parts[i].done)) done = now.some(Boolean);
+			}
+		} else if (parts.length) done = parts.map((c) => visit(c, hit)).every(Boolean);
 		nodes.push({ id: n.id, done });
 		if (n.item?.type === 'TODO' && n.item.status !== 'DROPPED')
 			if ((n.item.status === 'DONE') !== done) items.push({ id: n.item.id, done });
@@ -106,20 +125,29 @@ export function tick(
 
 /** How far along, in the lines that can be ticked. */
 export function countRoad(stages: RoadNode[]): { done: number; total: number } {
-	const ends = everyNode(stages).filter((n) => !n.children.length);
+	const endsOf = (n: RoadNode): RoadNode[] => {
+		const parts = n.kind === 'CHOICE' ? [] : n.children.filter(ticks);
+		return parts.length ? parts.flatMap(endsOf) : [n];
+	};
+	const ends = stages.flatMap(endsOf);
 	return { done: ends.filter((n) => n.done).length, total: ends.length };
 }
 
 /** A line that asks something becomes an open question in a project made of it. */
-export const asks = (n: { title: string; children: unknown[] }) =>
-	!n.children.length && n.title.trim().endsWith('?');
+export const asks = (n: { kind: NodeKind; title: string; children: unknown[] }) =>
+	n.kind === 'QUESTION' || (ticks(n) && !n.children.length && n.title.trim().endsWith('?'));
+
+/** A line as the text of a to-do. */
+export const lineText = (n: { label: string; title: string; url: string }) =>
+	`${n.label && `${n.label}: `}${n.title}${n.url && ` ${n.url}`}`;
 
 /** What a stage explains and links to, as one reference note. Empty if nothing. */
 export function stageNote(stage: RoadNode): string {
-	if (!everyNode([stage]).some((n) => n.note.trim())) return '';
+	if (!everyNode([stage]).some((n) => n.note.trim() || n.url)) return '';
 	const parts = [`# ${stage.title} +roadmap`];
 	if (stage.note.trim()) parts.push(stage.note.trim());
 	for (const n of everyNode(stage.children))
-		if (n.note.trim()) parts.push(`## ${n.title}\n${n.note.trim()}`);
+		if (n.note.trim() || n.url)
+			parts.push([`## ${n.title}`, n.url, n.note.trim()].filter(Boolean).join('\n'));
 	return parts.join('\n\n');
 }

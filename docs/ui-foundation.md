@@ -54,8 +54,8 @@ pushes another out of sight; on phones only the tabs are there.
 There are two kinds, drawn the same way:
 
 - **A project's path**: its own to-dos in order (`Item.stop`, `/roadmap/edit`). Below.
-- **A roadmap on its own** (`Roadmap`, `RoadNode`, `/roadmap/[id]`): stages, topics,
-  steps, each with an explanation. Further below.
+- **A roadmap on its own** (`Roadmap`, `RoadNode`, `/roadmap/[id]`): stops that hold
+  anything: a trip, a course, a story. Further below.
 
 A project has a path when someone made one, not before: `Item.stop` is a to-do's
 place on it, null means not on it, and without stops there is no Roadmap tab.
@@ -75,14 +75,26 @@ of each roadmap.
 
 ### Roadmaps on their own
 
-Written in one list (`RoadEditor`): Enter for a line, Tab for a level, a pasted list
-keeps its levels (`parseOutline`). What a project and a roadmap do with each other:
+Not a list of to-dos: a road for anything, and each stop is a page.
+
+- **Starting** (`/roadmap/new`, `RoadStarts`): what is it for? Every card opens the same
+  editor with an example to write over (`ROAD_STARTS`); a project, a pasted list and an
+  AI chat are there too. A new kind of start is one entry in `road-starts.ts`.
+- **Drawing** (`RoadEditor`): it looks like the finished road, and you write on it. Enter
+  makes the next stop, a + on the line puts one in between, rings are dragged.
+- **A stop** (`StopSheet`): words above it ("Day 1"), a picture in its ring
+  (`road-icons.ts`), a free page (the shared rich editor) and things in it: to-do, link,
+  question, pick one (`RoadNode.kind`). Boxes typed on the page become real to-dos.
+- Links are never ticked, nor waited for; of a "pick one", one is enough. `road-draft.ts`
+  goes between the editor, a pasted list (`parseOutline`) and what is saved.
+
+What a project and a roadmap do with each other:
 
 - **Shown in a project** (`threadId`): it appears on the Roadmap tab and makes no
   to-dos. A project can show many; a roadmap is in one project at most.
-- **A project made of it** (`projectFromRoad`): stages become to-dos without a date,
-  topics their steps, lines ending in "?" open questions, explanations reference
-  notes tagged +roadmap. Its lines are linked to those to-dos (`Item.nodeId`).
+- **A project made of it** (`projectFromRoad`): stops become to-dos without a date,
+  what's in them steps, questions open questions, pages and links reference notes
+  tagged +roadmap. Its lines are linked to those to-dos (`Item.nodeId`).
 - Linked, the to-do says what is done, and `readRoad` in `#lib/outline.ts` is the only
   place that works it out. An open question is never ticked off from the road.
 - Lines added later become to-dos too. Nothing in the project is ever deleted by it.

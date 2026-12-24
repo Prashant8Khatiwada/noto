@@ -88,7 +88,17 @@ export async function exportData(userId: string) {
 				createdAt: true,
 				nodes: {
 					orderBy: { position: 'asc' },
-					select: { id: true, parentId: true, title: true, note: true, done: true }
+					select: {
+						id: true,
+						parentId: true,
+						kind: true,
+						title: true,
+						url: true,
+						note: true,
+						label: true,
+						icon: true,
+						done: true
+					}
 				}
 			}
 		})

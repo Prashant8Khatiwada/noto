@@ -2586,7 +2586,11 @@ export const RoadNodeScalarFieldEnum = {
   roadmapId: 'roadmapId',
   parentId: 'parentId',
   position: 'position',
+  kind: 'kind',
   title: 'title',
+  url: 'url',
+  label: 'label',
+  icon: 'icon',
   note: 'note',
   done: 'done'
 } as const
@@ -2890,6 +2894,20 @@ export type EnumAiProviderFieldRefInput<$PrismaModel> = FieldRefInputType<$Prism
  * Reference to a field of type 'AiProvider[]'
  */
 export type ListEnumAiProviderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AiProvider[]'>
+    
+
+
+/**
+ * Reference to a field of type 'RoadNodeKind'
+ */
+export type EnumRoadNodeKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RoadNodeKind'>
+    
+
+
+/**
+ * Reference to a field of type 'RoadNodeKind[]'
+ */
+export type ListEnumRoadNodeKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'RoadNodeKind[]'>
     
 
 

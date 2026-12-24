@@ -1,13 +1,17 @@
 <script lang="ts">
 	// A roadmap that stands on its own: the road, and beside it the stage you're at,
 	// with its topics to open and tick.
+	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
+	import ExternalLink from '@lucide/svelte/icons/external-link';
+	import Link from '@lucide/svelte/icons/link';
+	import Split from '@lucide/svelte/icons/split';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { resolve } from '$app/paths';
 	import Section from '#lib/components/app/Section.svelte';
 	import Markdown from '#lib/components/items/Markdown.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
-	import { isQuestion, type RoadNode } from '#lib/outline.js';
+	import { isQuestion, ticks, type RoadNode } from '#lib/outline.js';
 	import type { Stop } from '#lib/roadmap.js';
 	import type { OwnRoadmap } from '#lib/server/repositories/roadmaps.js';
 	import { cn } from '#lib/utils.js';
@@ -25,8 +29,8 @@
 
 	// what you opened or closed yourself; otherwise only the topic that's next is open
 	let opened = $state<Record<string, boolean>>({});
-	const next = $derived(current?.children.find((c) => !c.done)?.id);
-	const isOpen = (n: RoadNode) => opened[n.id] ?? n.id === next;
+	const next = $derived(current?.children.find((c) => ticks(c) && !c.done)?.id);
+	const isOpen = (n: RoadNode) => opened[n.id] ?? (n.id === next || !ticks(n));
 
 	let busy = $state(false);
 	async function set(n: RoadNode, on: boolean) {
@@ -44,7 +48,33 @@
 	}
 </script>
 
+<!-- eslint-disable svelte/no-navigation-without-resolve -- links to other sites -->
+{#snippet out(n: RoadNode)}
+	{#if n.url}
+		<a
+			href={n.url}
+			target="_blank"
+			rel="noopener noreferrer nofollow"
+			class="rounded-sm underline decoration-muted-foreground/40 underline-offset-4 outline-none hover:text-primary hover:decoration-primary focus-visible:ring-3 focus-visible:ring-ring/50"
+		>
+			{n.title}<ExternalLink class="ml-1.5 inline size-3.5 text-muted-foreground" />
+		</a>
+	{:else}{n.title}{/if}
+{/snippet}
+<!-- eslint-enable svelte/no-navigation-without-resolve -->
+
 {#snippet box(n: RoadNode)}
+	{#if n.kind === 'LINK'}
+		<Link class="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+	{:else if n.kind === 'CHOICE' && n.children.length}
+		<Split
+			class={cn('mt-1 size-4 shrink-0', n.done ? 'text-success' : 'text-muted-foreground')}
+			aria-hidden="true"
+		/>
+	{:else}{@render tickBox(n)}{/if}
+{/snippet}
+
+{#snippet tickBox(n: RoadNode)}
 	<Checkbox
 		checked={n.done}
 		disabled={busy || isQuestion(n)}
@@ -91,6 +121,9 @@
 					<div class="flex items-start gap-3 px-5 pt-4 pb-4">
 						{@render box(current)}
 						<div class="min-w-0 flex-1">
+							{#if current.label}
+								<p class="font-hand text-[15px] leading-5 text-primary">{current.label}</p>
+							{/if}
 							<h3
 								class={cn(
 									'text-base leading-6 font-medium',
@@ -101,10 +134,7 @@
 								{@render asked(current)}
 							</h3>
 							{#if current.note}
-								<Markdown
-									text={current.note}
-									class="mt-1.5 text-sm leading-6 text-muted-foreground"
-								/>
+								<Markdown text={current.note} class="mt-2 text-[15px] leading-7" />
 							{/if}
 						</div>
 					</div>
@@ -112,10 +142,11 @@
 						<ul class="border-t py-2 text-[15px]">
 							{#each current.children as topic (topic.id)}
 								{@const more = !!topic.note || topic.children.length > 0}
+								{@const choice = topic.kind === 'CHOICE' && topic.children.length > 0}
 								<li class="px-5 py-1.5">
 									<div class="flex items-start gap-3">
 										{@render box(topic)}
-										{#if more}
+										{#if more && !topic.url && !choice}
 											<button
 												type="button"
 												aria-expanded={isOpen(topic)}
@@ -139,12 +170,23 @@
 													topic.done && 'text-muted-foreground'
 												)}
 											>
-												{topic.title}
+												{@render out(topic)}
 												{@render asked(topic)}
+												{#if topic.kind === 'QUESTION' && !isQuestion(topic) && !topic.done}
+													<CircleQuestionMark
+														class="ml-1 inline size-4 text-muted-foreground"
+														aria-label="Question"
+													/>
+												{/if}
+												{#if choice}
+													<span class="ml-1 text-xs whitespace-nowrap text-muted-foreground">
+														one is enough
+													</span>
+												{/if}
 											</span>
 										{/if}
 									</div>
-									{#if more && isOpen(topic)}
+									{#if more && (isOpen(topic) || topic.url || choice)}
 										<div class="mt-1 mb-2 ml-7 grid gap-2">
 											{#if topic.note}
 												<Markdown
@@ -160,7 +202,7 @@
 															<div
 																class={cn('min-w-0 flex-1', step.done && 'text-muted-foreground')}
 															>
-																{step.title}
+																{@render out(step)}
 																{@render asked(step)}
 																{#if step.note}
 																	<Markdown

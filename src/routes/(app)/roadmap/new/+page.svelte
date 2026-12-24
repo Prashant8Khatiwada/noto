@@ -1,12 +1,63 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { resolve } from '$app/paths';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import RoadEditor from '#lib/components/roadmap/RoadEditor.svelte';
-	import RoadSource from '#lib/components/roadmap/RoadSource.svelte';
+	import RoadStarts from '#lib/components/roadmap/RoadStarts.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import { draftOf, type DraftStop } from '#lib/road-draft.js';
+	import { ROAD_STARTS } from '#lib/road-starts.js';
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+	const start = $derived(page.url.searchParams.get('start') ?? '');
+	const from = $derived(ROAD_STARTS[start]);
+	const project = $derived(data.projects.find((p) => p.id === data.projectId));
+
+	const sample =
+		'The basics\n  - Read the introduction\n  - https://…\nPractise\n  - Ten small exercises';
+	let text = $state('');
+	let pasted = $state<DraftStop[]>([]);
+	const found = $derived(draftOf(text));
+	const things = $derived(found.reduce((n, s) => n + s.parts.length, 0));
 </script>
 
-<PageHeader title="New roadmap" />
-<RoadSource value="own" projectId={data.projectId} />
-<RoadEditor projects={data.projects} projectId={data.projectId} error={form?.roadError} />
+{#if start === 'paste' && !pasted.length}
+	<PageHeader
+		title="Paste your list"
+		tabTitle="New roadmap"
+		description="The top lines become stops, and what’s indented under them goes inside. You can change all of it afterwards."
+	/>
+	<div class="grid max-w-3xl gap-4">
+		<Textarea
+			bind:value={text}
+			autofocus
+			class="max-h-[55dvh] min-h-64 leading-6"
+			aria-label="Your list"
+			placeholder={sample}
+		/>
+		<div class="flex items-center gap-3">
+			<Button disabled={!found.length} onclick={() => (pasted = found)}>Draw the road</Button>
+			<Button variant="ghost" href={resolve('/(app)/roadmap/new')}>Cancel</Button>
+			{#if found.length}
+				<span class="text-sm text-muted-foreground" role="status">
+					{found.length}
+					{found.length === 1 ? 'stop' : 'stops'}{things ? `, ${things} in them` : ''}
+				</span>
+			{/if}
+		</div>
+	</div>
+{:else if start}
+	{#key start}
+		<RoadEditor
+			today={data.today}
+			start={start === 'paste' ? pasted : from?.stops()}
+			example={from?.example}
+			{project}
+			error={form?.roadError}
+		/>
+	{/key}
+{:else}
+	<RoadStarts projectId={data.projectId} />
+{/if}

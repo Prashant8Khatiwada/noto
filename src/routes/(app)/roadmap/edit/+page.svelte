@@ -16,7 +16,6 @@
 	import Picker from '#lib/components/app/Picker.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
-	import RoadSource from '#lib/components/roadmap/RoadSource.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -134,12 +133,11 @@
 </script>
 
 <PageHeader
-	title={making || !data.project ? 'New roadmap' : `Roadmap for ${data.project.title}`}
+	title={making || !data.project ? 'Roadmap from a project' : `Roadmap for ${data.project.title}`}
 	description={making
-		? undefined
+		? 'Its to-dos become the stops, and ticking them off moves you on.'
 		: 'Choose the to-dos that lead to the goal and put them in order. Anything you leave out stays an ordinary to-do.'}
 />
-{#if making}<RoadSource value="project" projectId={data.project?.id} />{/if}
 
 <Form action="?/save" class="grid items-start gap-12 lg:grid-cols-[minmax(0,1fr)_22rem]">
 	<input type="hidden" name="data" value={payload} />

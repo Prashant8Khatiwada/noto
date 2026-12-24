@@ -1,14 +1,22 @@
 <script lang="ts">
 	// A roadmap at a glance: the same pencil and ink as the big one, on one line.
+	import { isRoadIcon } from '#lib/road-icons.js';
 	import { ring, shaky, type Stop } from '#lib/roadmap.js';
 
-	let { stops }: { stops: Stop[] } = $props();
+	import RoadIcon from './RoadIcon.svelte';
+
+	type Props = {
+		stops: Stop[];
+		/** bigger, with their pictures, and nobody on the way yet */
+		plan?: boolean;
+	};
+	let { stops, plan = false }: Props = $props();
 
 	// drawn at the size it has, so rings and pen stay the same on a wide screen
 	let width = $state(0);
 	const W = $derived(width || 600);
-	const H = 44;
-	const here = $derived(stops.findIndex((s) => !s.done));
+	const H = $derived(plan ? 64 : 44);
+	const here = $derived(plan ? -1 : stops.findIndex((s) => !s.done));
 	const at = $derived(
 		stops.map((_, i) => ({
 			x: 14 + ((W - 28) * (i + 0.5)) / stops.length,
@@ -23,11 +31,11 @@
 			return `${d}C${mid} ${q.y} ${mid} ${p.y} ${p.x} ${p.y}`;
 		}, '');
 	const all = $derived([{ x: 4, y: H / 2 }, ...at, { x: W - 4, y: H / 2 }]);
-	const walked = $derived(here < 0 ? all : all.slice(0, here + 1));
-	const r = $derived(Math.min(8, (W * 0.36) / stops.length));
+	const walked = $derived(plan ? [] : here < 0 ? all : all.slice(0, here + 1));
+	const r = $derived(Math.min(plan ? 16 : 8, (W * 0.36) / stops.length));
 </script>
 
-<div bind:clientWidth={width}>
+<div bind:clientWidth={width} class="relative">
 	<svg
 		viewBox="0 0 {W} {H}"
 		class="h-auto w-full overflow-visible"
@@ -61,4 +69,17 @@
 			</g>
 		{/each}
 	</svg>
+	{#if plan}
+		{#each at as p, i (i)}
+			{@const icon = stops[i].icon}
+			{#if isRoadIcon(icon)}
+				<span
+					class="absolute -translate-1/2 text-muted-foreground"
+					style="left:{p.x}px;top:{p.y}px"
+				>
+					<RoadIcon name={icon} class="size-4" />
+				</span>
+			{/if}
+		{/each}
+	{/if}
 </div>

@@ -5,9 +5,11 @@ import {
 	countRoad,
 	everyNode,
 	fit,
+	lineText,
 	readRoad,
 	stageNote,
 	tick,
+	ticks,
 	type RoadNode
 } from '#lib/outline.js';
 import type { OwnRoad } from '#lib/schemas/own-road.js';
@@ -34,8 +36,12 @@ const select = {
 		select: {
 			id: true,
 			parentId: true,
+			kind: true,
 			title: true,
+			url: true,
 			note: true,
+			label: true,
+			icon: true,
 			done: true,
 			item: { select: { id: true, type: true, status: true } }
 		}
@@ -90,8 +96,12 @@ function toRows(roadmapId: string, lines: OwnRoad['lines']) {
 			roadmapId,
 			parentId: l.level ? above[l.level - 1] : null,
 			position,
+			kind: l.kind,
 			title: l.title,
-			note: l.note
+			url: l.url,
+			note: l.note,
+			label: l.label,
+			icon: l.icon
 		};
 	});
 }
@@ -142,15 +152,18 @@ export async function saveRoad(
 			for (const r of rows) {
 				const was = old.get(r.id);
 				const same =
-					was && was.parentId === r.parentId && was.title === r.title && was.note === r.note;
+					was &&
+					(['parentId', 'kind', 'title', 'url', 'note', 'label', 'icon'] as const).every(
+						(k) => was[k] === r[k]
+					);
 				await tx.roadNode.update({
 					where: { id: r.id },
 					data: same ? { position: r.position } : r
 				});
-				if (was?.item && was.title !== r.title)
+				if (was?.item && lineText(was) !== lineText(r))
 					await tx.item.updateMany({
-						where: { id: was.item.id, userId, body: was.title }, // reworded there: leave it
-						data: { body: r.title, tags: tagsOf(r.title) }
+						where: { id: was.item.id, userId, body: lineText(was) }, // reworded there: leave it
+						data: { body: lineText(r), tags: tagsOf(r.title) }
 					});
 			}
 			await tx.roadNode.deleteMany({
@@ -206,8 +219,8 @@ export async function placeRoad(userId: string, id: string, threadId: string | n
 }
 
 /**
- * Writes a roadmap into its project: stages become to-dos with their topics as steps,
- * lines that ask something become open questions. With `only`, just those lines.
+ * Writes a roadmap into its project: stops become to-dos with what's in them as steps,
+ * questions become open questions, links stay reference. With `only`, just those lines.
  */
 async function fill(
 	tx: Tx,
@@ -218,7 +231,7 @@ async function fill(
 ) {
 	const now = Date.now();
 	let n = 0;
-	const wanted = (node: RoadNode) => !node.item && (!only || only.has(node.id));
+	const wanted = (node: RoadNode) => ticks(node) && !node.item && (!only || only.has(node.id));
 	const rows: Prisma.ItemCreateManyInput[] = [];
 	const add = (node: RoadNode, more: Partial<Prisma.ItemCreateManyInput> = {}) => {
 		const id = randomUUID();
@@ -231,7 +244,7 @@ async function fill(
 			type: 'TODO',
 			status: done ? 'DONE' : 'OPEN',
 			closedAt: done ? new Date(now) : null,
-			body: node.title,
+			body: lineText(node),
 			tags: tagsOf(node.title),
 			day: null, // someday: a whole roadmap must not land on Today
 			createdAt: new Date(now + n++), // lists go by time, so this keeps the order

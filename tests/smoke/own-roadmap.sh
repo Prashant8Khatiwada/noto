@@ -12,7 +12,7 @@ done_() { q "select status from \"Item\" where \"nodeId\"='$1'"; }
 LINES="$(line 0 HTTP ''),$(line 1 Verbs 'https://mdn.io/verbs'),$(line 2 GET ''),$(line 2 POST ''),$(line 1 Cookies ''),$(line 1 'Which framework?' ''),$(line 0 SQL ''),$(line 1 Joins '')"
 
 echo "== writing one"
-r=$(get "$A" /roadmap/new); [[ $r == 200* ]] && shows 'Write your own' && shows 'From a project' && ok "two ways to make one" || bad "new" "$r"
+r=$(get "$A" /roadmap/new); [[ $r == 200* ]] && shows 'Anything at all' && shows 'A project you have' && ok "ways to begin" || bad "new" "$r"
 X=$(road '' '' '' "$LINES"); r=$(act "$A" '/roadmap/new?/save' "data=$X"); [[ $r == *'Give the roadmap a name'* ]] && ok "needs a name" || bad "name" "$r"
 X=$(road Backend '' '' ''); r=$(act "$A" '/roadmap/new?/save' "data=$X"); [[ $r == *'at least one line'* ]] && ok "and a line" || bad "line" "$r"
 X=$(road Backend '' '' "$LINES"); r=$(post "$A" '/roadmap/new?/save' "data=$X")
@@ -22,6 +22,17 @@ r=$(q "select string_agg(n.title||'<'||coalesce(p.title,'-'),',' order by n.posi
 [[ $(q "select count(*) from \"Item\" where \"userId\"='$UA'") == 0 ]] && ok "no to-dos came of it" || bad "items" ""
 r=$(get "$A" "/roadmap/$R"); [[ $r == 200* ]] && shows 'Cookies' && shows '0 of 5 done' && ok "its page" || bad "page" "$r"
 r=$(get "$A" /roadmap); [[ $r == 200* ]] && shows 'Backend' && shows 'Next: HTTP' && ok "in the list" || bad "list" "$r"
+
+echo "== what a stop can hold"
+K="$(line 0 Mustang 'A **free** page' ',"label":"Day 1","icon":"mountain"'),$(line 1 Map '' ',"kind":"LINK","url":"https://maps.io/m"'),$(line 1 Sleep '' ',"kind":"CHOICE"'),$(line 2 Tent ''),$(line 2 Inn '' ',"url":"https://inn.io"'),$(line 1 'Open in May' '' ',"kind":"QUESTION"')"
+X=$(road Trek '' '' "$K"); post "$A" '/roadmap/new?/save' "data=$X" >/dev/null; T=$(q "select id from \"Roadmap\" where \"userId\"='$UA' and title='Trek'")
+get "$A" "/roadmap/$T" >/dev/null; shows 'Day 1' && shows 'one is enough' && has 'https://maps.io/m' && shows '0 of 2 done' && ok "page, link, choice and question" || bad "kinds" "$(text | grep -o '[0-9]* of [0-9]* done' | head -1)"
+act "$A" "/roadmap/$T?/tick" "node=$(node $T Tent)" "on=1" >/dev/null; get "$A" "/roadmap/$T" >/dev/null; shows '1 of 2 done' && ok "one of a choice is enough" || bad "choice" ""
+for bad_ in ',"url":"javascript:alert(1)"' ',"icon":"<b>"' ',"kind":"NOPE"'; do X=$(road Bad '' '' "$(line 0 X '' "$bad_")"); r=$(act "$A" '/roadmap/new?/save' "data=$X"); [[ $r == *failure* ]] || bad "accepts $bad_" "$r"; done; [[ $(q "select count(*) from \"Roadmap\" where title='Bad' and \"userId\"='$UA'") == 0 ]] && ok "nothing odd gets in" || bad "odd" ""
+post "$A" '/projects?/create' "title=Trek" "roadmap=$T" >/dev/null; r=$(q "select string_agg(type||':'||body,',' order by body) from \"Item\" where \"nodeId\" in (select id from \"RoadNode\" where \"roadmapId\"='$T')")
+[[ $r == 'TODO:Day 1: Mustang,LOOP:Open in May,TODO:Sleep' ]] && ok "in a project: to-dos and a question, no to-do of a link" || bad "project" "$r"
+[[ $(q "select status from \"Item\" where \"nodeId\"='$(node $T Sleep)'") == DONE && $(q "select count(*) from \"Item\" where body like '%https://maps.io/m%' and type='NOTE' and \"userId\"='$UA'") == 1 ]] && ok "what was picked is done, the link is reference" || bad "picked" ""
+q "delete from \"Item\" where \"userId\"='$UA'; delete from \"Thread\" where \"userId\"='$UA'; delete from \"Roadmap\" where id='$T'" >/dev/null
 
 echo "== ticking"
 act "$A" "/roadmap/$R?/tick" "node=$(node $R Verbs)" "on=1" >/dev/null

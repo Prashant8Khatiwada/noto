@@ -508,18 +508,31 @@ model Roadmap {
   @@index([threadId])
 }
 
-/// A line of a roadmap: a stage, a topic in it, or a step of that.
+/// What a line of a roadmap is: something to do, something to open, something to
+/// find out, or a few options of which one is enough.
+enum RoadNodeKind {
+  STEP
+  LINK
+  QUESTION
+  CHOICE
+}
+
+/// A line of a roadmap: a stop, what's in it, or a part of that.
 model RoadNode {
-  id        String     @id @default(uuid()) @db.Uuid
-  roadmapId String     @db.Uuid
-  roadmap   Roadmap    @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
-  parentId  String?    @db.Uuid
-  parent    RoadNode?  @relation("Below", fields: [parentId], references: [id], onDelete: Cascade)
-  children  RoadNode[] @relation("Below")
+  id        String       @id @default(uuid()) @db.Uuid
+  roadmapId String       @db.Uuid
+  roadmap   Roadmap      @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  parentId  String?      @db.Uuid
+  parent    RoadNode?    @relation("Below", fields: [parentId], references: [id], onDelete: Cascade)
+  children  RoadNode[]   @relation("Below")
   position  Int // in the whole roadmap, top to bottom
+  kind      RoadNodeKind @default(STEP)
   title     String
-  note      String     @default("")
-  done      Boolean    @default(false) // see readRoad() in #lib/outline.ts
+  url       String       @default("")
+  label     String       @default("") // on a stop, written above it: "Day 1", "Now"
+  icon      String       @default("") // on a stop, instead of its number: see road-icons.ts
+  note      String       @default("")
+  done      Boolean      @default(false) // see readRoad() in #lib/outline.ts
   item      Item?
 
   @@index([roadmapId, position])
