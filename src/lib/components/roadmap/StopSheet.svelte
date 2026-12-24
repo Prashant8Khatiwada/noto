@@ -25,7 +25,7 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import type { RichTextApi } from '#lib/editor/types.js';
 	import { blockEnd, type NodeKind } from '#lib/outline.js';
-	import { hostOf, newPart, toUrl, type DraftStop, type Part } from '#lib/road-draft.js';
+	import { drawIcon, hostOf, newPart, toUrl, type DraftStop, type Part } from '#lib/road-draft.js';
 	import { isRoadIcon, ROAD_ICONS } from '#lib/road-icons.js';
 	import { cn } from '#lib/utils.js';
 	import RoadIcon from './RoadIcon.svelte';
@@ -203,6 +203,7 @@
 						aria-pressed={!stop.icon}
 						onclick={() => {
 							stop.icon = '';
+							stop.drew = 'hand';
 							choosing = false;
 						}}
 						class="grid size-9 place-items-center rounded-lg font-hand text-lg text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:bg-primary/10 aria-pressed:text-primary"
@@ -217,6 +218,7 @@
 							aria-pressed={stop.icon === name}
 							onclick={() => {
 								stop.icon = name;
+								stop.drew = 'hand';
 								choosing = false;
 							}}
 							class="grid size-9 place-items-center rounded-lg text-muted-foreground outline-none hover:bg-accent hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-pressed:bg-primary/10 aria-pressed:text-primary"
@@ -238,6 +240,7 @@
 			/>
 			<textarea
 				bind:value={stop.title}
+				oninput={() => drawIcon(stop)}
 				rows={1}
 				maxlength={200}
 				aria-label="Name of this stop"

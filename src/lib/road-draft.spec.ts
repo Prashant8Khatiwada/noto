@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { ownRoadSchema } from './schemas/own-road.js';
 import { isRoadIcon } from './road-icons.js';
-import { draftOf, liftParts, linesOfPage, newPart, newStop, toLines, toUrl } from './road-draft.js';
+import {
+	draftOf,
+	drawIcon,
+	liftParts,
+	linesOfPage,
+	newPart,
+	newStop,
+	toLines,
+	toUrl
+} from './road-draft.js';
 import { readerKeys, type RoadPage } from './published.js';
 import { ROAD_STARTS } from './road-starts.js';
 
@@ -26,6 +35,28 @@ describe('a pasted list', () => {
 			'1S Fly',
 			'0S Day 2'
 		]);
+	});
+});
+
+describe('the picture in a ring', () => {
+	const named = (title: string, stop = newStop()) => {
+		stop.title = title;
+		drawIcon(stop);
+		return stop.icon;
+	};
+	it('goes with the name, by whole words', () => {
+		expect(named('Flight to Pokhara')).toBe('plane');
+		expect(named('Learn React')).toBe('study');
+		expect(named('Party with everyone')).toBe('party');
+		expect(named('Smartphone')).toBe('');
+		expect(draftOf('Cook rice\nXyz').map((s) => s.icon)).toEqual(['food', '']);
+	});
+	it('changes with the name, but never one chosen by hand', () => {
+		const stop = newStop();
+		expect(named('Book', stop)).toBe('book');
+		expect(named('Boo', stop)).toBe('');
+		Object.assign(stop, { icon: 'heart', drew: 'hand' });
+		expect(named('Flight', stop)).toBe('heart');
 	});
 });
 

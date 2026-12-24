@@ -1,6 +1,7 @@
 // A roadmap while it's being drawn: stops, each with a page to write on and a list
 // of things in it. Between the saved lines, a pasted list and the editor.
 import { readerKeys, type RoadPage } from './published.js';
+import { iconFor } from './road-icons.js';
 import { fit, MAX_LEVEL, parseOutline, type NodeKind, type RoadNode } from './outline.js';
 
 /** Something in a stop. Level 2: an option of a choice, or a part of the thing above it. */
@@ -19,6 +20,8 @@ export type DraftStop = {
 	title: string;
 	label: string;
 	icon: string;
+	/** its picture came from its name, or was chosen by hand and stays */
+	drew?: 'name' | 'hand';
 	/** the page: anything, as Markdown */
 	note: string;
 	parts: Part[];
@@ -55,6 +58,16 @@ export const newStop = (stop: Partial<DraftStop> = {}): DraftStop => ({
 	...stop
 });
 
+/** While a new stop gets its name, its ring gets the picture that goes with it. */
+export function drawIcon(stop: DraftStop) {
+	if (stop.id || stop.drew === 'hand') return;
+	const icon = iconFor(stop.title);
+	if (icon) {
+		stop.icon = icon;
+		stop.drew = 'name';
+	} else if (stop.drew === 'name') stop.icon = '';
+}
+
 export const toDraft = (stages: RoadNode[]): DraftStop[] =>
 	stages.map((s) => ({
 		key: s.id,
@@ -90,6 +103,7 @@ export function draftOf(text: string): DraftStop[] {
 		if (!level) {
 			const parts = url ? [newPart({ kind: 'LINK', title: hostOf(url), url })] : [];
 			stops.push(newStop({ title, parts }));
+			drawIcon(stops[stops.length - 1]);
 		} else {
 			const kind = title.endsWith('?') && !url ? 'QUESTION' : 'STEP';
 			stops.at(-1)?.parts.push(newPart({ level: level === 1 ? 1 : 2, kind, title, url }));

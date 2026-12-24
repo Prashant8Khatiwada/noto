@@ -371,3 +371,28 @@
 		@apply font-sans text-xs;
 	}
 }
+
+/* A roadmap being drawn: a line goes down as a pencil would do it (needs pathLength="1") */
+.pencil {
+	stroke-dasharray: 1;
+	animation: pencil 420ms ease-out both;
+}
+.appear {
+	animation: appear 260ms ease-out both;
+}
+@keyframes pencil {
+	from {
+		stroke-dashoffset: 1;
+	}
+}
+@keyframes appear {
+	from {
+		opacity: 0;
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.pencil,
+	.appear {
+		animation: none;
+	}
+}

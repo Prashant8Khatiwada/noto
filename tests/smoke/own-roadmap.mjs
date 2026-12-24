@@ -35,6 +35,7 @@ const names = p.locator('textarea[data-stop]');
 const written = async () =>
 	(await Promise.all((await names.all()).map((l) => l.inputValue()))).join(' ');
 const key = (/** @type {string} */ k) => p.keyboard.press(k);
+await p.waitForTimeout(1200); // the road draws itself first
 await names.first().click();
 for (const name of ['A', 'E', 'H']) {
 	await p.keyboard.type(name);
@@ -63,13 +64,13 @@ await p.mouse.move(x1, y1);
 await p.mouse.down();
 await p.mouse.move(x2, y2, { steps: 12 });
 await p.mouse.up();
-await p.waitForTimeout(300);
+await p.waitForTimeout(900); // the line springs back
 check('a ring is dragged along the road', (await written()) === 'A D E H', await written());
 await p.mouse.move(...(await centre(/Open stop 2/)));
 await p.mouse.down();
 await p.mouse.move(...(await centre(/Open stop 1/)), { steps: 12 });
 await p.mouse.up();
-await p.waitForTimeout(300);
+await p.waitForTimeout(900);
 
 // what's in a stop
 const put = (/** @type {string} */ name) =>
@@ -126,7 +127,30 @@ await key('Escape');
 await leave.waitFor({ state: 'hidden' });
 check('leaving asks first', p.url().endsWith('/roadmap/new?start=empty'), p.url());
 
-await p.getByLabel('Name', { exact: true }).fill('Alphabet');
+// the bar: undo, walking it, and no saving without a name
+await p.getByRole('button', { name: 'Add a stop', exact: true }).click();
+await p.keyboard.type('Flight home');
+await p.waitForTimeout(500);
+const plane = p.getByRole('button', { name: /Open stop 5/ }).locator('.lucide-plane');
+check('a ring gets the picture that goes with its name', (await plane.count()) === 1);
+await p.getByRole('button', { name: 'Undo' }).click();
+if ((await written()) !== 'D A E H') await p.getByRole('button', { name: 'Undo' }).click();
+check('undo takes it back', (await written()) === 'D A E H', await written());
+await p.getByRole('button', { name: 'Walk it' }).click();
+await p.getByRole('heading', { name: 'D', exact: true }).waitFor();
+await key('ArrowRight');
+await p.getByRole('heading', { name: 'A', exact: true }).waitFor();
+for (let i = 0; i < 3; i++) await p.getByRole('button', { name: /Next stop|To the end/ }).click();
+check('walking it leads to the end', await p.getByText('You got there').isVisible());
+await key('Escape');
+check('and back to drawing', (await written()) === 'D A E H', await written());
+await p.getByRole('button', { name: 'Save', exact: true }).click();
+check(
+	'without a name it asks for one',
+	(await p.getByText('Give it a name, then save.').isVisible()) &&
+		(await p.getByLabel('Name', { exact: true }).evaluate((e) => e === document.activeElement))
+);
+await p.keyboard.type('Alphabet');
 await p.getByRole('button', { name: 'Save', exact: true }).click();
 await p.waitForURL(/\/roadmap\/[0-9a-f-]{36}$/);
 const road = new URL(p.url()).pathname;

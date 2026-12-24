@@ -81,8 +81,18 @@ Not a list of to-dos: a road for anything, and each stop is a page.
   editor with an example to write over (`ROAD_STARTS`); a project, a pasted list and an
   AI chat are there too. A new kind of start is one entry in `road-starts.ts`.
 - **Drawing** (`RoadEditor`): it looks like the finished road, and you write on it. Enter
-  makes the next stop, rings are dragged. The small marks between rings are steps; a + on
-  the line adds a step on the way to the next stop, or a stop. A mark opens its step.
+  makes the next stop. The small marks between rings are steps; a + on the line adds a
+  step on the way to the next stop, or a stop. A mark opens its step.
+- **The road is a string, not a diagram** (`freeze`, `morph`, `bend` in `#lib/roadmap.ts`):
+  it draws itself once when a new one opens, a new stop grows out of the line, a pulled
+  ring bends it and it springs back. With reduced motion it just changes.
+- **A ring's picture** comes from the stop's name (`iconFor`: "Flight to…" is a plane) until
+  one is chosen by hand; stops already saved are left alone.
+- **The bar at the bottom** holds everything about the whole road: Cancel, undo and redo,
+  "Walk it", Save. It stays in the same place, on phones by the thumb. Nothing is asked
+  before removing a stop: undo brings it back.
+- **Walking it** (`WalkStop`): the road as it will be read, one stop at a time, inked as you
+  go. Ticks there are only for trying. One handwritten tip at a time, until it's been done.
 - **A stop** (`StopSheet`): words above it ("Day 1"), a picture in its ring
   (`road-icons.ts`), a free page (the shared rich editor) and under it the steps on the
   way there, with links, questions and "pick one" (`RoadNode.kind`). Boxes typed on the

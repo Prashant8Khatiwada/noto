@@ -1,16 +1,24 @@
 <script lang="ts">
 	// Drawing a roadmap: the road itself, where stops are added, named and moved, and
 	// beside it the page of the stop that's open.
-	import { tick } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import { SvelteSet } from 'svelte/reactivity';
+	import { toast } from 'svelte-sonner';
+	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import Footprints from '@lucide/svelte/icons/footprints';
+	import Redo2 from '@lucide/svelte/icons/redo-2';
+	import Undo2 from '@lucide/svelte/icons/undo-2';
 	import { resolve } from '$app/paths';
-	import { confirm } from '#lib/components/app/confirm.svelte.js';
 	import Form from '#lib/components/app/Form.svelte';
 	import { guardUnsaved } from '#lib/components/app/unsaved.svelte.js';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { blockEnd } from '#lib/outline.js';
 	import type { OwnRoadmap } from '#lib/server/repositories/roadmaps.js';
 	import {
 		draftOf,
+		drawIcon,
 		newPart,
 		newStop,
 		toDraft,
@@ -23,6 +31,7 @@
 	import type { Day } from '#lib/utils/day.js';
 	import RoadMap from './RoadMap.svelte';
 	import StopSheet from './StopSheet.svelte';
+	import WalkStop from './WalkStop.svelte';
 
 	type Props = {
 		today: Day;
@@ -98,6 +107,7 @@
 	/** the step to put the cursor in, once its stop's page is open */
 	let part = $state<string | null>(null);
 	function addStep(at: number) {
+		learned('step');
 		const step = newPart();
 		// after the other steps, before links and questions
 		const { parts } = stops[at];
@@ -118,20 +128,163 @@
 		const [s] = stops.splice(from, 1);
 		stops.splice(to, 0, s);
 	}
-	async function remove(at: number) {
-		const s = stops[at];
-		if (s.parts.some((p) => p.title || p.url) || s.note.trim()) {
-			const yes = await confirm({
-				title: `Remove “${s.title || `Stop ${at + 1}`}”?`,
-				description: 'What’s in it goes too.',
-				confirmLabel: 'Remove',
-				destructive: true
-			});
-			if (!yes) return;
-		}
-		stops.splice(at, 1);
+	function remove(at: number) {
+		const [gone] = stops.splice(at, 1);
 		if (!stops.length) stops.push(newStop());
 		void write(Math.max(0, at - 1));
+		if (!gone.title.trim() && !gone.note.trim() && !gone.parts.length) return;
+		toast(`Removed “${gone.title.trim() || `Stop ${at + 1}`}”`, {
+			action: {
+				label: 'Undo',
+				onClick: () => {
+					if (!stops.some((s) => s.key === gone.key)) stops.splice(at, 0, gone);
+					openKey = gone.key;
+				}
+			}
+		});
+	}
+
+	// ---- undo and redo: the whole road, as it was each time you paused
+	let past = $state.raw<string[]>([]);
+	let future = $state.raw<string[]>([]);
+	// svelte-ignore state_referenced_locally
+	let last = JSON.stringify(stops);
+	function note() {
+		const now = JSON.stringify(stops);
+		if (now === last) return;
+		past = [...past.slice(-99), last];
+		future = [];
+		last = now;
+	}
+	$effect(() => {
+		if (JSON.stringify(stops) === last) return;
+		const wait = setTimeout(note, 350);
+		return () => clearTimeout(wait);
+	});
+	function back() {
+		note();
+		const to = past.at(-1);
+		if (to === undefined) return;
+		past = past.slice(0, -1);
+		future = [...future, last];
+		show(to);
+	}
+	function again() {
+		const to = future.at(-1);
+		if (to === undefined) return;
+		future = future.slice(0, -1);
+		past = [...past, last];
+		show(to);
+	}
+	function show(road: string) {
+		last = road;
+		stops = JSON.parse(road) as DraftStop[];
+	}
+
+	// ---- walking it: the road as it will be read, one stop at a time
+	/** the stop you're at; past the last one you're there. null: drawing */
+	let walkAt = $state<number | null>(null);
+	/** the road draws itself once, not each time you come back to it */
+	let drew = $state(false);
+	const ticked = new SvelteSet<string>();
+	/** Ticked while walking; of a "pick one", one is enough. */
+	function tried({ parts }: DraftStop, key: string) {
+		if (ticked.has(key)) return true;
+		const at = parts.findIndex((p) => p.key === key);
+		return (
+			parts[at]?.kind === 'CHOICE' &&
+			parts.slice(at + 1, blockEnd(parts, at)).some((p) => ticked.has(p.key))
+		);
+	}
+	const walked = $derived<Stop[]>(
+		drawn.map((s, i) => ({
+			...s,
+			body: s.body.trim() || `Stop ${i + 1}`,
+			done: i < (walkAt ?? 0),
+			closed: i,
+			steps: s.steps.map((p) => ({ ...p, done: tried(stops[i], p.id) }))
+		}))
+	);
+	const steps = $derived(drawn.reduce((n, s) => n + s.steps.length, 0));
+	function walk() {
+		learned('walk');
+		ticked.clear();
+		drew = true;
+		walkAt = 0;
+		scrollTo({ top: 0, behavior: 'smooth' });
+	}
+	function go(by: 1 | -1) {
+		if (walkAt === null) return;
+		walkAt = Math.max(0, Math.min(stops.length, walkAt + by));
+		// on narrow screens the stop is above the road
+		if (sheet && sheet.getBoundingClientRect().top < 0)
+			sheet.scrollIntoView({ behavior: 'smooth', block: 'start' });
+	}
+	function writeHere() {
+		if (walkAt !== null) openKey = stops[Math.min(walkAt, stops.length - 1)].key;
+		walkAt = null;
+	}
+
+	// ---- saving
+	let named = $state<HTMLInputElement>();
+	let nameless = $state(false);
+	let saving = $state<HTMLElement>();
+	function beforeSave(e: MouseEvent) {
+		if (title.trim()) return;
+		e.preventDefault();
+		nameless = true;
+		scrollTo({ top: 0, behavior: 'smooth' });
+		named?.focus({ preventScroll: true });
+	}
+	function onkey(e: KeyboardEvent) {
+		if (e.defaultPrevented || e.isComposing) return;
+		const command = e.metaKey || e.ctrlKey;
+		const at = e.target instanceof HTMLElement ? e.target : null;
+		const writing = !!at?.closest('input, textarea, [contenteditable=true]');
+		if (command && e.key.toLowerCase() === 's') {
+			e.preventDefault();
+			walkAt = null;
+			void tick().then(() => saving?.querySelector<HTMLElement>('[type=submit]')?.click());
+		} else if (writing || at?.closest('[role=dialog], [role=menu]')) return;
+		else if (command && e.key.toLowerCase() === 'z' && walkAt === null) {
+			e.preventDefault();
+			if (e.shiftKey) again();
+			else back();
+		} else if (walkAt !== null && !command && !e.altKey) {
+			if (e.key === 'ArrowRight') go(1);
+			else if (e.key === 'ArrowLeft') go(-1);
+			else if (e.key === 'Escape') walkAt = null;
+			else return;
+			e.preventDefault();
+		}
+	}
+
+	// ---- one thing to try at a time, until you've done it once
+	const TIPS = [
+		['enter', 'Press Enter after a name, and the road goes on'],
+		['pull', 'Pull a ring: the road bends, and you can let go somewhere else'],
+		['step', 'Press a small + on the line for a step on the way'],
+		['walk', 'Now walk it, and see how it feels']
+	] as const;
+	type Tip = (typeof TIPS)[number][0];
+	const KNOWN = 'noto-road-tips';
+	let known = $state<string[] | null>(null);
+	const tip = $derived(known && TIPS.find(([t]) => !known?.includes(t)));
+	onMount(() => {
+		try {
+			known = (localStorage.getItem(KNOWN) ?? '').split(' ');
+		} catch {
+			known = [];
+		}
+	});
+	function learned(t: Tip) {
+		if (!known || known.includes(t)) return;
+		known = [...known, t];
+		try {
+			localStorage.setItem(KNOWN, known.join(' '));
+		} catch {
+			// storage is off: it's only a tip
+		}
 	}
 	function open(key: string) {
 		openKey = key;
@@ -149,11 +302,13 @@
 		const s = stops[i];
 		if (e.key === 'Enter' && !e.metaKey && !e.ctrlKey) {
 			e.preventDefault();
-			if (s.title.trim()) insert(i + 1);
+			if (!s.title.trim()) return;
+			learned('enter');
+			insert(i + 1);
 		} else if (e.key === 'Backspace' && !s.title && stops.length > 1) {
 			if (s.parts.length || s.note) return;
 			e.preventDefault();
-			void remove(i);
+			remove(i);
 		} else if (by && e.altKey) {
 			e.preventDefault();
 			move(i, i + by);
@@ -178,6 +333,7 @@
 	<textarea
 		data-stop
 		bind:value={stops[i].title}
+		oninput={() => drawIcon(stops[i])}
 		rows={1}
 		maxlength={200}
 		aria-label="Stop {i + 1}"
@@ -193,71 +349,193 @@
 
 <svelte:head><title>{road ? `Edit ${road.title}` : 'New roadmap'} · Noto</title></svelte:head>
 
-<Form action="?/save" onsubmit={() => (guard.leaving = true)}>
+<svelte:window onkeydown={onkey} />
+
+<!-- as high as the window, so the bar is always in the same place -->
+<Form
+	action="?/save"
+	class="-mb-10 flex min-h-[calc(100dvh-7.5rem)] flex-col"
+	onsubmit={() => (guard.leaving = true)}
+>
 	<input type="hidden" name="data" value={payload} />
-	<header class="mb-10 flex flex-wrap items-start justify-between gap-x-6 gap-y-4">
-		<div class="min-w-0 flex-1 basis-80">
-			<h1 class="sr-only">{road ? 'Edit the roadmap' : 'New roadmap'}</h1>
-			<input
-				bind:value={title}
-				maxlength={120}
-				autocomplete="off"
-				aria-label="Name"
-				placeholder={example ? `Name it, like “${example}”` : 'Where does this road lead?'}
-				class="block w-full bg-transparent text-[1.75rem] leading-9 font-semibold tracking-tight outline-none placeholder:text-muted-foreground/60"
-			/>
-			<textarea
-				bind:value={description}
-				rows={1}
-				maxlength={2000}
-				aria-label="What it’s for"
-				placeholder="What it’s for, and for whom (optional)"
-				class="mt-2 block field-sizing-content w-full max-w-2xl resize-none bg-transparent text-[15px] leading-7 text-muted-foreground outline-none placeholder:text-muted-foreground/70"
-			></textarea>
-			{#if project && !road}
-				<p class="mt-1 text-sm text-muted-foreground">It will be shown in {project.title}.</p>
+	<header class="mb-10">
+		<h1 class="sr-only">{road ? 'Edit the roadmap' : 'New roadmap'}</h1>
+		<!-- svelte-ignore a11y_autofocus -->
+		<input
+			bind:this={named}
+			bind:value={title}
+			autofocus={!road}
+			maxlength={120}
+			autocomplete="off"
+			aria-label="Name"
+			aria-invalid={nameless && !title.trim()}
+			placeholder={example ? `Name it, like “${example}”` : 'Where does this road lead?'}
+			onkeydown={(e) => {
+				if (e.key !== 'Enter' || e.isComposing) return;
+				e.preventDefault();
+				void write(0);
+			}}
+			class="block w-full bg-transparent text-[1.75rem] leading-9 font-semibold tracking-tight outline-none placeholder:text-muted-foreground/60 max-sm:text-2xl"
+		/>
+		<textarea
+			bind:value={description}
+			rows={1}
+			maxlength={2000}
+			aria-label="What it’s for"
+			placeholder="What it’s for, and for whom (optional)"
+			class="mt-2 block field-sizing-content w-full max-w-2xl resize-none bg-transparent text-[15px] leading-7 text-muted-foreground outline-none placeholder:text-muted-foreground/70"
+		></textarea>
+		{#if project && !road}
+			<p class="mt-1 text-sm text-muted-foreground">It will be shown in {project.title}.</p>
+		{/if}
+		{#if nameless && !title.trim()}
+			<p class="mt-2 text-sm text-destructive" role="alert">Give it a name, then save.</p>
+		{:else if error}<p class="mt-2 text-sm text-destructive" role="alert">{error}</p>{/if}
+	</header>
+
+	<div class="grid items-start gap-x-12 gap-y-10 pb-10 xl:grid-cols-[minmax(0,1fr)_28rem]">
+		<div bind:this={map}>
+			{#if walkAt === null}
+				<RoadMap
+					stops={drawn}
+					goal={title.trim() || 'Where it leads'}
+					{today}
+					intro={!road && !drew}
+					selected={stops[openAt].key}
+					onselect={open}
+					edit={{
+						name,
+						insert: (at: number) => insert(at),
+						move: (from: number, to: number) => {
+							learned('pull');
+							move(from, to);
+						},
+						addStep,
+						openStep
+					}}
+				/>
+				{#if tip}
+					{#key tip[0]}
+						<p class="appear mt-8 font-hand text-lg text-muted-foreground max-sm:hidden">
+							{tip[1]}
+						</p>
+					{/key}
+				{/if}
+			{:else}
+				<RoadMap
+					stops={walked}
+					goal={title.trim() || 'Where it leads'}
+					{today}
+					selected={stops[walkAt]?.key ?? null}
+					onselect={(id: string) => (walkAt = stops.findIndex((s) => s.key === id))}
+				/>
 			{/if}
-			{#if error}<p class="mt-2 text-sm text-destructive" role="alert">{error}</p>{/if}
 		</div>
-		<div class="flex items-center gap-2">
+		<aside
+			bind:this={sheet}
+			class={cn('scroll-mt-20 xl:sticky xl:top-22', walkAt !== null && 'max-xl:order-first')}
+			aria-label="This stop"
+		>
+			{#if walkAt === null}
+				{#key stops[openAt].key}
+					<StopSheet
+						bind:stop={stops[openAt]}
+						number={openAt + 1}
+						count={stops.length}
+						onmove={(by: 1 | -1) => move(openAt, openAt + by)}
+						onremove={() => remove(openAt)}
+						bind:part
+					/>
+				{/key}
+			{:else}
+				{#key walkAt}
+					<div class="appear" aria-live="polite">
+						{#if walkAt < stops.length}
+							<WalkStop stop={stops[walkAt]} number={walkAt + 1} {ticked} onwrite={writeHere} />
+						{:else}
+							<div class="rounded-2xl border bg-card p-6">
+								<h2 class="font-hand text-2xl leading-8">And there you are.</h2>
+								<p class="mt-2 text-[15px] leading-7 text-muted-foreground">
+									{stops.length}
+									{stops.length === 1 ? 'stop' : 'stops'}{steps
+										? ` and ${steps} ${steps === 1 ? 'step' : 'steps'}`
+										: ''}. Save it, and the first one is waiting for you.
+								</p>
+							</div>
+						{/if}
+					</div>
+				{/key}
+			{/if}
+		</aside>
+	</div>
+
+	<div
+		bind:this={saving}
+		role="toolbar"
+		aria-label="Roadmap"
+		class="sticky bottom-6 z-30 mx-auto mt-auto flex items-center gap-1 rounded-2xl border bg-popover p-1.5 shadow-lg max-sm:bottom-4 max-sm:w-full"
+	>
+		{#if walkAt === null}
 			<Button
 				variant="ghost"
+				class="text-muted-foreground"
 				href={road
 					? resolve('/(app)/roadmap/[id]', { id: road.id })
 					: resolve('/(app)/roadmap/new')}
 			>
 				Cancel
 			</Button>
-			<SubmitButton>Save</SubmitButton>
-		</div>
-	</header>
-
-	<div class="grid items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_28rem]">
-		<div bind:this={map}>
-			<RoadMap
-				stops={drawn}
-				goal={title.trim() || 'Where it leads'}
-				{today}
-				selected={stops[openAt].key}
-				onselect={open}
-				edit={{ name, insert: (at: number) => insert(at), move, addStep, openStep }}
-			/>
-			<p class="mt-6 text-sm text-muted-foreground max-sm:hidden">
-				The rings are stops, the small marks between them are the steps to get there. Press a + on
-				the line to add either one. Enter makes the next stop, and rings can be dragged.
-			</p>
-		</div>
-		<aside bind:this={sheet} class="scroll-mt-20 xl:sticky xl:top-22" aria-label="This stop">
-			{#key stops[openAt].key}
-				<StopSheet
-					bind:stop={stops[openAt]}
-					number={openAt + 1}
-					count={stops.length}
-					onmove={(by: 1 | -1) => move(openAt, openAt + by)}
-					onremove={() => remove(openAt)}
-					bind:part
-				/>
-			{/key}
-		</aside>
+			<span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
+			<Button
+				variant="ghost"
+				size="icon"
+				aria-label="Undo"
+				title="Undo (⌘Z)"
+				disabled={!past.length}
+				onclick={back}
+			>
+				<Undo2 />
+			</Button>
+			<Button
+				variant="ghost"
+				size="icon"
+				aria-label="Redo"
+				title="Redo (⇧⌘Z)"
+				disabled={!future.length}
+				onclick={again}
+			>
+				<Redo2 />
+			</Button>
+			<span class="mx-1 h-5 w-px bg-border" aria-hidden="true"></span>
+			<Button variant="ghost" title="Go down the road as it will be read" onclick={walk}>
+				<Footprints /> Walk it
+			</Button>
+		{:else}
+			<Button variant="ghost" onclick={() => (walkAt = null)}>Keep drawing</Button>
+			<span class="mx-1 h-5 w-px bg-border max-sm:hidden" aria-hidden="true"></span>
+			<Button
+				variant="ghost"
+				size="icon"
+				aria-label="The stop before"
+				disabled={!walkAt}
+				onclick={() => go(-1)}
+			>
+				<ArrowLeft />
+			</Button>
+			<span class="min-w-14 text-center text-sm text-muted-foreground tabular-nums">
+				{walkAt < stops.length ? `${walkAt + 1} of ${stops.length}` : 'The end'}
+			</span>
+			{#if walkAt < stops.length}
+				<Button variant="secondary" class="max-sm:ml-auto" onclick={() => go(1)}>
+					{walkAt < stops.length - 1 ? 'Next stop' : 'To the end'}
+					<ArrowRight />
+				</Button>
+			{/if}
+		{/if}
+		{#if walkAt === null || walkAt >= stops.length}
+			<SubmitButton class="ml-1 max-sm:ml-auto" title="Save (⌘S)" onclick={beforeSave}>
+				Save
+			</SubmitButton>
+		{/if}
 	</div>
 </Form>
