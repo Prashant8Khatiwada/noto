@@ -1,56 +1,41 @@
-# sv
+# Noto
 
-Everything you need to build a Svelte project, powered by [`sv`](https://github.com/sveltejs/cli).
+**Every plan is a road. Draw yours.**
 
-## Creating a project
+Draw the way to anything, stop by stop, or paste the plan an AI gave you. Noto
+remembers how far you got, what comes next, and why you chose it.
 
-If you're seeing this, you've probably already done this step. Congrats!
+![A road drawn by hand, with stops, to a flag](static/social.png)
 
-```sh
-# create a new project
-npx sv create my-app
-```
+- **Roadmaps.** Every stop is a page: words, pictures, links, questions, steps.
+  What's ahead is in pencil; what's done is gone over in ink.
+- **Projects.** A project and its roadmap are one thing. Each stop is a to-do, and
+  Today shows the next one.
+- **Decisions and open questions**, kept with the reasons.
+- **Walking together.** Invite someone along the same road, each at their own pace.
+- **Publishing.** Put a road in Explore, or keep a finished one as a picture.
+- **Your own AI, if you like.** With a key from Anthropic, OpenAI or Google it sorts
+  pasted chats, answers from your notes and suggests a small step when you're stuck.
+  Everything else works without one.
 
-To recreate this project with the same configuration:
+## Run it
 
-```sh
-# recreate this project
-pnpm dlx sv@1.11.0 create --template minimal --types ts --add prettier eslint vitest="usages:unit,component" playwright="demo:yes" tailwindcss="plugins:none" --install pnpm .
-```
-
-## Adding features
-
-Add features to your project with `sv add`:
-
-```sh
-npx sv add
-```
-
-For example, to add Tailwind CSS:
+You need [pnpm](https://pnpm.io) and PostgreSQL. pnpm fetches the right Node by itself.
 
 ```sh
-npx sv add tailwindcss
+pnpm install
+cp .env.example .env         # set DATABASE_URL; the rest is optional
+pnpm prisma migrate deploy   # makes the tables
+pnpm dev                     # http://localhost:5173
 ```
 
-## Developing
+If the database runs in Docker as `noto-postgres`, `make dev` starts both.
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+## Read on
 
-```sh
-npm run dev
+- [Running Noto](docs/operations.md): email, the daily digest, backups, errors
+- [Working on Noto](CONTRIBUTING.md): branches, commits, checks
+- [The UI](docs/ui-foundation.md) and the [API](docs/api.md)
+- [Launching](docs/launch.md): who it's for, what to say, and where
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
-
-## Building
-
-To create a production version of your app:
-
-```sh
-npm run build
-```
-
-You can preview the production build with `npm run preview`.
-
-> To deploy your app, you may need to install an [adapter](https://svelte.dev/docs/kit/adapters) for your target environment.
+Made with SvelteKit, Svelte 5, Prisma, PostgreSQL and Tailwind.
