@@ -24,6 +24,11 @@
 				return [{ label: terms.today.label }];
 			case '/(app)/roadmap':
 				return [{ label: terms.roadmap.label }];
+			case '/(app)/roadmap/explore':
+				return [
+					{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') },
+					{ label: 'Explore' }
+				];
 			case '/(app)/roadmap/add':
 				return [{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') }, { label: 'Add' }];
 			case '/(app)/roadmap/new':

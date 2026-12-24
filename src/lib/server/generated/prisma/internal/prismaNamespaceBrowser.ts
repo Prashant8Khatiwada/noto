@@ -72,6 +72,7 @@ export const ModelName = {
   ApiToken: 'ApiToken',
   Webhook: 'Webhook',
   PublishedRoad: 'PublishedRoad',
+  RoadReport: 'RoadReport',
   Chat: 'Chat',
   Roadmap: 'Roadmap',
   RoadNode: 'RoadNode'
@@ -388,11 +389,24 @@ export const PublishedRoadScalarFieldEnum = {
   draft: 'draft',
   live: 'live',
   publishedAt: 'publishedAt',
+  listed: 'listed',
+  hiddenAt: 'hiddenAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type PublishedRoadScalarFieldEnum = (typeof PublishedRoadScalarFieldEnum)[keyof typeof PublishedRoadScalarFieldEnum]
+
+
+export const RoadReportScalarFieldEnum = {
+  id: 'id',
+  roadId: 'roadId',
+  userId: 'userId',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type RoadReportScalarFieldEnum = (typeof RoadReportScalarFieldEnum)[keyof typeof RoadReportScalarFieldEnum]
 
 
 export const ChatScalarFieldEnum = {

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import Compass from '@lucide/svelte/icons/compass';
 	import Milestone from '@lucide/svelte/icons/milestone';
 	import Plus from '@lucide/svelte/icons/plus';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
@@ -11,6 +12,7 @@
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	const explore = resolve('/(app)/roadmap/explore');
 	const create = resolve('/(app)/roadmap/new');
 </script>
 
@@ -20,6 +22,7 @@
 		description="The way to something, in stages: how far you are and what comes next."
 	>
 		{#snippet actions()}
+			<Button variant="ghost" href={explore}><Compass /> Explore</Button>
 			<Button variant="outline" href={create}><Plus /> New roadmap</Button>
 		{/snippet}
 	</PageHeader>
@@ -47,7 +50,7 @@
 	>
 		<div class="mt-4 flex flex-wrap justify-center gap-2">
 			<Button href={create}>Make a roadmap</Button>
-			<Button variant="outline" href={resolve('/(app)/import')}>From an AI chat</Button>
+			<Button variant="outline" href={explore}>See what others walked</Button>
 		</div>
 	</EmptyState>
 {/if}

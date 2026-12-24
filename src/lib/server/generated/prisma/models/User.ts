@@ -210,6 +210,7 @@ export type UserWhereInput = {
   publishedRoads?: Prisma.PublishedRoadListRelationFilter
   chats?: Prisma.ChatListRelationFilter
   roadmaps?: Prisma.RoadmapListRelationFilter
+  roadReports?: Prisma.RoadReportListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -239,6 +240,7 @@ export type UserOrderByWithRelationInput = {
   publishedRoads?: Prisma.PublishedRoadOrderByRelationAggregateInput
   chats?: Prisma.ChatOrderByRelationAggregateInput
   roadmaps?: Prisma.RoadmapOrderByRelationAggregateInput
+  roadReports?: Prisma.RoadReportOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -271,6 +273,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   publishedRoads?: Prisma.PublishedRoadListRelationFilter
   chats?: Prisma.ChatListRelationFilter
   roadmaps?: Prisma.RoadmapListRelationFilter
+  roadReports?: Prisma.RoadReportListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -324,6 +327,7 @@ export type UserCreateInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -353,6 +357,7 @@ export type UserUncheckedCreateInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -382,6 +387,7 @@ export type UserUpdateInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -411,6 +417,7 @@ export type UserUncheckedUpdateInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -736,6 +743,20 @@ export type UserUpdateOneRequiredWithoutPublishedRoadsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPublishedRoadsInput, Prisma.UserUpdateWithoutPublishedRoadsInput>, Prisma.UserUncheckedUpdateWithoutPublishedRoadsInput>
 }
 
+export type UserCreateNestedOneWithoutRoadReportsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRoadReportsInput, Prisma.UserUncheckedCreateWithoutRoadReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRoadReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutRoadReportsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRoadReportsInput, Prisma.UserUncheckedCreateWithoutRoadReportsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRoadReportsInput
+  upsert?: Prisma.UserUpsertWithoutRoadReportsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRoadReportsInput, Prisma.UserUpdateWithoutRoadReportsInput>, Prisma.UserUncheckedUpdateWithoutRoadReportsInput>
+}
+
 export type UserCreateNestedOneWithoutChatsInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutChatsInput, Prisma.UserUncheckedCreateWithoutChatsInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutChatsInput
@@ -790,6 +811,7 @@ export type UserCreateWithoutSessionsInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -818,6 +840,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -862,6 +885,7 @@ export type UserUpdateWithoutSessionsInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -890,6 +914,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutThreadsInput = {
@@ -918,6 +943,7 @@ export type UserCreateWithoutThreadsInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutThreadsInput = {
@@ -946,6 +972,7 @@ export type UserUncheckedCreateWithoutThreadsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutThreadsInput = {
@@ -990,6 +1017,7 @@ export type UserUpdateWithoutThreadsInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutThreadsInput = {
@@ -1018,6 +1046,7 @@ export type UserUncheckedUpdateWithoutThreadsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEntriesInput = {
@@ -1046,6 +1075,7 @@ export type UserCreateWithoutEntriesInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEntriesInput = {
@@ -1074,6 +1104,7 @@ export type UserUncheckedCreateWithoutEntriesInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEntriesInput = {
@@ -1118,6 +1149,7 @@ export type UserUpdateWithoutEntriesInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEntriesInput = {
@@ -1146,6 +1178,7 @@ export type UserUncheckedUpdateWithoutEntriesInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOpenLoopsInput = {
@@ -1174,6 +1207,7 @@ export type UserCreateWithoutOpenLoopsInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOpenLoopsInput = {
@@ -1202,6 +1236,7 @@ export type UserUncheckedCreateWithoutOpenLoopsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOpenLoopsInput = {
@@ -1246,6 +1281,7 @@ export type UserUpdateWithoutOpenLoopsInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpenLoopsInput = {
@@ -1274,6 +1310,7 @@ export type UserUncheckedUpdateWithoutOpenLoopsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDecisionsInput = {
@@ -1302,6 +1339,7 @@ export type UserCreateWithoutDecisionsInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDecisionsInput = {
@@ -1330,6 +1368,7 @@ export type UserUncheckedCreateWithoutDecisionsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDecisionsInput = {
@@ -1374,6 +1413,7 @@ export type UserUpdateWithoutDecisionsInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDecisionsInput = {
@@ -1402,6 +1442,7 @@ export type UserUncheckedUpdateWithoutDecisionsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutItemsInput = {
@@ -1430,6 +1471,7 @@ export type UserCreateWithoutItemsInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutItemsInput = {
@@ -1458,6 +1500,7 @@ export type UserUncheckedCreateWithoutItemsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutItemsInput = {
@@ -1502,6 +1545,7 @@ export type UserUpdateWithoutItemsInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutItemsInput = {
@@ -1530,6 +1574,7 @@ export type UserUncheckedUpdateWithoutItemsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutThreadEventsInput = {
@@ -1558,6 +1603,7 @@ export type UserCreateWithoutThreadEventsInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutThreadEventsInput = {
@@ -1586,6 +1632,7 @@ export type UserUncheckedCreateWithoutThreadEventsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutThreadEventsInput = {
@@ -1630,6 +1677,7 @@ export type UserUpdateWithoutThreadEventsInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutThreadEventsInput = {
@@ -1658,6 +1706,7 @@ export type UserUncheckedUpdateWithoutThreadEventsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAttachmentsInput = {
@@ -1686,6 +1735,7 @@ export type UserCreateWithoutAttachmentsInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAttachmentsInput = {
@@ -1714,6 +1764,7 @@ export type UserUncheckedCreateWithoutAttachmentsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAttachmentsInput = {
@@ -1758,6 +1809,7 @@ export type UserUpdateWithoutAttachmentsInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAttachmentsInput = {
@@ -1786,6 +1838,7 @@ export type UserUncheckedUpdateWithoutAttachmentsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSavedSearchesInput = {
@@ -1814,6 +1867,7 @@ export type UserCreateWithoutSavedSearchesInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSavedSearchesInput = {
@@ -1842,6 +1896,7 @@ export type UserUncheckedCreateWithoutSavedSearchesInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSavedSearchesInput = {
@@ -1886,6 +1941,7 @@ export type UserUpdateWithoutSavedSearchesInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSavedSearchesInput = {
@@ -1914,6 +1970,7 @@ export type UserUncheckedUpdateWithoutSavedSearchesInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReminderSettingInput = {
@@ -1942,6 +1999,7 @@ export type UserCreateWithoutReminderSettingInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReminderSettingInput = {
@@ -1970,6 +2028,7 @@ export type UserUncheckedCreateWithoutReminderSettingInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReminderSettingInput = {
@@ -2014,6 +2073,7 @@ export type UserUpdateWithoutReminderSettingInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReminderSettingInput = {
@@ -2042,6 +2102,7 @@ export type UserUncheckedUpdateWithoutReminderSettingInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutShareLinksInput = {
@@ -2070,6 +2131,7 @@ export type UserCreateWithoutShareLinksInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutShareLinksInput = {
@@ -2098,6 +2160,7 @@ export type UserUncheckedCreateWithoutShareLinksInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutShareLinksInput = {
@@ -2142,6 +2205,7 @@ export type UserUpdateWithoutShareLinksInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutShareLinksInput = {
@@ -2170,6 +2234,7 @@ export type UserUncheckedUpdateWithoutShareLinksInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMembershipsInput = {
@@ -2198,6 +2263,7 @@ export type UserCreateWithoutMembershipsInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -2226,6 +2292,7 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -2259,6 +2326,7 @@ export type UserCreateWithoutInvitationsInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutInvitationsInput = {
@@ -2287,6 +2355,7 @@ export type UserUncheckedCreateWithoutInvitationsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutInvitationsInput = {
@@ -2331,6 +2400,7 @@ export type UserUpdateWithoutMembershipsInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -2359,6 +2429,7 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutInvitationsInput = {
@@ -2398,6 +2469,7 @@ export type UserUpdateWithoutInvitationsInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvitationsInput = {
@@ -2426,6 +2498,7 @@ export type UserUncheckedUpdateWithoutInvitationsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommentsInput = {
@@ -2454,6 +2527,7 @@ export type UserCreateWithoutCommentsInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommentsInput = {
@@ -2482,6 +2556,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommentsInput = {
@@ -2526,6 +2601,7 @@ export type UserUpdateWithoutCommentsInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentsInput = {
@@ -2554,6 +2630,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAiSettingInput = {
@@ -2582,6 +2659,7 @@ export type UserCreateWithoutAiSettingInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAiSettingInput = {
@@ -2610,6 +2688,7 @@ export type UserUncheckedCreateWithoutAiSettingInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAiSettingInput = {
@@ -2654,6 +2733,7 @@ export type UserUpdateWithoutAiSettingInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiSettingInput = {
@@ -2682,6 +2762,7 @@ export type UserUncheckedUpdateWithoutAiSettingInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApiTokensInput = {
@@ -2710,6 +2791,7 @@ export type UserCreateWithoutApiTokensInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApiTokensInput = {
@@ -2738,6 +2820,7 @@ export type UserUncheckedCreateWithoutApiTokensInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApiTokensInput = {
@@ -2782,6 +2865,7 @@ export type UserUpdateWithoutApiTokensInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApiTokensInput = {
@@ -2810,6 +2894,7 @@ export type UserUncheckedUpdateWithoutApiTokensInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWebhooksInput = {
@@ -2838,6 +2923,7 @@ export type UserCreateWithoutWebhooksInput = {
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWebhooksInput = {
@@ -2866,6 +2952,7 @@ export type UserUncheckedCreateWithoutWebhooksInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWebhooksInput = {
@@ -2910,6 +2997,7 @@ export type UserUpdateWithoutWebhooksInput = {
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWebhooksInput = {
@@ -2938,6 +3026,7 @@ export type UserUncheckedUpdateWithoutWebhooksInput = {
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPublishedRoadsInput = {
@@ -2966,6 +3055,7 @@ export type UserCreateWithoutPublishedRoadsInput = {
   webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPublishedRoadsInput = {
@@ -2994,6 +3084,7 @@ export type UserUncheckedCreateWithoutPublishedRoadsInput = {
   webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPublishedRoadsInput = {
@@ -3038,6 +3129,7 @@ export type UserUpdateWithoutPublishedRoadsInput = {
   webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPublishedRoadsInput = {
@@ -3064,6 +3156,139 @@ export type UserUncheckedUpdateWithoutPublishedRoadsInput = {
   comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
   apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
   webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
+  chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
+  roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
+}
+
+export type UserCreateWithoutRoadReportsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  threads?: Prisma.ThreadCreateNestedManyWithoutUserInput
+  entries?: Prisma.EntryCreateNestedManyWithoutUserInput
+  openLoops?: Prisma.OpenLoopCreateNestedManyWithoutUserInput
+  decisions?: Prisma.DecisionCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemCreateNestedManyWithoutUserInput
+  threadEvents?: Prisma.ThreadEventCreateNestedManyWithoutUserInput
+  aiSetting?: Prisma.AiSettingCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  reminderSetting?: Prisma.ReminderSettingCreateNestedOneWithoutUserInput
+  shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
+  publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
+  chats?: Prisma.ChatCreateNestedManyWithoutUserInput
+  roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutRoadReportsInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  threads?: Prisma.ThreadUncheckedCreateNestedManyWithoutUserInput
+  entries?: Prisma.EntryUncheckedCreateNestedManyWithoutUserInput
+  openLoops?: Prisma.OpenLoopUncheckedCreateNestedManyWithoutUserInput
+  decisions?: Prisma.DecisionUncheckedCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutUserInput
+  threadEvents?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutUserInput
+  aiSetting?: Prisma.AiSettingUncheckedCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  reminderSetting?: Prisma.ReminderSettingUncheckedCreateNestedOneWithoutUserInput
+  shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
+  publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
+  chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
+  roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutRoadReportsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRoadReportsInput, Prisma.UserUncheckedCreateWithoutRoadReportsInput>
+}
+
+export type UserUpsertWithoutRoadReportsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRoadReportsInput, Prisma.UserUncheckedUpdateWithoutRoadReportsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRoadReportsInput, Prisma.UserUncheckedCreateWithoutRoadReportsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRoadReportsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRoadReportsInput, Prisma.UserUncheckedUpdateWithoutRoadReportsInput>
+}
+
+export type UserUpdateWithoutRoadReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  threads?: Prisma.ThreadUpdateManyWithoutUserNestedInput
+  entries?: Prisma.EntryUpdateManyWithoutUserNestedInput
+  openLoops?: Prisma.OpenLoopUpdateManyWithoutUserNestedInput
+  decisions?: Prisma.DecisionUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUpdateManyWithoutUserNestedInput
+  threadEvents?: Prisma.ThreadEventUpdateManyWithoutUserNestedInput
+  aiSetting?: Prisma.AiSettingUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  reminderSetting?: Prisma.ReminderSettingUpdateOneWithoutUserNestedInput
+  shareLinks?: Prisma.ShareLinkUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
+  publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
+  chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
+  roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRoadReportsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  threads?: Prisma.ThreadUncheckedUpdateManyWithoutUserNestedInput
+  entries?: Prisma.EntryUncheckedUpdateManyWithoutUserNestedInput
+  openLoops?: Prisma.OpenLoopUncheckedUpdateManyWithoutUserNestedInput
+  decisions?: Prisma.DecisionUncheckedUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutUserNestedInput
+  threadEvents?: Prisma.ThreadEventUncheckedUpdateManyWithoutUserNestedInput
+  aiSetting?: Prisma.AiSettingUncheckedUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  reminderSetting?: Prisma.ReminderSettingUncheckedUpdateOneWithoutUserNestedInput
+  shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
+  publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -3094,6 +3319,7 @@ export type UserCreateWithoutChatsInput = {
   webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutChatsInput = {
@@ -3122,6 +3348,7 @@ export type UserUncheckedCreateWithoutChatsInput = {
   webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutChatsInput = {
@@ -3166,6 +3393,7 @@ export type UserUpdateWithoutChatsInput = {
   webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatsInput = {
@@ -3194,6 +3422,7 @@ export type UserUncheckedUpdateWithoutChatsInput = {
   webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRoadmapsInput = {
@@ -3222,6 +3451,7 @@ export type UserCreateWithoutRoadmapsInput = {
   webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
   publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRoadmapsInput = {
@@ -3250,6 +3480,7 @@ export type UserUncheckedCreateWithoutRoadmapsInput = {
   webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
   publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
   chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRoadmapsInput = {
@@ -3294,6 +3525,7 @@ export type UserUpdateWithoutRoadmapsInput = {
   webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
   publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRoadmapsInput = {
@@ -3322,6 +3554,7 @@ export type UserUncheckedUpdateWithoutRoadmapsInput = {
   webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
   publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
   chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
 }
 
 
@@ -3348,6 +3581,7 @@ export type UserCountOutputType = {
   publishedRoads: number
   chats: number
   roadmaps: number
+  roadReports: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3369,6 +3603,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   publishedRoads?: boolean | UserCountOutputTypeCountPublishedRoadsArgs
   chats?: boolean | UserCountOutputTypeCountChatsArgs
   roadmaps?: boolean | UserCountOutputTypeCountRoadmapsArgs
+  roadReports?: boolean | UserCountOutputTypeCountRoadReportsArgs
 }
 
 /**
@@ -3507,6 +3742,13 @@ export type UserCountOutputTypeCountRoadmapsArgs<ExtArgs extends runtime.Types.E
   where?: Prisma.RoadmapWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRoadReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RoadReportWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3535,6 +3777,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   publishedRoads?: boolean | Prisma.User$publishedRoadsArgs<ExtArgs>
   chats?: boolean | Prisma.User$chatsArgs<ExtArgs>
   roadmaps?: boolean | Prisma.User$roadmapsArgs<ExtArgs>
+  roadReports?: boolean | Prisma.User$roadReportsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3587,6 +3830,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   publishedRoads?: boolean | Prisma.User$publishedRoadsArgs<ExtArgs>
   chats?: boolean | Prisma.User$chatsArgs<ExtArgs>
   roadmaps?: boolean | Prisma.User$roadmapsArgs<ExtArgs>
+  roadReports?: boolean | Prisma.User$roadReportsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -3615,6 +3859,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     publishedRoads: Prisma.$PublishedRoadPayload<ExtArgs>[]
     chats: Prisma.$ChatPayload<ExtArgs>[]
     roadmaps: Prisma.$RoadmapPayload<ExtArgs>[]
+    roadReports: Prisma.$RoadReportPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4037,6 +4282,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   publishedRoads<T extends Prisma.User$publishedRoadsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$publishedRoadsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PublishedRoadPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   chats<T extends Prisma.User$chatsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$chatsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ChatPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   roadmaps<T extends Prisma.User$roadmapsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$roadmapsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoadmapPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  roadReports<T extends Prisma.User$roadReportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$roadReportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoadReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4932,6 +5178,30 @@ export type User$roadmapsArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   distinct?: Prisma.RoadmapScalarFieldEnum | Prisma.RoadmapScalarFieldEnum[]
+}
+
+/**
+ * User.roadReports
+ */
+export type User$roadReportsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RoadReport
+   */
+  select?: Prisma.RoadReportSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RoadReport
+   */
+  omit?: Prisma.RoadReportOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RoadReportInclude<ExtArgs> | null
+  where?: Prisma.RoadReportWhereInput
+  orderBy?: Prisma.RoadReportOrderByWithRelationInput | Prisma.RoadReportOrderByWithRelationInput[]
+  cursor?: Prisma.RoadReportWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RoadReportScalarFieldEnum | Prisma.RoadReportScalarFieldEnum[]
 }
 
 /**

@@ -124,6 +124,11 @@ export type Webhook = Prisma.WebhookModel
  */
 export type PublishedRoad = Prisma.PublishedRoadModel
 /**
+ * Model RoadReport
+ * Someone says a published roadmap shouldn't be there. One each.
+ */
+export type RoadReport = Prisma.RoadReportModel
+/**
  * Model Chat
  * A chat on Knowledge → Ask. The JSON is a list of ChatMessage (#lib/chat.ts).
  */

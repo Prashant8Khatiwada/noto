@@ -418,6 +418,7 @@ export const ModelName = {
   ApiToken: 'ApiToken',
   Webhook: 'Webhook',
   PublishedRoad: 'PublishedRoad',
+  RoadReport: 'RoadReport',
   Chat: 'Chat',
   Roadmap: 'Roadmap',
   RoadNode: 'RoadNode'
@@ -436,7 +437,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "errorLog" | "aiSetting" | "apiToken" | "webhook" | "publishedRoad" | "chat" | "roadmap" | "roadNode"
+    modelProps: "user" | "session" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "errorLog" | "aiSetting" | "apiToken" | "webhook" | "publishedRoad" | "roadReport" | "chat" | "roadmap" | "roadNode"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1994,6 +1995,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RoadReport: {
+      payload: Prisma.$RoadReportPayload<ExtArgs>
+      fields: Prisma.RoadReportFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RoadReportFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RoadReportFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>
+        }
+        findFirst: {
+          args: Prisma.RoadReportFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RoadReportFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>
+        }
+        findMany: {
+          args: Prisma.RoadReportFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>[]
+        }
+        create: {
+          args: Prisma.RoadReportCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>
+        }
+        createMany: {
+          args: Prisma.RoadReportCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RoadReportCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>[]
+        }
+        delete: {
+          args: Prisma.RoadReportDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>
+        }
+        update: {
+          args: Prisma.RoadReportUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>
+        }
+        deleteMany: {
+          args: Prisma.RoadReportDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RoadReportUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RoadReportUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>[]
+        }
+        upsert: {
+          args: Prisma.RoadReportUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoadReportPayload>
+        }
+        aggregate: {
+          args: Prisma.RoadReportAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRoadReport>
+        }
+        groupBy: {
+          args: Prisma.RoadReportGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RoadReportGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RoadReportCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RoadReportCountAggregateOutputType> | number
+        }
+      }
+    }
     Chat: {
       payload: Prisma.$ChatPayload<ExtArgs>
       fields: Prisma.ChatFieldRefs
@@ -2550,11 +2625,24 @@ export const PublishedRoadScalarFieldEnum = {
   draft: 'draft',
   live: 'live',
   publishedAt: 'publishedAt',
+  listed: 'listed',
+  hiddenAt: 'hiddenAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type PublishedRoadScalarFieldEnum = (typeof PublishedRoadScalarFieldEnum)[keyof typeof PublishedRoadScalarFieldEnum]
+
+
+export const RoadReportScalarFieldEnum = {
+  id: 'id',
+  roadId: 'roadId',
+  userId: 'userId',
+  reason: 'reason',
+  createdAt: 'createdAt'
+} as const
+
+export type RoadReportScalarFieldEnum = (typeof RoadReportScalarFieldEnum)[keyof typeof RoadReportScalarFieldEnum]
 
 
 export const ChatScalarFieldEnum = {
@@ -3099,6 +3187,7 @@ export type GlobalOmitConfig = {
   apiToken?: Prisma.ApiTokenOmit
   webhook?: Prisma.WebhookOmit
   publishedRoad?: Prisma.PublishedRoadOmit
+  roadReport?: Prisma.RoadReportOmit
   chat?: Prisma.ChatOmit
   roadmap?: Prisma.RoadmapOmit
   roadNode?: Prisma.RoadNodeOmit

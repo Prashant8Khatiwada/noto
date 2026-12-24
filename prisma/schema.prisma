@@ -35,6 +35,7 @@ model User {
   publishedRoads  PublishedRoad[]
   chats           Chat[]
   roadmaps        Roadmap[]
+  roadReports     RoadReport[]
 }
 
 model Session {
@@ -464,19 +465,37 @@ model Webhook {
 
 /// A roadmap as a public article at /r/<slug>. The JSON is a RoadPage (#lib/published.ts).
 model PublishedRoad {
-  id          String    @id @default(uuid()) @db.Uuid
-  userId      String    @db.Uuid
-  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  threadId    String    @unique @db.Uuid
-  thread      Thread    @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  slug        String?   @unique // given at the first publish, then kept
+  id          String       @id @default(uuid()) @db.Uuid
+  userId      String       @db.Uuid
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  threadId    String       @unique @db.Uuid
+  thread      Thread       @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  slug        String?      @unique // given at the first publish, then kept
   choices     Json // what the owner ticked and wrote
   draft       Json // the page made from that, as they last saw it
   live        Json? // the frozen copy everyone reads; null = not public
   publishedAt DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  listed      Boolean      @default(false) // its author wants it found in Explore
+  hiddenAt    DateTime? // taken out of Explore, as several people reported it
+  reports     RoadReport[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 
+  @@index([userId])
+  @@index([listed, publishedAt])
+}
+
+/// Someone says a published roadmap shouldn't be there. One each.
+model RoadReport {
+  id        String        @id @default(uuid()) @db.Uuid
+  roadId    String        @db.Uuid
+  road      PublishedRoad @relation(fields: [roadId], references: [id], onDelete: Cascade)
+  userId    String        @db.Uuid
+  user      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reason    String
+  createdAt DateTime      @default(now())
+
+  @@unique([roadId, userId])
   @@index([userId])
 }
 
@@ -510,6 +529,7 @@ model Roadmap {
   nodes       RoadNode[]
 
   @@index([userId, updatedAt])
+  @@index([fromSlug])
 }
 
 /// What a line of a roadmap is: something to do, something to open, something to

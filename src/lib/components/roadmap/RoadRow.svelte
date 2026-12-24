@@ -3,8 +3,16 @@
 	import type { Stop } from '#lib/roadmap.js';
 	import RoadLine from './RoadLine.svelte';
 
-	type Props = { href: string; title: string; hint: string; meta: string; stops: Stop[] };
-	let { href, title, hint, meta, stops }: Props = $props();
+	// `plan`: nobody's on the way yet
+	type Props = {
+		href: string;
+		title: string;
+		hint: string;
+		meta: string;
+		stops: Stop[];
+		plan?: boolean;
+	};
+	let { href, title, hint, meta, stops, plan = false }: Props = $props();
 </script>
 
 <li>
@@ -22,7 +30,7 @@
 			<span class="mt-1 block truncate text-muted-foreground">{hint}</span>
 			<span class="mt-1 block text-sm text-muted-foreground">{meta}</span>
 		</span>
-		<RoadLine {stops} />
+		<RoadLine {stops} {plan} />
 	</a>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
 </li>

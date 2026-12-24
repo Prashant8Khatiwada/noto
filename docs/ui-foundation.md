@@ -131,6 +131,12 @@ article (`RoadArticle`): the story, the road, then the same road down the page
 - **Adding it to one's own** (`/roadmap/add?from=<slug>`, `copyRoad`): a project of
   its own (or for one without a road), with the ticks, its own copies of the pictures, and a link back to where it came
   from (`fromSlug`, `fromAuthor`). Unpublishing doesn't touch copies.
+- **Explore** (`/explore` for everyone, `/roadmap/explore` inside the app, one component):
+  only roads whose author switched it on (`listed`); others stay findable by link. No
+  likes or followers: a road shows how many took it along.
+- **Reporting** needs an account, one each. Three reports take a road out of Explore
+  (`hiddenAt`) until someone looked at it (`update "PublishedRoad" set "hiddenAt" = null` and
+  delete its `RoadReport`s, or unpublish it). The page itself and its author stay as they are.
 - Login and register take `?next=`; only `safeNext` decides where that may lead.
 
 ## Settings

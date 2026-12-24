@@ -1,13 +1,17 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import Compass from '@lucide/svelte/icons/compass';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import PublicHeader from '#lib/components/share/PublicHeader.svelte';
 	import ReaderCard from '#lib/components/share/ReaderCard.svelte';
+	import ReportRoad from '#lib/components/share/ReportRoad.svelte';
 	import RoadArticle from '#lib/components/share/RoadArticle.svelte';
 	import { readerTicks } from '#lib/components/share/ticks.svelte.js';
 	import type { PageProps } from './$types';
 
-	let { data }: PageProps = $props();
+	let { data, form }: PageProps = $props();
 	const ticks = readerTicks(untrack(() => data.slug));
 	onMount(() => ticks.load());
 	const count = $derived(data.page.stops.length);
@@ -43,6 +47,12 @@
 				copy={data.copy}
 				project={data.project}
 			/>
+			<div class="mt-3 px-2">
+				<Button variant="ghost" size="sm" class="text-muted-foreground" href={resolve('/explore')}>
+					<Compass /> More roadmaps
+				</Button>
+				{#if !data.project}<ReportRoad slug={data.slug} signedIn={data.signedIn} {form} />{/if}
+			</div>
 		{/snippet}
 	</RoadArticle>
 </main>

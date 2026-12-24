@@ -3,6 +3,7 @@
 	// editor; the examples only show how different a road can be.
 	import { resolve } from '$app/paths';
 	import ClipboardPaste from '@lucide/svelte/icons/clipboard-paste';
+	import Compass from '@lucide/svelte/icons/compass';
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Section from '#lib/components/app/Section.svelte';
@@ -39,6 +40,12 @@
 	];
 	const from = $derived([
 		// (projects you have are drawn from their Roadmap tab)
+		{
+			icon: Compass,
+			name: 'A road someone else walked',
+			hint: 'Find one in Explore and make it yours',
+			href: resolve('/(app)/roadmap/explore')
+		},
 		{
 			icon: ClipboardPaste,
 			name: 'A list you can paste',
@@ -78,7 +85,7 @@
 </ul>
 <div class="mt-12">
 	<Section title="Or draw it from">
-		<ul class="grid gap-x-10 gap-y-2 md:grid-cols-2 xl:max-w-3xl">
+		<ul class="grid gap-x-10 gap-y-2 md:grid-cols-3">
 			{#each from as f (f.name)}
 				<li>
 					<a

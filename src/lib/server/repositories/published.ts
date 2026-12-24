@@ -82,6 +82,9 @@ export async function publishState(userId: string, threadId: string) {
 		slug: live ? (row?.slug ?? null) : null,
 		/** what readers get now, to compare the page on the screen with */
 		live: live ? JSON.stringify(readPage(row?.live)) : '',
+		listed: !!row?.listed,
+		/** several people reported it, so Explore doesn't show it */
+		hidden: !!row?.hiddenAt,
 		version: row?.updatedAt.getTime() ?? 0
 	};
 }
@@ -137,7 +140,12 @@ export async function publishDraft(userId: string, threadId: string, stamp: stri
 	const slug = row.slug ?? (await freeSlug(page.title));
 	const { count } = await db.publishedRoad.updateMany({
 		where: { id: row.id, updatedAt: row.updatedAt },
-		data: { slug, live: page, publishedAt: row.live ? row.publishedAt : new Date() }
+		data: {
+			slug,
+			live: page,
+			listed: choicesSchema.safeParse(row.choices).data?.listed ?? false,
+			publishedAt: row.live ? row.publishedAt : new Date()
+		}
 	});
 	return count > 0;
 }

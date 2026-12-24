@@ -58,7 +58,9 @@
 				};
 			}),
 			notes: c?.notes ?? [],
-			decisions: c?.decisions ?? []
+			decisions: c?.decisions ?? [],
+			// what's public already is only listed once its author says so
+			listed: c?.listed ?? (data.state.slug ? data.state.listed : true)
 		};
 	});
 	let title = $state(start.title);
@@ -68,6 +70,7 @@
 	let stops = $state(start.stops);
 	let notes = $state<string[]>(start.notes);
 	let decisions = $state<string[]>(start.decisions);
+	let listed = $state(start.listed);
 	const payload = $derived(
 		JSON.stringify({
 			title,
@@ -77,7 +80,8 @@
 			// written nowhere else: the page of the stop itself, also after it changes there
 			stops: stops.map((s, i) => ({ ...s, note: s.note === m.stops[i]?.note ? null : s.note })),
 			notes,
-			decisions
+			decisions,
+			listed
 		})
 	);
 
@@ -85,7 +89,7 @@
 	const choices = $derived(choicesSchema.safeParse(JSON.parse(payload)).data);
 	const seen = $derived(choices ? JSON.stringify(makePage(m, choices)) : '');
 	/** Readers get something else than what's here: written here, or the project moved on. */
-	const changed = $derived(!!live && seen !== data.state.live);
+	const changed = $derived(!!live && (seen !== data.state.live || listed !== data.state.listed));
 	/** One stop as readers get it, also while it's off the page. */
 	const shown = $derived<RoadPage['stops']>(
 		makePage(m, {
@@ -394,7 +398,7 @@
 							{:else if changed}
 								Readers still get the page as you last published it.
 							{:else}
-								Everyone with the link reads this.
+								This is what readers get.
 							{/if}
 						</p>
 					</div>
@@ -409,6 +413,20 @@
 					<label class="flex items-center justify-between gap-3 text-sm font-medium">
 						Show the dates <Switch bind:checked={dates} />
 					</label>
+					<div>
+						<label class="flex items-center justify-between gap-3 text-sm font-medium">
+							Show it in Explore <Switch bind:checked={listed} />
+						</label>
+						<p class="mt-1 pr-12 text-sm leading-6 text-muted-foreground">
+							{#if data.state.hidden}
+								Several people reported it, so Explore doesn’t show it.
+							{:else if listed}
+								Everyone can come across it there.
+							{:else}
+								Only people with the link find it.
+							{/if}
+						</p>
+					</div>
 					{#if form?.publishError}
 						<p class="text-sm text-destructive" role="alert">{form.publishError}</p>
 					{/if}

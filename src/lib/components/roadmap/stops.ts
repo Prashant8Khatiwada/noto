@@ -1,4 +1,5 @@
 import { ticks, type RoadNode } from '#lib/outline.js';
+import type { RoadPage } from '#lib/published.js';
 import type { Stop } from '#lib/roadmap.js';
 import { dateToDay } from '#lib/utils/day.js';
 
@@ -14,3 +15,17 @@ export const stageStop = (s: RoadNode, place: number): Stop => ({
 	label: s.label,
 	icon: s.icon
 });
+
+/** A published road as it's drawn, before anyone walked it. */
+export const pageStops = (page: Pick<RoadPage, 'stops'>): Stop[] =>
+	page.stops.map((s, place) => ({
+		id: String(place),
+		body: s.title,
+		label: s.phase,
+		icon: s.icon,
+		day: s.day,
+		done: false,
+		steps: [],
+		place,
+		closed: null
+	}));

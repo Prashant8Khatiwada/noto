@@ -54,7 +54,9 @@ export const choicesSchema = z.object({
 		)
 		.max(MAX_STOPS),
 	notes: z.array(z.uuid()).max(200),
-	decisions: z.array(z.uuid()).max(100)
+	decisions: z.array(z.uuid()).max(100),
+	/** can be found in Explore, not only by its link */
+	listed: z.boolean().optional()
 });
 export type Choices = z.infer<typeof choicesSchema>;
 
@@ -179,3 +181,11 @@ export const readTicks = (value: unknown): string[] =>
 		.max(2000)
 		.catch([])
 		.parse(value);
+
+/** What can be wrong with a published roadmap. */
+export const REPORT_REASONS = [
+	'Spam or advertising',
+	'Harmful or hateful',
+	'Someone’s private details',
+	'Copied without asking'
+] as const;
