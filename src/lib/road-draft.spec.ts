@@ -8,6 +8,7 @@ import {
 	linesOfPage,
 	newPart,
 	newStop,
+	todoStop,
 	toLines,
 	toUrl
 } from './road-draft.js';
@@ -174,4 +175,24 @@ describe('a full published road', () => {
 		expect(lines.at(-1)).toMatchObject({ level: 1, note: 'n' });
 		expect(description).toBe('See my site\n\nBold snake_case');
 	});
+});
+
+it('a to-do becomes a stop, with its steps and links', () => {
+	const stop = todoStop({
+		id: 't',
+		body: 'Week 1 — Read [the guide](https://a.io/g) +ai\nslowly',
+		children: [{ id: 's', body: 'Chapter 1: https://a.io/1' }]
+	});
+	expect(stop).toMatchObject({
+		item: 't',
+		label: 'Week 1',
+		title: 'Read the guide',
+		note: 'slowly'
+	});
+	const parts = stop.parts.map((p) => [p.item, p.kind, p.title, p.url]);
+	expect(parts).toEqual([
+		['s', 'STEP', 'Chapter 1', 'https://a.io/1'],
+		[undefined, 'LINK', 'the guide', 'https://a.io/g']
+	]);
+	expect(todoStop({ id: 'u', body: 'https://www.b.io/x/', children: [] }).title).toBe('b.io/x');
 });

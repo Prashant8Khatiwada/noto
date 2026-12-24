@@ -1,5 +1,5 @@
 // A roadmap written as a list with levels: stops, what's in them, parts of those.
-// This file is that list, and what counts as done when a project was made of it.
+// This file is that list, and what counts as done: its lines are to-dos in its project.
 
 export const MAX_LEVEL = 2;
 export const MAX_LINES = 500;
@@ -47,6 +47,8 @@ export type LinkedItem = {
 	id: string;
 	type: 'NOTE' | 'TODO' | 'LOOP';
 	status: 'OPEN' | 'DONE' | 'DROPPED' | null;
+	/** the day it's planned for */
+	day?: Date | null;
 };
 export type NodeRow = {
 	id: string;
@@ -66,22 +68,24 @@ export type RoadNode = NodeRow & { children: RoadNode[] };
  * The rows (in order) as a tree, with `done` as it really is. A line that is also a
  * to-do in a project is done when that to-do is; a line with others under it when
  * all of them are; and whatever is under a finished to-do is finished too. Of a
- * choice one is enough, and only what was really picked is ticked.
+ * choice one is enough, and only what was really picked is ticked. What was dropped
+ * in the project isn't on the road, until it's opened again.
  */
 export function readRoad(rows: NodeRow[]): RoadNode[] {
 	const below = new Map<string | null, NodeRow[]>();
 	for (const r of rows) below.set(r.parentId, [...(below.get(r.parentId) ?? []), r]);
+	const on = (id: string | null) =>
+		(below.get(id) ?? []).filter((r) => r.item?.status !== 'DROPPED');
 	const build = (row: NodeRow, above: boolean): RoadNode => {
-		const live = row.item?.status === 'DROPPED' ? null : row.item;
-		const ticked = above || live?.status === 'DONE';
+		const ticked = above || row.item?.status === 'DONE';
 		const choice = row.kind === 'CHOICE';
-		const children = (below.get(row.id) ?? []).map((c) => build(c, ticked && !choice));
-		const own = ticked || (!live && row.done);
+		const children = on(row.id).map((c) => build(c, ticked && !choice));
+		const own = ticked || (!row.item && row.done);
 		const parts = children.filter(ticks);
 		if (choice) return { ...row, children, done: own || parts.some((c) => c.done) };
 		return { ...row, children, done: parts.length ? parts.every((c) => c.done) : own };
 	};
-	return (below.get(null) ?? []).map((r) => build(r, false));
+	return on(null).map((r) => build(r, false));
 }
 
 /** Whether a line can be done at all. */
@@ -115,7 +119,7 @@ export function tick(
 			}
 		} else if (parts.length) done = parts.map((c) => visit(c, hit)).every(Boolean);
 		nodes.push({ id: n.id, done });
-		if (n.item?.type === 'TODO' && n.item.status !== 'DROPPED')
+		if (n.item?.type === 'TODO')
 			if ((n.item.status === 'DONE') !== done) items.push({ id: n.item.id, done });
 		return done;
 	};
@@ -140,6 +144,26 @@ export const asks = (n: { kind: NodeKind; title: string; children: unknown[] }) 
 /** A line as the text of a to-do. */
 export const lineText = (n: { label: string; title: string; url: string }) =>
 	`${n.label && `${n.label}: `}${n.title}${n.url && ` ${n.url}`}`;
+
+/** The same to-do under its line's new name. What else was written in it stays. */
+export function reword(
+	body: string,
+	was: { label: string; title: string; url: string },
+	now: { label: string; title: string; url: string }
+): string {
+	if (body === lineText(was) || !body.includes(was.title)) return lineText(now);
+	let text = body.replace(was.title, () => now.title);
+	if (was.label !== now.label) {
+		if (was.label && text.startsWith(was.label))
+			text = text.slice(was.label.length).replace(/^\s*[:—–-]?\s*/, '');
+		if (now.label) text = `${now.label}: ${text}`;
+	}
+	if (was.url !== now.url) {
+		if (was.url && text.includes(was.url)) text = text.replace(was.url, () => now.url).trim();
+		else if (now.url) text = text.replace(/$/m, () => ` ${now.url}`);
+	}
+	return text;
+}
 
 /** What a stage explains and links to, as one reference note. Empty if nothing. */
 export function stageNote(stage: RoadNode): string {

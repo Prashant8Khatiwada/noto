@@ -52,7 +52,9 @@ export async function passages(userId: string): Promise<Passage[]> {
 				status: true,
 				body: true,
 				day: true,
-				stop: true,
+				node: {
+					select: { note: true, children: { select: { title: true, url: true, note: true } } }
+				},
 				resolution: true,
 				createdAt: true,
 				closedAt: true,
@@ -113,9 +115,14 @@ export async function passages(userId: string): Promise<Passage[]> {
 					title: noteLabel(i.body).slice(0, 120),
 					href: `/knowledge?q=${encodeURIComponent(start)}`
 				},
-				label: `${names[i.type]}${state}, written ${iso(i.createdAt)}${i.day && i.type !== 'NOTE' ? `, for ${dateToDay(i.day)}` : ''}${i.stop !== null ? ', on the roadmap' : ''}${inProject(i.thread)}`,
+				label: `${names[i.type]}${state}, written ${iso(i.createdAt)}${i.day && i.type !== 'NOTE' ? `, for ${dateToDay(i.day)}` : ''}${i.node ? ', on the roadmap' : ''}${inProject(i.thread)}`,
 				text: [
 					i.body,
+					// what's written on its page on the roadmap
+					i.node && !i.body.includes(i.node.note) && i.node.note,
+					...(i.node?.children ?? [])
+						.filter((c) => c.note || c.url)
+						.map((c) => [c.title, c.url, c.note].filter(Boolean).join(' ')),
 					...i.children.map((c) =>
 						c.type === 'TODO' ? `- [${c.status === 'DONE' ? 'x' : ' '}] ${c.body}` : `> ${c.body}`
 					),

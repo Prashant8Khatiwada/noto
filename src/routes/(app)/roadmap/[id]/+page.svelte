@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import FolderPlus from '@lucide/svelte/icons/folder-plus';
+	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	import Globe from '@lucide/svelte/icons/globe';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import OwnRoad from '#lib/components/roadmap/OwnRoad.svelte';
@@ -27,31 +28,23 @@
 				</a>
 			</span>
 		{/if}
-		{#if road.thread}
-			<span aria-hidden="true">·</span>
-			<span>
-				in
-				<a
-					href="{resolve('/(app)/projects/[slug]', {
-						slug: road.thread.slug
-					})}?view=roadmap&road={road.id}"
-					class="underline decoration-dotted underline-offset-4 hover:text-foreground"
-				>
-					{road.thread.title}
-				</a>
-			</span>
-		{/if}
 	{/snippet}
 	{#snippet actions()}
 		<Button variant="ghost" href={resolve('/(app)/roadmap/[id]/edit', { id: road.id })}>
 			<Pencil /> Edit
 		</Button>
-		{#if !road.thread}
-			<Button variant="outline" href="{resolve('/(app)/projects')}?from={road.id}">
-				<FolderPlus /> Make a project of it
-			</Button>
-		{/if}
-		<OwnRoadMenu {road} projects={data.projects} />
+		<Button
+			variant="outline"
+			href="{resolve('/(app)/roadmap/publish')}?project={road.threadId}"
+			title="Make it a page others can read"
+		>
+			<Globe />
+			{data.published ? 'Published' : 'Publish'}
+		</Button>
+		<Button variant="ghost" href={resolve('/(app)/projects/[slug]', { slug: road.thread.slug })}>
+			Open project <ArrowRight />
+		</Button>
+		<OwnRoadMenu {road} />
 	{/snippet}
 </PageHeader>
-{#key road.id}<OwnRoad {road} today={data.today} />{/key}
+{#key road.id}<OwnRoad {road} questions={data.questions} today={data.today} />{/key}

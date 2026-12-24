@@ -48,7 +48,7 @@ await post('/items?/capture', { text: '[] My secret', threadId: id });
 await post('/items?/capture', { text: '# What an oven costs\nA lot', threadId: id });
 await p.goto(`${B}/roadmap/edit?project=${id}`);
 await p.waitForLoadState('networkidle');
-await p.getByRole('button', { name: 'Save the roadmap' }).click();
+await p.getByRole('button', { name: 'Save', exact: true }).click();
 await p.waitForTimeout(1000);
 
 await p.goto(`${B}/roadmap/publish?project=${id}`);

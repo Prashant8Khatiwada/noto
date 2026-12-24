@@ -19,6 +19,8 @@
 	let { data, form }: PageProps = $props();
 	let title = $state(untrack(() => data.page.title));
 	let threadId = $state('');
+	// a project has one roadmap, so only those without
+	const free = $derived(data.projects.filter((p) => !p.roadmap));
 	let ticked = $state<string[]>([]);
 	let keep = $state(true);
 	onMount(() => (ticked = storedTicks(data.slug)));
@@ -31,9 +33,10 @@
 			id: keys[place].key,
 			body: s.title,
 			label: s.phase,
+			icon: s.icon,
 			day: null,
 			done: tickable(keys[place]).every((k) => has.has(k)),
-			steps: keys[place].steps.map((id) => ({ id, done: has.has(id) })),
+			steps: keys[place].ticks.map((id) => ({ id, done: has.has(id) })),
 			place,
 			closed: null
 		}))
@@ -43,7 +46,7 @@
 <PageHeader
 	title="Add it to your roadmaps"
 	description="A roadmap by {data.page
-		.author}. Your copy is yours: change it, tick it off, or make a project of it."
+		.author}. Your copy is yours: change it, plan it and tick it off."
 />
 <div class="grid items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_25rem]">
 	<RoadMap {stops} goal={title.trim() || data.page.title} today={data.today} />
@@ -64,7 +67,7 @@
 			<Field label="Name">
 				<Input name="title" bind:value={title} maxlength={120} autocomplete="off" />
 			</Field>
-			{#if data.projects.length}
+			{#if free.length}
 				<div class="grid gap-1.5">
 					<span class="text-sm font-medium">Where</span>
 					<Picker
@@ -72,8 +75,8 @@
 						label="Where"
 						bind:value={threadId}
 						options={[
-							{ value: '', label: 'On its own' },
-							...data.projects.map((p) => ({ value: p.id, label: `In ${p.title}` }))
+							{ value: '', label: 'A new project' },
+							...free.map((p) => ({ value: p.id, label: `In ${p.title}` }))
 						]}
 					/>
 				</div>

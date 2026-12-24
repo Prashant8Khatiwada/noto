@@ -1,41 +1,30 @@
 <script lang="ts">
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
-	import FolderInput from '@lucide/svelte/icons/folder-input';
-	import FolderOutput from '@lucide/svelte/icons/folder-output';
+	import Eraser from '@lucide/svelte/icons/eraser';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import { confirm } from '#lib/components/app/confirm.svelte.js';
-	import Picker from '#lib/components/app/Picker.svelte';
+	import { deleteProjectText } from '#lib/components/projects/delete.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import { postRoad } from './post.js';
 
-	type Props = {
-		road: { id: string; title: string; threadId: string | null };
-		projects: { id: string; title: string }[];
-	};
-	let { road, projects }: Props = $props();
+	let { road }: { road: { id: string; title: string; thread: { slug: string } } } = $props();
+	let erasing = $state<HTMLFormElement>();
+	let deleting = $state<HTMLFormElement>();
 
-	let placing = $state(false);
-	let target = $state('');
-	let removal = $state<HTMLFormElement>();
-
-	async function add() {
-		const title = projects.find((p) => p.id === target)?.title;
-		if (await postRoad(road.id, 'place', { threadId: target }, `Now in ${title}`)) placing = false;
-	}
-	async function remove() {
+	async function erase() {
 		const yes = await confirm({
-			title: `Delete “${road.title}”?`,
-			description: road.threadId
-				? 'The roadmap goes for good. To-dos in its project stay.'
-				: 'The roadmap goes for good, with what you ticked on it.',
-			confirmLabel: 'Delete roadmap',
+			title: 'Remove only the roadmap?',
+			description:
+				'The drawing and what’s written on its stops go for good. The project stays, with its to-dos.',
+			confirmLabel: 'Remove the roadmap',
 			destructive: true
 		});
-		if (yes) removal?.requestSubmit();
+		if (yes) erasing?.requestSubmit();
+	}
+	async function remove() {
+		if (await confirm(deleteProjectText(road.title))) deleting?.requestSubmit();
 	}
 </script>
 
@@ -53,32 +42,17 @@
 			</Button>
 		{/snippet}
 	</DropdownMenu.Trigger>
-	<DropdownMenu.Content align="end" class="w-56">
-		{#if road.threadId}
-			<DropdownMenu.Item
-				onSelect={() =>
-					postRoad(
-						road.id,
-						'place',
-						{ threadId: '' },
-						'On its own again. The project keeps its to-dos.'
-					)}
-			>
-				<FolderOutput /> Take out of the project
-			</DropdownMenu.Item>
-		{:else if projects.length}
-			<DropdownMenu.Item onSelect={() => (placing = true)}>
-				<FolderInput /> Show in a project…
-			</DropdownMenu.Item>
-		{/if}
-		<DropdownMenu.Separator />
+	<DropdownMenu.Content align="end" class="w-60">
+		<DropdownMenu.Item onSelect={erase}>
+			<Eraser /> Remove only the roadmap…
+		</DropdownMenu.Item>
 		<DropdownMenu.Item variant="destructive" onSelect={remove}>
-			<Trash2 /> Delete…
+			<Trash2 /> Delete the project…
 		</DropdownMenu.Item>
 	</DropdownMenu.Content>
 </DropdownMenu.Root>
 <form
-	bind:this={removal}
+	bind:this={erasing}
 	method="POST"
 	action="{resolve('/(app)/roadmap/[id]', { id: road.id })}?/delete"
 	hidden
@@ -86,24 +60,12 @@
 >
 	<input type="hidden" name="confirm" value="1" />
 </form>
-
-<Dialog.Root bind:open={placing}>
-	<Dialog.Content>
-		<Dialog.Header>
-			<Dialog.Title>Show in a project</Dialog.Title>
-			<Dialog.Description>
-				The roadmap appears on that project’s Roadmap tab. Nothing else in the project changes.
-			</Dialog.Description>
-		</Dialog.Header>
-		<Picker
-			label="Project"
-			bind:value={target}
-			placeholder="Choose a project"
-			options={projects.map((p) => ({ value: p.id, label: p.title }))}
-		/>
-		<Dialog.Footer>
-			<Button variant="outline" onclick={() => (placing = false)}>Cancel</Button>
-			<Button disabled={!target} onclick={add}>Show it there</Button>
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
+<form
+	bind:this={deleting}
+	method="POST"
+	action="{resolve('/(app)/projects/[slug]', { slug: road.thread.slug })}?/delete"
+	hidden
+	use:enhance
+>
+	<input type="hidden" name="confirm" value="1" />
+</form>

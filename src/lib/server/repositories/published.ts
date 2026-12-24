@@ -7,8 +7,7 @@ import { Prisma } from '#lib/server/generated/prisma/client.js';
 import { dateToDay } from '#lib/utils/day.js';
 import { slugify } from '#lib/utils/slug.js';
 import { saveAttachment } from './attachments.js';
-import { roadItems } from './items.js';
-import { createRoad } from './roadmaps.js';
+import { createRoad, projectRoad } from './roadmaps.js';
 
 // Publishing a roadmap in two steps: saving makes a draft page, which its owner
 // looks at; publishing copies exactly that draft. Nothing is public in between.
@@ -25,8 +24,8 @@ export async function publishMaterial(userId: string, threadId: string) {
 		select: { id: true, title: true, slug: true, description: true }
 	});
 	if (!thread) return null;
-	const [items, notes, decisions] = await Promise.all([
-		roadItems(userId, threadId),
+	const [road, notes, decisions] = await Promise.all([
+		projectRoad(userId, threadId),
 		db.item.findMany({
 			where: { userId, threadId, type: 'NOTE', parentId: null },
 			orderBy: { createdAt: 'asc' },
@@ -42,11 +41,24 @@ export async function publishMaterial(userId: string, threadId: string) {
 	]);
 	return {
 		thread,
-		stops: items.map((i) => ({
-			id: i.id,
-			body: i.body,
-			day: i.day ? dateToDay(i.day) : null,
-			steps: i.children.filter((c) => c.type === 'TODO').map((c) => c.body)
+		road: road?.id ?? null,
+		stops: (road?.stages ?? []).map((s) => ({
+			// the to-do's id, which stays the same when the road is drawn again
+			id: s.item?.id ?? s.id,
+			label: s.label,
+			title: s.title,
+			icon: s.icon,
+			day: s.item?.day ? dateToDay(s.item.day) : null,
+			note: s.note,
+			parts: s.children.flatMap((c) =>
+				[c, ...c.children].map(({ kind, title, url, note }, i) => ({
+					level: i ? 2 : 1,
+					kind,
+					title,
+					url,
+					note
+				}))
+			)
 		})),
 		notes,
 		decisions
@@ -190,8 +202,14 @@ export async function copyRoad(
 		lines
 	});
 	if (!parsed.success) return { error: parsed.error.issues[0].message };
-	if (want.threadId && !(await db.thread.count({ where: { id: want.threadId, userId } })))
-		return { error: 'Project not found' };
+	if (want.threadId) {
+		const project = await db.thread.findFirst({
+			where: { id: want.threadId, userId },
+			select: { roadmap: { select: { id: true } } }
+		});
+		if (!project) return { error: 'Project not found' };
+		if (project.roadmap) return { error: 'That project has a roadmap already' };
+	}
 	// the author's files stay theirs: the copy gets its own
 	const ids = new Set(JSON.stringify(lines).match(/(?<=\/files\/)[0-9a-f-]{36}/g));
 	const files = new Map<string, string>();
@@ -210,10 +228,10 @@ export async function copyRoad(
 				return own ? all.replace(id, own) : label;
 			}
 		);
-	const id = await createRoad(userId, parsed.data, {
+	const made = await createRoad(userId, parsed.data, {
 		done,
 		fromSlug: slug,
 		fromAuthor: road.page.author
 	});
-	return id ? { id } : { error: 'Project not found' };
+	return 'error' in made ? { error: 'Project not found' } : made;
 }

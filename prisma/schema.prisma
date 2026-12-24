@@ -97,7 +97,7 @@ model Thread {
   shareLinks ShareLink[]
   members    ProjectMember[]
   comments   Comment[]
-  roadmaps   Roadmap[]
+  roadmap    Roadmap? // a project and its roadmap are one thing; null = not drawn yet
 
   @@unique([userId, slug]) // slugs are unique per user, not globally
   @@index([userId, status, lastActivityAt])
@@ -234,12 +234,15 @@ model Item {
   // today. Null = someday: no day, never rolls over.
   day DateTime? @db.Date
 
-  // a to-do's place on its project's roadmap; null = not on it
+  // legacy: its place on the roadmap, before roadmaps were drawn. Now see nodeId.
   stop Int?
 
-  // the line of a roadmap this came from, when a project was made of it
-  nodeId String?   @unique @db.Uuid
-  node   RoadNode? @relation(fields: [nodeId], references: [id], onDelete: SetNull)
+  // the line of its project's roadmap this is, if it's on it
+  nodeId   String?   @unique @db.Uuid
+  node     RoadNode? @relation(fields: [nodeId], references: [id], onDelete: SetNull)
+  // written by drawing the roadmap: taking the line off the road removes it again,
+  // unless something was done with it
+  fromRoad Boolean   @default(false)
 
   color String? // a sticky note's paper, one of STICKY_COLORS; null = yellow
 
@@ -490,16 +493,16 @@ model Chat {
   @@index([userId, updatedAt])
 }
 
-/// A roadmap that stands on its own. It can be shown in one project. (A project's
-/// own to-dos in order are its path: Item.stop, not this.)
+// A project's roadmap. Its name and description are the project's, and every stop,
+// step and question on it is a to-do or question there (Item.nodeId).
 model Roadmap {
   id          String     @id @default(uuid()) @db.Uuid
   userId      String     @db.Uuid
   user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  threadId    String?    @db.Uuid
-  thread      Thread?    @relation(fields: [threadId], references: [id], onDelete: SetNull)
-  title       String
-  description String?
+  threadId    String     @unique @db.Uuid
+  thread      Thread     @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  title       String     @default("") // legacy: see the project's
+  description String? // legacy: see the project's
   fromSlug    String? // a copy of a published roadmap: its address
   fromAuthor  String? // and the public name on it
   createdAt   DateTime   @default(now())
@@ -507,7 +510,6 @@ model Roadmap {
   nodes       RoadNode[]
 
   @@index([userId, updatedAt])
-  @@index([threadId])
 }
 
 /// What a line of a roadmap is: something to do, something to open, something to

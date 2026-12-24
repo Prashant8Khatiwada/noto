@@ -478,12 +478,12 @@
 									onSelect={() =>
 										run(
 											'road',
-											{ id: item.id, on: item.stop === null ? '1' : '0' },
-											item.stop === null ? 'On the roadmap' : 'Off the roadmap'
+											{ id: item.id, on: item.nodeId === null ? '1' : '0' },
+											item.nodeId === null ? 'On the roadmap' : 'Off the roadmap'
 										)}
 								>
 									<Milestone />
-									{item.stop === null ? 'Put on the roadmap' : 'Take off the roadmap'}
+									{item.nodeId === null ? 'Put on the roadmap' : 'Take off the roadmap'}
 								</DropdownMenu.Item>
 							{/if}
 							{#if aiEnabled}

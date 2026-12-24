@@ -1,7 +1,8 @@
 // A roadmap while it's being drawn: stops, each with a page to write on and a list
 // of things in it. Between the saved lines, a pasted list and the editor.
-import { readerKeys, type RoadPage } from './published.js';
-import { iconFor } from './road-icons.js';
+import { linksIn, readerKeys, type RoadPage } from './published.js';
+import { stopName } from './roadmap.js';
+import { iconFor, isRoadIcon } from './road-icons.js';
 import { MAX_STOPS } from './schemas/roadmap.js';
 import { fit, MAX_LEVEL, parseOutline, type NodeKind, type RoadNode } from './outline.js';
 
@@ -9,6 +10,8 @@ import { fit, MAX_LEVEL, parseOutline, type NodeKind, type RoadNode } from './ou
 export type Part = {
 	key: string;
 	id?: string;
+	/** the to-do in the project it's made of */
+	item?: string;
 	level: 1 | 2;
 	kind: NodeKind;
 	title: string;
@@ -18,6 +21,7 @@ export type Part = {
 export type DraftStop = {
 	key: string;
 	id?: string;
+	item?: string;
 	title: string;
 	label: string;
 	icon: string;
@@ -29,6 +33,7 @@ export type DraftStop = {
 };
 export type DraftLine = {
 	id?: string;
+	item?: string;
 	level: number;
 	kind: NodeKind;
 	title: string;
@@ -88,6 +93,44 @@ const partOf = ({ id, kind, title, url, note }: RoadNode, level: 1 | 2): Part =>
 	url,
 	note
 });
+
+/** A to-do's text as a stop: what comes before the colon goes above it, its links go in it. */
+export function stopOf(body: string) {
+	const lines = body.split('\n');
+	const at = Math.max(
+		0,
+		lines.findIndex((l) => l.trim())
+	);
+	const links = linksIn(lines[at]);
+	const { phase, title } = stopName(lines[at].replace(/(?<!\()https?:\/\/\S+/g, ''));
+	return {
+		label: phase.slice(0, 40),
+		title: (title.replace(/[\s:–—-]+$/, '') || links[0]?.label || 'Stop').slice(0, 200),
+		note: lines
+			.slice(at + 1)
+			.join('\n')
+			.trim()
+			.slice(0, 10_000),
+		links
+	};
+}
+export type TodoRow = { id: string; body: string; children: { id: string; body: string }[] };
+/** A to-do of the project, put on the road with its steps. */
+export function todoStop(todo: TodoRow): DraftStop {
+	const { links, ...stop } = stopOf(todo.body);
+	return newStop({
+		...stop,
+		item: todo.id,
+		parts: [
+			...todo.children.map((c) => {
+				const s = stopOf(c.body);
+				const title = (s.label ? `${s.label}: ${s.title}` : s.title).slice(0, 200);
+				return newPart({ item: c.id, title, note: s.note, url: s.links[0]?.url ?? '' });
+			}),
+			...links.map((l) => newPart({ kind: 'LINK', title: l.label.slice(0, 200), url: l.url }))
+		]
+	});
+}
 
 /** A pasted list: its top lines are stops, what's under them is in them. */
 export function draftOf(text: string): DraftStop[] {
@@ -181,7 +224,7 @@ export function toLines(stops: DraftStop[]): DraftLine[] {
 	for (const [i, s] of stops.entries()) {
 		const page = liftParts(s.note);
 		const kept: DraftLine[] = [];
-		for (const { id, level, kind, title, url, note } of [...s.parts, ...page.parts]) {
+		for (const { id, item, level, kind, title, url, note } of [...s.parts, ...page.parts]) {
 			// not an address: kept as typed, and saving says so
 			const address = toUrl(url) || url.trim();
 			const name =
@@ -191,7 +234,7 @@ export function toLines(stops: DraftStop[]): DraftLine[] {
 				// a choice counts by its options
 				(kind === 'CHOICE' ? 'Pick one' : '');
 			if (name)
-				kept.push({ id, level, kind, title: name, url: address, note, label: '', icon: '' });
+				kept.push({ id, item, level, kind, title: name, url: address, note, label: '', icon: '' });
 		}
 		// a choice nobody filled in
 		const parts = kept.filter(
@@ -200,6 +243,7 @@ export function toLines(stops: DraftStop[]): DraftLine[] {
 		if (!s.title.trim() && !s.label.trim() && !page.note.trim() && !parts.length) continue;
 		out.push({
 			id: s.id,
+			item: s.item,
 			level: 0,
 			kind: 'STEP',
 			title: s.title.trim() || s.label.trim() || `Stop ${i + 1}`,
@@ -243,12 +287,22 @@ export function linesOfPage(
 	};
 	for (const [i, s] of page.stops.entries()) {
 		const stop = newPart({ title: s.title.slice(0, 200), note: s.note });
-		put(0, stop, { label: s.phase.slice(0, 40) }, has.has(keys[i].key));
-		for (const [k, step] of s.steps.entries())
-			put(1, written(step, 'STEP'), {}, has.has(keys[i].steps[k]));
+		put(
+			0,
+			stop,
+			{ label: s.phase.slice(0, 40), icon: isRoadIcon(s.icon ?? '') ? s.icon : '' },
+			has.has(keys[i].key)
+		);
+		for (const [k, step] of s.steps.entries()) {
+			const { level = 1, kind = 'STEP', note = '' } = s.more?.[k] ?? {};
+			const part = written(step, kind);
+			const words = [part.note, note].filter(Boolean).join('\n');
+			put(level, { ...part, note: words }, {}, has.has(keys[i].steps[k]));
+		}
 		for (const l of s.links) {
 			const url = toUrl(l.url);
-			if (url) put(1, newPart({ kind: 'LINK', title: l.label.slice(0, 200), url }));
+			if (url)
+				put(1, newPart({ kind: 'LINK', title: l.label.slice(0, 200), url, note: l.note ?? '' }));
 		}
 	}
 	const kept = [

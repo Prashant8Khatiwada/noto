@@ -6,5 +6,5 @@
 </script>
 
 {#key data.road.id}
-	<RoadEditor today={data.today} road={data.road} error={form?.roadError} />
+	<RoadEditor today={data.today} road={data.road} waiting={data.waiting} error={form?.roadError} />
 {/key}

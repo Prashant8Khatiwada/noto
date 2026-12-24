@@ -68,7 +68,14 @@ export function threadOptions(userId: string) {
 	return db.thread.findMany({
 		where: { userId, status: { not: 'ARCHIVED' } },
 		orderBy: [{ pinned: 'desc' }, { lastActivityAt: 'desc' }],
-		select: { id: true, title: true, slug: true, pinned: true }
+		select: {
+			id: true,
+			title: true,
+			description: true,
+			slug: true,
+			pinned: true,
+			roadmap: { select: { id: true } }
+		}
 	});
 }
 
@@ -143,12 +150,24 @@ export async function updateThread(
 }
 
 /**
- * Deletes a project. Its notes, to-dos and decisions are kept, just no longer
- * in a project (onDelete: SetNull); its next-step history goes with it.
+ * Deletes a project with its roadmap. To-dos that were only written by drawing the road go
+ * with it, unless something was done with them; the rest is kept, just no longer in a
+ * project (onDelete: SetNull). Its next-step history goes as well.
  */
 export async function deleteThread(userId: string, id: string) {
-	const { count } = await db.thread.deleteMany({ where: { id, userId } });
-	return count > 0;
+	return db.$transaction(async (tx) => {
+		const untouched = {
+			userId,
+			threadId: id,
+			fromRoad: true,
+			status: 'OPEN',
+			day: null,
+			children: { none: {} }
+		} as const;
+		await tx.item.deleteMany({ where: { ...untouched, parentId: { not: null } } });
+		await tx.item.deleteMany({ where: untouched });
+		return (await tx.thread.deleteMany({ where: { id, userId } })).count > 0;
+	});
 }
 
 /** Sets the next step and, when it actually changed, records it in the project's history. */

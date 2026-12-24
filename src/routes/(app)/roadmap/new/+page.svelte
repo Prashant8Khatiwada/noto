@@ -55,6 +55,7 @@
 			start={start === 'paste' ? pasted : from?.stops()}
 			example={from?.example}
 			{project}
+			waiting={data.waiting}
 			error={form?.roadError}
 		/>
 	{/key}

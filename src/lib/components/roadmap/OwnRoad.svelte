@@ -1,6 +1,6 @@
 <script lang="ts">
-	// A roadmap that stands on its own: the road, and beside it the stage you're at,
-	// with its topics to open and tick.
+	// A project's roadmap: the road, and beside it the stop you're at, with its page, its
+	// steps to tick, the day it's planned for, and what's still to find out.
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import Link from '@lucide/svelte/icons/link';
@@ -15,12 +15,23 @@
 	import type { Stop } from '#lib/roadmap.js';
 	import type { OwnRoadmap } from '#lib/server/repositories/roadmaps.js';
 	import { cn } from '#lib/utils.js';
-	import type { Day } from '#lib/utils/day.js';
+	import type { ItemRowData } from '#lib/server/repositories/items.js';
+	import DateField from '#lib/components/app/DateField.svelte';
+	import List from '#lib/components/app/List.svelte';
+	import ItemRow from '#lib/components/items/ItemRow.svelte';
+	import { postItem } from '#lib/components/items/post.js';
+	import { dateToDay, type Day } from '#lib/utils/day.js';
 	import { postRoad } from './post.js';
 	import RoadMap from './RoadMap.svelte';
 	import { stageStop } from './stops.js';
 
-	let { road, today }: { road: OwnRoadmap; today: Day } = $props();
+	type Props = {
+		road: OwnRoadmap;
+		/** the project's open questions, on the road or not */
+		questions?: ItemRowData[];
+		today: Day;
+	};
+	let { road, questions = [], today }: Props = $props();
 
 	const stops = $derived<Stop[]>(road.stages.map(stageStop));
 	const here = $derived(road.stages.find((s) => !s.done) ?? null);
@@ -86,7 +97,7 @@
 {/snippet}
 
 {#snippet asked(n: RoadNode)}
-	{#if isQuestion(n) && road.thread}
+	{#if isQuestion(n)}
 		<a
 			href="{resolve('/(app)/projects/[slug]', { slug: road.thread.slug })}?view=loops"
 			class="text-xs font-medium whitespace-nowrap text-warning hover:underline"
@@ -100,8 +111,8 @@
 	<RoadMap {stops} goal={road.title} {today} selected={current?.id ?? null} onselect={select} />
 	<aside
 		bind:this={side}
-		class="scroll-mt-20 max-xl:order-first xl:sticky xl:top-22"
-		aria-label="This stage"
+		class="scroll-mt-20 max-xl:order-first xl:sticky xl:top-22 xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto"
+		aria-label="This stop"
 	>
 		{#if current}
 			<Section title={current === here ? 'Your next stop' : 'This stop'}>
@@ -117,7 +128,7 @@
 						</Button>
 					{/if}
 				{/snippet}
-				<div class="rounded-xl border bg-card xl:max-h-[calc(100dvh-11rem)] xl:overflow-y-auto">
+				<div class="rounded-xl border bg-card">
 					<div class="flex items-start gap-3 px-5 pt-4 pb-4">
 						{@render box(current)}
 						<div class="min-w-0 flex-1">
@@ -222,7 +233,32 @@
 						</ul>
 					{/if}
 				</div>
+				{#if current.item?.type === 'TODO' && !current.done}
+					{@const id = current.item.id}
+					<div class="mt-3 flex items-center gap-3 px-1 text-sm text-muted-foreground">
+						<!-- on that day it's on Today, like any to-do -->
+						<DateField
+							size="sm"
+							label="Plan this stop for a day"
+							placeholder="Plan it for a day"
+							value={current.item.day ? dateToDay(current.item.day) : ''}
+							onchange={(day: string) =>
+								postItem('move', { id, day }, day ? 'Planned' : 'No day any more')}
+						/>
+					</div>
+				{/if}
 			</Section>
+		{/if}
+		{#if questions.length}
+			<div class="mt-8">
+				<Section title="Still to find out" count={questions.length}>
+					<List>
+						{#each questions.slice(0, 4) as q (q.id)}
+							<ItemRow item={q} {today} showProject={false} />
+						{/each}
+					</List>
+				</Section>
+			</div>
 		{/if}
 	</aside>
 </div>

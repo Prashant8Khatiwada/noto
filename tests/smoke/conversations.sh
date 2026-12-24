@@ -27,7 +27,7 @@ F=$(q "select id from \"Attachment\" where \"userId\"='$UA'")
 get "$A" "/files/$F" >/dev/null; grep -q 'You: hello' "$D/body" && ok "original kept as a file" || bad "file" ""
 r=$(get "$Bj" "/files/$F"); [[ $r == 404* ]] && ok "only the owner opens it" || bad "file access" "$r"
 
-r=$(q "select count(*) from \"Item\" where \"userId\"='$UA' and stop is not null"); [[ $r == 0 ]] && ok "no roadmap unless asked" || bad "road" "$r"
+r=$(q "select count(*) from \"Item\" where \"userId\"='$UA' and \"nodeId\" is not null"); [[ $r == 0 ]] && ok "no roadmap unless asked" || bad "road" "$r"
 
 echo "== roadmap"
 PLAN='[{"type":"TODO","text":"Week one","day":"","steps":[]},{"type":"LOOP","text":"Which stack","day":"","steps":[]},{"type":"TODO","text":"Week two","day":"","steps":["Read"]}]'
@@ -35,7 +35,7 @@ planned() { echo "{\"road\":true,\"target\":\"$1\",\"draft\":{\"title\":\"$2\",\
 r=$(post "$Bj" '/import?/save' "data=$(planned new Trip)"); [[ $r == 303*'/projects/trip?view=roadmap' ]] && ok "lands on the roadmap" || bad "plan" "$r"
 PT=$(q "select id from \"Thread\" where \"userId\"='$UB'")
 post "$Bj" '/import?/save' "data=$(planned "$PT" '')" >/dev/null
-r=$(q "select string_agg(body||stop,',' order by stop) from \"Item\" where \"threadId\"='$PT' and stop is not null"); [[ $r == 'Week one0,Week two1,Week one2,Week two3' ]] && ok "to-dos in order; a second plan goes after the first" || bad "stops" "$r"
+r=$(q "select string_agg(n.title,',' order by n.position) from \"RoadNode\" n join \"Roadmap\" r on r.id=n.\"roadmapId\" where r.\"threadId\"='$PT'"); [[ $r == 'Week one,Week two,Read,Week one,Week two,Read' ]] && ok "to-dos in order; a second plan goes after the first" || bad "stops" "$r"
 q "delete from \"Thread\" where id='$PT'; delete from \"Item\" where \"userId\"='$UB'" >/dev/null
 
 echo "== elsewhere"

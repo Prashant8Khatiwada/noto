@@ -1,4 +1,4 @@
-// Writing a roadmap in a real browser: keys, a pasted list, ticking, a project of it.
+// Writing a roadmap in a real browser: keys, a pasted list, ticking, and its project.
 //   BASE=http://localhost:5173 node tests/smoke/own-roadmap.mjs
 import { chromium } from 'playwright';
 
@@ -169,12 +169,6 @@ await p.getByRole('checkbox', { name: 'C', exact: true }).click();
 await p.getByRole('heading', { name: 'E', exact: true }).waitFor();
 check('one of a choice is enough to finish a stop', true);
 
-await p.getByRole('link', { name: 'Make a project of it' }).click();
-await p.waitForURL('**/projects?from=*');
-const name = await p.getByLabel('Name', { exact: true }).inputValue();
-check('a project of it, by the same name', name === 'Alphabet', name);
-await p.getByRole('button', { name: 'Create project' }).click();
-await p.waitForURL('**/projects/alphabet');
 await go('/projects/alphabet?view=roadmap');
 await p.getByRole('checkbox', { name: 'G', exact: true }).click();
 await p.getByRole('heading', { name: 'H', exact: true }).waitFor();
@@ -188,6 +182,39 @@ await p.getByText('2 stops, 2 in them').waitFor();
 await p.getByRole('button', { name: 'Draw the road' }).click();
 await names.first().waitFor();
 check('a pasted list is drawn', (await written()) === 'Basics Practise', await written());
+// a project that was there first
+const html = await (await p.context().request.get(`${B}/roadmap/new`)).text();
+const post = (/** @type {string} */ u, /** @type {Record<string, string>} */ form) =>
+	p.context().request.post(B + u, {
+		form,
+		headers: { origin: B, 'x-sveltekit-action': 'true', accept: 'application/json' }
+	});
+await post('/projects?/create', { title: 'Garden', kind: 'PROJECT' });
+const id = /id:"([0-9a-f-]{36})",title:"Garden"/.exec(
+	html + (await (await p.context().request.get(`${B}/roadmap/new`)).text())
+)?.[1];
+await post('/items?/capture', { text: '[] Week 1: Dig\n  Buy a spade', threadId: id ?? '' });
+await post('/items?/capture', { text: '[] Rest a day' });
+await go(`/roadmap/edit?project=${id}`);
+check('its to-dos are drawn as stops', (await written()) === 'Dig', await written());
+await p.getByRole('button', { name: 'Put on the road: Rest a day' }).click();
+check('one more, from no project', (await written()) === 'Dig Rest a day', await written());
+await p.getByRole('button', { name: 'Save', exact: true }).click();
+await p.waitForURL(/\/roadmap\/[0-9a-f-]{36}$/);
+await go(`/roadmap/edit?project=${id}`);
+check(
+	'editing the project’s roadmap opens the drawing',
+	/\/roadmap\/[0-9a-f-]{36}\/edit$/.test(p.url()) && (await written()) === 'Dig Rest a day',
+	p.url()
+);
+await go('/projects/garden?view=roadmap');
+await p.getByRole('button', { name: 'Clear date' }).click();
+await p.getByText('No day any more').waitFor();
+await p.getByRole('button', { name: 'Plan this stop for a day' }).click();
+await p.locator('[data-bits-day][data-today]:not([data-outside-month])').click();
+await p.getByText('Planned').waitFor();
+await go('/today');
+check('a stop planned for today is on Today', (await p.getByText('Week 1: Dig').count()) > 0);
 check('no page errors', !errors.length, errors.join('; '));
 await browser.close();
 process.exit(failed ? 1 : 0);

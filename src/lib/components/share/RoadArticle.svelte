@@ -5,7 +5,7 @@
 	import Markdown from '#lib/components/items/Markdown.svelte';
 	import RoadMap from '#lib/components/roadmap/RoadMap.svelte';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
-	import { readerKeys, tickable, type RoadPage } from '#lib/published.js';
+	import { isOption, readerKeys, tickable, type RoadPage } from '#lib/published.js';
 	import type { Stop } from '#lib/roadmap.js';
 	import { cn } from '#lib/utils.js';
 	import { dayLabel, type Day } from '#lib/utils/day.js';
@@ -30,9 +30,10 @@
 			id: `stop-${i + 1}`,
 			body: s.title,
 			label: s.phase,
+			icon: s.icon,
 			day: s.day,
 			done: isDone(i),
-			steps: keys[i].steps.map((id) => ({ id, done: ticks.done.has(id) })),
+			steps: keys[i].ticks.map((id) => ({ id, done: ticks.done.has(id) })),
 			place: i,
 			closed: null
 		}))
@@ -111,19 +112,33 @@
 								{#each s.steps as step, k (keys[i].steps[k])}
 									{@const key = keys[i].steps[k]}
 									{@const on = ticks.done.has(key)}
-									<li class="flex items-start gap-3 leading-7">
-										<Checkbox
-											class="mt-1.5"
-											checked={on}
-											onCheckedChange={(v) => ticks.set([key], v === true)}
-											aria-label={step}
-										/>
-										<Markdown
-											text={step}
-											{filesBase}
-											plainTags
-											class={cn('min-w-0', on && 'text-muted-foreground')}
-										/>
+									{@const more = s.more?.[k]}
+									<li class={cn('flex items-start gap-3 leading-7', more?.level === 2 && 'pl-7')}>
+										{#if isOption(s, k)}
+											<span class="mt-3 size-1.5 shrink-0 rounded-full bg-muted-foreground/50"
+											></span>
+										{:else}
+											<Checkbox
+												class="mt-1.5"
+												checked={on}
+												onCheckedChange={(v) => ticks.set([key], v === true)}
+												aria-label={step}
+											/>
+										{/if}
+										<div class={cn('min-w-0', on && 'text-muted-foreground')}>
+											<Markdown text={step} {filesBase} plainTags />
+											{#if more?.kind === 'CHOICE'}
+												<p class="text-sm leading-6 text-muted-foreground">one is enough</p>
+											{/if}
+											{#if more?.note}
+												<Markdown
+													text={more.note}
+													{filesBase}
+													plainTags
+													class="text-sm leading-6 text-muted-foreground"
+												/>
+											{/if}
+										</div>
 									</li>
 								{/each}
 							</ul>
@@ -142,6 +157,14 @@
 											{l.label}
 										</a>
 										<!-- eslint-enable svelte/no-navigation-without-resolve -->
+										{#if l.note}
+											<Markdown
+												text={l.note}
+												{filesBase}
+												plainTags
+												class="text-sm leading-6 text-muted-foreground"
+											/>
+										{/if}
 									</li>
 								{/each}
 							</ul>

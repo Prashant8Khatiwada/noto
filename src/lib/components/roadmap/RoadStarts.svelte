@@ -3,7 +3,6 @@
 	// editor; the examples only show how different a road can be.
 	import { resolve } from '$app/paths';
 	import ClipboardPaste from '@lucide/svelte/icons/clipboard-paste';
-	import FolderOpen from '@lucide/svelte/icons/folder-open';
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Section from '#lib/components/app/Section.svelte';
@@ -39,12 +38,7 @@
 		}))
 	];
 	const from = $derived([
-		{
-			icon: FolderOpen,
-			name: 'A project you have',
-			hint: 'Its to-dos become the stops',
-			href: resolve('/(app)/roadmap/edit') + (projectId ? `?project=${projectId}` : '')
-		},
+		// (projects you have are drawn from their Roadmap tab)
 		{
 			icon: ClipboardPaste,
 			name: 'A list you can paste',
@@ -64,7 +58,7 @@
 <PageHeader
 	title="Where does your road lead?"
 	tabTitle="New roadmap"
-	description="Pick something close and write over it, or begin with nothing."
+	description="Pick something close and write over it, or begin with nothing. It becomes a project: every stop is something to do."
 />
 <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 	{#each cards as c (c.start)}
@@ -84,7 +78,7 @@
 </ul>
 <div class="mt-12">
 	<Section title="Or draw it from">
-		<ul class="grid gap-x-10 gap-y-2 md:grid-cols-3">
+		<ul class="grid gap-x-10 gap-y-2 md:grid-cols-2 xl:max-w-3xl">
 			{#each from as f (f.name)}
 				<li>
 					<a

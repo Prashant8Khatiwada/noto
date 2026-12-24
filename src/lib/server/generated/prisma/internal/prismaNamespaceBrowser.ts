@@ -210,6 +210,7 @@ export const ItemScalarFieldEnum = {
   day: 'day',
   stop: 'stop',
   nodeId: 'nodeId',
+  fromRoad: 'fromRoad',
   color: 'color',
   resolution: 'resolution',
   closedAt: 'closedAt',

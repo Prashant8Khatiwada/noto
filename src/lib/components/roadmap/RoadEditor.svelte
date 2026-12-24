@@ -7,6 +7,7 @@
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Footprints from '@lucide/svelte/icons/footprints';
+	import Plus from '@lucide/svelte/icons/plus';
 	import Redo2 from '@lucide/svelte/icons/redo-2';
 	import Undo2 from '@lucide/svelte/icons/undo-2';
 	import { resolve } from '$app/paths';
@@ -14,17 +15,20 @@
 	import { guardUnsaved } from '#lib/components/app/unsaved.svelte.js';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { blockEnd } from '#lib/outline.js';
+	import { blockEnd, everyNode } from '#lib/outline.js';
 	import type { OwnRoadmap } from '#lib/server/repositories/roadmaps.js';
 	import {
 		draftOf,
 		drawIcon,
 		newPart,
 		newStop,
+		stopOf,
 		toDraft,
+		todoStop,
 		toLines,
 		type DraftLine,
-		type DraftStop
+		type DraftStop,
+		type TodoRow
 	} from '#lib/road-draft.js';
 	import type { Stop } from '#lib/roadmap.js';
 	import { cn } from '#lib/utils.js';
@@ -40,20 +44,22 @@
 		/** what a new one begins with */
 		start?: DraftStop[];
 		example?: string;
-		/** the project a new one will be shown in */
-		project?: { id: string; title: string };
+		/** the project a new one is drawn for; without it, a new project is made */
+		project?: { id: string; slug: string; title: string; description?: string | null };
+		/** to-dos that aren't on a road yet */
+		waiting?: { project: TodoRow[]; loose: TodoRow[] };
 		error?: string;
 	};
-	let { today, road, start = [], example = '', project, error }: Props = $props();
+	let { today, road, start = [], example = '', project, waiting, error }: Props = $props();
 
 	// the page makes a new editor for another roadmap, so what it starts with is enough
 	// svelte-ignore state_referenced_locally
 	const first = road ? toDraft(road.stages) : start;
 	let stops = $state<DraftStop[]>(first.length ? first : [newStop()]);
 	// svelte-ignore state_referenced_locally
-	let title = $state(road?.title ?? '');
+	let title = $state(road?.title ?? project?.title ?? '');
 	// svelte-ignore state_referenced_locally
-	let description = $state(road?.description ?? '');
+	let description = $state(road?.description ?? project?.description ?? '');
 	let openKey = $state<string | null>(null);
 	const openAt = $derived(
 		Math.max(
@@ -62,6 +68,8 @@
 		)
 	);
 
+	// svelte-ignore state_referenced_locally
+	const seen = road ? everyNode(road.stages).map((n) => n.id) : [];
 	const lines = $derived<DraftLine[]>(toLines(stops));
 	const payload = $derived(
 		JSON.stringify({
@@ -69,6 +77,7 @@
 			description,
 			threadId: road ? '' : (project?.id ?? ''),
 			version: road?.updatedAt.toISOString() ?? '',
+			seen,
 			lines
 		})
 	);
@@ -142,6 +151,22 @@
 				}
 			}
 		});
+	}
+
+	// ---- to-dos of the project that aren't on the road
+	const FEW = 6;
+	let allWaiting = $state(false);
+	const onRoad = $derived(new Set(stops.map((s) => s.item)));
+	const left = $derived([
+		...(waiting?.project ?? []).filter((t) => !onRoad.has(t.id)),
+		...(waiting?.loose ?? []).filter((t) => !onRoad.has(t.id)).map((t) => ({ ...t, loose: true }))
+	]);
+	function putOn(todo: TodoRow) {
+		const s = stops[openAt];
+		const blank = !s.title.trim() && !s.note.trim() && !s.parts.length;
+		if (blank) stops.splice(openAt, 1, todoStop(todo));
+		else stops.push(todoStop(todo));
+		openKey = stops[blank ? openAt : stops.length - 1].key;
 	}
 
 	// ---- undo and redo: the whole road, as it was each time you paused
@@ -385,15 +410,14 @@
 			placeholder="What it’s for, and for whom (optional)"
 			class="mt-2 block field-sizing-content w-full max-w-2xl resize-none bg-transparent text-[15px] leading-7 text-muted-foreground outline-none placeholder:text-muted-foreground/70"
 		></textarea>
-		{#if project && !road}
-			<p class="mt-1 text-sm text-muted-foreground">It will be shown in {project.title}.</p>
-		{/if}
 		{#if nameless && !title.trim()}
 			<p class="mt-2 text-sm text-destructive" role="alert">Give it a name, then save.</p>
 		{:else if error}<p class="mt-2 text-sm text-destructive" role="alert">{error}</p>{/if}
 	</header>
 
-	<div class="grid items-start gap-x-12 gap-y-10 pb-10 xl:grid-cols-[minmax(0,1fr)_28rem]">
+	<div
+		class="grid items-start gap-x-12 gap-y-10 pb-10 xl:grid-cols-[minmax(0,1fr)_28rem] xl:grid-rows-[auto_1fr]"
+	>
 		<div bind:this={map}>
 			{#if walkAt === null}
 				<RoadMap
@@ -433,7 +457,10 @@
 		</div>
 		<aside
 			bind:this={sheet}
-			class={cn('scroll-mt-20 xl:sticky xl:top-22', walkAt !== null && 'max-xl:order-first')}
+			class={cn(
+				'scroll-mt-20 xl:sticky xl:top-22 xl:row-span-2',
+				walkAt !== null && 'max-xl:order-first'
+			)}
 			aria-label="This stop"
 		>
 			{#if walkAt === null}
@@ -467,6 +494,39 @@
 				{/key}
 			{/if}
 		</aside>
+		{#if walkAt === null && left.length}
+			<section class="xl:col-start-1" aria-label="Not on the road yet">
+				<h2 class="text-sm font-semibold">Not on the road yet</h2>
+				<ul class="mt-2 grid max-w-3xl gap-x-8 sm:grid-cols-2">
+					{#each allWaiting ? left : left.slice(0, FEW) as t (t.id)}
+						<li class="min-w-0">
+							<button
+								type="button"
+								onclick={() => putOn(t)}
+								class="group/put flex w-full items-start gap-3 rounded-md py-1.5 text-left text-[15px] leading-6 text-muted-foreground outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+								aria-label="Put on the road: {stopOf(t.body).title}"
+							>
+								<Plus class="mt-1 size-4 shrink-0 group-hover/put:text-primary" />
+								<span class="min-w-0">
+									<span class="line-clamp-2">{stopOf(t.body).title}</span>
+									{#if 'loose' in t}<span class="block text-xs">in no project</span>{/if}
+								</span>
+							</button>
+						</li>
+					{/each}
+				</ul>
+				{#if left.length > FEW}
+					<Button
+						variant="ghost"
+						size="sm"
+						class="mt-1 -ml-2.5 text-muted-foreground"
+						onclick={() => (allWaiting = !allWaiting)}
+					>
+						{allWaiting ? 'Show fewer' : `Show all ${left.length}`}
+					</Button>
+				{/if}
+			</section>
+		{/if}
 	</div>
 
 	<div
@@ -481,7 +541,9 @@
 				class="text-muted-foreground"
 				href={road
 					? resolve('/(app)/roadmap/[id]', { id: road.id })
-					: resolve('/(app)/roadmap/new')}
+					: project
+						? `${resolve('/(app)/projects/[slug]', { slug: project.slug })}?view=roadmap`
+						: resolve('/(app)/roadmap/new')}
 			>
 				Cancel
 			</Button>

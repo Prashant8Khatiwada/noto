@@ -154,8 +154,7 @@ export type PublishedRoad = Prisma.PublishedRoadModel
 export type Chat = Prisma.ChatModel
 /**
  * Model Roadmap
- * A roadmap that stands on its own. It can be shown in one project. (A project's
- * own to-dos in order are its path: Item.stop, not this.)
+ * 
  */
 export type Roadmap = Prisma.RoadmapModel
 /**

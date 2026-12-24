@@ -7,14 +7,18 @@ import { MAX_STOPS } from '#lib/schemas/roadmap.js';
 export const ownRoadSchema = z.object({
 	title: z.string().trim().min(1, 'Give the roadmap a name').max(120, 'The name is too long'),
 	description: z.string().trim().max(2000, 'The description is too long'),
-	/** the project it's shown in, when it's new */
+	/** the project it's drawn for, when it's new; empty makes one */
 	threadId: z.union([z.literal(''), z.uuid()]),
 	/** the version that was open, so a change made elsewhere isn't overwritten */
 	version: z.string().max(40),
+	/** the lines that were there when it was opened: only those can have been removed */
+	seen: z.array(z.uuid()).max(2000).default([]),
 	lines: z
 		.array(
 			z.object({
 				id: z.uuid().optional(),
+				/** a to-do of the project that's put on the road */
+				item: z.uuid().optional(),
 				level: z.number().int().min(0).max(MAX_LEVEL),
 				kind: z.enum(['STEP', 'LINK', 'QUESTION', 'CHOICE']).default('STEP'),
 				title: z.string().trim().min(1).max(200, 'One of the lines is too long'),

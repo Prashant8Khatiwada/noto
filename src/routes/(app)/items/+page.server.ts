@@ -134,8 +134,9 @@ export const actions = {
 		const user = requireUser(locals);
 		const parsed = await parse(roadSchema, request);
 		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
-		if (!(await setOnRoad(user.id, parsed.data.id, parsed.data.on === '1')))
-			return fail(404, { itemError: 'To-do not found' });
+		const done = await setOnRoad(user.id, parsed.data.id, parsed.data.on === '1');
+		if (done === 'full') return fail(400, { itemError: 'The roadmap is full' });
+		if (done === 'missing') return fail(404, { itemError: 'To-do not found' });
 	},
 	/** A sticky note: new, or its text or colour changed. */
 	sticky: async ({ request, locals, cookies }) => {

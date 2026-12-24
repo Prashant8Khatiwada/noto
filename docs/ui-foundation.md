@@ -51,16 +51,20 @@ pushes another out of sight; on phones only the tabs are there.
 
 ## Roadmap
 
-There are two kinds, drawn the same way:
+A project and its roadmap are one thing (`Roadmap.threadId` is unique and required).
+They share a name and a description. The road holds how it's drawn: order, names,
+pictures, pages, links (`RoadNode`). The project holds what's to be done: every stop and
+step is a to-do there, every question an open question (`Item.nodeId`). Whether something
+is done, and on which day, is always the to-do's to say.
 
-- **A project's path**: its own to-dos in order (`Item.stop`, `/roadmap/edit`). Below.
-- **A roadmap on its own** (`Roadmap`, `RoadNode`, `/roadmap/[id]`): stops that hold
-  anything: a trip, a course, a story. Further below.
-
-A project has a path when someone made one, not before: `Item.stop` is a to-do's
-place on it, null means not on it, and without stops there is no Roadmap tab.
-Three ways to make one, one result: the editor (`/roadmap/edit`: choose and order
-to-dos, write new ones), "Make a roadmap" in Import a chat, or a to-do's own menu.
+- **Drawing a road makes a project**; a project that has none is drawn from its Roadmap
+  tab, with its to-dos laid out as a start. There is one editor (`RoadEditor`), whichever
+  way you came: `/roadmap/edit?project=…` leads to it.
+- **A change on either side shows on the other** (`settle`, `putOnRoad`, `stepOnRoad`,
+  `takeOffRoad` in `repositories/roadmaps.ts`): renaming, adding a step, dropping, filing
+  somewhere else. To-dos not on the road are listed under it in the editor.
+- **Taking a line off the road** removes its to-do only if the road wrote it
+  (`Item.fromRoad`) and nothing was done with it. Otherwise it stays, off the road.
 
 It is drawn by hand (`RoadMap`, geometry in `#lib/roadmap.ts`): what's ahead in
 pencil (dashed line, thin rings), what's done gone over in ink, a stop's steps as
@@ -68,18 +72,17 @@ short strokes across the line. Handwriting for numbers, phases and the goal, the
 usual type for what has to be read. One accent colour, for where you are; no glow,
 no gradients. The unsteady hand (`shaky`) is always unsteady in the same way.
 
-The `/roadmap` page lists them all, each as one small line (`RoadLine`); with only one
-it opens that. A road shows one at a time; its heading is the picker, and any
-`FilterWord` with eight or more options can be searched. Today shows the next stop
+The `/roadmap` page lists them all, each as one small line (`RoadLine`); one per
+project. Any `FilterWord` with eight or more options can be searched. Today shows the next stop
 of each roadmap.
 
-### Roadmaps on their own
+### Drawing one
 
 Not a list of to-dos: a road for anything, and each stop is a page.
 
 - **Starting** (`/roadmap/new`, `RoadStarts`): what is it for? Every card opens the same
-  editor with an example to write over (`ROAD_STARTS`); a project, a pasted list and an
-  AI chat are there too. A new kind of start is one entry in `road-starts.ts`.
+  editor with an example to write over (`ROAD_STARTS`); a pasted list and an AI chat are
+  there too. A new kind of start is one entry in `road-starts.ts`.
 - **Drawing** (`RoadEditor`): it looks like the finished road, and you write on it. Enter
   makes the next stop. The small marks between rings are steps; a + on the line adds a
   step on the way to the next stop, or a stop. A mark opens its step.
@@ -100,16 +103,8 @@ Not a list of to-dos: a road for anything, and each stop is a page.
 - Links are never ticked, nor waited for; of a "pick one", one is enough. `road-draft.ts`
   goes between the editor, a pasted list (`parseOutline`) and what is saved.
 
-What a project and a roadmap do with each other:
-
-- **Shown in a project** (`threadId`): it appears on the Roadmap tab and makes no
-  to-dos. A project can show many; a roadmap is in one project at most.
-- **A project made of it** (`projectFromRoad`): stops become to-dos without a date,
-  what's in them steps, questions open questions, pages and links reference notes
-  tagged +roadmap. Its lines are linked to those to-dos (`Item.nodeId`).
-- Linked, the to-do says what is done, and `readRoad` in `#lib/outline.ts` is the only
-  place that works it out. An open question is never ticked off from the road.
-- Lines added later become to-dos too. Nothing in the project is ever deleted by it.
+`readRoad` in `#lib/outline.ts` is the only place that works out what is done. An open
+question is never ticked off from the road; what was dropped isn't on it.
 
 ### Published roadmaps
 
@@ -129,8 +124,8 @@ article (`RoadArticle`): the story, the road, then the same road down the page
 - **Readers** tick things off. Without an account that stays in their browser
   (`ticks.svelte.ts`), by keys made of the words (`readerKeys`), so it survives a new
   version of the page.
-- **Adding it to one's own** (`/roadmap/add?from=<slug>`, `copyRoad`): a roadmap on its
-  own, with the ticks, its own copies of the pictures, and a link back to where it came
+- **Adding it to one's own** (`/roadmap/add?from=<slug>`, `copyRoad`): a project of
+  its own (or for one without a road), with the ticks, its own copies of the pictures, and a link back to where it came
   from (`fromSlug`, `fromAuthor`). Unpublishing doesn't touch copies.
 - Login and register take `?next=`; only `safeNext` decides where that may lead.
 

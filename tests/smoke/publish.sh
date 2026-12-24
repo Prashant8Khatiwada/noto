@@ -59,7 +59,7 @@ r=$(anon "$ADD"); [[ $r == 303 ]] && ok "adding needs an account" || bad "anon a
 r=$(get "$Bj" "$ADD"); [[ $r == 200* ]] && shows 'Add it to your roadmaps' && ok "the page to add it" || bad "add page" "$r"
 r=$(get "$Bj" "/roadmap/add?from=nope-$TS"); [[ $r == 404* ]] && ok "only what is public" || bad "add nothing" "$r"
 r=$(act "$Bj" "$ADD" "title=Mine" "threadId=$P" 'ticked=[]'); [[ $r == *'Project not found'* ]] && ok "not into someone else's project" || bad "cross add" "$r"
-r=$(post "$Bj" "$ADD" "title=Mine $TS" "threadId=" 'ticked=["zzz"]'); R=$(q "select id from \"Roadmap\" where \"userId\"='$UB' and title='Mine $TS'")
+r=$(post "$Bj" "$ADD" "title=Mine $TS" "threadId=" 'ticked=["zzz"]'); R=$(q "select r.id from \"Roadmap\" r join \"Thread\" t on t.id=r.\"threadId\" where r.\"userId\"='$UB' and t.title='Mine $TS'")
 [[ $r == 303*"/roadmap/$R" && -n $R ]] && ok "added" || bad "add" "$r"
 c=$(q "select \"fromSlug\"||'|'||\"fromAuthor\" from \"Roadmap\" where id='$R'"); [[ $c == "way-out-$TS|Pen Name" ]] && ok "it knows where it's from" || bad "credit" "$c"
 n=$(q "select string_agg(title||' '||note,' ') from \"RoadNode\" where \"roadmapId\"='$R'")
@@ -73,7 +73,7 @@ r=$(post "$D/m.jar" "/login?next=%2F%2Fevil.example" "email=pub-n-$TS@example.co
 
 echo "== later"
 get "$A" "/roadmap/publish?project=$P" >/dev/null; shows 'Everyone with the link reads this' && ok "nothing to publish" || bad "nothing" ""
-q "update \"Item\" set body='Changed in private' where id='$I1'" >/dev/null
+q "update \"RoadNode\" set title='Changed in private' where id=(select \"nodeId\" from \"Item\" where id='$I1')" >/dev/null
 get "$A" "/roadmap/publish?project=$P" >/dev/null; shows 'Publish changes' && ok "the project moved on: its owner is told" || bad "moved on" ""
 JSON=$(choices "New name" "Third thoughts"); post "$A" "$SAVE" "data=$JSON" >/dev/null
 anon "/r/way-out-$TS" >/dev/null; shows 'Second thoughts' && ! shows 'Third thoughts' && ! shows 'Changed in private' && ok "later edits stay private" || bad "frozen" ""

@@ -1,33 +1,18 @@
-import { fail, redirect } from '@sveltejs/kit';
-import { saveRoadSchema } from '#lib/schemas/roadmap.js';
-import { requireUser } from '#lib/server/guard.js';
-import { roadMaterial, saveRoad } from '#lib/server/repositories/items.js';
-import { createThread } from '#lib/server/repositories/thread.js';
-import { jsonField } from '#lib/utils/json.js';
+import { redirect } from '@sveltejs/kit';
+import { saveNewRoad } from '#lib/server/road-actions.js';
+import { offRoad } from '#lib/server/repositories/roadmaps.js';
 import type { Actions, PageServerLoad } from './$types';
 
+// The roadmap of a project, by the project: /roadmap/edit?project=…
 export const load: PageServerLoad = async ({ parent, url }) => {
 	const { user, projects } = await parent();
-	const project = projects.find((p) => p.id === url.searchParams.get('project')) ?? null;
+	const project = projects.find((p) => p.id === url.searchParams.get('project'));
+	if (!project) redirect(303, '/roadmap/new');
+	if (project.roadmap) redirect(303, `/roadmap/${project.roadmap.id}/edit`);
 	return {
-		project: project && { id: project.id, title: project.title },
-		material: await roadMaterial(user.id, project?.id ?? null)
+		project,
+		waiting: await offRoad(user.id, project.id)
 	};
 };
 
-export const actions = {
-	save: async ({ request, locals }) => {
-		const user = requireUser(locals);
-		const parsed = saveRoadSchema.safeParse(jsonField((await request.formData()).get('data')));
-		if (!parsed.success) return fail(400, { roadError: parsed.error.issues[0].message });
-		const { target, title, ...road } = parsed.data;
-		if (target === 'new' && !title) return fail(400, { roadError: 'Say where it leads' });
-		if (target === 'new' && !road.stops.length)
-			return fail(400, { roadError: 'Add at least one stop' });
-		const id =
-			target === 'new' ? (await createThread(user.id, { title, kind: 'PROJECT' })).id : target;
-		if (!(await saveRoad(user.id, id, road)))
-			return fail(400, { roadError: 'Something changed in the meantime. Reload and try again.' });
-		redirect(303, `/roadmap?project=${id}`);
-	}
-} satisfies Actions;
+export const actions = { save: saveNewRoad } satisfies Actions;

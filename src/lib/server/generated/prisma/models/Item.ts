@@ -48,6 +48,7 @@ export type ItemMinAggregateOutputType = {
   day: Date | null
   stop: number | null
   nodeId: string | null
+  fromRoad: boolean | null
   color: string | null
   resolution: string | null
   closedAt: Date | null
@@ -68,6 +69,7 @@ export type ItemMaxAggregateOutputType = {
   day: Date | null
   stop: number | null
   nodeId: string | null
+  fromRoad: boolean | null
   color: string | null
   resolution: string | null
   closedAt: Date | null
@@ -89,6 +91,7 @@ export type ItemCountAggregateOutputType = {
   day: number
   stop: number
   nodeId: number
+  fromRoad: number
   color: number
   resolution: number
   closedAt: number
@@ -121,6 +124,7 @@ export type ItemMinAggregateInputType = {
   day?: true
   stop?: true
   nodeId?: true
+  fromRoad?: true
   color?: true
   resolution?: true
   closedAt?: true
@@ -141,6 +145,7 @@ export type ItemMaxAggregateInputType = {
   day?: true
   stop?: true
   nodeId?: true
+  fromRoad?: true
   color?: true
   resolution?: true
   closedAt?: true
@@ -162,6 +167,7 @@ export type ItemCountAggregateInputType = {
   day?: true
   stop?: true
   nodeId?: true
+  fromRoad?: true
   color?: true
   resolution?: true
   closedAt?: true
@@ -270,6 +276,7 @@ export type ItemGroupByOutputType = {
   day: Date | null
   stop: number | null
   nodeId: string | null
+  fromRoad: boolean
   color: string | null
   resolution: string | null
   closedAt: Date | null
@@ -314,6 +321,7 @@ export type ItemWhereInput = {
   day?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
   stop?: Prisma.IntNullableFilter<"Item"> | number | null
   nodeId?: Prisma.UuidNullableFilter<"Item"> | string | null
+  fromRoad?: Prisma.BoolFilter<"Item"> | boolean
   color?: Prisma.StringNullableFilter<"Item"> | string | null
   resolution?: Prisma.StringNullableFilter<"Item"> | string | null
   closedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
@@ -341,6 +349,7 @@ export type ItemOrderByWithRelationInput = {
   day?: Prisma.SortOrderInput | Prisma.SortOrder
   stop?: Prisma.SortOrderInput | Prisma.SortOrder
   nodeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromRoad?: Prisma.SortOrder
   color?: Prisma.SortOrderInput | Prisma.SortOrder
   resolution?: Prisma.SortOrderInput | Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -371,6 +380,7 @@ export type ItemWhereUniqueInput = Prisma.AtLeast<{
   tags?: Prisma.StringNullableListFilter<"Item">
   day?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
   stop?: Prisma.IntNullableFilter<"Item"> | number | null
+  fromRoad?: Prisma.BoolFilter<"Item"> | boolean
   color?: Prisma.StringNullableFilter<"Item"> | string | null
   resolution?: Prisma.StringNullableFilter<"Item"> | string | null
   closedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
@@ -398,6 +408,7 @@ export type ItemOrderByWithAggregationInput = {
   day?: Prisma.SortOrderInput | Prisma.SortOrder
   stop?: Prisma.SortOrderInput | Prisma.SortOrder
   nodeId?: Prisma.SortOrderInput | Prisma.SortOrder
+  fromRoad?: Prisma.SortOrder
   color?: Prisma.SortOrderInput | Prisma.SortOrder
   resolution?: Prisma.SortOrderInput | Prisma.SortOrder
   closedAt?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -427,6 +438,7 @@ export type ItemScalarWhereWithAggregatesInput = {
   day?: Prisma.DateTimeNullableWithAggregatesFilter<"Item"> | Date | string | null
   stop?: Prisma.IntNullableWithAggregatesFilter<"Item"> | number | null
   nodeId?: Prisma.UuidNullableWithAggregatesFilter<"Item"> | string | null
+  fromRoad?: Prisma.BoolWithAggregatesFilter<"Item"> | boolean
   color?: Prisma.StringNullableWithAggregatesFilter<"Item"> | string | null
   resolution?: Prisma.StringNullableWithAggregatesFilter<"Item"> | string | null
   closedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Item"> | Date | string | null
@@ -444,6 +456,7 @@ export type ItemCreateInput = {
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   stop?: number | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -470,6 +483,7 @@ export type ItemUncheckedCreateInput = {
   day?: Date | string | null
   stop?: number | null
   nodeId?: string | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -488,6 +502,7 @@ export type ItemUpdateInput = {
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -514,6 +529,7 @@ export type ItemUncheckedUpdateInput = {
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -536,6 +552,7 @@ export type ItemCreateManyInput = {
   day?: Date | string | null
   stop?: number | null
   nodeId?: string | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -553,6 +570,7 @@ export type ItemUpdateManyMutationInput = {
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -573,6 +591,7 @@ export type ItemUncheckedUpdateManyInput = {
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -617,6 +636,7 @@ export type ItemCountOrderByAggregateInput = {
   day?: Prisma.SortOrder
   stop?: Prisma.SortOrder
   nodeId?: Prisma.SortOrder
+  fromRoad?: Prisma.SortOrder
   color?: Prisma.SortOrder
   resolution?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
@@ -642,6 +662,7 @@ export type ItemMaxOrderByAggregateInput = {
   day?: Prisma.SortOrder
   stop?: Prisma.SortOrder
   nodeId?: Prisma.SortOrder
+  fromRoad?: Prisma.SortOrder
   color?: Prisma.SortOrder
   resolution?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
@@ -662,6 +683,7 @@ export type ItemMinOrderByAggregateInput = {
   day?: Prisma.SortOrder
   stop?: Prisma.SortOrder
   nodeId?: Prisma.SortOrder
+  fromRoad?: Prisma.SortOrder
   color?: Prisma.SortOrder
   resolution?: Prisma.SortOrder
   closedAt?: Prisma.SortOrder
@@ -925,6 +947,7 @@ export type ItemCreateWithoutUserInput = {
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   stop?: number | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -949,6 +972,7 @@ export type ItemUncheckedCreateWithoutUserInput = {
   day?: Date | string | null
   stop?: number | null
   nodeId?: string | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1000,6 +1024,7 @@ export type ItemScalarWhereInput = {
   day?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
   stop?: Prisma.IntNullableFilter<"Item"> | number | null
   nodeId?: Prisma.UuidNullableFilter<"Item"> | string | null
+  fromRoad?: Prisma.BoolFilter<"Item"> | boolean
   color?: Prisma.StringNullableFilter<"Item"> | string | null
   resolution?: Prisma.StringNullableFilter<"Item"> | string | null
   closedAt?: Prisma.DateTimeNullableFilter<"Item"> | Date | string | null
@@ -1017,6 +1042,7 @@ export type ItemCreateWithoutThreadInput = {
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   stop?: number | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1041,6 +1067,7 @@ export type ItemUncheckedCreateWithoutThreadInput = {
   day?: Date | string | null
   stop?: number | null
   nodeId?: string | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1085,6 +1112,7 @@ export type ItemCreateWithoutClosedByDecisionInput = {
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   stop?: number | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1110,6 +1138,7 @@ export type ItemUncheckedCreateWithoutClosedByDecisionInput = {
   day?: Date | string | null
   stop?: number | null
   nodeId?: string | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1153,6 +1182,7 @@ export type ItemCreateWithoutChildrenInput = {
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   stop?: number | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1178,6 +1208,7 @@ export type ItemUncheckedCreateWithoutChildrenInput = {
   day?: Date | string | null
   stop?: number | null
   nodeId?: string | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1200,6 +1231,7 @@ export type ItemCreateWithoutParentInput = {
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   stop?: number | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1224,6 +1256,7 @@ export type ItemUncheckedCreateWithoutParentInput = {
   day?: Date | string | null
   stop?: number | null
   nodeId?: string | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1263,6 +1296,7 @@ export type ItemUpdateWithoutChildrenInput = {
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1288,6 +1322,7 @@ export type ItemUncheckedUpdateWithoutChildrenInput = {
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1321,6 +1356,7 @@ export type ItemCreateWithoutNodeInput = {
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   stop?: number | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1345,6 +1381,7 @@ export type ItemUncheckedCreateWithoutNodeInput = {
   tags?: Prisma.ItemCreatetagsInput | string[]
   day?: Date | string | null
   stop?: number | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1379,6 +1416,7 @@ export type ItemUpdateWithoutNodeInput = {
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1403,6 +1441,7 @@ export type ItemUncheckedUpdateWithoutNodeInput = {
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1424,6 +1463,7 @@ export type ItemCreateManyUserInput = {
   day?: Date | string | null
   stop?: number | null
   nodeId?: string | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1441,6 +1481,7 @@ export type ItemUpdateWithoutUserInput = {
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1465,6 +1506,7 @@ export type ItemUncheckedUpdateWithoutUserInput = {
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1486,6 +1528,7 @@ export type ItemUncheckedUpdateManyWithoutUserInput = {
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1506,6 +1549,7 @@ export type ItemCreateManyThreadInput = {
   day?: Date | string | null
   stop?: number | null
   nodeId?: string | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1523,6 +1567,7 @@ export type ItemUpdateWithoutThreadInput = {
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1547,6 +1592,7 @@ export type ItemUncheckedUpdateWithoutThreadInput = {
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1568,6 +1614,7 @@ export type ItemUncheckedUpdateManyWithoutThreadInput = {
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1589,6 +1636,7 @@ export type ItemCreateManyClosedByDecisionInput = {
   day?: Date | string | null
   stop?: number | null
   nodeId?: string | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1605,6 +1653,7 @@ export type ItemUpdateWithoutClosedByDecisionInput = {
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1630,6 +1679,7 @@ export type ItemUncheckedUpdateWithoutClosedByDecisionInput = {
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1651,6 +1701,7 @@ export type ItemUncheckedUpdateManyWithoutClosedByDecisionInput = {
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1670,6 +1721,7 @@ export type ItemCreateManyParentInput = {
   day?: Date | string | null
   stop?: number | null
   nodeId?: string | null
+  fromRoad?: boolean
   color?: string | null
   resolution?: string | null
   closedAt?: Date | string | null
@@ -1687,6 +1739,7 @@ export type ItemUpdateWithoutParentInput = {
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1711,6 +1764,7 @@ export type ItemUncheckedUpdateWithoutParentInput = {
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1732,6 +1786,7 @@ export type ItemUncheckedUpdateManyWithoutParentInput = {
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -1784,6 +1839,7 @@ export type ItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   day?: boolean
   stop?: boolean
   nodeId?: boolean
+  fromRoad?: boolean
   color?: boolean
   resolution?: boolean
   closedAt?: boolean
@@ -1812,6 +1868,7 @@ export type ItemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   day?: boolean
   stop?: boolean
   nodeId?: boolean
+  fromRoad?: boolean
   color?: boolean
   resolution?: boolean
   closedAt?: boolean
@@ -1838,6 +1895,7 @@ export type ItemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   day?: boolean
   stop?: boolean
   nodeId?: boolean
+  fromRoad?: boolean
   color?: boolean
   resolution?: boolean
   closedAt?: boolean
@@ -1864,6 +1922,7 @@ export type ItemSelectScalar = {
   day?: boolean
   stop?: boolean
   nodeId?: boolean
+  fromRoad?: boolean
   color?: boolean
   resolution?: boolean
   closedAt?: boolean
@@ -1872,7 +1931,7 @@ export type ItemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "threadId" | "parentId" | "position" | "type" | "status" | "body" | "tags" | "day" | "stop" | "nodeId" | "color" | "resolution" | "closedAt" | "closedByDecisionId" | "createdAt" | "updatedAt", ExtArgs["result"]["item"]>
+export type ItemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "threadId" | "parentId" | "position" | "type" | "status" | "body" | "tags" | "day" | "stop" | "nodeId" | "fromRoad" | "color" | "resolution" | "closedAt" | "closedByDecisionId" | "createdAt" | "updatedAt", ExtArgs["result"]["item"]>
 export type ItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   thread?: boolean | Prisma.Item$threadArgs<ExtArgs>
@@ -1920,6 +1979,7 @@ export type $ItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     day: Date | null
     stop: number | null
     nodeId: string | null
+    fromRoad: boolean
     color: string | null
     resolution: string | null
     closedAt: Date | null
@@ -2367,6 +2427,7 @@ export interface ItemFieldRefs {
   readonly day: Prisma.FieldRef<"Item", 'DateTime'>
   readonly stop: Prisma.FieldRef<"Item", 'Int'>
   readonly nodeId: Prisma.FieldRef<"Item", 'String'>
+  readonly fromRoad: Prisma.FieldRef<"Item", 'Boolean'>
   readonly color: Prisma.FieldRef<"Item", 'String'>
   readonly resolution: Prisma.FieldRef<"Item", 'String'>
   readonly closedAt: Prisma.FieldRef<"Item", 'DateTime'>

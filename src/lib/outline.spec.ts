@@ -5,6 +5,7 @@ import {
 	fit,
 	parseOutline,
 	readRoad,
+	reword,
 	stageNote,
 	tick,
 	type LinkedItem,
@@ -66,8 +67,13 @@ describe('done', () => {
 		const whole = readRoad([row('a', null, { status: 'DONE' }), row('b', 'a', {}), row('c', 'b')]);
 		expect(whole[0].children[0].children[0].done).toBe(true);
 	});
-	it('a dropped to-do leaves the line on its own', () => {
-		expect(readRoad([row('a', null, { status: 'DROPPED' }, true)])[0].done).toBe(true);
+	it('what was dropped is not on the road', () => {
+		const road = readRoad([
+			row('a'),
+			row('b', 'a', { status: 'DROPPED' }),
+			row('c', null, { status: 'DROPPED' })
+		]);
+		expect(road.map((s) => [s.id, s.children.length])).toEqual([['a', 0]]);
 	});
 });
 
@@ -146,4 +152,17 @@ it('one note for what a stage explains', () => {
 	const [stage] = readRoad([row('HTTP'), { ...row('Verbs', 'HTTP'), note: 'https://mdn.io' }]);
 	expect(stageNote(stage)).toBe('# HTTP +roadmap\n\n## Verbs\nhttps://mdn.io');
 	expect(stageNote(readRoad([row('HTTP')])[0])).toBe('');
+});
+
+it('a renamed line renames its to-do and keeps the rest of it', () => {
+	const was = { label: 'Week 1', title: 'Read', url: '' };
+	const now = { ...was, title: 'Read it all' };
+	expect(reword('Week 1: Read', was, now)).toBe('Week 1: Read it all');
+	expect(reword('Week 1 — Read https://a.io +ai\nmore', was, now)).toBe(
+		'Week 1 — Read it all https://a.io +ai\nmore'
+	);
+	expect(reword('Week 1 — Read +ai', was, { ...now, label: '' })).toBe('Read it all +ai');
+	expect(
+		reword('Read +ai\nmore', { ...was, label: '' }, { ...was, label: '', url: 'https://b.io' })
+	).toBe('Read +ai https://b.io\nmore');
 });

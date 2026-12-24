@@ -49,7 +49,12 @@
 			stops: data.material.stops.map((s) => {
 				const was = c?.stops.find((x) => x.id === s.id);
 				// the road itself is what gets published, so its stops start on the page
-				return { id: s.id, on: was?.on ?? true, steps: was?.steps ?? true, note: was?.note ?? '' };
+				return {
+					id: s.id,
+					on: was?.on ?? true,
+					steps: was?.steps ?? true,
+					note: was?.note ?? s.note
+				};
 			}),
 			notes: c?.notes ?? [],
 			decisions: c?.decisions ?? []
@@ -63,7 +68,16 @@
 	let notes = $state<string[]>(start.notes);
 	let decisions = $state<string[]>(start.decisions);
 	const payload = $derived(
-		JSON.stringify({ title, author, intro, dates, stops, notes, decisions })
+		JSON.stringify({
+			title,
+			author,
+			intro,
+			dates,
+			// written nowhere else: the page of the stop itself, also after it changes there
+			stops: stops.map((s, i) => ({ ...s, note: s.note === m.stops[i]?.note ? null : s.note })),
+			notes,
+			decisions
+		})
 	);
 
 	// the page as it will be: made here the same way as on the server
@@ -90,6 +104,7 @@
 						id: `stop-${i + 1}`,
 						body: s.title,
 						label: s.phase,
+						icon: s.icon,
 						day: s.day,
 						done: false,
 						steps: s.steps.map((_, k) => ({ id: `${i}-${k}`, done: false })),
@@ -99,6 +114,7 @@
 				: []
 		)
 	);
+	const parts = (i: number) => m.stops[i].parts.filter((p) => p.kind !== 'LINK').length;
 	/** A note as readers get it: without its tags. */
 	const asRead = (id: string) =>
 		makePage(m, { title, author, intro, dates, stops: [], notes: [id], decisions: [] }).notes[0] ??
@@ -257,7 +273,11 @@
 								{#if s.steps.length}
 									<ul class="mt-3 grid gap-1">
 										{#each s.steps as step, k (k)}
-											<li class="flex items-start gap-3 leading-7">
+											<li
+												class="flex items-start gap-3 leading-7 {s.more?.[k]?.level === 2
+													? 'pl-7'
+													: ''}"
+											>
 												<span
 													class="mt-1.5 size-4 shrink-0 rounded-[4px] border border-input"
 													aria-hidden="true"
@@ -267,16 +287,15 @@
 										{/each}
 									</ul>
 								{/if}
-								{#if m.stops[i].steps.length}
+								{#if parts(i)}
 									<Button
 										variant="ghost"
 										size="sm"
 										class="mt-1 -ml-2.5 text-muted-foreground"
 										onclick={() => (c.steps = !c.steps)}
 									>
-										{#if c.steps}<EyeOff /> Hide its steps{:else}<Eye /> Show its {m.stops[i].steps
-												.length}
-											{m.stops[i].steps.length === 1 ? 'step' : 'steps'}{/if}
+										{#if c.steps}<EyeOff /> Hide its steps{:else}<Eye /> Show its {parts(i)}
+											{parts(i) === 1 ? 'step' : 'steps'}{/if}
 									</Button>
 								{/if}
 								{#if s.links.length}
