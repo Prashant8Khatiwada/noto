@@ -45,7 +45,7 @@ const select = {
 } as const satisfies Prisma.RoadmapSelect;
 type Row = Prisma.RoadmapGetPayload<{ select: typeof select }>;
 
-const first = (name: string | null) => name?.trim().split(/\s+/)[0] || 'Someone';
+export const firstName = (name: string | null) => name?.trim().split(/\s+/)[0] || 'Someone';
 
 /** The road without anything of its project, ticked off by someone else. */
 function roadOf(nodes: Row['nodes'], ticked: Map<string, Date>): RoadNode[] {
@@ -74,7 +74,7 @@ function people(road: Row, viewer: string) {
 		const lately = (d?: Date) => (d && Date.now() - d.getTime() < LATELY ? d : null);
 		return {
 			id: w.id,
-			name: first(w.user.name),
+			name: firstName(w.user.name),
 			me: w.userId === viewer,
 			owner,
 			/** in stops, for its place on the line */
@@ -111,7 +111,7 @@ export async function walk(userId: string, roadmapId: string) {
 		id: road.id,
 		title: road.thread.title,
 		description: road.thread.description,
-		by: first(road.user.name),
+		by: firstName(road.user.name),
 		stages,
 		people: people(road, userId),
 		...countRoad(stages)
@@ -140,7 +140,7 @@ export async function walks(userId: string) {
 	return rows.map(({ roadmap: r, ticks }) => ({
 		id: r.id,
 		title: r.thread.title,
-		by: first(r.user.name),
+		by: firstName(r.user.name),
 		others: r._count.walkers - 1,
 		stages: roadOf(r.nodes, new Map(ticks.map((t) => [t.nodeId, t.at])))
 	}));
@@ -224,7 +224,7 @@ export async function invitation(token: string) {
 		id: road.id,
 		ownerId: road.userId,
 		title: road.thread.title,
-		by: first(road.user.name),
+		by: firstName(road.user.name),
 		walkers: road.walkers.map((w) => w.userId),
 		stops: roadOf(road.nodes, new Map()).map((s) => ({
 			title: s.title,

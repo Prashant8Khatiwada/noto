@@ -2,6 +2,7 @@
 	import Library from '@lucide/svelte/icons/library';
 	import Search from '@lucide/svelte/icons/search';
 	import Scale from '@lucide/svelte/icons/scale';
+	import Milestone from '@lucide/svelte/icons/milestone';
 	import Layers from '@lucide/svelte/icons/layers';
 	import { resolve } from '$app/paths';
 	import Highlight from '#lib/components/app/Highlight.svelte';
@@ -72,7 +73,9 @@
 	});
 	const r = $derived(data.results);
 	const total = $derived(
-		r ? r.notes.length + r.loops.length + r.decisions.length + r.projects.length : 0
+		r
+			? r.pages.length + r.notes.length + r.loops.length + r.decisions.length + r.projects.length
+			: 0
 	);
 </script>
 
@@ -266,7 +269,7 @@
 			<EmptyState
 				icon={Search}
 				title="Nothing found"
-				description="Try fewer or different words. Search looks through notes, replies, to-dos, questions, decisions and projects."
+				description="Try fewer or different words. Search looks through notes, replies, to-dos, questions, decisions, projects and what’s written on your roadmaps."
 			/>
 		</div>
 	{/if}
@@ -297,6 +300,37 @@
 									{/if}
 								</span>
 							</a>
+						</li>
+					{/each}
+				</List>
+			</Section>
+		{/if}
+		{#if r.pages.length}
+			<Section title="On your roadmaps" count={r.pages.length}>
+				<List>
+					{#each r.pages as p (p.id)}
+						<li>
+							<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved, with the stop -->
+							<a
+								href="{resolve('/(app)/roadmap/[id]', { id: p.roadmap.id })}?stop={p.id}"
+								class="flex items-start gap-3 px-4 py-3 text-sm transition hover:bg-muted/30"
+							>
+								<Milestone class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+								<span class="min-w-0">
+									<span class="font-medium">
+										<Highlight text={p.title} q={data.filters.q ?? ''} />
+									</span>
+									{#if p.line}
+										<span class="block text-muted-foreground">
+											<Highlight text={p.line} q={data.filters.q ?? ''} />
+										</span>
+									{/if}
+									<span class="mt-1 block text-xs text-muted-foreground">
+										{p.roadmap.thread.title}
+									</span>
+								</span>
+							</a>
+							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 						</li>
 					{/each}
 				</List>

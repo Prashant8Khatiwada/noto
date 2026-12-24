@@ -8,11 +8,12 @@
 	import Split from '@lucide/svelte/icons/split';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Section from '#lib/components/app/Section.svelte';
 	import Markdown from '#lib/components/items/Markdown.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
-	import { isQuestion, ticks, type RoadNode } from '#lib/outline.js';
+	import { everyNode, isQuestion, ticks, type RoadNode } from '#lib/outline.js';
 	import type { Stop } from '#lib/roadmap.js';
 	import type { OwnRoadmap } from '#lib/server/repositories/roadmaps.js';
 	import { cn } from '#lib/utils.js';
@@ -43,13 +44,20 @@
 
 	const stops = $derived<Stop[]>(road.stages.map(stageStop));
 	const here = $derived(road.stages.find((s) => !s.done) ?? null);
-	let picked = $state<string | null>(null);
+	// a search leads to ?stop=, which can be a line inside a stop too
+	const sought = $derived(path ? null : page.url.searchParams.get('stop'));
+	const found = $derived(
+		sought && road.stages.find((s) => everyNode([s]).some((n) => n.id === sought))
+	);
+	let picked = $derived<string | null>(found ? found.id : null);
 	const current = $derived(road.stages.find((s) => s.id === picked) ?? here ?? road.stages.at(-1));
 
 	// what you opened or closed yourself; otherwise only the topic that's next is open
 	let opened = $state<Record<string, boolean>>({});
 	const next = $derived(current?.children.find((c) => ticks(c) && !c.done)?.id);
-	const isOpen = (n: RoadNode) => opened[n.id] ?? (n.id === next || !ticks(n));
+	const isOpen = (n: RoadNode) =>
+		opened[n.id] ??
+		(n.id === next || !ticks(n) || (!!sought && everyNode([n]).some((x) => x.id === sought)));
 
 	let busy = $state(false);
 	async function set(n: RoadNode, on: boolean) {

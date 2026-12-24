@@ -76,4 +76,14 @@ X=$(road Backend '' "$V" "$MORE" "$SEEN"); post "$A" "/roadmap/$R/edit?/save" "d
 r=$(q "select string_agg(body,',' order by \"createdAt\",position) from \"Item\" where \"threadId\"='$P' and type='TODO' and \"parentId\" is null")
 [[ $r == 'HTTP basics,Data,Deploy' && $(q "select count(*) from \"Item\" where \"threadId\"='$P' and body='Caching' and \"parentId\" is not null") == 1 ]] && ok "an edit reaches the project; what was done there stays" || bad "sync" "$r"
 r=$(act "$A" "/roadmap/$R?/delete" "confirm=1"); [[ $r == *redirect* && $(q "select count(*) from \"Item\" where \"threadId\"='$P' and body='Deploy' and \"nodeId\" is null") == 1 ]] && ok "removing only the roadmap keeps the project" || bad "delete" "$r"
+echo "== found again"
+post "$A" '/roadmap/new?/save' 'data={"title":"Search road","description":"","threadId":"","version":"","seen":[],"lines":[{"level":0,"title":"Quokka stop","note":""},{"level":0,"title":"Plain stop","note":"# Page\n- the **wombat** line\nother"},{"level":1,"title":"Numbat step","note":""}]}' >/dev/null
+SR=$(q "select r.id from \"Roadmap\" r join \"Thread\" t on t.id=r.\"threadId\" where t.title='Search road' and r.\"userId\"='$UA'")
+get "$A" '/search?q=wombat' >/dev/null; has '"kind":"road"' && has 'the **wombat** line' && has "$SR" && ok "what's on a stop's page" || bad "page" "$(cat "$D/body")"
+get "$A" '/search?q=quokka' >/dev/null; [[ $(grep -o 'Quokka stop' "$D/body" | wc -l) -eq 1 ]] && ok "a stop, once" || bad "stop" "$(cat "$D/body")"
+get "$A" '/search?q=numbat' >/dev/null; has 'Numbat step' && ok "a step" || bad "step" "$(cat "$D/body")"
+get "$Bj" '/search?q=wombat' >/dev/null; [[ $(cat "$D/body") == '{"hits":[]}' ]] && ok "nobody else's" || bad "SEARCH LEAK" "$(cat "$D/body")"
+get "$A" '/knowledge?q=wombat' >/dev/null; shows 'On your roadmaps' && shows '1 result' && ok "in the full search too" || bad "full" ""
+N=$(q "select id from \"RoadNode\" where \"roadmapId\"='$SR' and title like 'Numbat%'"); get "$A" "/roadmap/$SR?stop=$N" >/dev/null; shows 'wombat' && ok "opens at its stop" || bad "opens" ""
+
 summary
