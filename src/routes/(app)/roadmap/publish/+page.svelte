@@ -16,6 +16,8 @@
 	import { confirm } from '#lib/components/app/confirm.svelte.js';
 	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import { categoryOptions } from '#lib/categories.js';
+	import Picker from '#lib/components/app/Picker.svelte';
 	import Field from '#lib/components/app/Field.svelte';
 	import Form from '#lib/components/app/Form.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
@@ -46,6 +48,7 @@
 			title: c?.title ?? data.material.thread.title,
 			author: c?.author ?? data.state.author,
 			intro: c?.intro ?? '',
+			category: c?.category ?? data.material.thread.category,
 			dates: c?.dates ?? false,
 			stops: data.material.stops.map((s) => {
 				const was = c?.stops.find((x) => x.id === s.id);
@@ -66,6 +69,7 @@
 	let title = $state(start.title);
 	let author = $state(start.author);
 	let intro = $state(start.intro);
+	let category = $state<string>(start.category);
 	let dates = $state(start.dates);
 	let stops = $state(start.stops);
 	let notes = $state<string[]>(start.notes);
@@ -76,6 +80,7 @@
 			title,
 			author,
 			intro,
+			category,
 			dates,
 			// written nowhere else: the page of the stop itself, also after it changes there
 			stops: stops.map((s, i) => ({ ...s, note: s.note === m.stops[i]?.note ? null : s.note })),
@@ -410,6 +415,10 @@
 							placeholder="The name readers see"
 						/>
 					</Field>
+					<div class="grid gap-1.5">
+						<span class="text-sm font-medium">Category</span>
+						<Picker bind:value={category} label="Category" options={categoryOptions} />
+					</div>
 					<label class="flex items-center justify-between gap-3 text-sm font-medium">
 						Show the dates <Switch bind:checked={dates} />
 					</label>

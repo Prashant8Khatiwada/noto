@@ -12,7 +12,7 @@ type Result = { ok: true; slug: string | null } | { ok: false; error: string };
 /** Saves a checked draft: into a new project, an existing one, or no project. */
 export async function saveConversation(
 	userId: string,
-	{ target, draft, road, conversation }: SaveConversation,
+	{ target, draft, category, road, conversation }: SaveConversation,
 	today: Day
 ): Promise<Result> {
 	if (target === 'new' && !draft.title) return { ok: false, error: 'Give the project a name' };
@@ -55,6 +55,7 @@ export async function saveConversation(
 		thread = await createThread(userId, {
 			title: draft.title,
 			kind: 'PROJECT',
+			category,
 			description: draft.description || undefined
 		});
 		if (draft.nextStep) await updateNextStep(userId, thread.id, draft.nextStep);

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import Archive from '@lucide/svelte/icons/archive';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import Layers from '@lucide/svelte/icons/layers';
@@ -9,6 +10,7 @@
 	import Search from '@lucide/svelte/icons/search';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import { categoriesIn, categoryLabel, readCategory } from '#lib/categories.js';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import FilterWord from '#lib/components/app/FilterWord.svelte';
@@ -28,13 +30,23 @@
 	});
 
 	let filter = $state('');
+	const about = $derived(readCategory(page.url.searchParams.get('about')));
+	const used = $derived(categoriesIn(data.threads));
 	const shown = $derived(
-		data.threads.filter((t) => t.title.toLowerCase().includes(filter.trim().toLowerCase()))
+		data.threads.filter(
+			(t) =>
+				(!about || t.category === about) &&
+				t.title.toLowerCase().includes(filter.trim().toLowerCase())
+		)
 	);
 	const active = $derived(data.archived ? data.archivedCount : data.threads.length);
 	// no activity for a week: worth a nudge ("still on?")
 	const isQuiet = (d: Date) => Date.now() - d.getTime() > 7 * 864e5;
 	const projectsPath = resolve('/(app)/projects');
+	const inCategory = (id: string) => {
+		const parts = [data.archived && 'archived=1', id && `about=${id}`].filter(Boolean);
+		return parts.length ? `${projectsPath}?${parts.join('&')}` : projectsPath;
+	};
 </script>
 
 <PageHeader title={terms.projects.label}>
@@ -58,7 +70,20 @@
 					count: data.archivedCount
 				}
 			]}
-		/> projects: anything you work on over days or weeks.
+		/> projects{#if used.length || about}&#32;about
+			<FilterWord
+				label="About"
+				options={[
+					{ label: 'Everything', word: 'everything', href: inCategory(''), active: !about },
+					...used.map((c) => ({
+						label: c.label,
+						word: c.word,
+						href: inCategory(c.id),
+						active: about === c.id,
+						count: c.count
+					}))
+				]}
+			/>.{:else}: anything you work on over days or weeks.{/if}
 	{/snippet}
 	{#snippet actions()}
 		<Button onclick={() => (creating = true)}><Plus /> New project</Button>
@@ -102,7 +127,9 @@
 		</EmptyState>
 	{/if}
 {:else if shown.length === 0}
-	<p class="py-10 text-center text-sm text-muted-foreground">No project matches “{filter}”.</p>
+	<p class="py-10 text-center text-sm text-muted-foreground">
+		{filter.trim() ? `No project matches “${filter}”.` : 'No project is about that.'}
+	</p>
 {:else}
 	<ul class="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
 		{#each shown as t (t.id)}
@@ -124,6 +151,7 @@
 						</a>
 						<p class="mt-1.5 flex items-center gap-2 text-sm text-muted-foreground">
 							{#if t.pinned}<Pin class="size-3.5 text-primary" aria-label="Pinned" />{/if}
+							{#if t.category}{categoryLabel(t.category)}<span aria-hidden="true">·</span>{/if}
 							{#if isQuiet(t.lastActivityAt) && !data.archived}
 								<span class="text-warning" title="No activity for over a week. Still on?">
 									Quiet since {timeAgo(t.lastActivityAt)}

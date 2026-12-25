@@ -1,5 +1,6 @@
 // Roads to begin from: short, and each different, to show what a road can hold.
 // Everything in them is meant to be written over.
+import type { CategoryId } from './categories.js';
 import { newPart, newStop, type DraftStop, type Part } from './road-draft.js';
 
 const todo = (title: string, note = ''): Part => newPart({ title, note });
@@ -16,12 +17,15 @@ export type RoadStart = {
 	hint: string;
 	/** what to write as its name */
 	example: string;
+	/** what it's filed under to begin with */
+	category: CategoryId;
 	stops: () => DraftStop[];
 };
 
 export const ROAD_STARTS: Record<string, RoadStart> = {
 	learn: {
 		name: 'Learn something',
+		category: 'learning',
 		hint: 'Topics, links and practice, from the basics to building something',
 		example: 'Learn system design',
 		stops: () => [
@@ -45,6 +49,7 @@ export const ROAD_STARTS: Record<string, RoadStart> = {
 	},
 	trip: {
 		name: 'Go somewhere',
+		category: 'travel',
 		hint: 'Day by day: places, pictures, bookings, where to sleep',
 		example: 'Nine days in Mustang',
 		stops: () => [
@@ -66,6 +71,7 @@ export const ROAD_STARTS: Record<string, RoadStart> = {
 	},
 	make: {
 		name: 'Make something',
+		category: 'making',
 		hint: 'An app, a film, a shop: now, next and later',
 		example: 'A booking app for salons',
 		stops: () => [
@@ -89,6 +95,7 @@ export const ROAD_STARTS: Record<string, RoadStart> = {
 	},
 	habit: {
 		name: 'Keep at it',
+		category: 'health',
 		hint: 'A challenge or a habit, week by week, a little harder each time',
 		example: 'Run five kilometres',
 		stops: () => [
@@ -105,6 +112,7 @@ export const ROAD_STARTS: Record<string, RoadStart> = {
 	},
 	day: {
 		name: 'Get ready for a big day',
+		category: 'life',
 		hint: 'A wedding, an exam, a move, a launch: everything before it',
 		example: 'Moving to the new flat',
 		stops: () => [
@@ -122,6 +130,7 @@ export const ROAD_STARTS: Record<string, RoadStart> = {
 	},
 	list: {
 		name: 'Read, watch, listen',
+		category: 'life',
 		hint: 'Books, films and videos in a good order, and what you thought',
 		example: 'Films to understand Kurosawa',
 		stops: () => [
@@ -138,6 +147,7 @@ export const ROAD_STARTS: Record<string, RoadStart> = {
 	},
 	story: {
 		name: 'Tell a story',
+		category: 'life',
 		hint: 'How something came about: years, turning points, pictures',
 		example: 'How we started the shop',
 		stops: () => [

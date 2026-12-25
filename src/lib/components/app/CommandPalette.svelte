@@ -71,8 +71,9 @@
 		{
 			label: 'Explore roadmaps',
 			icon: Compass,
+			keys: 'G E',
 			also: 'published community find others',
-			run: to(resolve('/(app)/roadmap/explore'))
+			run: to(resolve('/(app)/discover'))
 		},
 		{
 			label: terms.roadmap.label,

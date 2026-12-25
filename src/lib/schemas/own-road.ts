@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { categorySchema } from '#lib/categories.js';
 import { MAX_LEVEL, MAX_LINES } from '#lib/outline.js';
 import { isRoadIcon } from '#lib/road-icons.js';
 import { MAX_STOPS } from '#lib/schemas/roadmap.js';
@@ -7,6 +8,7 @@ import { MAX_STOPS } from '#lib/schemas/roadmap.js';
 export const ownRoadSchema = z.object({
 	title: z.string().trim().min(1, 'Give the roadmap a name').max(120, 'The name is too long'),
 	description: z.string().trim().max(2000, 'The description is too long'),
+	category: categorySchema,
 	/** the project it's drawn for, when it's new; empty makes one */
 	threadId: z.union([z.literal(''), z.uuid()]),
 	/** the version that was open, so a change made elsewhere isn't overwritten */

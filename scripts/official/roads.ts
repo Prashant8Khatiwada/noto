@@ -1,3 +1,4 @@
+import type { CategoryId } from '#lib/categories.js';
 import type { RoadIconName } from '#lib/road-icons.js';
 
 // The roadmaps Sketchroad itself publishes. Written to be useful on their own: every link
@@ -12,7 +13,13 @@ type Part = {
 	options?: string[];
 };
 type Stop = { label: string; title: string; icon: RoadIconName; note: string; parts: Part[] };
-export type OfficialRoad = { title: string; about: string; intro: string; stops: Stop[] };
+export type OfficialRoad = {
+	title: string;
+	category: CategoryId;
+	about: string;
+	intro: string;
+	stops: Stop[];
+};
 
 const todo = (title: string, note = ''): Part => ({ kind: 'STEP', title, note });
 const ask = (title: string): Part => ({ kind: 'QUESTION', title });
@@ -39,6 +46,7 @@ export const linesOf = (road: OfficialRoad) =>
 export const ROADS: OfficialRoad[] = [
 	{
 		title: 'Build your first website',
+		category: 'making',
 		about: 'From an empty file to a page anyone can visit.',
 		intro:
 			'You need a computer, a browser and a text editor. You don’t need a course, a framework or a paid tool.\n\nThe page you make is small on purpose. A small page that is online teaches more than a big one that isn’t.',
@@ -119,6 +127,7 @@ export const ROADS: OfficialRoad[] = [
 	},
 	{
 		title: 'Learn Python by making things',
+		category: 'learning',
 		about: 'Five small programs, each a little harder than the last.',
 		intro:
 			'Reading about programming feels like learning, and mostly isn’t. Here every stop ends with a program that you wrote.\n\nGet stuck for a while before you look things up. That’s the part that stays.',
@@ -206,6 +215,7 @@ export const ROADS: OfficialRoad[] = [
 	},
 	{
 		title: 'Git without the fear',
+		category: 'learning',
 		about: 'The few commands you need every day, and how to get out of trouble.',
 		intro:
 			'Git has a lot of commands and you need about ten. This road goes through them in the order you’ll meet them, in a folder where nothing can go wrong.',
@@ -276,6 +286,7 @@ export const ROADS: OfficialRoad[] = [
 	},
 	{
 		title: 'Run your first five kilometres',
+		category: 'health',
 		about: 'Nine weeks, three runs a week, from the sofa.',
 		intro:
 			'This follows the idea of Couch to 5K, the free plan of the NHS: run a little, walk a little, and slowly swap one for the other.\n\nIf you have a health condition, or haven’t moved much in a long time, talk to a doctor before you begin. Repeat a week whenever you need to.',
@@ -340,6 +351,7 @@ export const ROADS: OfficialRoad[] = [
 	},
 	{
 		title: 'Your first conversation in a new language',
+		category: 'learning',
 		about: 'Three months to fifteen slow, imperfect, real minutes.',
 		intro:
 			'The goal isn’t to be fluent. It’s to talk with a person for fifteen minutes, with mistakes, and to understand each other.\n\nA little every day beats a lot on Sundays.',
@@ -407,6 +419,7 @@ export const ROADS: OfficialRoad[] = [
 	},
 	{
 		title: 'Cook five dinners by heart',
+		category: 'home',
 		about: 'Five dishes you can make without looking anything up.',
 		intro:
 			'You don’t need fifty recipes. Five dinners that you know by heart cover most evenings, and each one here teaches something that works in a hundred others.',
@@ -479,6 +492,7 @@ export const ROADS: OfficialRoad[] = [
 	},
 	{
 		title: 'Launch a small side project',
+		category: 'making',
 		about: 'From an idea to the first people who use it.',
 		intro:
 			'Most side projects end quietly, half built. This road is short so that yours doesn’t. It puts talking to people first and building second, because that order saves the most time.',
@@ -558,6 +572,7 @@ export const ROADS: OfficialRoad[] = [
 	},
 	{
 		title: 'Get ready for a software interview',
+		category: 'work',
 		about: 'Six weeks, without giving up your evenings to puzzles alone.',
 		intro:
 			'Interviews test a skill of their own: thinking aloud while somebody watches. It can be practised like any other.\n\nCompanies differ, so ask yours what to expect. They usually tell you.',
@@ -629,6 +644,7 @@ export const ROADS: OfficialRoad[] = [
 	},
 	{
 		title: 'Plan your first trek of several days',
+		category: 'travel',
 		about: 'From choosing the route to the first evening on the way.',
 		intro:
 			'For a walk of three to seven days on marked paths, with places to sleep along the way. It isn’t a guide to climbing or to going off the path.\n\nRules, permits and paths change. Check them for your route, with people who are there now.',
@@ -699,6 +715,7 @@ export const ROADS: OfficialRoad[] = [
 	},
 	{
 		title: 'Read twelve books this year',
+		category: 'life',
 		about: 'One a month, and permission to give up on the bad ones.',
 		intro:
 			'Twelve books is about ten or fifteen minutes a day for most people. The trick isn’t reading faster. It’s having the next book ready, and not finishing the ones you don’t like.',

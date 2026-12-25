@@ -2681,6 +2681,7 @@ export const ThreadScalarFieldEnum = {
   slug: 'slug',
   description: 'description',
   kind: 'kind',
+  category: 'category',
   status: 'status',
   nextStep: 'nextStep',
   pinned: 'pinned',

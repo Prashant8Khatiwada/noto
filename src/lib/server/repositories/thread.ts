@@ -72,6 +72,7 @@ export function threadOptions(userId: string) {
 			id: true,
 			title: true,
 			description: true,
+			category: true,
 			slug: true,
 			pinned: true,
 			roadmap: { select: { id: true } }
@@ -123,7 +124,13 @@ async function withSlug<T>(save: () => Promise<T>): Promise<T> {
 
 export async function createThread(
 	userId: string,
-	data: { title: string; kind: ThreadKind; description?: string; nextStep?: string }
+	data: {
+		title: string;
+		kind: ThreadKind;
+		category?: string;
+		description?: string;
+		nextStep?: string;
+	}
 ) {
 	return withSlug(async () =>
 		db.thread.create({ data: { ...data, userId, slug: await uniqueSlug(userId, data.title) } })
@@ -134,7 +141,7 @@ export async function createThread(
 export async function updateThread(
 	userId: string,
 	id: string,
-	data: { title: string; description: string | null }
+	data: { title: string; description: string | null; category?: string }
 ) {
 	const current = await db.thread.findFirst({ where: { id, userId }, select: { title: true } });
 	if (!current) return null;

@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { readCategory } from '#lib/categories.js';
 import {
 	choicesSchema,
 	isOurName,
@@ -27,7 +28,7 @@ const stampOf = (json: unknown) =>
 export async function publishMaterial(userId: string, threadId: string) {
 	const thread = await db.thread.findFirst({
 		where: { id: threadId, userId },
-		select: { id: true, title: true, slug: true, description: true }
+		select: { id: true, title: true, slug: true, description: true, category: true }
 	});
 	if (!thread) return null;
 	const [road, notes, decisions] = await Promise.all([
@@ -216,6 +217,7 @@ export async function copyRoad(
 	const parsed = ownRoadSchema.safeParse({
 		title: want.title,
 		description,
+		category: readCategory(road.page.category) || undefined,
 		threadId: want.threadId,
 		version: '',
 		lines

@@ -2,6 +2,8 @@
 	// A published roadmap: the road on top, then the same road down the page with
 	// everything on it. Readers tick as they go, and the road is inked behind them.
 	import type { Snippet } from 'svelte';
+	import { resolve } from '$app/paths';
+	import { categoryLabel, readCategory } from '#lib/categories.js';
 	import Markdown from '#lib/components/items/Markdown.svelte';
 	import RoadMap from '#lib/components/roadmap/RoadMap.svelte';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
@@ -57,7 +59,12 @@
 	<header class="max-w-3xl">
 		<p class="font-hand text-xl leading-7 text-primary">
 			A roadmap by {page.author}
-			{#if official}<OfficialMark />{/if}
+			{#if official}<OfficialMark />{/if}{#if readCategory(page.category)}<a
+					href="{resolve('/explore')}?about={page.category}"
+					class="font-sans text-base text-muted-foreground hover:text-primary"
+				>
+					&nbsp;· {categoryLabel(page.category)}
+				</a>{/if}
 		</p>
 		<h1
 			class="mt-1 text-4xl leading-tight font-semibold tracking-tight text-balance sm:text-5xl sm:leading-14"

@@ -1,3 +1,4 @@
+import { readCategory, type CategoryId } from '#lib/categories.js';
 import { choicesSchema, roadPageSchema, type RoadPage } from '#lib/published.js';
 import { db } from '#lib/server/db/client.js';
 
@@ -5,20 +6,26 @@ import { db } from '#lib/server/db/client.js';
 const ENOUGH = 3;
 export const PAGE = 24;
 
-export type ExploreQuery = { q: string; sort: 'new' | 'taken'; show: number };
+export type ExploreQuery = {
+	q: string;
+	about: CategoryId | '';
+	sort: 'new' | 'taken';
+	show: number;
+};
 
 /** What the address asks for; anything odd is the usual. */
 export function readExplore(url: URL): ExploreQuery {
 	const show = Number(url.searchParams.get('show'));
 	return {
 		q: (url.searchParams.get('q') ?? '').replaceAll('\0', '').trim().slice(0, 100),
+		about: readCategory(url.searchParams.get('about')),
 		sort: url.searchParams.get('sort') === 'taken' ? 'taken' : 'new',
 		show: Number.isInteger(show) ? Math.min(Math.max(show, PAGE), 400) : PAGE
 	};
 }
 
 /** Public roads whose authors want them found. Nothing about the author but the name on the page. */
-export async function exploreRoads({ q, sort, show }: ExploreQuery, viewer?: string) {
+export async function exploreRoads({ q, about, sort, show }: ExploreQuery, viewer?: string) {
 	const like = `%${q.replace(/[\\%_]/g, '\\$&')}%`;
 	const rows = await db.$queryRaw<
 		{ slug: string; live: unknown; taken: number; official: boolean }[]
@@ -30,6 +37,7 @@ export async function exploreRoads({ q, sort, show }: ExploreQuery, viewer?: str
 		from "PublishedRoad" p join "User" u on u.id = p."userId"
 		where p.listed and p."hiddenAt" is null and p.slug is not null
 			and jsonb_typeof(p.live) = 'object'
+			and (${about} = '' or p.live->>'category' = ${about})
 			and (
 				${q} = '' or p.live->>'title' ilike ${like} or p.live->>'author' ilike ${like}
 				or exists (
@@ -101,6 +109,7 @@ export async function unlistRoad(userId: string, threadId: string) {
 const brief = (p: RoadPage) => ({
 	title: p.title,
 	author: p.author,
+	category: readCategory(p.category),
 	stops: p.stops.map((s) => ({ ...s, note: '', steps: [], more: undefined, links: [] }))
 });
 

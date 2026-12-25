@@ -1,3 +1,4 @@
+import { CATEGORIES } from '#lib/categories.js';
 import { listedRoads } from '#lib/server/repositories/explore.js';
 import type { RequestHandler } from './$types';
 
@@ -8,6 +9,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	const pages = [
 		page('/'),
 		page('/explore'),
+		...CATEGORIES.map((c) => page(`/explore?about=${c.id}`)),
 		...(await listedRoads()).map((r) => page(`/r/${encodeURIComponent(r.slug ?? '')}`, r.updatedAt))
 	];
 	return new Response(

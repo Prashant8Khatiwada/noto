@@ -7,9 +7,11 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Choice from '#lib/components/app/Choice.svelte';
+	import Picker from '#lib/components/app/Picker.svelte';
 	import Field from '#lib/components/app/Field.svelte';
 	import Form from '#lib/components/app/Form.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
+	import { categoryOptions } from '#lib/categories.js';
 	import { PROJECT_TEMPLATES } from '#lib/templates.js';
 
 	type Props = {
@@ -49,6 +51,12 @@
 			<Field label="Description" hint="optional">
 				<Textarea name="description" rows={2} maxlength={2000} placeholder="What is it about?" />
 			</Field>
+			<div class="grid gap-1.5">
+				<span class="text-sm font-medium">
+					Category <span class="font-normal text-muted-foreground">(optional)</span>
+				</span>
+				<Picker name="category" label="Category" options={categoryOptions} class="sm:w-60" />
+			</div>
 			<fieldset class="grid gap-2">
 				<legend class="mb-2 text-sm font-medium">Start from</legend>
 				<input type="hidden" name="template" value={chosen?.id ?? ''} />

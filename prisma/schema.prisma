@@ -95,7 +95,8 @@ model Thread {
   title          String
   slug           String
   description    String?
-  kind           ThreadKind
+  kind           ThreadKind // legacy: always PROJECT now, see category
+  category       String       @default("") // an id of #lib/categories.ts, or none
   status         ThreadStatus @default(ACTIVE)
   nextStep       String?
   pinned         Boolean      @default(false)

@@ -44,7 +44,7 @@
 			icon: Compass,
 			name: 'A road someone else walked',
 			hint: 'Find one in Explore and make it yours',
-			href: resolve('/(app)/roadmap/explore')
+			href: resolve('/(app)/discover')
 		},
 		{
 			icon: ClipboardPaste,

@@ -8,6 +8,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Sun from '@lucide/svelte/icons/sun';
+	import Compass from '@lucide/svelte/icons/compass';
 	import Milestone from '@lucide/svelte/icons/milestone';
 	import Layers from '@lucide/svelte/icons/layers';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
@@ -57,6 +58,13 @@
 			match: '/roadmap',
 			label: terms.roadmap.label,
 			icon: Milestone,
+			count: 0
+		},
+		{
+			route: '/(app)/discover',
+			match: '/discover',
+			label: terms.explore.label,
+			icon: Compass,
 			count: 0
 		},
 		{

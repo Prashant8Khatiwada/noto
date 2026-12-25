@@ -36,7 +36,9 @@ const select = {
 	fromSlug: true,
 	fromAuthor: true,
 	updatedAt: true,
-	thread: { select: { id: true, title: true, description: true, slug: true, status: true } },
+	thread: {
+		select: { id: true, title: true, description: true, category: true, slug: true, status: true }
+	},
 	nodes: {
 		orderBy: { position: 'asc' },
 		select: {
@@ -68,8 +70,8 @@ const select = {
 type Row = Prisma.RoadmapGetPayload<{ select: typeof select }>;
 const read = ({ nodes, ...road }: Row) => {
 	const stages = readRoad(nodes);
-	const { title, description } = road.thread;
-	return { ...road, title, description, stages, ...countRoad(stages) };
+	const { title, description, category } = road.thread;
+	return { ...road, title, description, category, stages, ...countRoad(stages) };
 };
 export type OwnRoadmap = ReturnType<typeof read>;
 
@@ -190,7 +192,11 @@ export async function createRoad(
 	/** made of a published one: what was ticked, line by line, and where it's from */
 	copy?: { done: boolean[]; fromSlug: string; fromAuthor: string }
 ): Promise<{ id: string; slug: string } | { error: 'missing' | 'taken' | 'changed' }> {
-	const about = { title: road.title, description: road.description || null };
+	const about = {
+		title: road.title,
+		description: road.description || null,
+		category: road.category
+	};
 	const thread = road.threadId
 		? await db.thread.findFirst({
 				where: { id: road.threadId, userId },
@@ -199,13 +205,15 @@ export async function createRoad(
 					slug: true,
 					title: true,
 					description: true,
+					category: true,
 					roadmap: { select: { id: true } }
 				}
 			})
 		: await createThread(userId, {
 				title: about.title,
 				description: about.description ?? undefined,
-				kind: 'PROJECT'
+				kind: 'PROJECT',
+				category: about.category
 			});
 	if (!thread) return { error: 'missing' };
 	if ('roadmap' in thread && thread.roadmap) return { error: 'taken' };
@@ -237,7 +245,9 @@ export async function createRoad(
 		throw e;
 	}
 	const renamed =
-		about.title !== thread.title || about.description !== thread.description
+		about.title !== thread.title ||
+		about.description !== thread.description ||
+		(about.category ?? thread.category) !== thread.category
 			? await updateThread(userId, thread.id, about)
 			: null;
 	return { id, slug: renamed?.slug ?? thread.slug };
@@ -308,8 +318,14 @@ export async function saveRoad(
 				where: { id: before.threadId },
 				data: { lastActivityAt: new Date() }
 			});
-			const about = { title: road.title, description: road.description || null };
-			return about.title !== before.title || about.description !== before.description
+			const about = {
+				title: road.title,
+				description: road.description || null,
+				category: road.category
+			};
+			return about.title !== before.title ||
+				about.description !== before.description ||
+				(about.category ?? before.category) !== before.category
 				? { id: before.threadId, about }
 				: { id: before.threadId };
 		}, LONG);

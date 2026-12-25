@@ -32,7 +32,7 @@
 	} = $props();
 	const current = $derived(options.find((o) => o.active) ?? options[0]);
 	const changed = $derived(!quiet && current !== options[0]);
-	const SEARCH_FROM = 8;
+	const SEARCH_FROM = 10;
 	let open = $state(false);
 
 	function choose(o: Option) {

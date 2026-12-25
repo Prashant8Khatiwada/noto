@@ -71,6 +71,7 @@
 			today={data.today}
 			start={start === 'paste' ? pasted : from?.stops()}
 			example={from?.example}
+			about={from?.category}
 			{project}
 			waiting={data.waiting}
 			error={form?.roadError}

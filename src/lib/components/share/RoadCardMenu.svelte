@@ -140,7 +140,7 @@
 	<form
 		bind:this={hiding}
 		method="POST"
-		action="{resolve('/(app)/roadmap/explore')}?/unlist"
+		action="{resolve('/(app)/discover')}?/unlist"
 		hidden
 		use:enhance={() =>
 			async ({ result, update }) => {

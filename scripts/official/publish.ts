@@ -55,6 +55,7 @@ async function publish(userId: string, road: OfficialRoad, app: string) {
 		const parsed = ownRoadSchema.parse({
 			title: road.title,
 			description: road.about,
+			category: road.category,
 			threadId: '',
 			version: '',
 			lines: linesOf(road)
@@ -69,6 +70,7 @@ async function publish(userId: string, road: OfficialRoad, app: string) {
 		title: road.title,
 		author: 'Sketchroad',
 		intro: road.intro,
+		category: road.category,
 		dates: false,
 		stops: (material?.stops ?? []).map((s) => ({ id: s.id, on: true, steps: true, note: null })),
 		notes: [],
