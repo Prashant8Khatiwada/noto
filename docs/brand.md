@@ -16,12 +16,12 @@ In code: `Logo.svelte`; the paths and colours are in `#lib/brand.ts`.
 
 ## Colours
 
-| Name   | Value     | For                                                       |
-| ------ | --------- | --------------------------------------------------------- |
-| Ink    | `#101a2e` | the road that's been walked, text                         |
-| Road   | `#ffc72c` | the tile and the flag at the end of a road, nothing else  |
-| Pencil | `#1f66e5` | what can be clicked, and where you are now                |
-| Paper  | `#f8fafc` | the page                                                  |
+| Name   | Value     | For                                                      |
+| ------ | --------- | -------------------------------------------------------- |
+| Ink    | `#101a2e` | the road that's been walked, text                        |
+| Road   | `#ffc72c` | the tile and the flag at the end of a road, nothing else |
+| Pencil | `#1f66e5` | what can be clicked, and where you are now               |
+| Paper  | `#f8fafc` | the page                                                 |
 
 Yellow is for getting there. It's never a button or text: on white it can't be read.
 

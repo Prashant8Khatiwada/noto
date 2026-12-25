@@ -199,7 +199,8 @@ for (const step of ['plates', 'glasses']) {
 }
 check(
 	'preview shows to-do, project, day, steps',
-	/to-do.*Example.*(Fri|Today|Tomorrow).*2 steps/s.test(
+	// on a Friday it's the next one, with its date
+	/to-do.*Example.*(Fri|Today|Tomorrow|[A-Z][a-z]{2} \d).*2 steps/s.test(
 		await page.locator(`[id="${await bar.getAttribute('aria-describedby')}"]`).innerText()
 	)
 );

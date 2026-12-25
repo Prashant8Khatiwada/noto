@@ -21,6 +21,10 @@ Don't lead with: notes, tasks, "second brain", AI. Others own those words.
 - [ ] Online at its own address, with `APP_URL` set to it, and HTTPS
 - [ ] The host chosen: `adapter-auto` only knows some of them, others need their own adapter
 - [ ] `ENCRYPTION_KEY`, `CRON_SECRET`, `RESEND_API_KEY` and `EMAIL_FROM` set; one digest received
+- [ ] sketchroad.com bought (and .app), the name searched in the trademark registers, and the
+      app running on it over https, with `APP_URL` set to it
+- [ ] Google Search Console and Bing Webmaster Tools: add the site, send them `/sitemap.xml`
+- [ ] The front page and one road tried in Google's Rich Results Test, and as a link in a chat
 - [ ] "Forgot your password?" tried once with a real email
 - [ ] A privacy page and terms, with your name and address in them
 - [ ] An address for questions, in the footer
