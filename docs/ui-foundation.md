@@ -382,7 +382,7 @@ and carried here, so Today is the way in.
 
 ## Keyboard
 
-`⌘K` search (what you've written as you type, then pages and actions), `⌘J` sticky notes, `C` write, `/` search, `G` then a
+`⌘K` search (what you've written as you type, then pages and actions; `/tour` opens the tour), `⌘J` sticky notes, `C` write, `/` search, `G` then a
 letter to jump, `?` lists them (`app/Shortcuts.svelte`). Shortcuts pause
 while typing or while a dialog is open.
 
