@@ -15,6 +15,7 @@
 			decision?: { title: string };
 			project?: { title: string };
 			road?: { title: string };
+			tour?: { name: string };
 		};
 		const projects = { label: terms.projects.label, href: resolve('/(app)/projects') };
 		const decisions = { label: terms.decisions.label, href: resolve('/(app)/decisions') };
@@ -29,11 +30,8 @@
 				];
 			case '/(app)/roadmap':
 				return [{ label: terms.roadmap.label }];
-			case '/(app)/roadmap/explore':
-				return [
-					{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') },
-					{ label: 'Explore' }
-				];
+			case '/(app)/discover':
+				return [{ label: terms.explore.label }];
 			case '/(app)/roadmap/add':
 				return [{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') }, { label: 'Add' }];
 			case '/(app)/roadmap/new':
@@ -56,6 +54,13 @@
 				return [
 					{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') },
 					{ label: 'Publish' }
+				];
+			case '/(app)/guide':
+				return [{ label: 'How to use it' }];
+			case '/(app)/guide/[use]':
+				return [
+					{ label: 'How to use it', href: resolve('/(app)/guide') },
+					{ label: d.tour?.name ?? '' }
 				];
 			case '/(app)/open-loops':
 				return [{ label: terms.loops.label }];
@@ -87,6 +92,8 @@
 				];
 			case '/(app)/account':
 				return [settings, { label: 'Account' }];
+			case '/(app)/connections':
+				return [settings, { label: 'ChatGPT & Claude' }];
 			case '/(app)/developers':
 				return [settings, { label: 'API & webhooks' }];
 			case '/(app)/dev/ui':

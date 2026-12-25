@@ -13,11 +13,11 @@ export function inviteEmail(inviter: string, project: string) {
 	const url = APP_URL ? `${APP_URL}/shared` : '';
 	const subject = `${inviter} shared “${project}” with you`;
 	const text = [
-		`${inviter} shared the project “${project}” with you on Noto.`,
-		url ? `Open it: ${url}` : 'Find it under Shared with me in Noto.'
+		`${inviter} shared the project “${project}” with you on Sketchroad.`,
+		url ? `Open it: ${url}` : 'Find it under Shared with me in Sketchroad.'
 	].join('\n\n');
 	const html = `<!doctype html><html><body style="font-family:-apple-system,Segoe UI,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px;margin:0 auto;padding:24px">
-<p>${esc(inviter)} shared the project <strong>${esc(project)}</strong> with you on Noto.</p>
+<p>${esc(inviter)} shared the project <strong>${esc(project)}</strong> with you on Sketchroad.</p>
 ${url ? `<p><a href="${esc(url)}" style="background:#2563eb;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none">Open it</a></p>` : '<p>Find it under Shared with me.</p>'}
 </body></html>`;
 	return { subject, text, html };
@@ -25,14 +25,14 @@ ${url ? `<p><a href="${esc(url)}" style="background:#2563eb;color:#fff;padding:8
 
 /** A link to choose a new password. */
 export function resetEmail(url: string) {
-	const subject = 'Choose a new password for Noto';
+	const subject = 'Choose a new password for Sketchroad';
 	const why =
 		'It works once, for an hour. If you didn’t ask for this, you can ignore it: your password stays as it is.';
-	const text = ['Somebody, hopefully you, asked for a new password for Noto.', url, why].join(
+	const text = ['Somebody, hopefully you, asked for a new password for Sketchroad.', url, why].join(
 		'\n\n'
 	);
 	const html = `<!doctype html><html><body style="font-family:-apple-system,Segoe UI,sans-serif;font-size:15px;line-height:1.5;color:#1f2937;max-width:560px;margin:0 auto;padding:24px">
-<p>Somebody, hopefully you, asked for a new password for Noto.</p>
+<p>Somebody, hopefully you, asked for a new password for Sketchroad.</p>
 <p style="margin:24px 0"><a href="${esc(url)}" style="background:#2563eb;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none">Choose a new password</a></p>
 <p style="color:#6b7280;font-size:13px">${esc(why)}</p>
 </body></html>`;

@@ -6,6 +6,7 @@
 	import Bell from '@lucide/svelte/icons/bell';
 	import Code from '@lucide/svelte/icons/code';
 	import HardDrive from '@lucide/svelte/icons/hard-drive';
+	import Plug from '@lucide/svelte/icons/plug';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import UserRound from '@lucide/svelte/icons/user-round';
 	import { cn } from '#lib/utils.js';
@@ -16,6 +17,7 @@
 	const settings = resolve('/(app)/settings');
 	const topics = [
 		{ label: 'AI assistant', icon: Sparkles, href: settings },
+		{ label: 'ChatGPT & Claude', icon: Plug, href: resolve('/(app)/connections') },
 		{ label: 'Reminders', icon: Bell, href: `${settings}?section=reminders` },
 		{ label: 'Your data', icon: HardDrive, href: `${settings}?section=data` },
 		{ label: 'Account', icon: UserRound, href: resolve('/(app)/account') },
@@ -23,7 +25,7 @@
 	];
 </script>
 
-<svelte:head><title>{title} · Settings · Noto</title></svelte:head>
+<svelte:head><title>{title} · Settings · Sketchroad</title></svelte:head>
 
 <div
 	class="mx-auto grid max-w-5xl gap-x-16 gap-y-8 pt-2 md:grid-cols-[11.5rem_minmax(0,1fr)] md:pt-6"
@@ -61,6 +63,6 @@
 				</p>
 			{/if}
 		</header>
-		<div class="grid gap-12">{@render children()}</div>
+		<div class="grid grid-cols-[minmax(0,1fr)] gap-12">{@render children()}</div>
 	</div>
 </div>

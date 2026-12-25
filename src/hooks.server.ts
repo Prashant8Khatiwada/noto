@@ -1,4 +1,6 @@
 import type { Handle, HandleServerError } from '@sveltejs/kit/hooks';
+import { text } from '@sveltejs/kit';
+import { forged } from '#lib/server/csrf.js';
 import { newRef, recordError } from '#lib/server/errors.js';
 import {
 	SESSION_COOKIE,
@@ -8,6 +10,9 @@ import {
 } from '#lib/server/auth/session.js';
 
 export const handle: Handle = async ({ event, resolve }) => {
+	if (forged(event.request, event.url))
+		return text('This form was sent from another site.', { status: 403 });
+
 	const token = event.cookies.get(SESSION_COOKIE) ?? null;
 	event.locals.user = null;
 	event.locals.sessionToken = null;

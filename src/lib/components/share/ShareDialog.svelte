@@ -88,7 +88,7 @@
 					name="email"
 					type="email"
 					required
-					placeholder="Their Noto email"
+					placeholder="Their Sketchroad email"
 					aria-label="Email to invite"
 					class="flex-1"
 				/>
@@ -137,7 +137,7 @@
 				</ul>
 			{:else}
 				<p class="text-sm text-muted-foreground">
-					Invite someone with a Noto account. They'll find it under Shared with me.
+					Invite someone with a Sketchroad account. They'll find it under Shared with me.
 				</p>
 			{/if}
 		</section>

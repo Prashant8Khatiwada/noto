@@ -1,3 +1,4 @@
+import { COLOURS, NAME } from '#lib/brand.js';
 import { ring, shaky, stopName } from '#lib/roadmap.js';
 import { widthOf, wrap, writable, write } from './letters.js';
 
@@ -22,10 +23,8 @@ export type Keepsake = {
 
 const W = 1200;
 const EDGE = 80;
-const INK = '#101a2e';
+const { ink: INK, pencil: BLUE, paper: PAPER, road: ROAD } = COLOURS;
 const PENCIL = '#64708a';
-const BLUE = '#1f66e5';
-const PAPER = '#f8fafc';
 const PHOTO = 190;
 
 export function drawKeepsake(k: Keepsake): string {
@@ -133,11 +132,11 @@ export function drawKeepsake(k: Keepsake): string {
 
 	const flag = at[slots - 1];
 	out.push(
-		`<g transform="translate(${flag.x - 20} ${flag.y - 88}) scale(1.95)" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"><path d="M10.5 47C10 33 9.6 18 10.4 4" /><path d="M10.6 5.5C17 2.5 22 9 28 7.4C32 6.4 35 5.6 38.5 6.6C36 10.5 34.6 13 34.8 15.4C35 18.4 37 20.6 38.8 23.4C33 24.6 29 22.6 24 24.2C19 25.8 15 23.4 10.3 25" fill="${BLUE}" fill-opacity="0.85" /><path d="M4 47.4C8 45.8 13 48.4 18 46.6" /></g>`
+		`<g transform="translate(${flag.x - 20} ${flag.y - 88}) scale(1.95)" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"><path d="M10.5 47C10 33 9.6 18 10.4 4" /><path d="M10.6 5.5C17 2.5 22 9 28 7.4C32 6.4 35 5.6 38.5 6.6C36 10.5 34.6 13 34.8 15.4C35 18.4 37 20.6 38.8 23.4C33 24.6 29 22.6 24 24.2C19 25.8 15 23.4 10.3 25" fill="${ROAD}" /><path d="M4 47.4C8 45.8 13 48.4 18 46.6" /></g>`
 	);
 	say('Got there', { x: flag.x, y: flag.y + 52, size: 34, bold: true, color: INK, from: 'middle' });
 
 	say(k.count, { x: EDGE, y: height - 54, size: 27, color: PENCIL });
-	say('Noto', { x: W - EDGE, y: height - 54, size: 31, bold: true, color: INK, from: 'end' });
+	say(NAME, { x: W - EDGE, y: height - 54, size: 31, bold: true, color: INK, from: 'end' });
 	return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${height}" width="${W}" height="${height}" fill="none" stroke-linecap="round"><rect width="${W}" height="${height}" fill="${PAPER}" />${out.join('')}</svg>`;
 }

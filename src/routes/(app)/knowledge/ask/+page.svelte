@@ -194,7 +194,7 @@
 
 <!-- the other two views have a PageHeader, which sets the title -->
 <svelte:head>
-	{#if data.aiEnabled && !messages.length}<title>{terms.ask.label} · Noto</title>{/if}
+	{#if data.aiEnabled && !messages.length}<title>{terms.ask.label} · Sketchroad</title>{/if}
 </svelte:head>
 
 {#snippet composer()}
@@ -243,7 +243,7 @@
 	<EmptyState
 		icon={Sparkles}
 		title="Connect your AI first"
-		description="Ask uses your own key from Anthropic, OpenAI or Google. You pay them for what you use; Noto adds nothing."
+		description="Ask uses your own key from Anthropic, OpenAI or Google. You pay them for what you use; Sketchroad adds nothing."
 	>
 		<Button class="mt-4" href={resolve('/(app)/settings')}>Add a key</Button>
 	</EmptyState>

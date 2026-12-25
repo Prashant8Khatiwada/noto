@@ -1,4 +1,6 @@
+import { CATEGORIES } from '#lib/categories.js';
 import { listedRoads } from '#lib/server/repositories/explore.js';
+import { TOURS } from '#lib/tour.js';
 import type { RequestHandler } from './$types';
 
 // The front page, Explore, and every road whose author put it there
@@ -7,7 +9,11 @@ export const GET: RequestHandler = async ({ url }) => {
 		`<url><loc>${url.origin}${path}</loc>${changed ? `<lastmod>${changed.toISOString()}</lastmod>` : ''}</url>`;
 	const pages = [
 		page('/'),
+		page('/tour'),
+		page('/connect'),
+		...TOURS.map((t) => page(`/tour/${t.id}`)),
 		page('/explore'),
+		...CATEGORIES.map((c) => page(`/explore?about=${c.id}`)),
 		...(await listedRoads()).map((r) => page(`/r/${encodeURIComponent(r.slug ?? '')}`, r.updatedAt))
 	];
 	return new Response(

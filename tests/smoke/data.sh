@@ -15,13 +15,13 @@ mpost() { local j=$1 p=$2; shift 2; local a=(); for kv in "$@"; do a+=(-F "$kv")
 
 echo "== export"
 r=$(get "$A" '/settings/export?format=json'); [[ $r == 200* ]] && ok "json export" || bad "json" "$r"
-grep -q '"format": "noto-export-1"' "$D/body" && grep -q 'Pack boxes' "$D/body" && grep -q '# Moving plan' "$D/body" \
+grep -q '"format": "sketchroad-export-1"' "$D/body" && grep -q 'Pack boxes' "$D/body" && grep -q '# Moving plan' "$D/body" \
   && ok "json has the lines" || bad "json content" "$(head -c 200 "$D/body")"
 ! grep -qiE 'passwordHash|keyCipher|secret-|sessions' "$D/body" && ok "json has no password, key or sessions" || bad "secrets" ""
 r=$(curl -s -o /dev/null -w '%{content_type}|%header{content-disposition}' -b "$A" "$B/settings/export?format=md")
 [[ $r == text/markdown*attachment* ]] && ok "markdown is a download" || bad "md headers" "$r"
 get "$A" '/settings/export?format=md' >/dev/null
-grep -q '^# Noto export' "$D/body" && grep -q -- '- \[ \] Pack boxes' "$D/body" && ok "markdown reads well" || bad "md" "$(head -5 "$D/body")"
+grep -q '^# Sketchroad export' "$D/body" && grep -q -- '- \[ \] Pack boxes' "$D/body" && ok "markdown reads well" || bad "md" "$(head -5 "$D/body")"
 r=$(get "$A" '/settings/export?format=xml'); [[ $r == 400* ]] && ok "unknown format: 400" || bad "xml" "$r"
 r=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$B/settings/export"); [[ $r == 303*login* ]] && ok "logged out: to login" || bad "anon export" "$r"
 
@@ -65,6 +65,6 @@ r=$(up -F "files=@$D/1.txt" -F "files=@$D/2.txt" -F mode=lines)
 [[ $r == *'Nothing was imported'* && $(q "select count(*) from \"Item\" where body='only once $TS'") == 0 ]] && ok "one bad file: none of them" || bad "half import" "$r"
 printf 'From Notepad %s' "$TS" | iconv -t UTF-16 >"$D/n.txt"; r=$(up -F "files=@$D/n.txt" -F mode=lines)
 [[ $(q "select count(*) from \"Item\" where body='From Notepad $TS'") == 1 ]] && ok "UTF-16 is read" || bad "utf-16" "$r"
-printf '\1\0\2\0' >"$D/b.txt"; r=$(up -F "files=@$D/b.txt" -F mode=notes); [[ $r == *'text file Noto can read'* ]] && ok "something else is refused" || bad "binary" "$r"
+printf '\1\0\2\0' >"$D/b.txt"; r=$(up -F "files=@$D/b.txt" -F mode=notes); [[ $r == *'text file Sketchroad can read'* ]] && ok "something else is refused" || bad "binary" "$r"
 
 summary

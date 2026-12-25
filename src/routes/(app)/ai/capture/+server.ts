@@ -11,7 +11,7 @@ const body = z.object({
 	day: z.string().optional()
 });
 
-/** Rewrites a messy capture in Noto's syntax, for the user to check and save. */
+/** Rewrites a messy capture in Sketchroad's syntax, for the user to check and save. */
 export const POST: RequestHandler = aiEndpoint(body, async ({ userId, cfg, body, event }) => {
 	const today = body.day && isDay(body.day) ? body.day : userToday(event.cookies);
 	const projects = await threadOptions(userId);

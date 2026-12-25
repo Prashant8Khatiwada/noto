@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Noto's own account: its roads carry a mark, and nobody else can use its name.
+# Sketchroad's own account: its roads carry a mark, and nobody else can use its name.
 . "$(dirname "$0")/lib.sh"
 E1="of-noto-$TS@example.com"; E2="of-b-$TS@example.com"
 # the database of this test, whatever .env says
@@ -23,15 +23,15 @@ SLUG=$(echo "$r" | sed -n 's#.*/r/##p' | tail -1)
 r=$(run "$E1"); [[ $(count) == "$N" && $r != *published* && $r != */reset/* ]] && ok "again: nothing twice, no new link" || bad "twice" "$(count) $r"
 r=$(run "of-other-$TS@example.com"); [[ $r == *'there already'* ]] && ok "one such account only" || bad "second" "$r"
 
-get "$D/x" "/r/$SLUG" >/dev/null; shows 'A roadmap by Noto' && shows 'from Noto itself' && ok "marked on its page" || bad "mark" "$SLUG"
-curl -s "$B/explore" > "$D/body"; shows 'from Noto itself' && ok "and in Explore" || bad "explore" ""
+get "$D/x" "/r/$SLUG" >/dev/null; shows 'A roadmap by Sketchroad' && shows 'from Sketchroad itself' && ok "marked on its page" || bad "mark" "$SLUG"
+curl -s "$B/explore" > "$D/body"; shows 'from Sketchroad itself' && ok "and in Explore" || bad "explore" ""
 r=$(act "$A" "$LINK" password=password123 confirm=password123); [[ $r == *redirect* && $(get "$A" /today) == 200* ]] && ok "its password is chosen over the link" || bad "link" "$r"
 r=$(get "$A" /roadmap); [[ $r == 200* ]] && ok "its roads can be changed in the app" || bad "app" "$r"
 
 post "$Bj" '/roadmap/new?/save' "data={\"title\":\"Of road\",\"description\":\"\",\"threadId\":\"\",\"version\":\"\",\"seen\":[],\"lines\":[{\"level\":0,\"title\":\"One\",\"note\":\"\"}]}" >/dev/null
 P=$(q "select id from \"Thread\" where \"userId\"='$UB' and title='Of road'"); I=$(q "select id from \"Item\" where \"threadId\"='$P'")
 as() { act "$Bj" "/roadmap/publish?/save&project=$P" "data={\"title\":\"Of road\",\"author\":\"$1\",\"intro\":\"\",\"dates\":false,\"stops\":[{\"id\":\"$I\",\"on\":true,\"steps\":true,\"note\":\"\"}],\"notes\":[],\"decisions\":[],\"official\":true}"; }
-n=0; for a in Noto ' noto ' 'The Noto Team' 'N.o.t.o' 'Noto Official' 'Ｎｏｔｏ'; do [[ $(as "$a") == *'own'* ]] || { bad "NAME TAKEN" "$a"; n=1; }; done; [[ $n == 0 ]] && ok "nobody else publishes as Noto"
-r=$(as 'Notorious Ann'); [[ $r == *redirect* ]] && ok "other names are fine" || bad "name" "$r"
+n=0; for a in Sketchroad ' sketchroad ' 'The Sketchroad Team' 'Sketch Road' 'Sketchroad Official' 'Ｓｋｅｔｃｈｒｏａｄ'; do [[ $(as "$a") == *'own'* ]] || { bad "NAME TAKEN" "$a"; n=1; }; done; [[ $n == 0 ]] && ok "nobody else publishes as Sketchroad"
+r=$(as 'Sketchy Ann'); [[ $r == *redirect* ]] && ok "other names are fine" || bad "name" "$r"
 [[ $(q "select official from \"User\" where id='$UB'") == f ]] && ok "nobody can give themselves the mark" || bad "SELF MARKED" ""
 summary

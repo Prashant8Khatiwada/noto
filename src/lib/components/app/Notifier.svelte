@@ -16,7 +16,7 @@
 		if (!res.ok) return;
 		const { count, subject } = (await res.json()) as { count: number; subject: string };
 		if (!count) return;
-		const n = new Notification('Noto', { body: subject, tag: 'noto-daily' });
+		const n = new Notification('Sketchroad', { body: subject, tag: 'sketchroad-daily' });
 		n.onclick = () => {
 			window.focus();
 			void goto(resolve('/(app)/today'));

@@ -259,8 +259,8 @@
 			<p class="min-w-0 flex-1 basis-60 text-sm leading-6">
 				<span class="block font-medium">That looks like a whole conversation</span>
 				<span class="text-muted-foreground">
-					{pasted.split(/\s+/).length.toLocaleString()} words. Noto can make a plan of it: a road with
-					stops, open questions and notes.
+					{pasted.split(/\s+/).length.toLocaleString()} words. Sketchroad can make a plan of it: a road
+					with stops, open questions and notes.
 				</span>
 			</p>
 			<div class="flex gap-2">

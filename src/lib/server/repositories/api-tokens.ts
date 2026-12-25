@@ -17,7 +17,7 @@ export function listTokens(userId: string) {
 /** Makes a token and returns it in full: the only time it can be seen. */
 export async function createToken(userId: string, name: string) {
 	if ((await db.apiToken.count({ where: { userId } })) >= MAX_TOKENS) return null;
-	const token = `noto_${randomBytes(32).toString('base64url')}`;
+	const token = `sketchroad_${randomBytes(32).toString('base64url')}`;
 	await db.apiToken.create({
 		data: { userId, name, tokenHash: hash(token), last4: token.slice(-4) }
 	});
@@ -31,7 +31,7 @@ export async function revokeToken(userId: string, id: string) {
 
 /** The token's owner, or null. Notes when it was last used (at most every 5 minutes). */
 export async function tokenOwner(token: string) {
-	if (!/^noto_[\w-]{43}$/.test(token)) return null;
+	if (!/^(sketchroad|noto)_[\w-]{43}$/.test(token)) return null;
 	const row = await db.apiToken.findUnique({
 		where: { tokenHash: hash(token) },
 		select: { id: true, userId: true, lastUsedAt: true }

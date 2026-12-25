@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
+import { readCategory } from '#lib/categories.js';
 import {
 	choicesSchema,
-	isNotosName,
+	isOurName,
 	makePage,
 	roadPageSchema,
 	type Choices
@@ -27,7 +28,7 @@ const stampOf = (json: unknown) =>
 export async function publishMaterial(userId: string, threadId: string) {
 	const thread = await db.thread.findFirst({
 		where: { id: threadId, userId },
-		select: { id: true, title: true, slug: true, description: true }
+		select: { id: true, title: true, slug: true, description: true, category: true }
 	});
 	if (!thread) return null;
 	const [road, notes, decisions] = await Promise.all([
@@ -117,9 +118,9 @@ export async function saveDraft(
 ): Promise<string | null> {
 	const material = await publishMaterial(userId, threadId);
 	if (!material) return 'Project not found';
-	if (isNotosName(choices.author)) {
+	if (isOurName(choices.author)) {
 		const user = await db.user.findUnique({ where: { id: userId }, select: { official: true } });
-		if (!user?.official) return 'That name is Noto’s own. Choose another one.';
+		if (!user?.official) return 'That name is Sketchroad’s own. Choose another one.';
 	}
 	const draft = makePage(material, choices);
 	if (!draft.stops.length) return 'Include at least one stop';
@@ -216,6 +217,7 @@ export async function copyRoad(
 	const parsed = ownRoadSchema.safeParse({
 		title: want.title,
 		description,
+		category: readCategory(road.page.category) || undefined,
 		threadId: want.threadId,
 		version: '',
 		lines

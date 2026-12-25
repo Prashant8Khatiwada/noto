@@ -55,7 +55,12 @@
 	stroke-linejoin="round"
 	aria-hidden="true"
 >
-	<path {d} class="stroke-muted-foreground/60" stroke-width="1.5" stroke-dasharray="7 6 10 6" />
+	<path
+		{d}
+		class="stroke-muted-foreground/60 dark:stroke-muted-foreground/90"
+		stroke-width="1.5"
+		stroke-dasharray="7 6 10 6"
+	/>
 	<path {d} pathLength="1" class="ink stroke-foreground" stroke-width="2.5" />
 	{#each shown as s, i (s.id)}
 		{@const p = at[i]}
@@ -63,7 +68,7 @@
 			<circle {r} class="fill-card" />
 			<path
 				d={ring(i * 7 + 3, r)}
-				class="stroke-muted-foreground/80 ring"
+				class="stroke-muted-foreground/80 ring dark:stroke-muted-foreground"
 				stroke-width="1.5"
 				style="transition-delay:{Math.round((i / slots) * 800)}ms"
 			/>
@@ -87,11 +92,13 @@
 	{/each}
 	<g transform="translate({flag.x - 5} {flag.y - 27}) scale(0.62)">
 		<circle cx="10" cy="44" r="9" class="fill-card" />
-		<path
-			d="M10.5 47C10 33 9.6 18 10.4 4M10.6 5.5C17 2.5 22 9 28 7.4C32 6.4 35 5.6 38.5 6.6C36 10.5 34.6 13 34.8 15.4C35 18.4 37 20.6 38.8 23.4C33 24.6 29 22.6 24 24.2C19 25.8 15 23.4 10.3 25"
-			class="flag stroke-foreground"
-			stroke-width="2.8"
-		/>
+		<g class="flag stroke-foreground" stroke-width="2.8">
+			<path
+				d="M10.6 5.5C17 2.5 22 9 28 7.4C32 6.4 35 5.6 38.5 6.6C36 10.5 34.6 13 34.8 15.4C35 18.4 37 20.6 38.8 23.4C33 24.6 29 22.6 24 24.2C19 25.8 15 23.4 10.3 25"
+				class="fill-road"
+			/>
+			<path d="M10.5 47C10 33 9.6 18 10.4 4" />
+		</g>
 	</g>
 </svg>
 

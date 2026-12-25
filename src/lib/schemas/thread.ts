@@ -1,9 +1,11 @@
 import { z } from 'zod';
+import { categorySchema } from '#lib/categories.js';
 
 export const createThreadSchema = z.object({
 	title: z.string().trim().min(1, 'Title is required').max(120),
 	// kinds are no longer asked for; the column stays for old projects
 	kind: z.enum(['LEARNING', 'PROJECT', 'CAREER', 'RESEARCH', 'PERSONAL']).default('PROJECT'),
+	category: categorySchema,
 	// a starting point from lib/templates.ts; empty = blank
 	template: z
 		.string()
@@ -19,6 +21,7 @@ export const createThreadSchema = z.object({
 });
 
 export const editThreadSchema = z.object({
+	category: categorySchema,
 	title: z.string().trim().min(1, 'Title is required').max(120),
 	description: z
 		.string()

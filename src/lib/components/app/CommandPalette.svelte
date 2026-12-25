@@ -13,6 +13,7 @@
 	import Compass from '@lucide/svelte/icons/compass';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
+	import Plug from '@lucide/svelte/icons/plug';
 	import Code from '@lucide/svelte/icons/code';
 	import CornerDownLeft from '@lucide/svelte/icons/corner-down-left';
 	import FileText from '@lucide/svelte/icons/file-text';
@@ -71,8 +72,9 @@
 		{
 			label: 'Explore roadmaps',
 			icon: Compass,
+			keys: 'G E',
 			also: 'published community find others',
-			run: to(resolve('/(app)/roadmap/explore'))
+			run: to(resolve('/(app)/discover'))
 		},
 		{
 			label: terms.roadmap.label,
@@ -129,6 +131,12 @@
 			also: 'password email',
 			run: to(resolve('/(app)/account'))
 		},
+		{
+			label: 'ChatGPT & Claude',
+			icon: Plug,
+			also: 'connect plugin connector mcp',
+			run: to(resolve('/(app)/connections'))
+		},
 		{ label: 'API & webhooks', icon: Code, also: 'token', run: to(resolve('/(app)/developers')) }
 	];
 
@@ -151,7 +159,12 @@
 		},
 		{ label: 'Record a decision', icon: Scale, run: () => (ui.deciding = true) },
 		{ label: 'Switch light / dark', icon: MoonStar, also: 'theme mode', run: toggleMode },
-		{ label: 'How Noto works', icon: CircleHelp, also: 'help guide', run: () => (ui.help = true) },
+		{
+			label: 'How Sketchroad works',
+			icon: CircleHelp,
+			also: 'help guide',
+			run: () => goto(resolve('/(app)/guide'))
+		},
 		{ label: 'Keyboard shortcuts', icon: Keyboard, keys: '?', run: () => (ui.shortcuts = true) }
 	];
 

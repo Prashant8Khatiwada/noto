@@ -10,6 +10,10 @@ export const terms = {
 		label: 'Roadmap',
 		hint: 'The way to something you want to learn or do, in stages, so you see how far you are and what comes next.'
 	},
+	explore: {
+		label: 'Explore',
+		hint: 'Roads other people drew and published. Walk one, or make it yours.'
+	},
 	loops: {
 		label: 'Open loops',
 		one: 'open loop',

@@ -19,7 +19,7 @@ r=$(act "$A" '/projects/garden-plan?/shareOn' "x=1"); [[ $r == *'"type":"success
 TOK=$(q "select token from \"ShareLink\" where \"threadId\"='$TID' and \"revokedAt\" is null")
 [[ ${#TOK} -ge 30 ]] && ok "long random token" || bad "token" "$TOK"
 r=$(curl -s -o "$D/body" -w '%{http_code}|%header{x-robots-tag}|%header{referrer-policy}' "$B/s/$TOK")
-[[ $r == '200|noindex, nofollow|no-referrer' ]] && ok "anyone can read it, not indexed" || bad "public" "$r"
+[[ $r == '200|noindex, nofollow|same-origin' ]] && ok "anyone can read it, not indexed" || bad "public" "$r"
 shows 'Plant tomatoes in May' && shows 'Shared by Sharer' && ok "shows the project" || bad "content" ""
 ! grep -q "$EA" "$D/body" && ok "owner's email not on the page" || bad "email leak" ""
 ! shows 'Private thought' && ok "only this project" || bad "leak other" ""
@@ -33,7 +33,7 @@ r=$(curl -s -o /dev/null -w '%{http_code}' "$B/s/$TOK/files/$F1"); [[ $r == 404 
 r=$(curl -s -o /dev/null -w '%{http_code}' "$B/s/not-a-real-token-at-all-xyz"); [[ $r == 404 ]] && ok "unknown link: 404" || bad "bad token" "$r"
 
 echo "== invite"
-r=$(act "$A" '/projects/garden-plan?/invite' "email=nobody-$TS@example.com" "role=VIEWER"); [[ $r == *'No Noto account'* ]] && ok "unknown email" || bad "unknown" "$r"
+r=$(act "$A" '/projects/garden-plan?/invite' "email=nobody-$TS@example.com" "role=VIEWER"); [[ $r == *'No Sketchroad account'* ]] && ok "unknown email" || bad "unknown" "$r"
 r=$(act "$A" '/projects/garden-plan?/invite' "email=$EA" "role=VIEWER"); [[ $r == *"That's you"* || $r == *'That\u0027s you'* || $r == *'you own'* ]] && ok "not yourself" || bad "self" "$r"
 r=$(act "$A" '/projects/garden-plan?/invite' "email=$EB" "role=OWNER"); [[ $r == *'"status":400'* ]] && ok "bad role refused" || bad "role" "$r"
 r=$(act "$A" '/projects/garden-plan?/invite' "email=$EB" "role=VIEWER"); [[ $r == *'"type":"success"'* && $r == *'Ben Viewer'* ]] && ok "invite as viewer" || bad "invite" "$r"

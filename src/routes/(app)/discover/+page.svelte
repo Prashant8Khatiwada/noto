@@ -7,7 +7,7 @@
 </script>
 
 <Explore
-	path={resolve('/(app)/roadmap/explore')}
+	path={resolve('/(app)/discover')}
 	roads={data.roads}
 	more={data.more}
 	query={data.query}

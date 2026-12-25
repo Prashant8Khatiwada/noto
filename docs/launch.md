@@ -1,12 +1,12 @@
-# Launching Noto
+# Launching Sketchroad
 
 ## Who first
 
 **People who asked an AI for a plan and then lost it in the chat.** Learners, people
 changing careers, people making something on the side. They have the plan already, they
-feel the problem, and Noto solves it in one paste. Everyone else can come later.
+feel the problem, and Sketchroad solves it in one paste. Everyone else can come later.
 
-One sentence: _You asked ChatGPT for a roadmap. Noto is where you walk it._
+One sentence: _You asked ChatGPT for a roadmap. Sketchroad is where you walk it._
 
 What makes it different, in this order:
 
@@ -21,13 +21,17 @@ Don't lead with: notes, tasks, "second brain", AI. Others own those words.
 - [ ] Online at its own address, with `APP_URL` set to it, and HTTPS
 - [ ] The host chosen: `adapter-auto` only knows some of them, others need their own adapter
 - [ ] `ENCRYPTION_KEY`, `CRON_SECRET`, `RESEND_API_KEY` and `EMAIL_FROM` set; one digest received
+- [ ] sketchroad.com bought (and .app), the name searched in the trademark registers, and the
+      app running on it over https, with `APP_URL` set to it
+- [ ] Google Search Console and Bing Webmaster Tools: add the site, send them `/sitemap.xml`
+- [ ] The front page and one road tried in Google's Rich Results Test, and as a link in a chat
 - [ ] "Forgot your password?" tried once with a real email
 - [ ] A privacy page and terms, with your name and address in them
 - [ ] An address for questions, in the footer
 - [ ] `pnpm db:backup` every day, and one backup restored to see that it works
 - [ ] "I'm stuck here" and Import tried with a real AI key
-- [ ] Noto's own ten roads in Explore: `pnpm noto:official hello@your-domain` with the live
-      settings (see operations.md). Read them once first, they carry Noto's name. Two or three
+- [ ] Sketchroad's own ten roads in Explore: `pnpm official hello@your-domain` with the live
+      settings (see operations.md). Read them once first, they carry Sketchroad's name. Two or three
       of your own beside them say more than all ten
 - [ ] Five people watched while they use it. Say nothing. Fix what stops them
 
@@ -47,7 +51,7 @@ road is a page of its own that search engines find and that shows its picture wh
 ## The clip (20 seconds, no voice)
 
 1. A long AI answer with a plan in it. Select, copy.
-2. Noto's front page. Paste. The road draws itself.
+2. Sketchroad's front page. Paste. The road draws itself.
 3. Click two stops: pencil turns to ink.
 4. The finished keepsake. Words: "Every plan is a road. Draw yours."
 
@@ -57,9 +61,9 @@ Change them to how you talk. Only say what's true on the day.
 
 **Show HN**
 
-> Show HN: Noto – paste a plan, get a hand-drawn road you can walk
+> Show HN: Sketchroad – paste a plan, get a hand-drawn road you can walk
 >
-> I kept asking ChatGPT for plans and then losing them in the chat. So I made Noto: you
+> I kept asking ChatGPT for plans and then losing them in the chat. So I made Sketchroad: you
 > paste the plan (or write it line by line) and it becomes a road, drawn as if by hand.
 > What's ahead is in pencil, what you've done is inked.
 >
@@ -73,7 +77,7 @@ Change them to how you talk. Only say what's true on the day.
 
 > Tagline: Every plan is a road. Draw yours.
 >
-> Paste the plan an AI gave you and walk it, stop by stop. Noto remembers how far you got,
+> Paste the plan an AI gave you and walk it, stop by stop. Sketchroad remembers how far you got,
 > what comes next and why, lets a friend walk along, and turns the finished road into a
 > picture to keep.
 
@@ -102,5 +106,5 @@ fix reminders and Today before looking for more visitors.
 
 ## Not before launch
 
-A drawing board. Noto can't use what's in a drawing (no to-dos, no questions, no reasons),
+A drawing board. Sketchroad can't use what's in a drawing (no to-dos, no questions, no reasons),
 and it would blur the one thing people remember. Look again only if several people ask.

@@ -2,6 +2,7 @@
 // result, save. Shared by the browser and the server. Every option gives the
 // same kind of draft, so adding one is one entry in CONVERSATION_ACTIONS.
 import { z } from 'zod';
+import { categorySchema } from '#lib/categories.js';
 import { ITEM_TYPES } from '#lib/schemas/item.js';
 import { isDay, type Day } from '#lib/utils/day.js';
 
@@ -111,7 +112,7 @@ export function toDraft(answer: Draft): Draft {
 	};
 }
 
-/** The instructions, the same whether Noto asks the model or the user does. */
+/** The instructions, the same whether Sketchroad asks the model or the user does. */
 export function instructions(action: ConversationActionId, custom: string, today: Day): string {
 	const chosen = CONVERSATION_ACTIONS.find((a) => a.id === action);
 	return [
@@ -182,6 +183,7 @@ export const saveConversationSchema = z.object({
 	draft: answerSchema
 		.transform(toDraft)
 		.refine((d) => d.lines.length > 0, 'Pick at least one line'),
+	category: categorySchema,
 	/** the to-dos, in this order, become the project's roadmap */
 	road: z.boolean().default(false),
 	/** the original, kept as a text file; '' = don't keep it */

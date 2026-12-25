@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Paste a chat → choose what should come out → check it, with the road already
-	// drawn → save. With an API key Noto asks the model; without one, the user takes
+	// drawn → save. With an API key Sketchroad asks the model; without one, the user takes
 	// a ready-made prompt to their own AI and brings the answer back. Same draft.
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -230,7 +230,7 @@
 </script>
 
 <svelte:head>
-	{#if !draft}<title>{terms.importChat.label} · Noto</title>{/if}
+	{#if !draft}<title>{terms.importChat.label} · Sketchroad</title>{/if}
 </svelte:head>
 
 <!-- one word per stage, on the same kind of road as everything else -->
@@ -346,6 +346,11 @@
 			<p class="max-w-xl text-base leading-7 text-pretty text-muted-foreground">
 				You worked it out with ChatGPT, Claude or Gemini. Bring the chat here and keep what matters:
 				a roadmap, a list of to-dos, a summary, or just the links.
+			</p>
+			<p class="text-sm leading-6 text-muted-foreground">
+				Or <a href={resolve('/(app)/connections')} class="font-medium text-primary hover:underline">
+					connect ChatGPT or Claude
+				</a>, and save it right from the chat.
 			</p>
 			<div class="mt-2">{@render stages()}</div>
 		</header>

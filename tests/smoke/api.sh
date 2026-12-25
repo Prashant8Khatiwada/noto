@@ -17,11 +17,11 @@ UA=$(q "select id from \"User\" where email='api-$TS@example.com'")
 echo "== tokens"
 r=$(curl -s -o /dev/null -w '%{http_code}' "$B/api/v1/items"); [[ $r == 401 ]] && ok "no token: 401" || bad "anon" "$r"
 r=$(api "noto_$(printf 'x%.0s' {1..43})" GET /api/v1/items); [[ $r == 401 && $(js d.error) == *'Bearer'* ]] && ok "unknown token: 401 with a JSON error" || bad "bad token" "$r"
-T=$(act "$A" '/developers?/createToken' "name=Smoke script" | grep -o 'noto_[A-Za-z0-9_-]\{43\}' | head -1)
+T=$(act "$A" '/developers?/createToken' "name=Smoke script" | grep -o 'sketchroad_[A-Za-z0-9_-]\{43\}' | head -1)
 [[ -n $T ]] && ok "token shown once on creation" || bad "token" ""
 [[ $(q "select count(*) from \"ApiToken\" where \"tokenHash\"='$T'") == 0 && $(q "select last4 from \"ApiToken\" where \"userId\"='$UA'") == "${T: -4}" ]] && ok "only a hash is stored" || bad "hash" ""
 act "$A" '/developers?/createToken' "name=" | grep -q 'Give the token a name' && ok "a name is required" || bad "name" ""
-TB=$(act "$Bj" '/developers?/createToken' "name=B" | grep -o 'noto_[A-Za-z0-9_-]\{43\}' | head -1)
+TB=$(act "$Bj" '/developers?/createToken' "name=B" | grep -o 'sketchroad_[A-Za-z0-9_-]\{43\}' | head -1)
 
 echo "== items"
 r=$(api "$T" POST /api/v1/items '{"text":"[ ] API task @fri +api\n  step one\nNote from the API +api"}')
@@ -67,8 +67,8 @@ echo "== webhooks"
 RECV="$D/hooks"; mkdir -p "$RECV"
 node -e "
 let n=0;require('http').createServer((q,s)=>{let b='';q.on('data',c=>b+=c);q.on('end',()=>{n++;
-require('fs').writeFileSync('$RECV/'+n+'.body',b);require('fs').writeFileSync('$RECV/'+n+'.sig',q.headers['noto-signature']||'');
-require('fs').writeFileSync('$RECV/'+n+'.event',q.headers['noto-event']||'');s.end('ok')})}).listen($PORT)" &
+require('fs').writeFileSync('$RECV/'+n+'.body',b);require('fs').writeFileSync('$RECV/'+n+'.sig',q.headers['sketchroad-signature']||'');
+require('fs').writeFileSync('$RECV/'+n+'.event',q.headers['sketchroad-event']||'');s.end('ok')})}).listen($PORT)" &
 RPID=$!; trap 'kill $RPID 2>/dev/null; rm -rf "$D"' EXIT; sleep 0.5
 act "$A" '/developers?/addWebhook' "url=ftp://example.com/x" "events=item.created" | grep -q 'https' && ok "only http(s) URLs" || bad "ftp" ""
 act "$A" '/developers?/addWebhook' "url=http://localhost:$PORT/hook" | grep -q 'Pick at least one event' && ok "an event is required" || bad "no events" ""
@@ -76,7 +76,7 @@ S=$(act "$A" '/developers?/addWebhook' "url=http://localhost:$PORT/hook" "events
 [[ -n $S ]] && ok "signing secret shown on creation" || bad "secret" ""
 [[ $(q "select array_to_string(events, ',') from \"Webhook\" where \"userId\"='$UA'") == 'item.created,item.closed' ]] && ok "unknown events are dropped" || bad "events" "$(q "select events from \"Webhook\" where \"userId\"='$UA'")"
 HID=$(q "select id from \"Webhook\" where \"userId\"='$UA'")
-T2=$(act "$A" '/developers?/createToken' "name=Hooks" | grep -o 'noto_[A-Za-z0-9_-]\{43\}' | head -1)
+T2=$(act "$A" '/developers?/createToken' "name=Hooks" | grep -o 'sketchroad_[A-Za-z0-9_-]\{43\}' | head -1)
 api "$T2" POST /api/v1/items '{"text":"[ ] Hooked task"}' >/dev/null
 HTID=$(node -e "console.log(JSON.parse(require('fs').readFileSync('$D/api','utf8')).created[0])")
 [[ $(q "select count(*) from \"Job\" where type='webhook' and payload->>'webhookId'='$HID' and status='QUEUED'") == 1 ]] && ok "a new item queues a delivery" || bad "queued" ""

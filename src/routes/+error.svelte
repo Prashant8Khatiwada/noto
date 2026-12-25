@@ -4,7 +4,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 </script>
 
-<svelte:head><title>{page.status} · Noto</title></svelte:head>
+<svelte:head><title>{page.status} · Sketchroad</title></svelte:head>
 
 <main class="grid min-h-screen place-items-center px-4">
 	<div class="max-w-md text-center">

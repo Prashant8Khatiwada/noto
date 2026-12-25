@@ -60,7 +60,10 @@ export async function inviteMember(
 	if (!(await ownThread(ownerId, threadId))) return { ok: false, error: 'Project not found' };
 	const user = await db.user.findUnique({ where: { email }, select: { id: true, name: true } });
 	if (!user)
-		return { ok: false, error: 'No Noto account uses that email. Ask them to sign up first.' };
+		return {
+			ok: false,
+			error: 'No Sketchroad account uses that email. Ask them to sign up first.'
+		};
 	if (user.id === ownerId) return { ok: false, error: "That's you: you own this project." };
 	if ((await db.projectMember.count({ where: { threadId } })) >= 50)
 		return { ok: false, error: 'A project can have up to 50 people.' };

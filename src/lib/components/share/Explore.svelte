@@ -4,6 +4,7 @@
 	import { resolve } from '$app/paths';
 	import Compass from '@lucide/svelte/icons/compass';
 	import Search from '@lucide/svelte/icons/search';
+	import { CATEGORIES, categoryLabel, categoryOf } from '#lib/categories.js';
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
@@ -26,9 +27,10 @@
 	let { path, roads, more, query, signedIn = false }: Props = $props();
 
 	const link = (to: Partial<ExploreQuery>) => {
-		const { q, sort, show } = { ...query, show: 0, ...to };
+		const { q, about, sort, show } = { ...query, show: 0, ...to };
 		const parts = [
 			q && `q=${encodeURIComponent(q)}`,
+			about && `about=${about}`,
 			sort === 'taken' && 'sort=taken',
 			show && `show=${show}`
 		].filter(Boolean);
@@ -44,9 +46,24 @@
 	}
 </script>
 
-<PageHeader title="Explore" tabTitle="Explore roadmaps">
+<PageHeader
+	title="Explore"
+	tabTitle={query.about ? `${categoryLabel(query.about)} roadmaps` : 'Explore roadmaps'}
+>
 	{#snippet sentence()}
-		Roads others have drawn,
+		Roads others have drawn about
+		<FilterWord
+			label="About"
+			options={[
+				{ label: 'Anything', word: 'anything', href: link({ about: '' }), active: !query.about },
+				...CATEGORIES.map((c) => ({
+					label: c.label,
+					word: c.word,
+					href: link({ about: c.id }),
+					active: query.about === c.id
+				}))
+			]}
+		/>,
 		<FilterWord
 			label="Order"
 			options={[
@@ -71,6 +88,7 @@
 		aria-label="Search roadmaps"
 		autocomplete="off"
 	/>
+	{#if query.about}<input type="hidden" name="about" value={query.about} />{/if}
 	{#if query.sort === 'taken'}<input type="hidden" name="sort" value="taken" />{/if}
 </form>
 
@@ -104,7 +122,7 @@
 						{road.stops.map((s) => s.title).join(', ')}
 					</p>
 					<p class="mt-auto pt-4 text-sm text-muted-foreground">
-						{road.stops.length}
+						{#if road.category}{categoryLabel(road.category)}&nbsp;·&nbsp;{/if}{road.stops.length}
 						{road.stops.length === 1 ? 'stop' : 'stops'}{road.taken
 							? ` · taken along by ${people(road.taken)}`
 							: ''}{road.copy ? ' · in your roadmaps' : ''}
@@ -124,11 +142,25 @@
 	<EmptyState
 		icon={Compass}
 		title="No road there yet"
-		description="Nobody has published one about “{query.q}”. You could be the first."
+		description="Nobody has published one about “{query.q}”{query.about
+			? ` in ${categoryLabel(query.about)}`
+			: ''}. You could be the first."
 	>
 		<div class="mt-4 flex flex-wrap justify-center gap-2">
 			<Button href={resolve('/(app)/roadmap/new')}>Draw it</Button>
-			<Button variant="outline" href={link({ q: '' })}>See all</Button>
+			<Button variant="outline" href={link({ q: '', about: '' })}>See all</Button>
+		</div>
+	</EmptyState>
+{:else if query.about}
+	<EmptyState
+		icon={Compass}
+		title="No road there yet"
+		description="Nobody has published one about {categoryOf(query.about)
+			?.word} yet. You could be the first."
+	>
+		<div class="mt-4 flex flex-wrap justify-center gap-2">
+			<Button href={resolve('/(app)/roadmap/new')}>Draw it</Button>
+			<Button variant="outline" href={link({ about: '' })}>See all</Button>
 		</div>
 	</EmptyState>
 {:else}

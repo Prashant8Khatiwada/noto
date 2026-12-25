@@ -19,7 +19,7 @@
 	let { title, heading, tabTitle, description, sentence, meta, actions }: Props = $props();
 </script>
 
-<svelte:head><title>{tabTitle ?? title} · Noto</title></svelte:head>
+<svelte:head><title>{tabTitle ?? title} · Sketchroad</title></svelte:head>
 
 <header class="mb-10">
 	<div class="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">

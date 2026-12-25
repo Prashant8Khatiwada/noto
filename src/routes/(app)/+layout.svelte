@@ -8,6 +8,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Sun from '@lucide/svelte/icons/sun';
+	import Compass from '@lucide/svelte/icons/compass';
 	import Milestone from '@lucide/svelte/icons/milestone';
 	import Layers from '@lucide/svelte/icons/layers';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
@@ -31,7 +32,6 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import HowItWorks from '#lib/components/app/HowItWorks.svelte';
 	import NoteDialog from '#lib/components/items/NoteDialog.svelte';
 	import { drop } from '#lib/components/items/sticky.svelte.js';
 	import StickyNotes from '#lib/components/items/StickyNotes.svelte';
@@ -57,6 +57,13 @@
 			match: '/roadmap',
 			label: terms.roadmap.label,
 			icon: Milestone,
+			count: 0
+		},
+		{
+			route: '/(app)/discover',
+			match: '/discover',
+			label: terms.explore.label,
+			icon: Compass,
 			count: 0
 		},
 		{
@@ -121,9 +128,9 @@
 </script>
 
 {#snippet logo()}
-	<a href={resolve('/(app)/today')} class="flex items-center gap-2 font-semibold tracking-tight">
+	<a href={resolve('/(app)/today')} class="flex items-center gap-2.5">
 		<Logo size="md" />
-		Noto
+		<span class="pt-0.5 font-hand text-xl leading-6 font-bold">Sketchroad</span>
 	</a>
 {/snippet}
 
@@ -214,10 +221,13 @@
 	<div class="mt-auto flex min-w-0 flex-col gap-1">
 		<Button
 			variant="ghost"
-			class="justify-start text-muted-foreground"
-			onclick={() => (ui.help = true)}
+			href={resolve('/(app)/guide')}
+			class={cn(
+				'justify-start text-muted-foreground',
+				page.url.pathname.startsWith('/guide') && 'bg-sidebar-accent text-foreground'
+			)}
 		>
-			<CircleHelp /> How Noto works
+			<CircleHelp /> How to use it
 		</Button>
 		<Button
 			variant="ghost"
@@ -325,7 +335,6 @@
 	<StickyNotes notes={data.stickyNotes} projects={data.projects} />
 </div>
 
-<HowItWorks bind:open={ui.help} />
 <!-- a note opened from the search box -->
 <NoteDialog bind:open={ui.noteOpen} note={ui.note} />
 <Notifier hour={data.reminderHour} />

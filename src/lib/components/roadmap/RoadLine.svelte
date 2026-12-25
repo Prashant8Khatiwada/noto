@@ -45,7 +45,7 @@
 	>
 		<path
 			d={path(all)}
-			class="stroke-muted-foreground/60"
+			class="stroke-muted-foreground/60 dark:stroke-muted-foreground/90"
 			stroke-width="1.5"
 			stroke-dasharray="7 6 10 6"
 		/>
@@ -64,7 +64,7 @@
 						? 'fill-primary/20 stroke-primary'
 						: stops[i].done
 							? 'fill-foreground stroke-foreground'
-							: 'stroke-muted-foreground/70'}
+							: 'stroke-muted-foreground/70 dark:stroke-muted-foreground'}
 					stroke-width={i === here ? 2.25 : 1.4}
 				/>
 				{#if i === here}<circle {r} class="call stroke-primary" stroke-width="1.5" />{/if}

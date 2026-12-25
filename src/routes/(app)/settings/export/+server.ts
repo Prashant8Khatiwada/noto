@@ -14,7 +14,7 @@ export const GET: RequestHandler = async ({ locals, url }) => {
 	return new Response(body, {
 		headers: {
 			'content-type': format === 'json' ? 'application/json' : 'text/markdown; charset=utf-8',
-			'content-disposition': `attachment; filename="noto-${stamp}.${format}"`,
+			'content-disposition': `attachment; filename="sketchroad-${stamp}.${format}"`,
 			'cache-control': 'no-store'
 		}
 	});

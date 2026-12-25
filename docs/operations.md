@@ -1,4 +1,4 @@
-# Running Noto
+# Running Sketchroad
 
 Everything below is optional. Without it the app works; the feature is just off. For
 people other than yourself, set up email: without it nobody can reset a password.
@@ -8,7 +8,7 @@ people other than yourself, set up email: without it nobody can reset a password
 | `ENCRYPTION_KEY`                | AI settings (keys are stored encrypted). `openssl rand -base64 32`                          |
 | `RESEND_API_KEY` + `EMAIL_FROM` | Email (the daily digest). Sent over Resend's HTTP API with plain `fetch`, no extra package. |
 | `CRON_SECRET`                   | The digest check, `POST /cron/digest`                                                       |
-| `APP_URL`                       | Links in emails, e.g. `https://noto.example.com`                                            |
+| `APP_URL`                       | Links in emails, e.g. `https://sketchroad.example.com`                                      |
 
 ## Forgotten passwords
 
@@ -17,22 +17,22 @@ needs email **and** `APP_URL`: the link's address is never taken from the reques
 email goes out at once; if that fails, the job queue tries again. While developing without
 email, the link is written to the server's output instead.
 
-## Noto's own account and roadmaps
+## Sketchroad's own account and roadmaps
 
-`scripts/official/roads.ts` holds the roadmaps that Noto publishes itself. To open the
+`scripts/official/roads.ts` holds the roadmaps that Sketchroad publishes itself. To open the
 account and put them in Explore, once the database is migrated:
 
 ```sh
-pnpm noto:official hello@your-domain
+pnpm official hello@your-domain
 ```
 
 It prints a link to choose the account's password, which works for an hour (after that:
 "Forgot your password?"). Run it again after adding a roadmap: those already published are
 left alone, so changes made in the app stay. For the live site, run it on your own computer
 with the live settings in front, since it needs the development packages:
-`DATABASE_URL=… APP_URL=https://… pnpm noto:official hello@your-domain`
+`DATABASE_URL=… APP_URL=https://… pnpm official hello@your-domain`
 
-Roads of this account carry a small mark, and only it can publish under the name "Noto".
+Roads of this account carry a small mark, and only it can publish under the name "Sketchroad".
 
 ## Daily digest
 
@@ -40,7 +40,7 @@ People switch it on in Settings → Reminders and pick an hour; their time zone
 comes from their browser. Something has to call the check every 15 minutes or so:
 
 ```sh
-curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://noto.example.com/cron/digest
+curl -X POST -H "Authorization: Bearer $CRON_SECRET" https://sketchroad.example.com/cron/digest
 ```
 
 Any scheduler works (cron, a platform's scheduled jobs, GitHub Actions). Each

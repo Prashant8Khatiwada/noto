@@ -2,6 +2,7 @@ import { render } from 'svelte/server';
 import RoadIcon from '#lib/components/roadmap/RoadIcon.svelte';
 import { isOption, type RoadPage } from '#lib/published.js';
 import { isRoadIcon } from '#lib/road-icons.js';
+import { COLOURS, NAME } from '#lib/brand.js';
 import { ring, shaky, stopName } from '#lib/roadmap.js';
 import { widthOf, wrap, writable, write } from './letters.js';
 
@@ -12,10 +13,8 @@ export const SIZE = { width: 1200, height: 630 };
 const EDGE = 72;
 /** more stops than this are counted, not drawn */
 const MOST = 5;
-const INK = '#101a2e';
+const { ink: INK, pencil: BLUE, paper: PAPER, road: ROAD } = COLOURS;
 const PENCIL = '#64708a';
-const BLUE = '#1f66e5';
-const PAPER = '#f8fafc';
 
 export function drawRoad(page: RoadPage): string {
 	const { width, height } = SIZE;
@@ -128,12 +127,12 @@ export function drawRoad(page: RoadPage): string {
 	}
 	const flag = at[slots - 1];
 	out.push(
-		`<g transform="translate(${flag.x - 32} 304) scale(1.72)" stroke="${INK}" stroke-width="2.1" stroke-linejoin="round"><path d="M10.5 47C10 33 9.6 18 10.4 4" /><path d="M10.6 5.5C17 2.5 22 9 28 7.4C32 6.4 35 5.6 38.5 6.6C36 10.5 34.6 13 34.8 15.4C35 18.4 37 20.6 38.8 23.4C33 24.6 29 22.6 24 24.2C19 25.8 15 23.4 10.3 25" fill="${BLUE}" fill-opacity="0.16" /><path d="M4 47.4C8 45.8 13 48.4 18 46.6" /></g>`
+		`<g transform="translate(${flag.x - 32} 304) scale(1.72)" stroke="${INK}" stroke-width="2.1" stroke-linejoin="round"><path d="M10.5 47C10 33 9.6 18 10.4 4" /><path d="M10.6 5.5C17 2.5 22 9 28 7.4C32 6.4 35 5.6 38.5 6.6C36 10.5 34.6 13 34.8 15.4C35 18.4 37 20.6 38.8 23.4C33 24.6 29 22.6 24 24.2C19 25.8 15 23.4 10.3 25" fill="${ROAD}" /><path d="M4 47.4C8 45.8 13 48.4 18 46.6" /></g>`
 	);
 	const count = `${all.length} ${all.length === 1 ? 'stop' : 'stops'}`;
 	out.push(write(count, { x: EDGE, y: height - 42, size: 26, color: PENCIL }));
 	out.push(
-		write('Noto', {
+		write(NAME, {
 			x: width - EDGE,
 			y: height - 42,
 			size: 30,

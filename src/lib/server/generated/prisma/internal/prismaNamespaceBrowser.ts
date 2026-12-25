@@ -79,7 +79,11 @@ export const ModelName = {
   RoadNode: 'RoadNode',
   Walker: 'Walker',
   WalkTick: 'WalkTick',
-  WalkWave: 'WalkWave'
+  WalkWave: 'WalkWave',
+  OAuthClient: 'OAuthClient',
+  OAuthCode: 'OAuthCode',
+  Connection: 'Connection',
+  ConnectionToken: 'ConnectionToken'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -149,6 +153,7 @@ export const ThreadScalarFieldEnum = {
   slug: 'slug',
   description: 'description',
   kind: 'kind',
+  category: 'category',
   status: 'status',
   nextStep: 'nextStep',
   pinned: 'pinned',
@@ -498,6 +503,58 @@ export const WalkWaveScalarFieldEnum = {
 } as const
 
 export type WalkWaveScalarFieldEnum = (typeof WalkWaveScalarFieldEnum)[keyof typeof WalkWaveScalarFieldEnum]
+
+
+export const OAuthClientScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  redirectUris: 'redirectUris',
+  createdAt: 'createdAt'
+} as const
+
+export type OAuthClientScalarFieldEnum = (typeof OAuthClientScalarFieldEnum)[keyof typeof OAuthClientScalarFieldEnum]
+
+
+export const OAuthCodeScalarFieldEnum = {
+  hash: 'hash',
+  connectionId: 'connectionId',
+  userId: 'userId',
+  clientId: 'clientId',
+  app: 'app',
+  scopes: 'scopes',
+  redirectUri: 'redirectUri',
+  challenge: 'challenge',
+  resource: 'resource',
+  usedAt: 'usedAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type OAuthCodeScalarFieldEnum = (typeof OAuthCodeScalarFieldEnum)[keyof typeof OAuthCodeScalarFieldEnum]
+
+
+export const ConnectionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  clientId: 'clientId',
+  app: 'app',
+  scopes: 'scopes',
+  resource: 'resource',
+  lastUsedAt: 'lastUsedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type ConnectionScalarFieldEnum = (typeof ConnectionScalarFieldEnum)[keyof typeof ConnectionScalarFieldEnum]
+
+
+export const ConnectionTokenScalarFieldEnum = {
+  hash: 'hash',
+  connectionId: 'connectionId',
+  refresh: 'refresh',
+  usedAt: 'usedAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type ConnectionTokenScalarFieldEnum = (typeof ConnectionTokenScalarFieldEnum)[keyof typeof ConnectionTokenScalarFieldEnum]
 
 
 export const SortOrder = {

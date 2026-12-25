@@ -1,6 +1,7 @@
 // A roadmap as an article anyone can read. A page holds only what is shown on it:
 // no ids, no progress, and nothing its owner didn't choose.
 import { z } from 'zod';
+import { categorySchema } from '#lib/categories.js';
 import { splitNote } from '#lib/reference.js';
 import type { NodeKind } from '#lib/outline.js';
 import { MAX_STOPS } from '#lib/schemas/roadmap.js';
@@ -9,6 +10,8 @@ export const roadPageSchema = z.object({
 	title: z.string(),
 	author: z.string(),
 	intro: z.string(),
+	/** what it's about, if its author said */
+	category: z.string().optional(),
 	stops: z.array(
 		z.object({
 			phase: z.string(),
@@ -41,6 +44,7 @@ export const choicesSchema = z.object({
 	title: z.string().trim().min(1, 'Give it a title').max(120),
 	author: z.string().trim().min(1, 'Choose the name readers will see').max(60),
 	intro: z.string().trim().max(8000, 'The introduction is too long'),
+	category: categorySchema,
 	dates: z.boolean(),
 	stops: z
 		.array(
@@ -96,6 +100,7 @@ export function makePage(from: Material, choices: Choices): RoadPage {
 		title: choices.title,
 		author: choices.author,
 		intro: choices.intro,
+		...(choices.category && { category: choices.category }),
 		stops: from.stops.flatMap((s) => {
 			const c = chosen.get(s.id);
 			// a stop added since is not public until its owner has seen it here
@@ -182,9 +187,9 @@ export const readTicks = (value: unknown): string[] =>
 		.catch([])
 		.parse(value);
 
-/** Names only Noto's own account may publish under: "Noto", "The Noto Team", "N o t o". */
-export const isNotosName = (name: string) =>
-	/^(the)?noto(app|team|official|hq)*$/.test(
+/** Names only Sketchroad's own account may publish under: "Sketchroad", "The Sketchroad Team", "S k e t c h r o a d". */
+export const isOurName = (name: string) =>
+	/^(the)?sketchroad(app|team|official|hq|com)*$/.test(
 		name
 			.normalize('NFKD')
 			.toLowerCase()

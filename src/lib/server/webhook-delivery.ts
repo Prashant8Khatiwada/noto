@@ -9,7 +9,7 @@ import { db } from '#lib/server/db/client.js';
 import { targetProblem } from '#lib/server/webhook-target.js';
 
 // Sends one event to one webhook. Run by the job queue, which retries failures.
-// Signature: Noto-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "t.body">
+// Signature: Sketchroad-Signature: t=<unix seconds>,v1=<hex HMAC-SHA256 of "t.body">
 
 export type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
 export type WebhookJob = { webhookId: string; event: string; data: Json; at: string };
@@ -70,9 +70,9 @@ export async function deliver(job: WebhookJob) {
 	try {
 		status = await post(hook.url, body, {
 			'content-type': 'application/json',
-			'user-agent': 'Noto-Webhooks/1',
-			'noto-event': job.event,
-			'noto-signature': sign(hook.secret, body)
+			'user-agent': 'Sketchroad-Webhooks/1',
+			'sketchroad-event': job.event,
+			'sketchroad-signature': sign(hook.secret, body)
 		});
 	} finally {
 		await db.webhook.update({

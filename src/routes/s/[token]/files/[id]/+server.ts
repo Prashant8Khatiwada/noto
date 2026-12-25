@@ -11,6 +11,6 @@ export const GET: RequestHandler = async ({ params }) => {
 	const file = await fileInProject(threadId, params.id);
 	const res = file && fileResponse(file, 'private, no-cache');
 	if (!res) error(404, 'Not found');
-	res.headers.set('referrer-policy', 'no-referrer');
+	res.headers.set('referrer-policy', 'same-origin');
 	return res;
 };

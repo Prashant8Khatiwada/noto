@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { linesOfPage } from './road-draft.js';
 import type { NodeKind } from './outline.js';
 import {
-	isNotosName,
+	isOurName,
 	isOption,
 	linksIn,
 	makePage,
@@ -143,13 +143,20 @@ describe('what a reader ticked', () => {
 	});
 });
 
-describe('isNotosName', () => {
+describe('isOurName', () => {
 	it('knows the name however it is dressed up', () => {
-		for (const name of ['Noto', ' THE noto Team ', 'N.o.t.o', 'Nötö', 'Noto Official ✓'])
-			expect(isNotosName(name), name).toBe(true);
+		for (const name of [
+			'Sketchroad',
+			' THE sketchroad Team ',
+			'S.k.e.t.c.h.r.o.a.d',
+			'Skëtchröad',
+			'Sketch Road',
+			'Sketchroad ✓'
+		])
+			expect(isOurName(name), name).toBe(true);
 	});
 	it('leaves other names alone', () => {
-		for (const name of ['Notorious Ann', 'Ann', 'Notes', 'Ann from Noto', '名前'])
-			expect(isNotosName(name), name).toBe(false);
+		for (const name of ['Sketchy Ann', 'Ann', 'Road', 'Ann from Sketchroad', '名前'])
+			expect(isOurName(name), name).toBe(false);
 	});
 });

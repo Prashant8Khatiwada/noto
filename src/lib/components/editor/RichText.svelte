@@ -1,6 +1,6 @@
 <script lang="ts">
 	// The one writing box: formatting shows as you type (like Notion), and what
-	// it gives back is Noto's plain line text, so saving and reading don't change.
+	// it gives back is Sketchroad's plain line text, so saving and reading don't change.
 	//   [  at the start of a line -> a to-do checkbox     /  -> headings, lists, code…
 	//   #  projects and @ dates when the page offers them  Tab in a to-do -> a step
 	//   Enter on a plain line -> onsubmit                  Shift+Enter -> a new line

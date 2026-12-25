@@ -8,7 +8,7 @@ export const load: PageServerLoad = async ({ params, setHeaders, locals }) => {
 	if (!threadId) error(404, 'This link is not shared any more');
 	setHeaders({
 		'x-robots-tag': 'noindex, nofollow',
-		'referrer-policy': 'no-referrer',
+		'referrer-policy': 'same-origin',
 		'cache-control': 'private, no-cache'
 	});
 	return { ...(await readOnlyProject(threadId)), token: params.token, signedIn: !!locals.user };

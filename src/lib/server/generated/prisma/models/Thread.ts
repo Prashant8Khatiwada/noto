@@ -31,6 +31,7 @@ export type ThreadMinAggregateOutputType = {
   slug: string | null
   description: string | null
   kind: $Enums.ThreadKind | null
+  category: string | null
   status: $Enums.ThreadStatus | null
   nextStep: string | null
   pinned: boolean | null
@@ -46,6 +47,7 @@ export type ThreadMaxAggregateOutputType = {
   slug: string | null
   description: string | null
   kind: $Enums.ThreadKind | null
+  category: string | null
   status: $Enums.ThreadStatus | null
   nextStep: string | null
   pinned: boolean | null
@@ -61,6 +63,7 @@ export type ThreadCountAggregateOutputType = {
   slug: number
   description: number
   kind: number
+  category: number
   status: number
   nextStep: number
   pinned: number
@@ -78,6 +81,7 @@ export type ThreadMinAggregateInputType = {
   slug?: true
   description?: true
   kind?: true
+  category?: true
   status?: true
   nextStep?: true
   pinned?: true
@@ -93,6 +97,7 @@ export type ThreadMaxAggregateInputType = {
   slug?: true
   description?: true
   kind?: true
+  category?: true
   status?: true
   nextStep?: true
   pinned?: true
@@ -108,6 +113,7 @@ export type ThreadCountAggregateInputType = {
   slug?: true
   description?: true
   kind?: true
+  category?: true
   status?: true
   nextStep?: true
   pinned?: true
@@ -196,6 +202,7 @@ export type ThreadGroupByOutputType = {
   slug: string
   description: string | null
   kind: $Enums.ThreadKind
+  category: string
   status: $Enums.ThreadStatus
   nextStep: string | null
   pinned: boolean
@@ -232,6 +239,7 @@ export type ThreadWhereInput = {
   slug?: Prisma.StringFilter<"Thread"> | string
   description?: Prisma.StringNullableFilter<"Thread"> | string | null
   kind?: Prisma.EnumThreadKindFilter<"Thread"> | $Enums.ThreadKind
+  category?: Prisma.StringFilter<"Thread"> | string
   status?: Prisma.EnumThreadStatusFilter<"Thread"> | $Enums.ThreadStatus
   nextStep?: Prisma.StringNullableFilter<"Thread"> | string | null
   pinned?: Prisma.BoolFilter<"Thread"> | boolean
@@ -258,6 +266,7 @@ export type ThreadOrderByWithRelationInput = {
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   kind?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   status?: Prisma.SortOrder
   nextStep?: Prisma.SortOrderInput | Prisma.SortOrder
   pinned?: Prisma.SortOrder
@@ -288,6 +297,7 @@ export type ThreadWhereUniqueInput = Prisma.AtLeast<{
   slug?: Prisma.StringFilter<"Thread"> | string
   description?: Prisma.StringNullableFilter<"Thread"> | string | null
   kind?: Prisma.EnumThreadKindFilter<"Thread"> | $Enums.ThreadKind
+  category?: Prisma.StringFilter<"Thread"> | string
   status?: Prisma.EnumThreadStatusFilter<"Thread"> | $Enums.ThreadStatus
   nextStep?: Prisma.StringNullableFilter<"Thread"> | string | null
   pinned?: Prisma.BoolFilter<"Thread"> | boolean
@@ -314,6 +324,7 @@ export type ThreadOrderByWithAggregationInput = {
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrderInput | Prisma.SortOrder
   kind?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   status?: Prisma.SortOrder
   nextStep?: Prisma.SortOrderInput | Prisma.SortOrder
   pinned?: Prisma.SortOrder
@@ -335,6 +346,7 @@ export type ThreadScalarWhereWithAggregatesInput = {
   slug?: Prisma.StringWithAggregatesFilter<"Thread"> | string
   description?: Prisma.StringNullableWithAggregatesFilter<"Thread"> | string | null
   kind?: Prisma.EnumThreadKindWithAggregatesFilter<"Thread"> | $Enums.ThreadKind
+  category?: Prisma.StringWithAggregatesFilter<"Thread"> | string
   status?: Prisma.EnumThreadStatusWithAggregatesFilter<"Thread"> | $Enums.ThreadStatus
   nextStep?: Prisma.StringNullableWithAggregatesFilter<"Thread"> | string | null
   pinned?: Prisma.BoolWithAggregatesFilter<"Thread"> | boolean
@@ -349,6 +361,7 @@ export type ThreadCreateInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -375,6 +388,7 @@ export type ThreadUncheckedCreateInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -399,6 +413,7 @@ export type ThreadUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -425,6 +440,7 @@ export type ThreadUncheckedUpdateInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -450,6 +466,7 @@ export type ThreadCreateManyInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -464,6 +481,7 @@ export type ThreadUpdateManyMutationInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -479,6 +497,7 @@ export type ThreadUncheckedUpdateManyInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -509,6 +528,7 @@ export type ThreadCountOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   kind?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   status?: Prisma.SortOrder
   nextStep?: Prisma.SortOrder
   pinned?: Prisma.SortOrder
@@ -524,6 +544,7 @@ export type ThreadMaxOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   kind?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   status?: Prisma.SortOrder
   nextStep?: Prisma.SortOrder
   pinned?: Prisma.SortOrder
@@ -539,6 +560,7 @@ export type ThreadMinOrderByAggregateInput = {
   slug?: Prisma.SortOrder
   description?: Prisma.SortOrder
   kind?: Prisma.SortOrder
+  category?: Prisma.SortOrder
   status?: Prisma.SortOrder
   nextStep?: Prisma.SortOrder
   pinned?: Prisma.SortOrder
@@ -761,6 +783,7 @@ export type ThreadCreateWithoutUserInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -785,6 +808,7 @@ export type ThreadUncheckedCreateWithoutUserInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -839,6 +863,7 @@ export type ThreadScalarWhereInput = {
   slug?: Prisma.StringFilter<"Thread"> | string
   description?: Prisma.StringNullableFilter<"Thread"> | string | null
   kind?: Prisma.EnumThreadKindFilter<"Thread"> | $Enums.ThreadKind
+  category?: Prisma.StringFilter<"Thread"> | string
   status?: Prisma.EnumThreadStatusFilter<"Thread"> | $Enums.ThreadStatus
   nextStep?: Prisma.StringNullableFilter<"Thread"> | string | null
   pinned?: Prisma.BoolFilter<"Thread"> | boolean
@@ -853,6 +878,7 @@ export type ThreadCreateWithoutEntriesInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -878,6 +904,7 @@ export type ThreadUncheckedCreateWithoutEntriesInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -917,6 +944,7 @@ export type ThreadUpdateWithoutEntriesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -942,6 +970,7 @@ export type ThreadUncheckedUpdateWithoutEntriesInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -965,6 +994,7 @@ export type ThreadCreateWithoutOpenLoopsInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -990,6 +1020,7 @@ export type ThreadUncheckedCreateWithoutOpenLoopsInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1029,6 +1060,7 @@ export type ThreadUpdateWithoutOpenLoopsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1054,6 +1086,7 @@ export type ThreadUncheckedUpdateWithoutOpenLoopsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1077,6 +1110,7 @@ export type ThreadCreateWithoutDecisionsInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1102,6 +1136,7 @@ export type ThreadUncheckedCreateWithoutDecisionsInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1141,6 +1176,7 @@ export type ThreadUpdateWithoutDecisionsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1166,6 +1202,7 @@ export type ThreadUncheckedUpdateWithoutDecisionsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1189,6 +1226,7 @@ export type ThreadCreateWithoutItemsInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1214,6 +1252,7 @@ export type ThreadUncheckedCreateWithoutItemsInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1253,6 +1292,7 @@ export type ThreadUpdateWithoutItemsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1278,6 +1318,7 @@ export type ThreadUncheckedUpdateWithoutItemsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1301,6 +1342,7 @@ export type ThreadCreateWithoutEventsInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1326,6 +1368,7 @@ export type ThreadUncheckedCreateWithoutEventsInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1365,6 +1408,7 @@ export type ThreadUpdateWithoutEventsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1390,6 +1434,7 @@ export type ThreadUncheckedUpdateWithoutEventsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1413,6 +1458,7 @@ export type ThreadCreateWithoutShareLinksInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1438,6 +1484,7 @@ export type ThreadUncheckedCreateWithoutShareLinksInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1477,6 +1524,7 @@ export type ThreadUpdateWithoutShareLinksInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1502,6 +1550,7 @@ export type ThreadUncheckedUpdateWithoutShareLinksInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1525,6 +1574,7 @@ export type ThreadCreateWithoutMembersInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1550,6 +1600,7 @@ export type ThreadUncheckedCreateWithoutMembersInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1589,6 +1640,7 @@ export type ThreadUpdateWithoutMembersInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1614,6 +1666,7 @@ export type ThreadUncheckedUpdateWithoutMembersInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1637,6 +1690,7 @@ export type ThreadCreateWithoutCommentsInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1662,6 +1716,7 @@ export type ThreadUncheckedCreateWithoutCommentsInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1701,6 +1756,7 @@ export type ThreadUpdateWithoutCommentsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1726,6 +1782,7 @@ export type ThreadUncheckedUpdateWithoutCommentsInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1749,6 +1806,7 @@ export type ThreadCreateWithoutPublishedInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1774,6 +1832,7 @@ export type ThreadUncheckedCreateWithoutPublishedInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1813,6 +1872,7 @@ export type ThreadUpdateWithoutPublishedInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1838,6 +1898,7 @@ export type ThreadUncheckedUpdateWithoutPublishedInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1861,6 +1922,7 @@ export type ThreadCreateWithoutRoadmapInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1886,6 +1948,7 @@ export type ThreadUncheckedCreateWithoutRoadmapInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1925,6 +1988,7 @@ export type ThreadUpdateWithoutRoadmapInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1950,6 +2014,7 @@ export type ThreadUncheckedUpdateWithoutRoadmapInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1973,6 +2038,7 @@ export type ThreadCreateManyUserInput = {
   slug: string
   description?: string | null
   kind: $Enums.ThreadKind
+  category?: string
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
@@ -1987,6 +2053,7 @@ export type ThreadUpdateWithoutUserInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2011,6 +2078,7 @@ export type ThreadUncheckedUpdateWithoutUserInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2035,6 +2103,7 @@ export type ThreadUncheckedUpdateManyWithoutUserInput = {
   slug?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   kind?: Prisma.EnumThreadKindFieldUpdateOperationsInput | $Enums.ThreadKind
+  category?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2144,6 +2213,7 @@ export type ThreadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   slug?: boolean
   description?: boolean
   kind?: boolean
+  category?: boolean
   status?: boolean
   nextStep?: boolean
   pinned?: boolean
@@ -2171,6 +2241,7 @@ export type ThreadSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   slug?: boolean
   description?: boolean
   kind?: boolean
+  category?: boolean
   status?: boolean
   nextStep?: boolean
   pinned?: boolean
@@ -2187,6 +2258,7 @@ export type ThreadSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   slug?: boolean
   description?: boolean
   kind?: boolean
+  category?: boolean
   status?: boolean
   nextStep?: boolean
   pinned?: boolean
@@ -2203,6 +2275,7 @@ export type ThreadSelectScalar = {
   slug?: boolean
   description?: boolean
   kind?: boolean
+  category?: boolean
   status?: boolean
   nextStep?: boolean
   pinned?: boolean
@@ -2211,7 +2284,7 @@ export type ThreadSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ThreadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "slug" | "description" | "kind" | "status" | "nextStep" | "pinned" | "lastActivityAt" | "createdAt" | "updatedAt", ExtArgs["result"]["thread"]>
+export type ThreadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "slug" | "description" | "kind" | "category" | "status" | "nextStep" | "pinned" | "lastActivityAt" | "createdAt" | "updatedAt", ExtArgs["result"]["thread"]>
 export type ThreadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   entries?: boolean | Prisma.Thread$entriesArgs<ExtArgs>
@@ -2255,6 +2328,7 @@ export type $ThreadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     slug: string
     description: string | null
     kind: $Enums.ThreadKind
+    category: string
     status: $Enums.ThreadStatus
     nextStep: string | null
     pinned: boolean
@@ -2701,6 +2775,7 @@ export interface ThreadFieldRefs {
   readonly slug: Prisma.FieldRef<"Thread", 'String'>
   readonly description: Prisma.FieldRef<"Thread", 'String'>
   readonly kind: Prisma.FieldRef<"Thread", 'ThreadKind'>
+  readonly category: Prisma.FieldRef<"Thread", 'String'>
   readonly status: Prisma.FieldRef<"Thread", 'ThreadStatus'>
   readonly nextStep: Prisma.FieldRef<"Thread", 'String'>
   readonly pinned: Prisma.FieldRef<"Thread", 'Boolean'>

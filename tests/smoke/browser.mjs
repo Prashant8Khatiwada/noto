@@ -48,7 +48,7 @@ await page.fill('input[name=password]', 'password123');
 await page.click('button:has-text("Create account")');
 await page.waitForURL('**/today');
 await settle();
-check('welcome card for a new account', await page.getByText('Welcome to Noto').isVisible());
+check('welcome card for a new account', await page.getByText('Welcome to Sketchroad').isVisible());
 await shot('01-welcome');
 
 await page.click('button:has-text("Show me with an example project")');
@@ -199,7 +199,8 @@ for (const step of ['plates', 'glasses']) {
 }
 check(
 	'preview shows to-do, project, day, steps',
-	/to-do.*Example.*(Fri|Today|Tomorrow).*2 steps/s.test(
+	// on a Friday it's the next one, with its date
+	/to-do.*Example.*(Fri|Today|Tomorrow|[A-Z][a-z]{2} \d).*2 steps/s.test(
 		await page.locator(`[id="${await bar.getAttribute('aria-describedby')}"]`).innerText()
 	)
 );

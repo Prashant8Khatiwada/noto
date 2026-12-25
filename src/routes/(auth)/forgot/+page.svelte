@@ -9,7 +9,10 @@
 	let { data, form }: PageProps = $props();
 </script>
 
-<svelte:head><title>Forgot your password · Noto</title></svelte:head>
+<svelte:head>
+	<title>Forgot your password · Sketchroad</title>
+	<meta name="robots" content="noindex" />
+</svelte:head>
 
 {#if form?.sent}
 	<div role="status">

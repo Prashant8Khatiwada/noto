@@ -9,6 +9,7 @@
 	const jumps: Record<string, string> = {
 		t: resolve('/(app)/today'),
 		r: resolve('/(app)/roadmap'),
+		e: resolve('/(app)/discover'),
 		o: resolve('/(app)/open-loops'),
 		p: resolve('/(app)/projects'),
 		d: resolve('/(app)/decisions'),
@@ -26,6 +27,7 @@
 		['/', 'Search everything'],
 		['G then T', 'Today'],
 		['G then R', 'Roadmap'],
+		['G then E', 'Explore'],
 		['G then O', 'Open loops'],
 		['G then P', 'Projects'],
 		['G then D', 'Decisions'],

@@ -1,4 +1,4 @@
-# Noto UI foundation
+# Sketchroad UI foundation
 
 One set of rules so every page looks and behaves the same. When in doubt, use
 less: fewer boxes, fewer words, one clear action.
@@ -164,7 +164,7 @@ article (`RoadArticle`): the story, the road, then the same road down the page
 - **Adding it to one's own** (`/roadmap/add?from=<slug>`, `copyRoad`): a project of
   its own (or for one without a road), with the ticks, its own copies of the pictures, and a link back to where it came
   from (`fromSlug`, `fromAuthor`). Unpublishing doesn't touch copies.
-- **Explore** (`/explore` for everyone, `/roadmap/explore` inside the app, one component):
+- **Explore** (`/explore` for everyone, `/discover` inside the app, its own place in the menu, one component):
   only roads whose author switched it on (`listed`); others stay findable by link. No
   likes or followers: a road shows how many took it along.
   Explore is a grid of cards, each with its road in small (`RoadSketch`), inked when pointed at.
@@ -362,7 +362,7 @@ goes through Import a chat. Tests use a stand-in provider (`tests/smoke/fake-ai.
 `/import` turns a pasted chat into lines. Every option in
 `CONVERSATION_ACTIONS` (`#lib/conversations.ts`) gives the same draft, checked
 on one screen before saving, so a new option is one entry there. With an API
-key Noto asks the model; without one the user copies the same instructions and
+key Sketchroad asks the model; without one the user copies the same instructions and
 pastes the answer back, which opens by itself when it is right. Three stages, always
 visible: Paste, Choose, Check. The default is a new project, because lines in no
 project are hard to find again; three or more to-dos land on the Roadmap tab.
@@ -374,3 +374,8 @@ and carried here, so Today is the way in.
 `⌘K` search (what you've written as you type, then pages and actions), `⌘J` sticky notes, `C` write, `/` search, `G` then a
 letter to jump, `?` lists them (`app/Shortcuts.svelte`). Shortcuts pause
 while typing or while a dialog is open.
+
+## The tour
+
+`/tour` for everyone, `/guide` inside the app: one road per use, from `src/lib/tour.ts`. The pictures
+are of the real app. Retake them when a page changes: `BASE=… DB=… node tests/smoke/tour-pictures.mjs`.

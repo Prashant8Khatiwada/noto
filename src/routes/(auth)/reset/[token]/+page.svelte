@@ -9,7 +9,7 @@
 	let { data, form }: PageProps = $props();
 </script>
 
-<svelte:head><title>Choose a new password · Noto</title></svelte:head>
+<svelte:head><title>Choose a new password · Sketchroad</title></svelte:head>
 
 {#if data.works}
 	<h1 class="text-lg font-semibold">Choose a new password</h1>

@@ -11,6 +11,8 @@
 	import Redo2 from '@lucide/svelte/icons/redo-2';
 	import Undo2 from '@lucide/svelte/icons/undo-2';
 	import { resolve } from '$app/paths';
+	import { categoryOptions } from '#lib/categories.js';
+	import Picker from '#lib/components/app/Picker.svelte';
 	import Form from '#lib/components/app/Form.svelte';
 	import { guardUnsaved } from '#lib/components/app/unsaved.svelte.js';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
@@ -44,10 +46,18 @@
 		/** what a new one begins with */
 		start?: DraftStop[];
 		example?: string;
+		/** the category a new one begins with */
+		about?: string;
 		/** what a new one is called already */
 		called?: string;
 		/** the project a new one is drawn for; without it, a new project is made */
-		project?: { id: string; slug: string; title: string; description?: string | null };
+		project?: {
+			id: string;
+			slug: string;
+			title: string;
+			description?: string | null;
+			category?: string;
+		};
 		/** to-dos that aren't on a road yet */
 		waiting?: { project: TodoRow[]; loose: TodoRow[] };
 		error?: string;
@@ -57,6 +67,7 @@
 		road,
 		start = [],
 		example = '',
+		about = '',
 		called = '',
 		project,
 		waiting,
@@ -71,6 +82,8 @@
 	let title = $state(road?.title ?? project?.title ?? called);
 	// svelte-ignore state_referenced_locally
 	let description = $state(road?.description ?? project?.description ?? '');
+	// svelte-ignore state_referenced_locally
+	let category = $state(road?.category ?? (project?.category || about));
 	let openKey = $state<string | null>(null);
 	const openAt = $derived(
 		Math.max(
@@ -86,6 +99,7 @@
 		JSON.stringify({
 			title,
 			description,
+			category,
 			threadId: road ? '' : (project?.id ?? ''),
 			version: road?.updatedAt.toISOString() ?? '',
 			seen,
@@ -383,7 +397,7 @@
 		)}></textarea>
 {/snippet}
 
-<svelte:head><title>{road ? `Edit ${road.title}` : 'New roadmap'} · Noto</title></svelte:head>
+<svelte:head><title>{road ? `Edit ${road.title}` : 'New roadmap'} · Sketchroad</title></svelte:head>
 
 <svelte:window onkeydown={onkey} />
 
@@ -421,6 +435,13 @@
 			placeholder="What it’s for, and for whom (optional)"
 			class="mt-2 block field-sizing-content w-full max-w-2xl resize-none bg-transparent text-[15px] leading-7 text-muted-foreground outline-none placeholder:text-muted-foreground/70"
 		></textarea>
+		<Picker
+			bind:value={category}
+			label="Category"
+			size="sm"
+			options={categoryOptions}
+			class="mt-3 w-fit gap-2 text-muted-foreground"
+		/>
 		{#if nameless && !title.trim()}
 			<p class="mt-2 text-sm text-destructive" role="alert">Give it a name, then save.</p>
 		{:else if error}<p class="mt-2 text-sm text-destructive" role="alert">{error}</p>{/if}

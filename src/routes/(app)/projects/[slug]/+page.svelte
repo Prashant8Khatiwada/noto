@@ -27,6 +27,8 @@
 	import EmptyState from '#lib/components/app/EmptyState.svelte';
 	import Form from '#lib/components/app/Form.svelte';
 	import List from '#lib/components/app/List.svelte';
+	import { categoryLabel, categoryOptions } from '#lib/categories.js';
+	import Picker from '#lib/components/app/Picker.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import Tabs from '#lib/components/app/Tabs.svelte';
@@ -114,6 +116,10 @@
 			<span class="inline-flex items-center gap-1.5">
 				<Pin class="size-3.5 text-primary" /> Pinned
 			</span>
+			<span aria-hidden="true">·</span>
+		{/if}
+		{#if project.category}
+			<span>{categoryLabel(project.category)}</span>
 			<span aria-hidden="true">·</span>
 		{/if}
 		<span>Active {timeAgo(project.lastActivityAt)}</span>
@@ -393,7 +399,7 @@
 <Dialog.Root bind:open={editing}>
 	<Dialog.Content>
 		<Dialog.Header>
-			<Dialog.Title>Rename or describe</Dialog.Title>
+			<Dialog.Title>Edit the project</Dialog.Title>
 		</Dialog.Header>
 		<Form id="edit-project" action="?/edit" success="Saved" class="grid gap-4">
 			<label class="grid gap-1.5 text-sm font-medium">
@@ -413,6 +419,17 @@
 					placeholder="What is this project about?"
 				/>
 			</label>
+			<div class="grid gap-1.5">
+				<span class="text-sm font-medium">
+					Category <span class="font-normal text-muted-foreground">optional</span>
+				</span>
+				<Picker
+					name="category"
+					label="Category"
+					value={project.category}
+					options={categoryOptions}
+				/>
+			</div>
 		</Form>
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (editing = false)}>Cancel</Button>

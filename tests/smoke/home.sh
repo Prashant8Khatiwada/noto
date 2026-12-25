@@ -4,7 +4,12 @@
 
 r=$(get "$A" /); [[ $r == 200* ]] && shows 'Every plan is a road. Draw yours.' && shows 'Run a half marathon' && ok "a page for strangers, its road drawn already" || bad "home" "$r"
 has "property=\"og:image\" content=\"$B/social.png\"" && has 'rel="canonical"' && ok "a link to it shows its picture" || bad "preview" ""
-for f in social.png keepsake.png; do [[ $(curl -s -o /dev/null -w '%{http_code} %{content_type}' "$B/$f") == '200 image/png' ]] && ok "$f" || bad "$f" ""; done
+curl -s "$B/" > "$D/body"; ld() { perl -0ne 'print $1 if /<script type="application\/ld\+json">(.*?)<\/script>/s' "$D/body"; }
+[[ $(ld | node -pe 'JSON.parse(require("fs").readFileSync(0))["@graph"].map(x=>x["@type"]).join()' 2>/dev/null) == 'WebSite,Organization,WebApplication' ]] && ok "says what it is to search engines" || bad "json-ld" "$(ld | head -c 200)"
+curl -s "$B/explore?sort=taken" > "$D/body"; has "rel=\"canonical\" href=\"$B/explore\"" && ! has 'content="noindex' && ok "Explore is one page, however it's sorted" || bad "explore canonical" ""
+curl -s "$B/explore?q=anything" > "$D/body"; has 'content="noindex, follow"' && ok "a search isn't a page of its own" || bad "search indexed" ""
+for p in login register forgot; do curl -s "$B/$p" > "$D/body"; has 'name="robots" content="noindex"' || bad "$p is indexed" ""; done
+for f in social.png keepsake.png icon-512.png icon-maskable-512.png favicon-48x48.png; do [[ $(curl -s -o /dev/null -w '%{http_code} %{content_type}' "$B/$f") == '200 image/png' ]] && ok "$f" || bad "$f" ""; done
 r=$(curl -s "$B/robots.txt"); [[ $r == *"Sitemap: $B/sitemap.xml"* ]] && ok "robots.txt" || bad "robots" "$r"
 
 post "$A" /register "name=Hm A" "email=hm-a-$TS@example.com" "password=password123" >/dev/null

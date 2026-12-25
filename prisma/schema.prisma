@@ -12,7 +12,7 @@ model User {
   email        String   @unique
   passwordHash String
   name         String?
-  official     Boolean  @default(false) // Noto's own account, set by scripts/official only
+  official     Boolean  @default(false) // Sketchroad's own account, set by scripts/official only
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -39,6 +39,8 @@ model User {
   roadReports     RoadReport[]
   walks           Walker[]
   passwordResets  PasswordReset[]
+  oauthCodes      OAuthCode[]
+  connections     Connection[]
 }
 
 model Session {
@@ -95,7 +97,8 @@ model Thread {
   title          String
   slug           String
   description    String?
-  kind           ThreadKind
+  kind           ThreadKind // legacy: always PROJECT now, see category
+  category       String       @default("") // an id of #lib/categories.ts, or none
   status         ThreadStatus @default(ACTIVE)
   nextStep       String?
   pinned         Boolean      @default(false)
@@ -212,7 +215,7 @@ model Decision {
 }
 
 // ---------------------------------------------------------------------------
-// Item: one line in Noto. Replaces Entry (notes) and OpenLoop (to-dos and
+// Item: one line in Sketchroad. Replaces Entry (notes) and OpenLoop (to-dos and
 // questions). Entry and OpenLoop are kept, unused, until a cleanup migration.
 
 enum ItemType {
@@ -621,4 +624,66 @@ model WalkWave {
 
   @@id([fromId, toId])
   @@index([toId])
+}
+
+// ChatGPT, Claude and other assistants connected to an account: OAuth for /mcp, see
+// lib/server/auth/oauth.ts. Codes and tokens are only kept as SHA-256 hashes.
+
+model OAuthClient {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String // what it calls itself; never shown as the truth
+  redirectUris String[]
+  createdAt    DateTime @default(now())
+
+  codes       OAuthCode[]
+  connections Connection[]
+}
+
+model OAuthCode {
+  hash         String      @id
+  connectionId String      @db.Uuid // the connection it becomes
+  userId       String      @db.Uuid
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId     String      @db.Uuid
+  client       OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  app          String
+  scopes       String[]
+  redirectUri  String
+  challenge    String
+  resource     String
+  usedAt       DateTime?
+  expiresAt    DateTime
+
+  @@index([userId])
+  @@index([clientId])
+  @@index([expiresAt])
+}
+
+model Connection {
+  id         String      @id @db.Uuid
+  userId     String      @db.Uuid
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId   String      @db.Uuid
+  client     OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  app        String // from where the sign-in went back to: "Claude", "ChatGPT"
+  scopes     String[]
+  resource   String
+  lastUsedAt DateTime?
+  createdAt  DateTime    @default(now())
+
+  tokens ConnectionToken[]
+
+  @@index([userId])
+  @@index([clientId])
+}
+
+model ConnectionToken {
+  hash         String     @id
+  connectionId String     @db.Uuid
+  connection   Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  refresh      Boolean
+  usedAt       DateTime? // a refresh token is used once
+  expiresAt    DateTime
+
+  @@index([connectionId])
 }
