@@ -11,6 +11,7 @@
 </script>
 
 <SettingsShell
+	topic="AI"
 	title="ChatGPT & Claude"
 	description="Connect the AI you already talk to. Tell it to save a plan, and it’s here as a roadmap, with nothing to copy and no key needed."
 >
@@ -42,10 +43,5 @@
 			{/each}
 		</SettingsSection>
 	{/if}
-	<SettingsSection
-		title={data.connections.length ? 'Connect another' : 'How to connect'}
-		description="Once, for each assistant. It takes a minute."
-	>
-		<ConnectSteps address={data.address} />
-	</SettingsSection>
+	<ConnectSteps address={data.address} />
 </SettingsShell>

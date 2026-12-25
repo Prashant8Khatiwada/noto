@@ -3,7 +3,6 @@ import { z } from 'zod';
 import { AI_PROVIDERS } from '#lib/ai/providers.js';
 import { LOCAL_APP } from '#lib/connections.js';
 import { listConnections } from '#lib/server/auth/oauth.js';
-import { listSessions } from '#lib/server/repositories/account.js';
 import { listModels } from '#lib/server/ai/client.js';
 import { AiError } from '#lib/server/ai/client.js';
 import { encryptionReady } from '#lib/server/crypto.js';
@@ -46,12 +45,14 @@ function requireUser(locals: App.Locals) {
 	return locals.user;
 }
 
-export const load: PageServerLoad = async ({ parent, locals }) => {
+export const load: PageServerLoad = async ({ parent, url }) => {
 	const { user } = await parent();
-	const [ai, reminders, sessions, connections] = await Promise.all([
+	// settings open on the account; the other topics are named
+	if (!['ai', 'reminders', 'data'].includes(url.searchParams.get('section') ?? ''))
+		redirect(303, '/account');
+	const [ai, reminders, connections] = await Promise.all([
 		aiStatus(user.id),
 		reminderSettings(user.id),
-		listSessions(user.id, locals.sessionToken),
 		listConnections(user.id)
 	]);
 	return {
@@ -59,7 +60,6 @@ export const load: PageServerLoad = async ({ parent, locals }) => {
 		encryptionReady: encryptionReady(),
 		reminders,
 		emailReady: emailReady(),
-		devices: sessions.length,
 		connected: [...new Set(connections.map((c) => (c.app === LOCAL_APP ? c.client.name : c.app)))]
 	};
 };

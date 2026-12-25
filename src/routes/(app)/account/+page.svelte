@@ -1,10 +1,13 @@
 <script lang="ts">
 	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import { setMode, userPrefersMode } from 'mode-watcher';
 	import { enhance } from '$app/forms';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import Field from '#lib/components/app/Field.svelte';
 	import Form from '#lib/components/app/Form.svelte';
+	import Picker from '#lib/components/app/Picker.svelte';
+	import SettingRow from '#lib/components/app/SettingRow.svelte';
 	import SettingsShell from '#lib/components/app/SettingsShell.svelte';
 	import SettingsSection from '#lib/components/app/SettingsSection.svelte';
 	import PasswordInput from '#lib/components/app/PasswordInput.svelte';
@@ -46,7 +49,7 @@
 	const others = $derived(data.sessions.filter((s) => !s.current).length);
 </script>
 
-<SettingsShell title="Account">
+<SettingsShell topic="Account">
 	<SettingsSection title="Profile">
 		<Form action="?/profile" success="Profile saved" class="grid gap-6">
 			<div class="grid items-end gap-6 sm:grid-cols-2">
@@ -71,8 +74,23 @@
 		</Form>
 	</SettingsSection>
 
+	<SettingsSection title="Appearance">
+		<SettingRow label="Light or dark" for="look">
+			<Picker
+				id="look"
+				label="Light or dark"
+				class="w-48"
+				bind:value={() => userPrefersMode.current, (v) => setMode(v)}
+				options={[
+					{ value: 'light', label: 'Light' },
+					{ value: 'dark', label: 'Dark' },
+					{ value: 'system', label: 'Same as my device' }
+				]}
+			/>
+		</SettingRow>
+	</SettingsSection>
+
 	<SettingsSection title="Password" description="Changing it signs you out on every other device.">
-		<span id="security" class="absolute -mt-24"></span>
 		{#if !changing}
 			<div>
 				<Button variant="outline" onclick={() => (changing = true)}>Change password</Button>
