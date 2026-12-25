@@ -21,7 +21,7 @@ r=$(get "$N" "/reset/wrong-$TS"); shows 'doesn’t work any more' && ok "a made-
 link "old-$TS" '-1 minute'; r=$(act "$N" "/reset/old-$TS" password=newpassword1 confirm=newpassword1); [[ $r == *410* ]] && ok "an old link" || bad "OLD LINK WORKS" "$r"
 link "good-$TS" '1 hour'; link "other-$TS" '1 hour'
 get "$N" "/reset/good-$TS" >/dev/null; shows 'Choose a new password' && ok "a good link" || bad "form" ""
-H=$(curl -s -D - -o /dev/null "$B/reset/good-$TS"); [[ $H == *no-referrer* && $H == *no-store* && $H == *noindex* ]] && ok "its address isn't passed on" || bad "headers" "$H"
+H=$(curl -s -D - -o /dev/null "$B/reset/good-$TS"); [[ $H == *same-origin* && $H == *no-store* && $H == *noindex* ]] && ok "its address isn't passed on" || bad "headers" "$H"
 r=$(act "$N" "/reset/good-$TS" password=short confirm=short); [[ $r == *'At least 8'* ]] && ok "too short" || bad "short" "$r"
 r=$(act "$N" "/reset/good-$TS" password=newpassword1 confirm=newpassword2); [[ $r == *'match'* ]] && ok "not the same twice" || bad "confirm" "$r"
 for i in $(seq 10); do act "$C" /login "email=$E1" password=wrong-password >/dev/null; done

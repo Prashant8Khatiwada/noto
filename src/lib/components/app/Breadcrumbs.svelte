@@ -92,6 +92,8 @@
 				];
 			case '/(app)/account':
 				return [settings, { label: 'Account' }];
+			case '/(app)/connections':
+				return [settings, { label: 'ChatGPT & Claude' }];
 			case '/(app)/developers':
 				return [settings, { label: 'API & webhooks' }];
 			case '/(app)/dev/ui':

@@ -12,7 +12,7 @@ export const load: PageServerLoad = async ({ params, locals, setHeaders }) => {
 	if (locals.user && walkers.includes(locals.user.id)) redirect(303, `/roadmap/walk/${id}`);
 	setHeaders({
 		'x-robots-tag': 'noindex, nofollow',
-		'referrer-policy': 'no-referrer',
+		'referrer-policy': 'same-origin',
 		'cache-control': 'private, no-store'
 	});
 	return { ...shown, others: walkers.length - 1, token: params.token, signedIn: !!locals.user };

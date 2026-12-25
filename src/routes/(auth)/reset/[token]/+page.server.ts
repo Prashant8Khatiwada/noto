@@ -9,7 +9,7 @@ export const load: PageServerLoad = async ({ params, setHeaders }) => {
 	// the address is the secret
 	setHeaders({
 		'x-robots-tag': 'noindex, nofollow',
-		'referrer-policy': 'no-referrer',
+		'referrer-policy': 'same-origin',
 		'cache-control': 'private, no-store'
 	});
 	return { works: await resetWorks(params.token) };

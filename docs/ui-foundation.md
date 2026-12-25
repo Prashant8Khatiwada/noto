@@ -374,3 +374,8 @@ and carried here, so Today is the way in.
 `⌘K` search (what you've written as you type, then pages and actions), `⌘J` sticky notes, `C` write, `/` search, `G` then a
 letter to jump, `?` lists them (`app/Shortcuts.svelte`). Shortcuts pause
 while typing or while a dialog is open.
+
+## The tour
+
+`/tour` for everyone, `/guide` inside the app: one road per use, from `src/lib/tour.ts`. The pictures
+are of the real app. Retake them when a page changes: `BASE=… DB=… node tests/smoke/tour-pictures.mjs`.

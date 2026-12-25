@@ -163,3 +163,23 @@ export type WalkTick = Prisma.WalkTickModel
  * The last time one waved at the other.
  */
 export type WalkWave = Prisma.WalkWaveModel
+/**
+ * Model OAuthClient
+ * 
+ */
+export type OAuthClient = Prisma.OAuthClientModel
+/**
+ * Model OAuthCode
+ * 
+ */
+export type OAuthCode = Prisma.OAuthCodeModel
+/**
+ * Model Connection
+ * 
+ */
+export type Connection = Prisma.ConnectionModel
+/**
+ * Model ConnectionToken
+ * 
+ */
+export type ConnectionToken = Prisma.ConnectionTokenModel

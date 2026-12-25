@@ -39,6 +39,8 @@ model User {
   roadReports     RoadReport[]
   walks           Walker[]
   passwordResets  PasswordReset[]
+  oauthCodes      OAuthCode[]
+  connections     Connection[]
 }
 
 model Session {
@@ -622,4 +624,66 @@ model WalkWave {
 
   @@id([fromId, toId])
   @@index([toId])
+}
+
+// ChatGPT, Claude and other assistants connected to an account: OAuth for /mcp, see
+// lib/server/auth/oauth.ts. Codes and tokens are only kept as SHA-256 hashes.
+
+model OAuthClient {
+  id           String   @id @default(uuid()) @db.Uuid
+  name         String // what it calls itself; never shown as the truth
+  redirectUris String[]
+  createdAt    DateTime @default(now())
+
+  codes       OAuthCode[]
+  connections Connection[]
+}
+
+model OAuthCode {
+  hash         String      @id
+  connectionId String      @db.Uuid // the connection it becomes
+  userId       String      @db.Uuid
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId     String      @db.Uuid
+  client       OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  app          String
+  scopes       String[]
+  redirectUri  String
+  challenge    String
+  resource     String
+  usedAt       DateTime?
+  expiresAt    DateTime
+
+  @@index([userId])
+  @@index([clientId])
+  @@index([expiresAt])
+}
+
+model Connection {
+  id         String      @id @db.Uuid
+  userId     String      @db.Uuid
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  clientId   String      @db.Uuid
+  client     OAuthClient @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  app        String // from where the sign-in went back to: "Claude", "ChatGPT"
+  scopes     String[]
+  resource   String
+  lastUsedAt DateTime?
+  createdAt  DateTime    @default(now())
+
+  tokens ConnectionToken[]
+
+  @@index([userId])
+  @@index([clientId])
+}
+
+model ConnectionToken {
+  hash         String     @id
+  connectionId String     @db.Uuid
+  connection   Connection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  refresh      Boolean
+  usedAt       DateTime? // a refresh token is used once
+  expiresAt    DateTime
+
+  @@index([connectionId])
 }

@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return, @typescript-eslint/restrict-plus-operands, @typescript-eslint/restrict-template-expressions -- plain JavaScript */
+/* eslint-disable @typescript-eslint/no-unsafe-call, @typescript-eslint/no-unsafe-member-access, @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-unsafe-assignment, @typescript-eslint/no-unsafe-return, @typescript-eslint/restrict-plus-operands -- plain JavaScript */
 // The pictures of the tour, taken of the app itself, by day and by night. Run it against
 // a copy with its own database, never the real one: it makes two accounts there.
 //   BASE=http://localhost:5199 DB=noto_smoke_tmp node tests/smoke/tour-pictures.mjs [name…]

@@ -10,6 +10,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	const pages = [
 		page('/'),
 		page('/tour'),
+		page('/connect'),
 		...TOURS.map((t) => page(`/tour/${t.id}`)),
 		page('/explore'),
 		...CATEGORIES.map((c) => page(`/explore?about=${c.id}`)),

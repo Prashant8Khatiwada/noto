@@ -13,6 +13,7 @@
 	import Compass from '@lucide/svelte/icons/compass';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
+	import Plug from '@lucide/svelte/icons/plug';
 	import Code from '@lucide/svelte/icons/code';
 	import CornerDownLeft from '@lucide/svelte/icons/corner-down-left';
 	import FileText from '@lucide/svelte/icons/file-text';
@@ -129,6 +130,12 @@
 			icon: UserRound,
 			also: 'password email',
 			run: to(resolve('/(app)/account'))
+		},
+		{
+			label: 'ChatGPT & Claude',
+			icon: Plug,
+			also: 'connect plugin connector mcp',
+			run: to(resolve('/(app)/connections'))
 		},
 		{ label: 'API & webhooks', icon: Code, also: 'token', run: to(resolve('/(app)/developers')) }
 	];

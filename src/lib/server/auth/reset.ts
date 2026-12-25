@@ -60,6 +60,7 @@ export async function resetPassword(token: string, password: string) {
 		if (!row || !(await tx.passwordReset.deleteMany({ where: link })).count) return null;
 		await tx.passwordReset.deleteMany({ where: { userId: row.userId } });
 		await tx.session.deleteMany({ where: { userId: row.userId } });
+		await tx.connection.deleteMany({ where: { userId: row.userId } });
 		return tx.user.update({
 			where: { id: row.userId },
 			data: { passwordHash },

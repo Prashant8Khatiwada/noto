@@ -266,7 +266,10 @@ export const TOURS: Tour[] = [
 			{
 				title: 'Paste the chat',
 				icon: 'talk',
-				text: ['Copy the whole conversation, or just the answer that matters, into Import a chat.'],
+				text: [
+					'Copy the whole conversation, or just the answer that matters, into Import a chat.',
+					'In ChatGPT and Claude you can leave out the copying: connect Sketchroad once in Settings, then say “Save this plan to Sketchroad as a roadmap” right in the chat.'
+				],
 				picture: { name: 'import', alt: 'Import a chat: a box to paste a conversation in' },
 				go: { label: 'Import a chat', path: '/import' }
 			},

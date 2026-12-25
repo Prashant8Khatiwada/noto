@@ -35,6 +35,7 @@ If the database runs in Docker as `noto-postgres`, `make dev` starts both.
 
 - [Running Sketchroad](docs/operations.md): email, the daily digest, backups, errors
 - [Working on Sketchroad](CONTRIBUTING.md): branches, commits, checks
+- [ChatGPT and Claude](docs/connect.md): how people connect them, and the plugins
 - [The UI](docs/ui-foundation.md) and the [API](docs/api.md)
 - [Launching](docs/launch.md): who it's for, what to say, and where
 

@@ -269,6 +269,7 @@ Month 4: Find the first job</pre>
 		aria-label="More"
 	>
 		<a href={resolve('/tour')} class="hover:text-foreground">How to use it</a>
+		<a href={resolve('/connect')} class="hover:text-foreground">ChatGPT &amp; Claude</a>
 		<a href={resolve('/explore')} class="hover:text-foreground">Explore roadmaps</a>
 		<a href={resolve('/(auth)/login')} class="hover:text-foreground">Log in</a>
 		<a href={resolve('/(auth)/register')} class="hover:text-foreground">Create an account</a>

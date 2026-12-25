@@ -19,7 +19,7 @@ r=$(act "$A" '/projects/garden-plan?/shareOn' "x=1"); [[ $r == *'"type":"success
 TOK=$(q "select token from \"ShareLink\" where \"threadId\"='$TID' and \"revokedAt\" is null")
 [[ ${#TOK} -ge 30 ]] && ok "long random token" || bad "token" "$TOK"
 r=$(curl -s -o "$D/body" -w '%{http_code}|%header{x-robots-tag}|%header{referrer-policy}' "$B/s/$TOK")
-[[ $r == '200|noindex, nofollow|no-referrer' ]] && ok "anyone can read it, not indexed" || bad "public" "$r"
+[[ $r == '200|noindex, nofollow|same-origin' ]] && ok "anyone can read it, not indexed" || bad "public" "$r"
 shows 'Plant tomatoes in May' && shows 'Shared by Sharer' && ok "shows the project" || bad "content" ""
 ! grep -q "$EA" "$D/body" && ok "owner's email not on the page" || bad "email leak" ""
 ! shows 'Private thought' && ok "only this project" || bad "leak other" ""

@@ -347,6 +347,11 @@
 				You worked it out with ChatGPT, Claude or Gemini. Bring the chat here and keep what matters:
 				a roadmap, a list of to-dos, a summary, or just the links.
 			</p>
+			<p class="text-sm leading-6 text-muted-foreground">
+				Or <a href={resolve('/(app)/connections')} class="font-medium text-primary hover:underline">
+					connect ChatGPT or Claude
+				</a>, and save it right from the chat.
+			</p>
 			<div class="mt-2">{@render stages()}</div>
 		</header>
 
