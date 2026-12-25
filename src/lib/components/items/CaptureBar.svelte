@@ -238,7 +238,7 @@
 					? 'Write something…'
 					: defaultDay
 						? `Add to ${dayLabel(defaultDay, today)}…`
-						: 'Write a line, or paste a whole AI chat…')}
+						: 'Write a line, or paste Markdown or a whole AI chat…')}
 			class="max-h-[420px] min-h-24 overflow-y-auto pt-5 pr-6 pb-3 pl-13 text-base leading-7"
 			onsubmit={save}
 			oninput={() => (error = '')}

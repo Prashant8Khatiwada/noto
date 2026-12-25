@@ -278,7 +278,8 @@ Labels are verbs: "Save", "Record a decision", not "OK" or "Submit".
 
 ## Empty states
 
-`Message` with an icon, a short title and one sentence. In side columns use
+`Message` (`kind`: empty, none, lost, broken; each has its drawing), a short title
+and one sentence. Error pages use it through `ErrorMessage`. In side columns use
 `size="sm"`: a single muted line, no box.
 
 ## Controls
@@ -343,6 +344,15 @@ Every place you write uses the same tools (`CaptureBar` for new lines,
 - Focus never changes a control's size (no rows appearing on focus): only
   colour and a ring drawn as a shadow. The capture box's hint row is always
   there, one line high.
+- Pasted Markdown shows formatted at once, and a `.md` file dropped in is read as
+  text. A document with parts or code stays one note. Several lines copied from
+  VS Code or LeetCode become a code block in their language.
+- Code blocks are `CodeBlock.svelte`. JavaScript, TypeScript and Python have Run:
+  what they print shows in a terminal below, where more lines can be typed.
+  The code runs in `#lib/code/sandbox.ts`: a worker in a hidden frame with an
+  origin of its own, which can reach no address but the one its language is
+  loaded from (pinned, jsDelivr), for 10 seconds at most. Other languages would
+  need a server to run on. Shell blocks look like a terminal and don't run.
 - Text is stored as Markdown and shown with `Markdown.svelte` (elements only,
   never raw HTML; links only http/https).
 

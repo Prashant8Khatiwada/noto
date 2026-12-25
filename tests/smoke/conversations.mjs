@@ -61,6 +61,32 @@ check('the copied prompt holds the conversation', copied.includes('AI: with week
 await page.getByLabel('Paste the answer here').fill('no json here');
 await page.getByText('no plan to read').waitFor();
 check('a wrong answer is explained', await page.getByText('no plan to read').isVisible());
+await page.getByRole('button', { name: 'asks for it again' }).click();
+check(
+	'a message to ask again can be copied',
+	(await page.evaluate(() => navigator.clipboard.readText())).includes('Send it again')
+);
+
+// ---- nearly JSON, as chat apps give it: curly quotes, commas, a name of its own, cut off
+{
+	const other = await ctx.newPage();
+	await other.goto(`${B}/import`);
+	await other.waitForLoadState('networkidle');
+	await other.getByLabel('Conversation', { exact: true }).fill('You: hi\nAI: hello');
+	await other.getByRole('button', { name: 'Copy prompt' }).click();
+	await other
+		.getByLabel('Paste the answer here')
+		.fill(
+			'Here you go:\n{ “title”: “Learn Go”, next_step: "Install it",\n "lines": [ // the plan\n {"type": "task", "text": "Read the "tour" first", "steps": ["a", "b",]},\n {"type": "todo", "text": "Write a sm'
+		);
+	await other.getByRole('heading', { name: 'Check before saving' }).waitFor();
+	check(
+		'a broken answer is read',
+		await other.getByText('Read the "tour" first').first().isVisible()
+	);
+	check('and it says it was cut off', await other.getByText('stops in the middle').isVisible());
+	await other.close();
+}
 await page
 	.getByLabel('Paste the answer here')
 	.fill('Sure:\n```json\n' + JSON.stringify(draft) + '\n```');

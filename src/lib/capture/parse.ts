@@ -8,6 +8,7 @@
 //   +urgent                       -> a tag (stays in the text, collected in `tags`)
 //   indented lines under a to-do  -> its checklist steps
 
+import { fenceEnds, fenceStart, type Fence } from '#lib/markdown.js';
 import { addDays, isDay, type Day } from '#lib/utils/day.js';
 
 export type ItemKind = 'NOTE' | 'TODO' | 'LOOP';
@@ -28,7 +29,7 @@ const TAG = /(?<![\w+])\+([a-z][a-z0-9-]{0,39})(?![\w+])/gi;
 
 /** The +tags in a piece of text (outside code), lowercased and unique. */
 export function tagsOf(text: string): string[] {
-	const plain = text.replace(/```[\s\S]*?(```|$)/g, '').replace(/`[^`\n]*`/g, '');
+	const plain = text.replace(/(`{3,}|~{3,})[\s\S]*?(\1|$)/g, '').replace(/`[^`\n]*`/g, '');
 	return [...new Set([...plain.matchAll(TAG)].map((m) => m[1].toLowerCase()))];
 }
 
@@ -138,38 +139,62 @@ function parseLine(line: string, today: Day): Omit<ParsedItem, 'steps' | 'tags'>
 }
 
 const isIndented = (line: string) => /^[ \t]+\S/.test(line);
-const FENCE = /^\s*```/;
-const HEADING = /^#{1,3}\s+\S/;
-const LIST_LINE = /^\s*(?:[-*•]\s+(?!\[\s?\])|\d+[.)]\s+|>\s?)/;
+const HEADING = /^(#{1,6})\s+\S/;
+// lines that go on a document after an empty line; a plain one could be the next note
+const GOES_ON =
+	/^\s*(?:#{1,6}\s+\S|[-*•+]\s+\S|\d+[.)]\s+\S|>|\||`{3,}|~{3,}|(?:-{3,}|\*{3,}|_{3,})\s*$)/;
+const LIST_LINE = /^\s*(?:[-*•+]\s+(?!\[\s?\])|\d+[.)]\s+|>\s?)/;
+
+/** Does a line after an empty one still belong to the note that began with a heading? */
+function continues(body: string, line: string, level: number): boolean {
+	const s = line.trim();
+	const heading = HEADING.exec(s);
+	// the next heading of the same size is the next note
+	if (heading) return heading[1].length > level;
+	// a document, with parts or code in it: all of it, its checklists too
+	if (/\n\s*(?:#{1,6}\s+\S|`{3,}|~{3,})/.test(body)) return true;
+	if (TODO_PREFIX.test(s) || LOOP_PREFIX.test(s)) return false;
+	return !body.includes('\n') || GOES_ON.test(line);
+}
 
 /**
  * Splits the text into items: usually one per line, but some lines belong together.
  *   - indented lines: steps of the to-do above, or more lines of the note above
- *   - a heading ("# Title") starts a note that runs until an empty line
+ *   - a heading ("# Title") starts a note. After an empty line it goes on if what follows is
+ *     Markdown too, so a pasted document stays one note, its checklists too; "[]", "?" or a plain line after a
+ *     short note is the next thing
  *   - a ``` code block stays whole, and nothing inside it is read as #tags or @dates
  *   - list and quote lines ("- ", "1. ", "> ") right under a note join that note
  */
 export function parseCapture(input: string, today: Day): ParsedItem[] {
 	const items: ParsedItem[] = [];
-	let inFence = false;
+	let fence: Fence | null = null;
 	let docOpen = false; // the last item takes following lines (after a heading)
+	let gap = false; // an empty line in the last item, if it goes on
+	let level = 0; // of the heading it started with
 	let dent = 0; // how far the list in the last item was indented
 	let joinable = false; // the last item is a note that list lines may join
 	// (the database can't hold the character \0)
 	for (const raw of input.replace(/\0/g, '').replace(/\r\n?/g, '\n').split('\n')) {
 		const parent = items.at(-1);
-		if (inFence && parent) {
+		if (fence && parent) {
 			parent.body += `\n${raw}`;
-			if (FENCE.test(raw)) inFence = false;
+			if (fenceEnds(raw, fence)) fence = null;
 			continue;
 		}
 		if (!raw.trim()) {
-			docOpen = false;
+			gap = docOpen;
 			joinable = false;
 			continue;
 		}
-		if (FENCE.test(raw)) {
-			inFence = true;
+		if (gap && parent) {
+			gap = false;
+			docOpen = continues(parent.body, raw, level);
+			if (docOpen) parent.body += '\n';
+		}
+		const opens = fenceStart(raw);
+		if (opens) {
+			fence = opens;
 			if (parent && parent.type === 'NOTE' && (docOpen || joinable))
 				parent.body += `\n${raw.trimEnd()}`;
 			else
@@ -208,7 +233,9 @@ export function parseCapture(input: string, today: Day): ParsedItem[] {
 		}
 		const item = parseLine(raw, today);
 		if (!item.body) continue;
-		if (HEADING.test(raw.trim())) {
+		const heading = HEADING.exec(raw.trim());
+		if (heading) {
+			level = heading[1].length;
 			// keep the heading marks; tags and dates on the heading line still count
 			item.type = 'NOTE';
 			docOpen = true;
