@@ -184,12 +184,13 @@ one line that leads there.
 
 ## Settings
 
-`/settings` is one list (`SettingsList`): each line says how it's set now and leads to its
-topic, or changes on the spot. No second menu. A topic is a `SettingsShell` (the way back, its
-name) with `SettingsSection`s: what it's about on the left, the settings on the right, a line
-between them and no boxes. A line inside is a `SettingRow`; on/off is a `Switch`. Save shows
-once something changed. What's seldom needed (a new password, a webhook, deleting the account)
-is a button that opens its form in place.
+`SettingsShell`: four topics on the left (Account, Reminders, AI, Your data), one of them on
+the right in a narrow column, so a name and its control are never far apart. It opens on
+Account. A page inside a topic (ChatGPT & Claude, API & webhooks) keeps that topic marked.
+Groups are `SettingsSection`: a name with its settings right under it and a thin line before
+the next, no boxes, no second column. A line is a `SettingRow`; on/off is a `Switch`. Save
+shows once something changed. What's seldom needed (a key, a new password, a webhook, deleting
+the account) is a button that opens its form in place.
 
 ## Sections
 
