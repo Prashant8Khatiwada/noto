@@ -3,7 +3,7 @@
 	import Plus from '@lucide/svelte/icons/plus';
 	import Scale from '@lucide/svelte/icons/scale';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Message from '#lib/components/app/Message.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import List from '#lib/components/app/List.svelte';
 	import FilterWord from '#lib/components/app/FilterWord.svelte';
@@ -97,8 +97,7 @@
 		{/each}
 	</List>
 {:else}
-	<EmptyState
-		icon={Scale}
+	<Message
 		title="No decisions here"
 		description="Record decisions as you make them, so “why did I choose this?” has an answer later."
 	/>

@@ -9,13 +9,12 @@
 	import Download from '@lucide/svelte/icons/download';
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
-	import Milestone from '@lucide/svelte/icons/milestone';
 	import Plus from '@lucide/svelte/icons/plus';
 	import X from '@lucide/svelte/icons/x';
 	import { toast } from 'svelte-sonner';
 	import { confirm } from '#lib/components/app/confirm.svelte.js';
 	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Message from '#lib/components/app/Message.svelte';
 	import { categoryOptions } from '#lib/categories.js';
 	import Picker from '#lib/components/app/Picker.svelte';
 	import Field from '#lib/components/app/Field.svelte';
@@ -493,13 +492,10 @@
 		</div>
 	</div>
 {:else}
-	<EmptyState
-		icon={Milestone}
+	<Message
 		title="No roadmap to publish"
 		description="This project has no stops yet. Make its roadmap first."
 	>
-		<Button class="mt-4" href="{resolve('/(app)/roadmap/edit')}?project={m.thread.id}">
-			Make a roadmap
-		</Button>
-	</EmptyState>
+		<Button href="{resolve('/(app)/roadmap/edit')}?project={m.thread.id}">Make a roadmap</Button>
+	</Message>
 {/if}

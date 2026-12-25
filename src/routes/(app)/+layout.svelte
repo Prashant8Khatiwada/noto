@@ -60,13 +60,6 @@
 			count: 0
 		},
 		{
-			route: '/(app)/discover',
-			match: '/discover',
-			label: terms.explore.label,
-			icon: Compass,
-			count: 0
-		},
-		{
 			route: '/(app)/open-loops',
 			match: '/open-loops',
 			label: terms.loops.label,
@@ -218,7 +211,20 @@
 		</nav>
 	{/if}
 
-	<div class="mt-auto flex min-w-0 flex-col gap-1">
+	<div class="mt-auto flex min-w-0 flex-col gap-1 pt-4">
+		<!-- what others made, and help: apart from one's own things above -->
+		<Button
+			variant="ghost"
+			href={resolve('/(app)/discover')}
+			aria-current={page.url.pathname.startsWith('/discover') ? 'page' : undefined}
+			class={cn(
+				'justify-start text-muted-foreground',
+				page.url.pathname.startsWith('/discover') && 'bg-sidebar-accent text-foreground'
+			)}
+		>
+			<Compass />
+			{terms.explore.label}
+		</Button>
 		<Button
 			variant="ghost"
 			href={resolve('/(app)/guide')}
@@ -234,7 +240,7 @@
 			href={resolve('/(app)/settings')}
 			class={cn(
 				'justify-start text-muted-foreground',
-				['/settings', '/account', '/developers'].includes(page.url.pathname) &&
+				['/settings', '/account', '/developers', '/connections'].includes(page.url.pathname) &&
 					'bg-sidebar-accent text-foreground'
 			)}
 		>

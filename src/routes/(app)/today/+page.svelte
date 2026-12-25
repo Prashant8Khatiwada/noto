@@ -11,7 +11,7 @@
 	import Scale from '@lucide/svelte/icons/scale';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Message from '#lib/components/app/Message.svelte';
 	import List from '#lib/components/app/List.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Section from '#lib/components/app/Section.svelte';
@@ -264,8 +264,7 @@
 					{#each data.items as item (item.id)}<ItemRow {item} today={data.today} />{/each}
 				</List>
 			{:else}
-				<EmptyState
-					icon={PenLine}
+				<Message
 					title={offset > 0
 						? 'Nothing planned yet'
 						: offset < 0
@@ -302,7 +301,7 @@
 						{/each}
 					</List>
 				{:else}
-					<EmptyState size="sm" title="Set one on any project page." />
+					<Message size="sm" title="Set one on any project page." />
 				{/if}
 			</Section>
 		</aside>

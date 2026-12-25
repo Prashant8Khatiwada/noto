@@ -1,10 +1,9 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import List from '#lib/components/app/List.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import FilterWord from '#lib/components/app/FilterWord.svelte';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Message from '#lib/components/app/Message.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
 	import { terms } from '#lib/terms.js';
@@ -98,8 +97,7 @@
 				</List>
 			</Section>
 		{:else}
-			<EmptyState
-				icon={CircleDashed}
+			<Message
 				title="Nothing open"
 				description="On Today or in a project, type “[] something to do” or “? something to find out”."
 			/>
@@ -110,8 +108,5 @@
 		{#each data.closed as item (item.id)}<ItemRow {item} today={data.today} />{/each}
 	</List>
 {:else}
-	<EmptyState
-		icon={CircleDashed}
-		title={data.filters.show === 'DONE' ? 'Nothing done yet' : 'Nothing dropped'}
-	/>
+	<Message title={data.filters.show === 'DONE' ? 'Nothing done yet' : 'Nothing dropped'} />
 {/if}

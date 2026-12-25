@@ -1,7 +1,7 @@
 <script lang="ts">
-	// One roadmap in a list: its name, what comes next, the whole road on one line, and
-	// what you can do with it. The row itself opens it too.
-	import ArrowRight from '@lucide/svelte/icons/arrow-right';
+	// One roadmap in a list: its name, what comes next, the whole road on one line. The row
+	// itself opens it; beside it is what else can be done with one's own.
+	import Check from '@lucide/svelte/icons/check';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import type { Stop } from '#lib/roadmap.js';
@@ -14,19 +14,19 @@
 		hint: string;
 		meta: string;
 		stops: Stop[];
-		/** what opening it is called here: "Continue". Without it there are no buttons. */
-		action?: string;
+		/** one's own: where it's published from, and whether it is */
+		publish?: { href: string; done: boolean };
 		/** where it's drawn, if it's one's own */
 		edit?: string;
 	};
-	let { href, title, hint, meta, stops, action, edit }: Props = $props();
+	let { href, title, hint, meta, stops, publish, edit }: Props = $props();
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- callers pass resolved paths -->
 <li
 	class={cn(
 		'group relative grid items-center gap-x-12 gap-y-4 py-7',
-		action
+		publish
 			? 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto]'
 			: 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]'
 	)}
@@ -42,8 +42,8 @@
 		<p class="mt-1 text-sm text-muted-foreground">{meta}</p>
 	</div>
 	<RoadLine {stops} />
-	{#if action}
-		<div class="relative z-1 flex items-center gap-1 md:w-40 md:justify-end">
+	{#if publish}
+		<div class="relative z-1 flex items-center gap-1 md:w-36 md:justify-end">
 			{#if edit}
 				<Button
 					variant="ghost"
@@ -57,15 +57,13 @@
 				</Button>
 			{/if}
 			<Button
-				variant="outline"
-				{href}
-				aria-label="{action}: {title}"
-				class="group-hover:border-primary group-hover:bg-primary group-hover:text-primary-foreground"
+				variant={publish.done ? 'ghost' : 'outline'}
+				href={publish.href}
+				aria-label={publish.done ? `Published: ${title}` : `Publish ${title}`}
+				title={publish.done ? 'See or change what’s public' : undefined}
+				class={cn(publish.done && 'text-muted-foreground')}
 			>
-				{action}
-				<ArrowRight
-					class="transition-transform duration-300 group-hover:translate-x-1 motion-reduce:transition-none"
-				/>
+				{#if publish.done}<Check class="text-success" /> Published{:else}Publish{/if}
 			</Button>
 		</div>
 	{/if}

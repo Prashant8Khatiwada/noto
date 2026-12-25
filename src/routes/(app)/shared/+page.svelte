@@ -2,7 +2,7 @@
 	import Users from '@lucide/svelte/icons/users';
 	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
 	import { resolve } from '$app/paths';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Message from '#lib/components/app/Message.svelte';
 	import List from '#lib/components/app/List.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import { timeAgo } from '#lib/utils/time.js';
@@ -14,8 +14,7 @@
 <PageHeader title="Shared with me" description="Projects other people invited you to. Read only." />
 
 {#if data.shared.length === 0}
-	<EmptyState
-		icon={Users}
+	<Message
 		title="Nothing shared with you yet"
 		description="When someone invites you to a project, it shows up here."
 	/>

@@ -1,9 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import Archive from '@lucide/svelte/icons/archive';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
-	import Layers from '@lucide/svelte/icons/layers';
 	import NotebookText from '@lucide/svelte/icons/notebook-text';
 	import Pin from '@lucide/svelte/icons/pin';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -11,7 +9,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { categoriesIn, categoryLabel, readCategory } from '#lib/categories.js';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Message from '#lib/components/app/Message.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import NewProjectDialog from '#lib/components/projects/NewProjectDialog.svelte';
@@ -112,24 +110,23 @@
 
 {#if data.threads.length === 0}
 	{#if data.archived}
-		<EmptyState
-			icon={Archive}
+		<Message
 			title="Nothing archived"
 			description="Archive a project from its ⋯ menu when you're done with it. Everything in it is kept."
 		/>
 	{:else}
-		<EmptyState
-			icon={Layers}
+		<Message
 			title="No projects yet"
 			description="Anything you'll come back to over days or weeks is a good project."
 		>
-			<Button class="mt-4" onclick={() => (creating = true)}><Plus /> New project</Button>
-		</EmptyState>
+			<Button onclick={() => (creating = true)}><Plus /> New project</Button>
+		</Message>
 	{/if}
 {:else if shown.length === 0}
-	<p class="py-10 text-center text-sm text-muted-foreground">
-		{filter.trim() ? `No project matches “${filter}”.` : 'No project is about that.'}
-	</p>
+	<Message
+		kind="none"
+		title={filter.trim() ? `No project matches “${filter}”` : 'No project is about that'}
+	/>
 {:else}
 	<ul class="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
 		{#each shown as t (t.id)}

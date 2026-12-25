@@ -1,5 +1,4 @@
 <script lang="ts">
-	import Library from '@lucide/svelte/icons/library';
 	import Search from '@lucide/svelte/icons/search';
 	import Scale from '@lucide/svelte/icons/scale';
 	import Milestone from '@lucide/svelte/icons/milestone';
@@ -19,7 +18,7 @@
 	import Form from '#lib/components/app/Form.svelte';
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import { cn } from '#lib/utils.js';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Message from '#lib/components/app/Message.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -266,8 +265,7 @@
 	</p>
 	{#if total === 0}
 		<div class="mt-4">
-			<EmptyState
-				icon={Search}
+			<Message
 				title="Nothing found"
 				description="Try fewer or different words. Search looks through notes, replies, to-dos, questions, decisions, projects and what’s written on your roadmaps."
 			/>
@@ -398,8 +396,7 @@
 				</List>
 			</Section>
 		{:else}
-			<EmptyState
-				icon={Library}
+			<Message
 				title={data.filters.tag
 					? `Nothing tagged +${data.filters.tag}`
 					: filtered

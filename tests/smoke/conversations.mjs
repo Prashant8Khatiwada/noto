@@ -59,8 +59,8 @@ await page.getByRole('button', { name: 'Copy prompt' }).click();
 const copied = await page.evaluate(() => navigator.clipboard.readText());
 check('the copied prompt holds the conversation', copied.includes('AI: with week one.'));
 await page.getByLabel('Paste the answer here').fill('no json here');
-await page.getByText('not in the right format').waitFor();
-check('a wrong answer is explained', await page.getByText('not in the right format').isVisible());
+await page.getByText('no plan to read').waitFor();
+check('a wrong answer is explained', await page.getByText('no plan to read').isVisible());
 await page
 	.getByLabel('Paste the answer here')
 	.fill('Sure:\n```json\n' + JSON.stringify(draft) + '\n```');

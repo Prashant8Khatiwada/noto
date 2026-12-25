@@ -1,11 +1,10 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
-	import Milestone from '@lucide/svelte/icons/milestone';
 	import Plus from '@lucide/svelte/icons/plus';
 	import { page } from '$app/state';
 	import { categoriesIn, categoryLabel, readCategory } from '#lib/categories.js';
 	import FilterWord from '#lib/components/app/FilterWord.svelte';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Message from '#lib/components/app/Message.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import RoadRow from '#lib/components/roadmap/RoadRow.svelte';
 	import Section from '#lib/components/app/Section.svelte';
@@ -55,7 +54,10 @@
 				{@const next = road.stages.find((s) => !s.done)}
 				<RoadRow
 					href={resolve('/(app)/roadmap/[id]', { id: road.id })}
-					action={next ? 'Continue' : 'Look at it'}
+					publish={{
+						href: `${resolve('/(app)/roadmap/publish')}?project=${road.threadId}`,
+						done: data.published.includes(road.threadId)
+					}}
 					edit={resolve('/(app)/roadmap/[id]/edit', { id: road.id })}
 					title={road.title}
 					hint={next ? `Next: ${next.title}` : 'All done'}
@@ -69,7 +71,7 @@
 			{/each}
 		</ul>
 	{:else if about}
-		<p class="py-10 text-center text-sm text-muted-foreground">No roadmap is about that.</p>
+		<Message kind="none" title="No roadmap is about that" />
 	{/if}
 	{#if data.along.length && !about}
 		<Section title="Walking along" class={data.roads.length ? 'mt-14' : undefined}>
@@ -78,7 +80,6 @@
 					{@const next = road.stages.find((s) => !s.done)}
 					<RoadRow
 						href={resolve('/(app)/roadmap/walk/[id]', { id: road.id })}
-						action={next ? 'Continue' : 'Look at it'}
 						title={road.title}
 						hint={next ? `Next: ${next.title}` : 'All done'}
 						meta="{road.stages.filter((s) => s.done).length} of {road.stages
@@ -93,14 +94,11 @@
 	{/if}
 {:else}
 	<PageHeader title={terms.roadmap.label} description={terms.roadmap.hint} />
-	<EmptyState
-		icon={Milestone}
+	<Message
 		title="No roadmap yet"
 		description="Draw one for anything you want to learn, make or do. It becomes a project you can tick off."
 	>
-		<div class="mt-4 flex flex-wrap justify-center gap-2">
-			<Button href={create}>Make a roadmap</Button>
-			<Button variant="outline" href={explore}>See what others walked</Button>
-		</div>
-	</EmptyState>
+		<Button href={create}>Make a roadmap</Button>
+		<Button variant="ghost" href={explore}>See what others walked</Button>
+	</Message>
 {/if}

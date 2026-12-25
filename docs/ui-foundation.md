@@ -278,7 +278,7 @@ Labels are verbs: "Save", "Record a decision", not "OK" or "Submit".
 
 ## Empty states
 
-`EmptyState` with an icon, a short title and one sentence. In side columns use
+`Message` with an icon, a short title and one sentence. In side columns use
 `size="sm"`: a single muted line, no box.
 
 ## Controls

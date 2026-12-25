@@ -3,16 +3,13 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
-	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import Scale from '@lucide/svelte/icons/scale';
 	import Pencil from '@lucide/svelte/icons/pencil';
-	import PenLine from '@lucide/svelte/icons/pen-line';
 	import Share2 from '@lucide/svelte/icons/share-2';
 	import { toast } from 'svelte-sonner';
 	import ProjectMenu from '#lib/components/projects/ProjectMenu.svelte';
 	import NextStep from '#lib/components/projects/NextStep.svelte';
 	import Globe from '@lucide/svelte/icons/globe';
-	import Milestone from '@lucide/svelte/icons/milestone';
 	import OwnRoad from '#lib/components/roadmap/OwnRoad.svelte';
 	import OwnRoadMenu from '#lib/components/roadmap/OwnRoadMenu.svelte';
 	import ShareDialog from '#lib/components/share/ShareDialog.svelte';
@@ -24,7 +21,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Message from '#lib/components/app/Message.svelte';
 	import Form from '#lib/components/app/Form.svelte';
 	import List from '#lib/components/app/List.svelte';
 	import { categoryLabel, categoryOptions } from '#lib/categories.js';
@@ -236,8 +233,7 @@
 
 			{#if empty}
 				<div class="mb-6">
-					<EmptyState
-						icon={PenLine}
+					<Message
 						title="Nothing here yet"
 						description="Write your first line above: what you're about to do, or what you just found out."
 					/>
@@ -265,7 +261,7 @@
 						{/each}
 					</List>
 				{:else}
-					<EmptyState size="sm" title="Nothing open." />
+					<Message size="sm" title="Nothing open." />
 				{/if}
 			</Section>
 			<Section title={terms.decisions.label} count={data.decisions.length} class="max-lg:hidden">
@@ -279,7 +275,7 @@
 						{#each data.decisions.slice(0, PEEK) as d (d.id)}{@render decisionRow(d)}{/each}
 					</List>
 				{:else}
-					<EmptyState size="sm" title="No decisions yet." />
+					<Message size="sm" title="No decisions yet." />
 				{/if}
 			</Section>
 			{#if data.aiEnabled}<ProjectAiTools threadId={project.id} />{/if}
@@ -328,20 +324,17 @@
 			/>
 		{/key}
 	{:else}
-		<EmptyState
-			icon={Milestone}
+		<Message
 			title="No roadmap here yet"
 			description="Draw the way there and see how far you are. The to-dos you have are laid out as a start."
 		>
-			<div class="mt-4 flex flex-wrap justify-center gap-2">
-				<Button href="{resolve('/(app)/roadmap/edit')}?project={project.id}">
-					<Pencil /> Draw the roadmap
-				</Button>
-				<Button variant="outline" href="{resolve('/(app)/import')}?project={project.id}">
-					From an AI chat
-				</Button>
-			</div>
-		</EmptyState>
+			<Button href="{resolve('/(app)/roadmap/edit')}?project={project.id}">
+				<Pencil /> Draw the roadmap
+			</Button>
+			<Button variant="outline" href="{resolve('/(app)/import')}?project={project.id}">
+				From an AI chat
+			</Button>
+		</Message>
 	{/if}
 {:else if view === 'loops'}
 	{#if openGroups.length}
@@ -357,8 +350,7 @@
 			{/each}
 		</div>
 	{:else}
-		<EmptyState
-			icon={CircleDashed}
+		<Message
 			title="Nothing open"
 			description="To-dos and questions you write on the timeline wait here until they're settled."
 		/>
@@ -369,8 +361,7 @@
 			{#each data.decisions as d (d.id)}{@render decisionRow(d, true)}{/each}
 		</List>
 	{:else}
-		<EmptyState
-			icon={Scale}
+		<Message
 			title="No decisions yet"
 			description="Record what you chose and why, so you don't have to work it out again."
 		/>

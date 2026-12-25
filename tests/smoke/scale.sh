@@ -41,7 +41,7 @@ r=$(curl -s -o /dev/null -w '%{http_code}' -H 'content-type: application/json' -
 [[ $r == 204 && $(q "select source||','||message from \"ErrorLog\" where ref='$REF'") == 'browser,boom' ]] && ok "browser error recorded" || bad "report" "$r"
 r=$(curl -s -o /dev/null -w '%{http_code}' -H 'content-type: application/json' -d '{"ref":"<script>","message":"x"}' "$B/errors"); [[ $r == 400 ]] && ok "bad report refused" || bad "bad report" "$r"
 n0=$(q "select count(*) from \"ErrorLog\"")
-r=$(get "$A" /no-such-page); [[ $r == 404* ]] && shows "This page isn't here" && ok "friendly 404" || bad "404" "$r"
+r=$(get "$A" /no-such-page); [[ $r == 404* ]] && shows "This road leads nowhere" && ok "friendly 404" || bad "404" "$r"
 [[ $(q "select count(*) from \"ErrorLog\"") == "$n0" ]] && ok "404s aren't logged as errors" || bad "404 logged" ""
 q "delete from \"ErrorLog\" where ref='$REF'" >/dev/null
 
