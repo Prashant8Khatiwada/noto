@@ -158,13 +158,15 @@
 			run: () => (ui.notes = true)
 		},
 		{ label: 'Record a decision', icon: Scale, run: () => (ui.deciding = true) },
-		{ label: 'Switch light / dark', icon: MoonStar, also: 'theme mode', run: toggleMode },
 		{
-			label: 'How Sketchroad works',
+			// typing /tour finds it too
+			label: 'Take the tour',
 			icon: CircleHelp,
-			also: 'help guide',
-			run: () => goto(resolve('/(app)/guide'))
+			keys: '/tour',
+			also: '/tour /help how to use it sketchroad works guide',
+			run: to(resolve('/(app)/guide'))
 		},
+		{ label: 'Switch light / dark', icon: MoonStar, also: 'theme mode', run: toggleMode },
 		{ label: 'Keyboard shortcuts', icon: Keyboard, keys: '?', run: () => (ui.shortcuts = true) }
 	];
 
@@ -419,7 +421,7 @@
 						>
 							<Search class="text-muted-foreground" />
 							<span class="truncate">
-								{!looking && !groups.length && !foundProjects.length
+								{!looking && !groups.length && !foundProjects.length && !commands.length
 									? 'No match here. Search replies and steps too for'
 									: 'See every result for'} “{q}”
 							</span>
