@@ -122,8 +122,7 @@
 
 {#snippet logo()}
 	<a href={resolve('/(app)/today')} class="flex items-center gap-2.5">
-		<Logo size="md" />
-		<span class="pt-0.5 font-hand text-xl leading-6 font-bold">Sketchroad</span>
+		<Logo name />
 	</a>
 {/snippet}
 
