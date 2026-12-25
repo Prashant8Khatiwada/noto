@@ -58,7 +58,6 @@
 						href: `${resolve('/(app)/roadmap/publish')}?project=${road.threadId}`,
 						done: data.published.includes(road.threadId)
 					}}
-					edit={resolve('/(app)/roadmap/[id]/edit', { id: road.id })}
 					title={road.title}
 					hint={next ? `Next: ${next.title}` : 'All done'}
 					meta="{road.category ? `${categoryLabel(road.category)} · ` : ''}{road.stages.filter(

@@ -17,8 +17,15 @@
 	let { data, form }: PageProps = $props();
 
 	// the email field: changing it asks for the password
+	let name = $derived(data.user.name ?? '');
 	let email = $derived(data.user.email);
 	const emailChanged = $derived(email.trim().toLowerCase() !== data.user.email);
+
+	// Save shows once there's something to save
+	const profileChanged = $derived(emailChanged || name.trim() !== (data.user.name ?? ''));
+	// seldom needed: they open where they are
+	let changing = $state(false);
+	let deleting = $state(false);
 
 	let deleteForm = $state<HTMLFormElement>();
 	async function askDelete() {
@@ -41,16 +48,10 @@
 
 <SettingsShell title="Account">
 	<SettingsSection title="Profile">
-		<Form action="?/profile" success="Profile saved" class="grid gap-6 p-6">
+		<Form action="?/profile" success="Profile saved" class="grid gap-6">
 			<div class="grid items-end gap-6 sm:grid-cols-2">
 				<Field label="Name">
-					<Input
-						name="name"
-						required
-						maxlength={100}
-						value={data.user.name ?? ''}
-						autocomplete="name"
-					/>
+					<Input name="name" required maxlength={100} bind:value={name} autocomplete="name" />
 				</Field>
 				<Field label="Email" hint="you log in with it">
 					<Input name="email" type="email" required bind:value={email} autocomplete="email" />
@@ -64,38 +65,50 @@
 			{#if form && 'profileError' in form}
 				<p class="text-sm text-destructive" role="alert">{form.profileError}</p>
 			{/if}
-			<div class="flex justify-end"><SubmitButton>Save</SubmitButton></div>
+			{#if profileChanged}
+				<div><SubmitButton>Save changes</SubmitButton></div>
+			{/if}
 		</Form>
 	</SettingsSection>
 
 	<SettingsSection title="Password" description="Changing it signs you out on every other device.">
-		<Form action="?/password" success="Password changed" reset class="grid gap-6 p-6">
-			<Field label="Current password">
-				<PasswordInput name="currentPassword" autocomplete="current-password" required />
-			</Field>
-			<div class="grid items-end gap-6 sm:grid-cols-2">
-				<Field label="New password" hint="at least 8 characters">
-					<PasswordInput name="newPassword" autocomplete="new-password" minlength={8} required />
-				</Field>
-				<Field label="Repeat new password">
-					<PasswordInput name="confirm" autocomplete="new-password" minlength={8} required />
-				</Field>
+		<span id="security" class="absolute -mt-24"></span>
+		{#if !changing}
+			<div>
+				<Button variant="outline" onclick={() => (changing = true)}>Change password</Button>
 			</div>
-			{#if form && 'passwordError' in form}
-				<p class="text-sm text-destructive" role="alert">{form.passwordError}</p>
-			{:else if form && 'passwordSaved' in form && form.signedOut}
-				<p class="text-sm text-muted-foreground" role="status">
-					Signed out on {form.signedOut} other {form.signedOut === 1 ? 'device' : 'devices'}.
-				</p>
-			{/if}
-			<div class="flex justify-end"><SubmitButton>Change password</SubmitButton></div>
-		</Form>
+		{:else}
+			<Form action="?/password" success="Password changed" reset class="grid gap-6">
+				<Field label="Current password">
+					<PasswordInput name="currentPassword" autocomplete="current-password" required />
+				</Field>
+				<div class="grid items-end gap-6 sm:grid-cols-2">
+					<Field label="New password" hint="at least 8 characters">
+						<PasswordInput name="newPassword" autocomplete="new-password" minlength={8} required />
+					</Field>
+					<Field label="Repeat new password">
+						<PasswordInput name="confirm" autocomplete="new-password" minlength={8} required />
+					</Field>
+				</div>
+				{#if form && 'passwordError' in form}
+					<p class="text-sm text-destructive" role="alert">{form.passwordError}</p>
+				{:else if form && 'passwordSaved' in form && form.signedOut}
+					<p class="text-sm text-muted-foreground" role="status">
+						Signed out on {form.signedOut} other {form.signedOut === 1 ? 'device' : 'devices'}.
+					</p>
+				{/if}
+				<div class="flex gap-2">
+					<SubmitButton>Change password</SubmitButton>
+					<Button variant="ghost" onclick={() => (changing = false)}>Cancel</Button>
+				</div>
+			</Form>
+		{/if}
 	</SettingsSection>
 
 	<SettingsSection title="Where you are signed in">
 		<ul class="divide-y">
 			{#each data.sessions as s (s.handle)}
-				<li class="flex items-center gap-3 px-6 py-4 text-sm">
+				<li class="flex items-center gap-3 py-4 text-sm first:pt-0 last:pb-0">
 					<span class="min-w-0 flex-1">
 						<span class="flex items-center gap-2 font-medium">
 							{deviceName(s.userAgent)}
@@ -122,7 +135,7 @@
 			{/each}
 		</ul>
 		{#if others > 0}
-			<div class="border-t px-6 py-4">
+			<div>
 				<Form action="?/revokeOthers" success="Signed out everywhere else">
 					<Button type="submit" variant="outline">
 						Sign out of {others} other {others === 1 ? 'device' : 'devices'}
@@ -133,7 +146,7 @@
 	</SettingsSection>
 
 	<SettingsSection title="Usage">
-		<dl class="grid gap-8 p-6 text-sm sm:grid-cols-2">
+		<dl class="grid gap-8 text-sm sm:grid-cols-2">
 			<div>
 				<dt class="text-muted-foreground">AI requests today</dt>
 				<dd class="mt-1 font-medium tabular-nums">{data.usage.aiToday} of {data.usage.aiDaily}</dd>
@@ -169,26 +182,34 @@
 	<SettingsSection
 		title="Delete account"
 		description="Deletes your account and everything in it. This cannot be undone."
-		danger
 	>
-		<form
-			bind:this={deleteForm}
-			method="POST"
-			action="?/deleteAccount"
-			use:enhance
-			class="grid gap-6 p-6"
-		>
-			<Field label="Your password">
-				<PasswordInput name="password" autocomplete="current-password" required />
-			</Field>
-			{#if form && 'deleteError' in form}
-				<p class="text-sm text-destructive" role="alert">{form.deleteError}</p>
-			{/if}
+		{#if !deleting}
 			<div>
-				<Button type="button" variant="destructive" onclick={askDelete}>
-					<Trash2 /> Delete my account
+				<Button variant="outline" class="text-destructive" onclick={() => (deleting = true)}>
+					Delete my account…
 				</Button>
 			</div>
-		</form>
+		{:else}
+			<form
+				bind:this={deleteForm}
+				method="POST"
+				action="?/deleteAccount"
+				use:enhance
+				class="grid gap-6"
+			>
+				<Field label="Your password">
+					<PasswordInput name="password" autocomplete="current-password" required />
+				</Field>
+				{#if form && 'deleteError' in form}
+					<p class="text-sm text-destructive" role="alert">{form.deleteError}</p>
+				{/if}
+				<div class="flex gap-2">
+					<Button type="button" variant="destructive" onclick={askDelete}>
+						<Trash2 /> Delete my account
+					</Button>
+					<Button variant="ghost" onclick={() => (deleting = false)}>Cancel</Button>
+				</div>
+			</form>
+		{/if}
 	</SettingsSection>
 </SettingsShell>

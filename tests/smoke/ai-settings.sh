@@ -32,7 +32,7 @@ row=$(q "select provider||'|'||model||'|'||\"keyLast4\"||'|'||\"keyCipher\" from
 [[ $row == "ANTHROPIC|claude-opus-5-5|WXYZ|v1:"* ]] && ok "stored with last 4 and a v1 cipher" || bad "row" "$row"
 [[ $row != *"$FAKE"* && $row != *"abcdWXYZ"* ]] && ok "the key is not stored in plain text" || bad "plaintext" ""
 
-get "$A" /settings >/dev/null
+get "$A" "/settings?section=ai" >/dev/null
 shows 'key ending WXYZ' && ok "shows only the last 4" || bad "last4" ""
 ! has "$FAKE" && ! has "test-$TS" && ok "the key never reaches the page" || bad "key leaked" ""
 get "$A" /today >/dev/null

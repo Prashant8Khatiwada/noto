@@ -500,7 +500,7 @@
 				<p class="max-w-md text-sm leading-6 text-muted-foreground">
 					Your own AI does the sorting: paste the prompt there, bring the answer back. To skip that,
 					<a
-						href={resolve('/(app)/settings')}
+						href="{resolve('/(app)/settings')}?section=ai"
 						class="text-foreground underline decoration-dotted underline-offset-4 hover:text-primary"
 					>
 						add an API key

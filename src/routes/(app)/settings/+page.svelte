@@ -27,6 +27,7 @@
 	import ComboField from '#lib/components/app/ComboField.svelte';
 	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
 	import SettingRow from '#lib/components/app/SettingRow.svelte';
+	import SettingsList from '#lib/components/app/SettingsList.svelte';
 	import SettingsShell from '#lib/components/app/SettingsShell.svelte';
 	import SettingsSection from '#lib/components/app/SettingsSection.svelte';
 	import { AI_PROVIDERS, providerInfo, type AiProviderName } from '#lib/ai/providers.js';
@@ -98,7 +99,7 @@
 		title="Reminders"
 		description="A morning note with what's on today, what slipped and decisions to look at again. Nothing on empty days."
 	>
-		<Form action="?section=reminders&/saveReminders" success="Reminders saved" class="grid gap-10">
+		<Form action="?section=reminders&/saveReminders" success="Reminders saved" class="divide-y">
 			<SettingsSection title="Daily digest">
 				<SettingRow label="Email me a daily digest" for="email-digest">
 					{#snippet hint()}
@@ -155,12 +156,12 @@
 				</SettingRow>
 			</SettingsSection>
 			{#if form && 'remindersError' in form}
-				<p class="mt-4 text-sm text-destructive" role="alert">{form.remindersError}</p>
+				<p class="py-6 text-sm text-destructive" role="alert">{form.remindersError}</p>
 			{:else if form && 'digestSent' in form}
-				<p class="mt-4 text-sm text-success" role="status">Sent. Check your inbox.</p>
+				<p class="py-6 text-sm text-success" role="status">Sent. Check your inbox.</p>
 			{/if}
 			{#if remindersChanged}
-				<div class="mt-5 flex justify-end"><SubmitButton>Save changes</SubmitButton></div>
+				<div class="flex justify-end py-6"><SubmitButton>Save changes</SubmitButton></div>
 			{/if}
 		</Form>
 
@@ -208,7 +209,7 @@
 				action="?section=data&/importNotes"
 				enctype="multipart/form-data"
 				reset
-				class="grid gap-6 p-6"
+				class="grid gap-6"
 			>
 				<label
 					class={cn(
@@ -278,19 +279,19 @@
 			</Form>
 		</SettingsSection>
 	</SettingsShell>
-{:else}
+{:else if topic === 'ai'}
 	<SettingsShell
 		title="AI assistant"
 		description="Optional. With your own key, Sketchroad can tidy up what you write, suggest steps, sum up projects and sort pasted chats. Nothing is saved until you say so."
 	>
 		{#if !data.encryptionReady}
-			<p class="flex items-start gap-2 text-sm text-destructive">
+			<p class="flex items-start gap-2 py-6 text-sm text-destructive">
 				<TriangleAlert class="mt-0.5 size-4 shrink-0" />
 				AI keys can't be stored until the server has an ENCRYPTION_KEY set.
 			</p>
 		{:else}
 			{#if data.ai}
-				<SettingsSection title="Connected" hideTitle>
+				<SettingsSection title="Connected">
 					<SettingRow
 						label="{providerInfo[data.ai.provider].label} is on"
 						hint="{data.ai.model} · key ending {data.ai.keyLast4}"
@@ -300,7 +301,7 @@
 								<Button variant="outline" onclick={() => (changing = true)}>Change</Button>
 							{/if}
 							<ConfirmAction
-								action="?/removeAi"
+								action="?section=ai&/removeAi"
 								label="Remove key"
 								question="Remove your AI key?"
 								description="The key is deleted and the AI buttons disappear. You can add a key again any time."
@@ -312,11 +313,11 @@
 				</SettingsSection>
 			{/if}
 			{#if showForm}
-				<SettingsSection title={data.ai ? 'Change it' : 'Connect a provider'} hideTitle={!data.ai}>
+				<SettingsSection title={data.ai ? 'Change it' : 'Connect a provider'}>
 					<form
 						method="POST"
-						action="?/saveAi"
-						class="grid gap-7 p-6"
+						action="?section=ai&/saveAi"
+						class="grid gap-7"
 						use:enhance={({ action }) => {
 							const test = action.search.includes('testAi');
 							pending = test ? 'test' : 'save';
@@ -428,7 +429,7 @@
 							<Button
 								type="submit"
 								variant="outline"
-								formaction="?/testAi"
+								formaction="?section=ai&/testAi"
 								disabled={pending !== null}
 							>
 								{#if pending === 'test'}<LoaderCircle class="animate-spin" />{/if} Check key
@@ -442,4 +443,12 @@
 			{/if}
 		{/if}
 	</SettingsShell>
+{:else}
+	<SettingsList
+		user={data.user}
+		devices={data.devices}
+		reminders={data.reminders}
+		ai={data.ai}
+		connected={data.connected}
+	/>
 {/if}

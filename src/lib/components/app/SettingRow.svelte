@@ -18,7 +18,7 @@
 
 <div
 	class={cn(
-		'flex gap-x-8 gap-y-3 px-6 py-5',
+		'flex gap-x-8 gap-y-3',
 		wide ? 'flex-col sm:flex-row sm:items-center' : 'flex-wrap items-center'
 	)}
 >
