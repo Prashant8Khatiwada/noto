@@ -1,8 +1,7 @@
 <script lang="ts">
 	// One roadmap in a list: its name, what comes next, the whole road on one line. The row
-	// itself opens it; beside it is what else can be done with one's own.
+	// itself opens it; beside it, one's own can be published.
 	import Check from '@lucide/svelte/icons/check';
-	import Pencil from '@lucide/svelte/icons/pencil';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import type { Stop } from '#lib/roadmap.js';
 	import { cn } from '#lib/utils.js';
@@ -16,10 +15,8 @@
 		stops: Stop[];
 		/** one's own: where it's published from, and whether it is */
 		publish?: { href: string; done: boolean };
-		/** where it's drawn, if it's one's own */
-		edit?: string;
 	};
-	let { href, title, hint, meta, stops, publish, edit }: Props = $props();
+	let { href, title, hint, meta, stops, publish }: Props = $props();
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- callers pass resolved paths -->
@@ -43,19 +40,7 @@
 	</div>
 	<RoadLine {stops} />
 	{#if publish}
-		<div class="relative z-1 flex items-center gap-1 md:w-36 md:justify-end">
-			{#if edit}
-				<Button
-					variant="ghost"
-					size="icon"
-					href={edit}
-					class="text-muted-foreground max-md:order-last"
-					aria-label="Edit {title}"
-					title="Edit"
-				>
-					<Pencil />
-				</Button>
-			{/if}
+		<div class="relative z-1 flex items-center md:w-28 md:justify-end">
 			<Button
 				variant={publish.done ? 'ghost' : 'outline'}
 				href={publish.href}

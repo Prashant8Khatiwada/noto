@@ -18,6 +18,8 @@
 	import type { PageProps } from './$types';
 
 	let { data, form }: PageProps = $props();
+	// the form opens where it is, when it's wanted
+	let adding = $state(false);
 
 	const newToken = $derived(form && 'token' in form ? form.token : null);
 	const newSecret = $derived(form && 'secret' in form ? form.secret : null);
@@ -61,7 +63,7 @@
 		title="Personal access tokens"
 		description="A token acts as you: it can read and add to everything in your account. Up to {data.limit} requests a minute."
 	>
-		<div class="grid gap-6 p-6">
+		<div class="grid gap-6">
 			{#if newToken}
 				{@render secretBox(
 					`New token: ${form && 'tokenName' in form ? form.tokenName : ''}`,
@@ -80,9 +82,9 @@
 			{/if}
 		</div>
 		{#if data.tokens.length}
-			<ul class="divide-y border-t" aria-label="Your tokens">
+			<ul class="divide-y border-y" aria-label="Your tokens">
 				{#each data.tokens as t (t.id)}
-					<li class="flex items-center gap-3 px-6 py-4 text-sm">
+					<li class="flex items-center gap-3 py-4 text-sm">
 						<span class="min-w-0 flex-1">
 							<span class="block font-medium">{t.name}</span>
 							<span class="block text-xs text-muted-foreground">
@@ -136,7 +138,7 @@
 		title="Webhooks"
 		description="Sketchroad sends a signed POST to your URL when something happens. Failed sends are retried for about half an hour."
 	>
-		<div class="grid gap-6 p-6">
+		<div class="grid gap-6">
 			{#if newSecret}
 				{@render secretBox(
 					'Signing secret',
@@ -144,47 +146,60 @@
 					"Copy it now: it won't be shown again. Check the Sketchroad-Signature header with it."
 				)}
 			{/if}
-			<Form action="?/addWebhook" reset class="grid gap-6">
-				<Field label="URL">
-					<Input
-						name="url"
-						type="url"
-						required
-						maxlength={500}
-						placeholder="https://example.com/sketchroad-hook"
-						value={form && 'hookError' in form && 'url' in form ? form.url : ''}
-					/>
-				</Field>
-				<fieldset class="grid gap-2">
-					<legend class="mb-1 text-sm font-medium">Send when</legend>
-					{#each data.events as e (e)}
-						<label class="flex items-start gap-2.5 text-sm">
-							<Checkbox name="events" value={e} checked class="mt-0.5" />
-							<span>
-								<span class="font-mono text-xs">{e}</span>
-								<span class="block text-muted-foreground">{eventHelp[e]}</span>
-							</span>
-						</label>
-					{/each}
-				</fieldset>
-				{#if form && 'hookError' in form}
-					<p class="text-sm text-destructive" role="alert">{form.hookError}</p>
-				{/if}
+			{#if !adding}
 				<div>
-					<SubmitButton disabled={data.webhooks.length >= data.maxWebhooks}>
-						Add webhook
-					</SubmitButton>
+					<Button
+						variant="outline"
+						disabled={data.webhooks.length >= data.maxWebhooks}
+						onclick={() => (adding = true)}
+					>
+						New webhook
+					</Button>
 				</div>
-			</Form>
+			{:else}
+				<Form action="?/addWebhook" reset class="grid gap-6">
+					<Field label="URL">
+						<Input
+							name="url"
+							type="url"
+							required
+							maxlength={500}
+							placeholder="https://example.com/sketchroad-hook"
+							value={form && 'hookError' in form && 'url' in form ? form.url : ''}
+						/>
+					</Field>
+					<fieldset class="grid gap-2">
+						<legend class="mb-1 text-sm font-medium">Send when</legend>
+						{#each data.events as e (e)}
+							<label class="flex items-start gap-2.5 text-sm">
+								<Checkbox name="events" value={e} checked class="mt-0.5" />
+								<span>
+									<span class="font-mono text-xs">{e}</span>
+									<span class="block text-muted-foreground">{eventHelp[e]}</span>
+								</span>
+							</label>
+						{/each}
+					</fieldset>
+					{#if form && 'hookError' in form}
+						<p class="text-sm text-destructive" role="alert">{form.hookError}</p>
+					{/if}
+					<div class="flex gap-2">
+						<SubmitButton disabled={data.webhooks.length >= data.maxWebhooks}>
+							Add webhook
+						</SubmitButton>
+						<Button variant="ghost" onclick={() => (adding = false)}>Cancel</Button>
+					</div>
+				</Form>
+			{/if}
 		</div>
 		{#if data.webhooks.length === 0}
-			<div class="border-t p-6">
+			{#if !adding}
 				<Message size="sm" title="No webhooks yet" />
-			</div>
+			{/if}
 		{:else}
-			<ul class="divide-y border-t" aria-label="Your webhooks">
+			<ul class="divide-y border-y" aria-label="Your webhooks">
 				{#each data.webhooks as h (h.id)}
-					<li class="flex flex-wrap items-center gap-x-3 gap-y-2 px-6 py-4 text-sm">
+					<li class="flex flex-wrap items-center gap-x-3 gap-y-2 py-4 text-sm">
 						<span
 							class={cn('size-2 shrink-0 rounded-full', statusTone(h.lastStatus))}
 							aria-hidden="true"

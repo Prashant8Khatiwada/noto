@@ -1,6 +1,9 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { AI_PROVIDERS } from '#lib/ai/providers.js';
+import { LOCAL_APP } from '#lib/connections.js';
+import { listConnections } from '#lib/server/auth/oauth.js';
+import { listSessions } from '#lib/server/repositories/account.js';
 import { listModels } from '#lib/server/ai/client.js';
 import { AiError } from '#lib/server/ai/client.js';
 import { encryptionReady } from '#lib/server/crypto.js';
@@ -43,10 +46,22 @@ function requireUser(locals: App.Locals) {
 	return locals.user;
 }
 
-export const load: PageServerLoad = async ({ parent }) => {
+export const load: PageServerLoad = async ({ parent, locals }) => {
 	const { user } = await parent();
-	const [ai, reminders] = await Promise.all([aiStatus(user.id), reminderSettings(user.id)]);
-	return { ai, encryptionReady: encryptionReady(), reminders, emailReady: emailReady() };
+	const [ai, reminders, sessions, connections] = await Promise.all([
+		aiStatus(user.id),
+		reminderSettings(user.id),
+		listSessions(user.id, locals.sessionToken),
+		listConnections(user.id)
+	]);
+	return {
+		ai,
+		encryptionReady: encryptionReady(),
+		reminders,
+		emailReady: emailReady(),
+		devices: sessions.length,
+		connected: [...new Set(connections.map((c) => (c.app === LOCAL_APP ? c.client.name : c.app)))]
+	};
 };
 
 const validZone = (tz: string) => {

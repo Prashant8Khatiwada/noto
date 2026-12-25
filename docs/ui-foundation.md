@@ -184,11 +184,12 @@ one line that leads there.
 
 ## Settings
 
-`SettingsShell`: a menu of topics (AI assistant, Reminders, Your data, Account,
-API & webhooks) and one topic at a time beside it, centred. Inside, groups are
-`SettingsSection` and each line is a `SettingRow`: what it is and a short hint on
-the left, its control on the right. On/off is a `Switch`. Something already set
-up shows as one line with "Change", not as an open form.
+`/settings` is one list (`SettingsList`): each line says how it's set now and leads to its
+topic, or changes on the spot. No second menu. A topic is a `SettingsShell` (the way back, its
+name) with `SettingsSection`s: what it's about on the left, the settings on the right, a line
+between them and no boxes. A line inside is a `SettingRow`; on/off is a `Switch`. Save shows
+once something changed. What's seldom needed (a new password, a webhook, deleting the account)
+is a button that opens its form in place.
 
 ## Sections
 

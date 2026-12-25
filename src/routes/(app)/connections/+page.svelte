@@ -18,7 +18,7 @@
 		<SettingsSection title="Connected">
 			{#each data.connections as c (c.id)}
 				{@const name = c.app === LOCAL_APP ? c.client.name : c.app}
-				<div class="flex items-center gap-4 px-6 py-5">
+				<div class="flex items-center gap-4">
 					<span class="min-w-0 flex-1">
 						<span class="block truncate text-[15px] font-medium">{name}</span>
 						<span class="mt-0.5 block text-sm text-muted-foreground">
@@ -42,5 +42,10 @@
 			{/each}
 		</SettingsSection>
 	{/if}
-	<ConnectSteps address={data.address} />
+	<SettingsSection
+		title={data.connections.length ? 'Connect another' : 'How to connect'}
+		description="Once, for each assistant. It takes a minute."
+	>
+		<ConnectSteps address={data.address} />
+	</SettingsSection>
 </SettingsShell>

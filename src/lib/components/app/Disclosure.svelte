@@ -6,7 +6,7 @@
 	let { title, children }: { title: string; children: Snippet } = $props();
 </script>
 
-<details class="group border-t px-6 py-5 text-sm">
+<details class="group text-sm">
 	<summary
 		class="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden"
 	>

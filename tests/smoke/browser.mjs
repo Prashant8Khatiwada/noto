@@ -630,6 +630,15 @@ await page.getByText('This device').waitFor();
 check('account page lists this device', true);
 await settle();
 await shot('23-account');
+check(
+	'nothing to save until something changed',
+	(await page.getByRole('button', { name: 'Save changes' }).count()) === 0
+);
+await page.getByLabel('Name', { exact: true }).fill('Someone Else');
+await page.getByRole('button', { name: 'Save changes' }).click();
+await page.getByText('Profile saved').waitFor();
+await page.getByRole('button', { name: 'Change password' }).click();
+check('the password form opens in place', await page.getByLabel('Repeat new password').isVisible());
 
 // ---- share a project by link; the link opens read only for anyone
 await page.goto(`${B}/projects/example-move-to-a-new-city`);
@@ -733,7 +742,7 @@ check('cancel keeps the project', page.url().includes('example-move-to-a-new-cit
 await page.keyboard.press('Escape');
 
 // ---- AI with your own key (endpoints mocked: no provider is ever called)
-await page.goto(`${B}/settings`);
+await page.goto(`${B}/settings?section=ai`);
 await page.waitForLoadState('networkidle');
 {
 	// the list of models closes once one is chosen, and opens again when asked
@@ -748,7 +757,10 @@ await page.waitForLoadState('networkidle');
 	await page.keyboard.press('ArrowDown');
 	await page.keyboard.press('Enter');
 	await page.waitForTimeout(300);
-	check('so does Enter on one', !(await list.isVisible()) && page.url().endsWith('/settings'));
+	check(
+		'so does Enter on one',
+		!(await list.isVisible()) && page.url().endsWith('/settings?section=ai')
+	);
 	await model.click();
 	await page.getByRole('heading', { name: 'AI assistant' }).click();
 	await page.waitForTimeout(300);
@@ -811,10 +823,10 @@ await docs.getByRole('button', { name: 'Dismiss' }).click();
 // ---- settings: one topic at a time; saving keeps you on it
 await page.goto(`${B}/settings`);
 await settle();
-await page
-	.getByRole('navigation', { name: 'Settings' })
-	.getByRole('link', { name: 'Reminders' })
-	.click();
+/** @param {string} name */
+const setting = (name) => page.getByRole('main').getByRole('listitem').filter({ hasText: name });
+check('the list says AI is on', await setting('AI assistant').getByText('Anthropic').isVisible());
+await page.getByRole('main').getByRole('link', { name: 'Reminders' }).click();
 await page.getByRole('switch', { name: 'Email me a daily digest' }).click();
 await page.getByRole('button', { name: 'Save changes' }).click();
 await page.getByText('Reminders saved').waitFor();
@@ -826,6 +838,17 @@ check(
 	await page.getByRole('switch', { name: 'Email me a daily digest' }).isChecked()
 );
 await shot('16b-settings-reminders');
+await page.getByRole('main').getByRole('link', { name: 'All settings' }).click();
+await setting('Reminders').getByText('Every day at').waitFor();
+check('the list says when', true);
+await page.getByLabel('Light or dark', { exact: true }).click();
+await page.getByRole('option', { name: 'Dark', exact: true }).click();
+await page.locator('html.dark').waitFor();
+check('light or dark is chosen on the spot', true);
+await page.getByLabel('Light or dark', { exact: true }).click();
+await page.getByRole('option', { name: 'Same as my device' }).click();
+await page.locator('html:not(.dark)').waitFor();
+await shot('16c-settings');
 
 // ---- filters: a menu that says what is chosen
 await page.goto(`${B}/open-loops`);
@@ -840,7 +863,7 @@ await page.getByRole('menuitem', { name: 'No project' }).click();
 await page.waitForURL(/show=DONE.*project=none/);
 check('open loops filter by project, keeping the other choice', true);
 
-await page.goto(`${B}/settings`);
+await page.goto(`${B}/settings?section=ai`);
 await settle();
 await page.getByRole('button', { name: 'Remove key' }).click();
 await page.getByRole('button', { name: 'Remove', exact: true }).click();
