@@ -15,6 +15,7 @@
 			decision?: { title: string };
 			project?: { title: string };
 			road?: { title: string };
+			tour?: { name: string };
 		};
 		const projects = { label: terms.projects.label, href: resolve('/(app)/projects') };
 		const decisions = { label: terms.decisions.label, href: resolve('/(app)/decisions') };
@@ -53,6 +54,13 @@
 				return [
 					{ label: terms.roadmap.label, href: resolve('/(app)/roadmap') },
 					{ label: 'Publish' }
+				];
+			case '/(app)/guide':
+				return [{ label: 'How to use it' }];
+			case '/(app)/guide/[use]':
+				return [
+					{ label: 'How to use it', href: resolve('/(app)/guide') },
+					{ label: d.tour?.name ?? '' }
 				];
 			case '/(app)/open-loops':
 				return [{ label: terms.loops.label }];

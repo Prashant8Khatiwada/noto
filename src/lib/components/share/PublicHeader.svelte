@@ -19,6 +19,22 @@
 		<span class="pt-0.5 font-hand text-xl leading-6 font-bold">Sketchroad</span>
 	</a>
 	<span class="ml-auto flex items-center gap-2">
+		<Button
+			href={resolve('/explore')}
+			variant="ghost"
+			size="sm"
+			class="text-muted-foreground max-sm:hidden"
+		>
+			Explore
+		</Button>
+		<Button
+			href={resolve('/tour')}
+			variant="ghost"
+			size="sm"
+			class="text-muted-foreground max-sm:hidden"
+		>
+			How to use it
+		</Button>
 		<ThemeToggle />
 		{#if signedIn}
 			<Button href={resolve('/(app)/today')} variant="outline" size="sm">Open Sketchroad</Button>

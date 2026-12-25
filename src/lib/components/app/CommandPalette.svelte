@@ -156,7 +156,7 @@
 			label: 'How Sketchroad works',
 			icon: CircleHelp,
 			also: 'help guide',
-			run: () => (ui.help = true)
+			run: () => goto(resolve('/(app)/guide'))
 		},
 		{ label: 'Keyboard shortcuts', icon: Keyboard, keys: '?', run: () => (ui.shortcuts = true) }
 	];

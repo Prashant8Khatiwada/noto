@@ -173,6 +173,7 @@
 			<Button variant="outline" href={resolve('/(app)/projects')}>
 				<Plus /> Start my own project
 			</Button>
+			<Button variant="ghost" href={resolve('/(app)/guide')}>What can I use it for?</Button>
 		</div>
 	</section>
 {/if}

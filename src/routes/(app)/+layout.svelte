@@ -32,7 +32,6 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import HowItWorks from '#lib/components/app/HowItWorks.svelte';
 	import NoteDialog from '#lib/components/items/NoteDialog.svelte';
 	import { drop } from '#lib/components/items/sticky.svelte.js';
 	import StickyNotes from '#lib/components/items/StickyNotes.svelte';
@@ -222,10 +221,13 @@
 	<div class="mt-auto flex min-w-0 flex-col gap-1">
 		<Button
 			variant="ghost"
-			class="justify-start text-muted-foreground"
-			onclick={() => (ui.help = true)}
+			href={resolve('/(app)/guide')}
+			class={cn(
+				'justify-start text-muted-foreground',
+				page.url.pathname.startsWith('/guide') && 'bg-sidebar-accent text-foreground'
+			)}
 		>
-			<CircleHelp /> How Sketchroad works
+			<CircleHelp /> How to use it
 		</Button>
 		<Button
 			variant="ghost"
@@ -333,7 +335,6 @@
 	<StickyNotes notes={data.stickyNotes} projects={data.projects} />
 </div>
 
-<HowItWorks bind:open={ui.help} />
 <!-- a note opened from the search box -->
 <NoteDialog bind:open={ui.noteOpen} note={ui.note} />
 <Notifier hour={data.reminderHour} />

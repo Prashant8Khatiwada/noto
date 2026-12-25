@@ -248,6 +248,7 @@ Month 4: Find the first job</pre>
 	<div class="pt-5 pb-20 pl-16 sm:pl-20">
 		<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above -->
 		<Button size="lg" href={start}>Draw your first road <ArrowRight /></Button>
+		<Button size="lg" variant="ghost" href={resolve('/tour')}>What can I use it for?</Button>
 	</div>
 
 	<section class="border-t py-16" aria-labelledby="questions">
@@ -267,6 +268,7 @@ Month 4: Find the first job</pre>
 		class="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 px-4 py-8 text-sm text-muted-foreground sm:px-6 lg:px-10"
 		aria-label="More"
 	>
+		<a href={resolve('/tour')} class="hover:text-foreground">How to use it</a>
 		<a href={resolve('/explore')} class="hover:text-foreground">Explore roadmaps</a>
 		<a href={resolve('/(auth)/login')} class="hover:text-foreground">Log in</a>
 		<a href={resolve('/(auth)/register')} class="hover:text-foreground">Create an account</a>
