@@ -1,10 +1,8 @@
 <script lang="ts">
-	import Code from '@lucide/svelte/icons/code';
 	import Users from '@lucide/svelte/icons/users';
-	import UserRound from '@lucide/svelte/icons/user-round';
 	import Notifier from '#lib/components/app/Notifier.svelte';
 	import Pin from '@lucide/svelte/icons/pin';
-	import { afterNavigate, goto } from '$app/navigation';
+	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Sun from '@lucide/svelte/icons/sun';
@@ -28,10 +26,8 @@
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
 	import { recent } from '#lib/components/app/recent.svelte.js';
 	import { ui } from '#lib/components/app/ui-state.svelte.js';
-	import ChevronsUpDown from '@lucide/svelte/icons/chevrons-up-down';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import NoteDialog from '#lib/components/items/NoteDialog.svelte';
 	import { drop } from '#lib/components/items/sticky.svelte.js';
 	import StickyNotes from '#lib/components/items/StickyNotes.svelte';
@@ -106,7 +102,6 @@
 	// On a project page, captured lines go into that project unless they say otherwise
 	const initial = $derived((data.user.name ?? data.user.email).charAt(0).toUpperCase());
 
-	let logoutForm = $state<HTMLFormElement>();
 	let menuOpen = $state(false);
 	afterNavigate(() => {
 		menuOpen = false;
@@ -247,41 +242,26 @@
 		</Button>
 
 		<div class="flex min-w-0 items-center gap-1 border-t border-sidebar-border pt-3">
-			<DropdownMenu.Root>
-				<DropdownMenu.Trigger
-					class="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg p-1.5 text-left hover:bg-sidebar-accent/60"
+			<!-- who you are, not a menu: everything to set is under Settings, right above -->
+			<div class="flex min-w-0 flex-1 items-center gap-2.5 p-1.5" title={data.user.email}>
+				<span
+					class="grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
 				>
-					<span
-						class="grid size-8 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary"
-					>
-						{initial}
-					</span>
-					<span class="min-w-0 flex-1">
-						{#if data.user.name}<span class="block truncate text-sm font-medium">
-								{data.user.name}
-							</span>{/if}
-						<span class="block truncate text-xs text-muted-foreground">{data.user.email}</span>
-					</span>
-					<ChevronsUpDown class="size-4 text-muted-foreground" />
-				</DropdownMenu.Trigger>
-				<DropdownMenu.Content align="start" class="w-56">
-					<DropdownMenu.Label class="truncate">{data.user.email}</DropdownMenu.Label>
-					<DropdownMenu.Separator />
-					<DropdownMenu.Item onSelect={() => goto(resolve('/(app)/account'))}>
-						<UserRound /> Account
-					</DropdownMenu.Item>
-					<DropdownMenu.Item onSelect={() => goto(resolve('/(app)/settings'))}>
-						<Settings /> Settings
-					</DropdownMenu.Item>
-					<DropdownMenu.Item onSelect={() => goto(resolve('/(app)/developers'))}>
-						<Code /> API & webhooks
-					</DropdownMenu.Item>
-					<DropdownMenu.Item onSelect={() => logoutForm?.requestSubmit()}>
-						<LogOut /> Log out
-					</DropdownMenu.Item>
-				</DropdownMenu.Content>
-			</DropdownMenu.Root>
+					{initial}
+				</span>
+				<span class="min-w-0 flex-1">
+					{#if data.user.name}<span class="block truncate text-sm font-medium">
+							{data.user.name}
+						</span>{/if}
+					<span class="block truncate text-xs text-muted-foreground">{data.user.email}</span>
+				</span>
+			</div>
 			<ThemeToggle />
+			<form method="POST" action={resolve('/logout')}>
+				<Button type="submit" variant="ghost" size="icon-sm" aria-label="Log out" title="Log out">
+					<LogOut />
+				</Button>
+			</form>
 		</div>
 	</div>
 {/snippet}
@@ -354,4 +334,3 @@
 {/if}
 
 <!-- Submitted from the account menu; logout must be a POST -->
-<form bind:this={logoutForm} method="POST" action={resolve('/logout')} hidden></form>

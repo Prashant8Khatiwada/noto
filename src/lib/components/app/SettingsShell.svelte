@@ -1,5 +1,5 @@
 <script lang="ts">
-	// One topic of the settings: the way back to the list, its name, and its sections.
+	// One topic of the settings: its name and its sections. The path at the top leads back.
 	import type { Snippet } from 'svelte';
 
 	let { title, description, children }: { title: string; description?: string; children: Snippet } =

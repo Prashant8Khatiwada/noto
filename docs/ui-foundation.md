@@ -185,8 +185,9 @@ one line that leads there.
 ## Settings
 
 `/settings` is one list (`SettingsList`): each line says how it's set now and leads to its
-topic, or changes on the spot. No second menu. A topic is a `SettingsShell` (the way back, its
-name) with `SettingsSection`s: what it's about on the left, the settings on the right, a line
+topic, or changes on the spot. No second menu. The one way there is **Settings** at the
+bottom of the sidebar; under it, your name is only a name, beside light/dark and log out. A
+topic is a `SettingsShell` (its name; the breadcrumbs lead back) with `SettingsSection`s: what it's about on the left, the settings on the right, a line
 between them and no boxes. A line inside is a `SettingRow`; on/off is a `Switch`. Save shows
 once something changed. What's seldom needed (a new password, a webhook, deleting the account)
 is a button that opens its form in place.

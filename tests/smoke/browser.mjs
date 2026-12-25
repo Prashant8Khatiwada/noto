@@ -848,7 +848,13 @@ check(
 	await page.getByRole('switch', { name: 'Email me a daily digest' }).isChecked()
 );
 await shot('16b-settings-reminders');
-await page.getByRole('main').getByRole('link', { name: 'All settings' }).click();
+const side = page.getByRole('complementary');
+check(
+	'one way to the settings in the sidebar',
+	(await side.locator('a[href="/settings"]').count()) === 1 &&
+		!(await side.locator('[aria-haspopup=menu]').count())
+);
+await side.getByRole('link', { name: 'Settings' }).click();
 await setting('Reminders').getByText('Every day at').waitFor();
 check('the list says when', true);
 await page.getByLabel('Light or dark', { exact: true }).click();
