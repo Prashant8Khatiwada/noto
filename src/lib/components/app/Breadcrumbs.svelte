@@ -20,7 +20,7 @@
 		const projects = { label: terms.projects.label, href: resolve('/(app)/projects') };
 		const decisions = { label: terms.decisions.label, href: resolve('/(app)/decisions') };
 		const settings = { label: 'Settings', href: resolve('/(app)/settings') };
-		const topic = { ai: 'AI', reminders: 'Reminders', data: 'Your data' }[
+		const topic = { ai: 'AI assistant', reminders: 'Reminders', data: 'Your data' }[
 			page.url.searchParams.get('section') ?? ''
 		];
 		switch (id) {

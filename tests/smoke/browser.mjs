@@ -742,7 +742,7 @@ check('cancel keeps the project', page.url().includes('example-move-to-a-new-cit
 await page.keyboard.press('Escape');
 
 // ---- AI with your own key (endpoints mocked: no provider is ever called)
-await page.goto(`${B}/settings?section=ai&key`);
+await page.goto(`${B}/settings?section=ai`);
 await page.waitForLoadState('networkidle');
 {
 	// the list of models closes once one is chosen, and opens again when asked
@@ -759,10 +759,10 @@ await page.waitForLoadState('networkidle');
 	await page.waitForTimeout(300);
 	check(
 		'so does Enter on one',
-		!(await list.isVisible()) && page.url().endsWith('/settings?section=ai&key')
+		!(await list.isVisible()) && page.url().endsWith('/settings?section=ai')
 	);
 	await model.click();
-	await page.getByRole('heading', { name: 'AI', exact: true }).click();
+	await page.getByRole('heading', { name: 'AI assistant' }).click();
 	await page.waitForTimeout(300);
 	check('and a click elsewhere', !(await list.isVisible()));
 }
@@ -770,7 +770,7 @@ await settle();
 check('AI is off by default', !(await page.getByText('key ending').isVisible()));
 await page.getByLabel('API key').fill('sk-ant-browser-test-key-WXYZ');
 await page
-	.getByRole('region', { name: 'AI inside Sketchroad' })
+	.getByRole('region', { name: 'Connect a provider' })
 	.getByRole('button', { name: 'Save', exact: true })
 	.click();
 await page.getByText('AI settings saved').waitFor();
@@ -823,11 +823,10 @@ await docs.getByRole('button', { name: 'Dismiss' }).click();
 // ---- settings: one topic at a time; saving keeps you on it
 await page.goto(`${B}/settings`);
 await settle();
-await page.waitForURL('**/account');
-check('settings open on the account', true);
-const topics = page.getByRole('navigation', { name: 'Settings' });
-check('with four topics', (await topics.getByRole('link').count()) === 4);
-await topics.getByRole('link', { name: 'Reminders' }).click();
+/** @param {string} name */
+const setting = (name) => page.getByRole('main').getByRole('listitem').filter({ hasText: name });
+check('the list says AI is on', await setting('AI assistant').getByText('Anthropic').isVisible());
+await page.getByRole('main').getByRole('link', { name: 'Reminders' }).click();
 await page.getByRole('switch', { name: 'Email me a daily digest' }).click();
 await page.getByRole('button', { name: 'Save changes' }).click();
 await page.getByText('Reminders saved').waitFor();
@@ -839,7 +838,9 @@ check(
 	await page.getByRole('switch', { name: 'Email me a daily digest' }).isChecked()
 );
 await shot('16b-settings-reminders');
-await topics.getByRole('link', { name: 'Account' }).click();
+await page.getByRole('main').getByRole('link', { name: 'All settings' }).click();
+await setting('Reminders').getByText('Every day at').waitFor();
+check('the list says when', true);
 await page.getByLabel('Light or dark', { exact: true }).click();
 await page.getByRole('option', { name: 'Dark', exact: true }).click();
 await page.locator('html.dark').waitFor();

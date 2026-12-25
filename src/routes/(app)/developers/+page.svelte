@@ -58,7 +58,7 @@
 	</div>
 {/snippet}
 
-<SettingsShell topic="Your data" title="API & webhooks">
+<SettingsShell title="API & webhooks">
 	<SettingsSection
 		title="Personal access tokens"
 		description="A token acts as you: it can read and add to everything in your account. Up to {data.limit} requests a minute."
