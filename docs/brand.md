@@ -17,32 +17,52 @@ behind it is coloured in by hand and doesn't quite meet its pen line. Keep all o
 
 In code: `Logo.svelte`; the paths and colours are in `#lib/brand.ts`.
 
-### Asking ChatGPT for another one
+### The next logo: blue
 
-Attach `static/icon-512.png` and paste:
+Decided: the brand is the app's own blue, not yellow. The tile above is replaced once the new
+logo is drawn. Give this to whoever draws it, and don't attach the old one:
 
-> Draw a logo for "Sketchroad", an app where you draw any plan as a road with stops and a
-> flag at the end. The attached picture is today's logo: keep the idea, draw it better.
-> The mark is one winding road in the shape of a capital S, seen slightly from above, wide
-> at the bottom left and narrow at the top right, where a small waving flag stands. It must
-> look sketched by a person with a black felt pen: uneven line width, lines that overshoot
-> a little, a dashed line down the middle of the road, the flag coloured in loosely. Not
-> a clean vector icon, not 3D, no gradient, no shadow, no texture, no extra objects.
-> It must not look like a dollar sign or a snake. Use only ink #101a2e, yellow #ffc72c and
-> white. Put the mark on a yellow square with rounded, hand-drawn corners. Flat, centred,
-> on a plain white background, 1024 by 1024, no text. It has to be readable at 32 pixels.
+> Design a logo for "Sketchroad", an app where you draw any plan as a road, with stops along
+> the way and a flag at the end.
+>
+> The idea: one winding road that forms a capital S, ending in a small flag. It should look
+> like a person drew it quickly and confidently with a thick felt pen: slightly uneven lines,
+> rounded ends, small imperfections. Friendly and simple, like a doodle in a good notebook.
+>
+> Colours, only these: blue #1f66e5 (the main colour), white #ffffff, dark ink #101a2e, and
+> yellow #ffc72c for the flag only. The background tile is blue, the road is white, its middle
+> line is dashed in blue. No other yellow anywhere.
+>
+> Shape: a square tile with softly rounded, slightly hand-drawn corners. The S fills most of
+> it, with even space around it. Few, thick strokes: it must be clear at 32 pixels.
+>
+> Avoid: gradients, shadows, 3D, textures, glossy effects, thin details, extra objects such as
+> pencils, pins, mountains or cars, and anything that looks like a dollar sign, a snake or a
+> stock icon. No text inside the tile.
+>
+> First show me 4 clearly different versions of this idea side by side, on a white background.
 
-Then, in the same chat: "The same mark without the square, with the word Sketchroad beside
-it in bold handwriting, on a transparent background."
+When one is chosen, in the same chat:
+
+> Use version [number]. Make these as separate images, with exactly the same drawing in each:
+>
+> 1. The tile alone, 1024 by 1024, transparent outside the tile.
+> 2. The road and flag without the tile, in blue #1f66e5 with the yellow flag, transparent
+>    background.
+> 3. That mark with the word "Sketchroad" to its right in bold, neat handwriting, ink #101a2e,
+>    transparent background.
+> 4. The same as 3 for dark backgrounds, with the word in white.
+
+An SVG is best if they can make one. A large PNG is enough.
 
 ## Colours
 
-| Name   | Value     | For                                                      |
-| ------ | --------- | -------------------------------------------------------- |
-| Ink    | `#101a2e` | the road that's been walked, text                        |
-| Road   | `#ffc72c` | the tile and the flag at the end of a road, nothing else |
-| Pencil | `#1f66e5` | what can be clicked, and where you are now               |
-| Paper  | `#f8fafc` | the page                                                 |
+| Name   | Value     | For                                                     |
+| ------ | --------- | ------------------------------------------------------- |
+| Ink    | `#101a2e` | the road that's been walked, text                       |
+| Road   | `#ffc72c` | the flag at the end of a road, nothing else             |
+| Pencil | `#1f66e5` | the brand: the logo, what can be clicked, where you are |
+| Paper  | `#f8fafc` | the page                                                |
 
 Yellow is for getting there. It's never a button or text: on white it can't be read.
 
