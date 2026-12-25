@@ -1,4 +1,3 @@
- 
 // Makes the plugins for Claude and for ChatGPT, for the address Sketchroad is online at:
 //   node scripts/plugin.mjs https://sketchroad.example.com
 // They come out as folders and as ZIPs in plugins/out/. See docs/connect.md.
