@@ -53,6 +53,12 @@ export function noteLabel(body: string): string {
 /** Whether a note is reference (a title or a tag), not a passing thought. */
 export const isReference = (body: string) => tagsOf(body).length > 0 || !!splitNote(body).title;
 
+/** What a project's new notes start with: the text of its note tagged +template, if it has one. */
+export function startOf(notes: { body: string }[]) {
+	const template = notes.find((n) => tagsOf(n.body).includes('template'));
+	return template && { title: '', text: splitNote(template.body).text };
+}
+
 /** The first line under a note's title, without its Markdown, for lists. */
 export function notePreview(body: string): string {
 	const { title, text } = splitNote(body);

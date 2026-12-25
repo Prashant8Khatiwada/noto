@@ -6,6 +6,7 @@ import {
 	noteLabel,
 	notePreview,
 	readTags,
+	startOf,
 	splitNote
 } from './reference.js';
 
@@ -42,6 +43,12 @@ describe('reference notes', () => {
 			['focus', 1],
 			['', 1]
 		]);
+	});
+
+	it('starts new notes from the one tagged +template', () => {
+		const notes = [{ body: '# A +skills\ntext' }, { body: '# Page +template\nLink:\n## Idea' }];
+		expect(startOf(notes)).toEqual({ title: '', text: 'Link:\n## Idea' });
+		expect(startOf(notes.slice(0, 1))).toBeUndefined();
 	});
 
 	it('previews a note without its Markdown', () => {

@@ -9,7 +9,7 @@
 	import List from '#lib/components/app/List.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { groupReference, noteLabel, notePreview } from '#lib/reference.js';
+	import { groupReference, noteLabel, notePreview, startOf } from '#lib/reference.js';
 	import { cn } from '#lib/utils.js';
 	import NoteDialog from './NoteDialog.svelte';
 	import { isHidden } from './undo.svelte.js';
@@ -18,7 +18,8 @@
 	type Props = { notes: Note[]; threadId: string; view?: 'side' | 'full'; class?: string };
 	let { notes, threadId, view = 'side', class: className }: Props = $props();
 
-	const groups = $derived(groupReference(notes.filter((n) => !isHidden(n.id))));
+	const visible = $derived(notes.filter((n) => !isHidden(n.id)));
+	const groups = $derived(groupReference(visible));
 	const count = $derived(new Set(groups.flatMap((g) => g.notes.map((n) => n.id))).size);
 	let expanded = $state<string[]>([]);
 	const isOpen = (tag: string) => groups.length === 1 || expanded.includes(tag);
@@ -93,7 +94,8 @@
 		<div class="mb-6 flex flex-wrap items-center gap-x-4 gap-y-3">
 			<p class="min-w-0 flex-1 basis-72 text-sm text-muted-foreground">
 				Every note in this project with a title or a <span class="font-mono">+tag</span>, however
-				you wrote it.
+				you wrote it. Tag one <span class="font-mono">+template</span> and new notes here start with its
+				text.
 			</p>
 			<div class="flex gap-2">
 				<Button variant="outline" href="{resolve('/(app)/import')}?project={threadId}">
@@ -163,5 +165,6 @@
 	}}
 	{threadId}
 	{tag}
+	start={startOf(visible)}
 	tags={groups.map((g) => g.tag).filter(Boolean)}
 />

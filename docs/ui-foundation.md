@@ -226,6 +226,8 @@ Small events (a next step set, a project started) are quieter rows:
   tag. There is one kind of note and three ways to make it: `# Title +tag` in the
   writing box (its hint row says "also in Reference"), the form (`NoteDialog`),
   or many at once from Import a chat. Say so wherever one of them is offered.
+- A note tagged `+template` is what the project's new notes start with, so every
+  project can have its own page layout. If there are several, the oldest counts.
 - `NoteDialog` reads like a page: title, tags, text; a list of nothing but links
   shows as rows with their site; arrows go to the next note in the group.
 

@@ -27,15 +27,22 @@ export const PROJECT_TEMPLATES: ProjectTemplate[] = [
 	{
 		id: 'learn',
 		label: 'Learning something',
-		hint: 'A goal, resources, practice and notes',
+		hint: 'A goal, practice, and a page to fill in for each thing you learn',
 		nextStep: 'Write down why I want to learn this',
 		lines: `# Goal
 What I want to be able to do, and by when.
 
+# Page for one thing I learned +template
+Link:
+## In my own words
+## Example
+## What tripped me up
+
 [] Find one good course or book
 [] Block practice time in the week
 ? How will I know I'm getting better
-[] Build one small thing with it`
+[] Build one small thing with it
+[] Redo the first thing I learned, from memory`
 	},
 	{
 		id: 'job',
