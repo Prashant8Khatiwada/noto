@@ -19,17 +19,17 @@ export async function publishOfficial(email: string) {
 	const app = (APP_URL ?? 'http://localhost:5173').replace(/\/$/, '');
 
 	const taken = await db.user.findUnique({ where: { email } });
-	// somebody's account is never turned into Noto's
+	// somebody's account is never turned into Sketchroad's
 	if (taken && !taken.official)
 		throw new Error(`${email} belongs to an ordinary account. Use an address without one.`);
 	const other = await db.user.findFirst({ where: { official: true, email: { not: email } } });
-	if (other) throw new Error(`Noto's own account is there already: ${other.email}`);
+	if (other) throw new Error(`Sketchroad's own account is there already: ${other.email}`);
 	const user =
 		taken ??
 		(await db.user.create({
 			data: {
 				email,
-				name: 'Noto',
+				name: 'Sketchroad',
 				official: true,
 				// nobody knows this one: the link below sets the real one
 				passwordHash: await hashPassword(randomBytes(32).toString('base64url'))
@@ -67,7 +67,7 @@ async function publish(userId: string, road: OfficialRoad, app: string) {
 	const material = await publishMaterial(userId, threadId);
 	const problem = await saveDraft(userId, threadId, {
 		title: road.title,
-		author: 'Noto',
+		author: 'Sketchroad',
 		intro: road.intro,
 		dates: false,
 		stops: (material?.stops ?? []).map((s) => ({ id: s.id, on: true, steps: true, note: null })),

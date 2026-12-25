@@ -1,11 +1,11 @@
 {
-	"name": "Noto",
-	"short_name": "Noto",
-	"description": "Your personal context engine for projects, notes, tasks, roadmaps, and decisions.",
+	"name": "Sketchroad",
+	"short_name": "Sketchroad",
+	"description": "Draw the road to anything, stop by stop, and know where you are on it.",
 	"start_url": "/today",
 	"display": "standalone",
 	"background_color": "#f8fafc",
-	"theme_color": "#2563eb",
+	"theme_color": "#f8fafc",
 	"icons": [
 		{
 			"src": "/icon-192.png",
@@ -18,10 +18,11 @@
 			"type": "image/png"
 		},
 		{
-			"src": "/icon-512.png",
+			"src": "/icon-maskable-512.png",
 			"sizes": "512x512",
 			"type": "image/png",
 			"purpose": "maskable"
 		}
-	]
+	],
+	"id": "/"
 }

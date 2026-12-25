@@ -1,4 +1,4 @@
-// Browser notifications while Noto is open in a tab: one nudge a day, at the
+// Browser notifications while Sketchroad is open in a tab: one nudge a day, at the
 // reminder hour, if there's anything for today. The choice lives in this browser.
 
 const KEY = 'noto:notify';

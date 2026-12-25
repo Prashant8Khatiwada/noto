@@ -7,7 +7,7 @@
 </script>
 
 <svelte:head>
-	<title>{data.project.title} · Noto</title>
+	<title>{data.project.title} · Sketchroad</title>
 	<meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 

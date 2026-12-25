@@ -172,7 +172,7 @@
 		'block field-sizing-content w-full resize-none rounded-md bg-transparent outline-none placeholder:text-muted-foreground/60 hover:bg-card focus:bg-card -mx-2 px-2 py-1';
 </script>
 
-<svelte:head><title>Publish {m.thread.title} · Noto</title></svelte:head>
+<svelte:head><title>Publish {m.thread.title} · Sketchroad</title></svelte:head>
 
 {#snippet take(label: string, run: () => void)}
 	<Button

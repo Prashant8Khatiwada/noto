@@ -54,6 +54,8 @@ r=$(anon "/r/way-out-$TS/files/$F2"); [[ $r == 404 ]] && ok "other files don't" 
 r=$(anon "/r/way-out-$TS/files/$F3"); [[ $r == 404 ]] && ok "nor another user's, even when written on the page" || bad "foreign file" "$r"
 
 [[ $(curl -s "$B/r/way-out-$TS" | grep -c "og:image\" content=\"http[^\"]*/r/way-out-$TS/picture.png") -ge 1 ]] && ok "a link to it has a picture" || bad "og image" ""
+curl -s "$B/r/way-out-$TS" > "$D/body"; r=$(perl -0ne 'print $1 if /<script type="application\/ld\+json">(.*?)<\/script>/s' "$D/body" | node -pe 'const g=JSON.parse(require("fs").readFileSync(0))["@graph"][0]; [g["@type"],g.author.name,!isNaN(Date.parse(g.datePublished))].join()' 2>&1)
+[[ $r == 'Article,Pen Name,true' ]] && has "rel=\"canonical\" href=\"$B/r/way-out-$TS\"" && ok "search engines read what it is and by whom" || bad "json-ld" "$r"
 curl -s -D "$D/ph" -o "$D/road.png" "$B/r/way-out-$TS/picture.png"; [[ $(head -c 4 "$D/road.png" | xxd -p) == 89504e47 && $(wc -c <"$D/road.png") -gt 15000 ]] && ok "which is a drawn PNG" || bad "picture" "$(head -1 "$D/ph")"
 E=$(tr -d '\r' <"$D/ph" | sed -n 's/^etag: //Ip'); [[ $(curl -s -o /dev/null -w '%{http_code}' -H "if-none-match: $E" "$B/r/way-out-$TS/picture.png") == 304 ]] && ok "sent once" || bad "etag" "$E"
 [[ $(curl -s -o /dev/null -w '%{http_code}' "$B/r/nope-$TS/picture.png") == 404 ]] && ok "only of what is public" || bad "no picture" ""

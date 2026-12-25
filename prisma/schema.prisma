@@ -12,7 +12,7 @@ model User {
   email        String   @unique
   passwordHash String
   name         String?
-  official     Boolean  @default(false) // Noto's own account, set by scripts/official only
+  official     Boolean  @default(false) // Sketchroad's own account, set by scripts/official only
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -212,7 +212,7 @@ model Decision {
 }
 
 // ---------------------------------------------------------------------------
-// Item: one line in Noto. Replaces Entry (notes) and OpenLoop (to-dos and
+// Item: one line in Sketchroad. Replaces Entry (notes) and OpenLoop (to-dos and
 // questions). Entry and OpenLoop are kept, unused, until a cleanup migration.
 
 enum ItemType {

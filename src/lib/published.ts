@@ -182,9 +182,9 @@ export const readTicks = (value: unknown): string[] =>
 		.catch([])
 		.parse(value);
 
-/** Names only Noto's own account may publish under: "Noto", "The Noto Team", "N o t o". */
-export const isNotosName = (name: string) =>
-	/^(the)?noto(app|team|official|hq)*$/.test(
+/** Names only Sketchroad's own account may publish under: "Sketchroad", "The Sketchroad Team", "S k e t c h r o a d". */
+export const isOurName = (name: string) =>
+	/^(the)?sketchroad(app|team|official|hq|com)*$/.test(
 		name
 			.normalize('NFKD')
 			.toLowerCase()

@@ -148,7 +148,7 @@
 {#if data.isNew}
 	<!-- First visit: explain the building blocks, then get them started -->
 	<section class="mb-10 rounded-xl border bg-card p-6 shadow-xs" aria-labelledby="welcome-title">
-		<h2 id="welcome-title" class="text-lg font-semibold">Welcome to Noto</h2>
+		<h2 id="welcome-title" class="text-lg font-semibold">Welcome to Sketchroad</h2>
 		<p class="mt-1 max-w-2xl text-sm text-muted-foreground">
 			Write things down as they come up. Group them into projects, keep open questions in sight
 			until they're answered, and record what you decided and why.

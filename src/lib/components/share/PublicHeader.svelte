@@ -13,18 +13,18 @@
 >
 	<a
 		href={resolve('/')}
-		class="flex items-center gap-3 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+		class="flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 	>
 		<Logo size="md" />
-		<span class="font-semibold">Noto</span>
+		<span class="pt-0.5 font-hand text-xl leading-6 font-bold">Sketchroad</span>
 	</a>
 	<span class="ml-auto flex items-center gap-2">
 		<ThemeToggle />
 		{#if signedIn}
-			<Button href={resolve('/(app)/today')} variant="outline" size="sm">Open Noto</Button>
+			<Button href={resolve('/(app)/today')} variant="outline" size="sm">Open Sketchroad</Button>
 		{:else}
 			<Button href={resolve('/(auth)/login')} variant="ghost" size="sm">Log in</Button>
-			<Button href={resolve('/(auth)/register')} size="sm">Try Noto</Button>
+			<Button href={resolve('/(auth)/register')} size="sm">Try Sketchroad</Button>
 		{/if}
 	</span>
 </header>

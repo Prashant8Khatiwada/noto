@@ -1,5 +1,5 @@
 {
-	"name": "noto",
+	"name": "sketchroad",
 	"version": "10.34.10",
 	"private": true,
 	"type": "module",
@@ -17,7 +17,7 @@
 		"lint": "prettier --check . && eslint .",
 		"format": "prettier --write .",
 		"test:unit": "vitest",
-		"noto:official": "node scripts/official/run.mjs",
+		"official": "node scripts/official/run.mjs",
 		"db:backup": "bash scripts/backup.sh",
 		"test:smoke": "bash tests/smoke/capture.sh && bash tests/smoke/day-page.sh && bash tests/smoke/timeline.sh && bash tests/smoke/projects.sh && bash tests/smoke/ai-settings.sh && bash tests/smoke/data.sh && bash tests/smoke/organise.sh && bash tests/smoke/reminders.sh && bash tests/smoke/account.sh && bash tests/smoke/sharing.sh && bash tests/smoke/scale.sh && bash tests/smoke/api.sh && bash tests/smoke/conversations.sh && bash tests/smoke/reference.sh && bash tests/smoke/roadmap.sh && bash tests/smoke/own-roadmap.sh && bash tests/smoke/publish.sh && bash tests/smoke/explore.sh && bash tests/smoke/home.sh && bash tests/smoke/reset.sh && bash tests/smoke/official.sh && bash tests/smoke/ask.sh",
 		"test": "pnpm run test:unit --run && pnpm run test:e2e",

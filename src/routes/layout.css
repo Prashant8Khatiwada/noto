@@ -10,6 +10,7 @@
 @theme {
 	--font-sans: 'Geist Variable', sans-serif;
 	--font-hand: 'Kalam', 'Geist Variable', sans-serif;
+	--color-road: #ffc72c;
 	--color-success: var(--success);
 	--color-warning: var(--warning);
 	--color-sidebar-ring: var(--sidebar-ring);

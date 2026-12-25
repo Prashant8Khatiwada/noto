@@ -1,4 +1,4 @@
-// What the rich editor understands. Only what Noto can save and show:
+// What the rich editor understands. Only what Sketchroad can save and show:
 // headings 1–3, lists, to-dos with steps, quotes, code, dividers, bold,
 // italic, inline code, links and uploaded images.
 

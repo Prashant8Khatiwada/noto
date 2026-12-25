@@ -23,7 +23,7 @@
 	];
 </script>
 
-<svelte:head><title>{title} · Settings · Noto</title></svelte:head>
+<svelte:head><title>{title} · Settings · Sketchroad</title></svelte:head>
 
 <div
 	class="mx-auto grid max-w-5xl gap-x-16 gap-y-8 pt-2 md:grid-cols-[11.5rem_minmax(0,1fr)] md:pt-6"

@@ -7,7 +7,7 @@
 	const notFound = $derived(page.status === 404);
 </script>
 
-<svelte:head><title>{notFound ? 'Not found' : 'Error'} · Noto</title></svelte:head>
+<svelte:head><title>{notFound ? 'Not found' : 'Error'} · Sketchroad</title></svelte:head>
 
 <div class="flex flex-col items-center py-20 text-center">
 	<div class="mb-4 rounded-full bg-muted p-3 text-muted-foreground">

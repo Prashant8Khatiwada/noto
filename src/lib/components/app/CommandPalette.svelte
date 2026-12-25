@@ -151,7 +151,12 @@
 		},
 		{ label: 'Record a decision', icon: Scale, run: () => (ui.deciding = true) },
 		{ label: 'Switch light / dark', icon: MoonStar, also: 'theme mode', run: toggleMode },
-		{ label: 'How Noto works', icon: CircleHelp, also: 'help guide', run: () => (ui.help = true) },
+		{
+			label: 'How Sketchroad works',
+			icon: CircleHelp,
+			also: 'help guide',
+			run: () => (ui.help = true)
+		},
 		{ label: 'Keyboard shortcuts', icon: Keyboard, keys: '?', run: () => (ui.shortcuts = true) }
 	];
 

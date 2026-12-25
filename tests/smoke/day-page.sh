@@ -10,13 +10,13 @@ post "$A" /register "name=Day Tester" "email=pb-$TS@example.com" "password=passw
 post "$Bj" /register "name=Other" "email=pb-b-$TS@example.com" "password=password123" >/dev/null
 UA=$(q "select id from \"User\" where email='pb-$TS@example.com'")
 get "$A" /today >/dev/null
-has 'Welcome to Noto' && ok "new account sees the welcome card" || bad "welcome" "missing"
+has 'Welcome to Sketchroad' && ok "new account sees the welcome card" || bad "welcome" "missing"
 
 act "$A" '/items?/capture' "text=First thing today" >/dev/null
 sleep 1
 act "$A" '/items?/capture' "text=[] Second thing today" >/dev/null
 get "$A" /today >/dev/null
-! has 'Welcome to Noto' && ok "welcome gone once something is written" || bad "welcome stays" ""
+! has 'Welcome to Sketchroad' && ok "welcome gone once something is written" || bad "welcome stays" ""
 a=$(pos 'First thing today'); b=$(pos 'Second thing today')
 [[ -n $a && -n $b && $a -lt $b ]] && ok "today's lines in the order written" || bad "order" "$a $b"
 shows '1 note · 1 open' && ok "day summary" || bad "summary" "$(text | grep -oE '[0-9]+ notes?[^A-Z]{0,30}' | head -1)"

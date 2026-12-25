@@ -4,7 +4,7 @@ import { docToText, textToDoc } from './doc.js';
 const round = (t: string) => docToText(textToDoc(t));
 
 describe('editor text', () => {
-	it('keeps Noto syntax through a round trip', () => {
+	it('keeps Sketchroad syntax through a round trip', () => {
 		for (const t of [
 			'Buy milk',
 			'[ ] Renew passport @fri #move +urgent',

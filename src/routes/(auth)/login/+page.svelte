@@ -11,7 +11,10 @@
 	const adding = $derived(data.next?.startsWith('/roadmap/add'));
 </script>
 
-<svelte:head><title>Log in · Noto</title></svelte:head>
+<svelte:head>
+	<title>Log in · Sketchroad</title>
+	<meta name="robots" content="noindex" />
+</svelte:head>
 
 <h1 class="text-lg font-semibold">Welcome back</h1>
 <p class="mb-5 text-sm text-muted-foreground">

@@ -15,7 +15,7 @@ export async function createExampleProject(userId: string, today: Day) {
 	const project = await createThread(userId, {
 		title: 'Example: Move to a new city',
 		kind: 'PERSONAL',
-		description: 'A sample project to show how Noto works. Edit it or delete it any time.'
+		description: 'A sample project to show how Sketchroad works. Edit it or delete it any time.'
 	});
 
 	const lines = [

@@ -12,7 +12,7 @@
 </script>
 
 <svelte:head>
-	<title>Preview: {data.page.title} · Noto</title>
+	<title>Preview: {data.page.title} · Sketchroad</title>
 	<meta name="robots" content="noindex, nofollow" />
 </svelte:head>
 

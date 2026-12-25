@@ -11,7 +11,10 @@
 	let { data, form }: PageProps = $props();
 </script>
 
-<svelte:head><title>Create an account · Noto</title></svelte:head>
+<svelte:head>
+	<title>Create an account · Sketchroad</title>
+	<meta name="robots" content="noindex" />
+</svelte:head>
 
 {#if page.url.searchParams.has('deleted')}
 	<p class="mb-5 rounded-lg bg-muted px-3 py-2 text-sm" role="status">

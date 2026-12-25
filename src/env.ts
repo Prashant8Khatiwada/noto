@@ -19,11 +19,13 @@ export const variables = defineEnvVars({
 		schema: (value) => value || undefined
 	},
 	EMAIL_FROM: {
-		description: 'Sender for emails, e.g. "Noto <hello@example.com>". Needed with RESEND_API_KEY.',
+		description:
+			'Sender for emails, e.g. "Sketchroad <hello@example.com>". Needed with RESEND_API_KEY.',
 		schema: (value) => value || undefined
 	},
 	APP_URL: {
-		description: 'Public address of the app, for links in emails, e.g. https://noto.example.com',
+		description:
+			'Public address of the app, for links in emails, e.g. https://sketchroad.example.com',
 		schema: (value) => value || undefined
 	}
 });

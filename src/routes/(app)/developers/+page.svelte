@@ -87,7 +87,7 @@
 						<span class="min-w-0 flex-1">
 							<span class="block font-medium">{t.name}</span>
 							<span class="block text-xs text-muted-foreground">
-								<span class="font-mono">noto_…{t.last4}</span> · made {timeAgo(t.createdAt)} ·
+								<span class="font-mono">…{t.last4}</span> · made {timeAgo(t.createdAt)} ·
 								{t.lastUsedAt ? `last used ${timeAgo(t.lastUsedAt)}` : 'never used'}
 							</span>
 						</span>
@@ -107,8 +107,8 @@
 		{/if}
 		<Disclosure title="How to use the API">
 			<p>
-				Send the token as <code class="text-foreground">Authorization: Bearer noto_…</code>. The
-				text uses the same syntax as the writing box: <code>[ ]</code> to-dos, <code>?</code>
+				Send the token as <code class="text-foreground">Authorization: Bearer sketchroad_…</code>.
+				The text uses the same syntax as the writing box: <code>[ ]</code> to-dos, <code>?</code>
 				questions, <code>#project</code>, <code>@date</code>, <code>+tag</code>.
 			</p>
 			<pre
@@ -135,14 +135,14 @@
 
 	<SettingsSection
 		title="Webhooks"
-		description="Noto sends a signed POST to your URL when something happens. Failed sends are retried for about half an hour."
+		description="Sketchroad sends a signed POST to your URL when something happens. Failed sends are retried for about half an hour."
 	>
 		<div class="grid gap-6 p-6">
 			{#if newSecret}
 				{@render secretBox(
 					'Signing secret',
 					newSecret,
-					"Copy it now: it won't be shown again. Check the Noto-Signature header with it."
+					"Copy it now: it won't be shown again. Check the Sketchroad-Signature header with it."
 				)}
 			{/if}
 			<Form action="?/addWebhook" reset class="grid gap-6">
@@ -152,7 +152,7 @@
 						type="url"
 						required
 						maxlength={500}
-						placeholder="https://example.com/noto-hook"
+						placeholder="https://example.com/sketchroad-hook"
 						value={form && 'hookError' in form && 'url' in form ? form.url : ''}
 					/>
 				</Field>
@@ -215,7 +215,7 @@
 							action="?/deleteWebhook"
 							label="Delete"
 							question="Delete this webhook?"
-							description="Noto stops sending to {h.url}."
+							description="Sketchroad stops sending to {h.url}."
 							confirmLabel="Delete webhook"
 							success="Webhook deleted"
 						>
@@ -227,10 +227,10 @@
 		{/if}
 		<Disclosure title="Checking the signature">
 			<p>
-				Each request has <code class="text-foreground">Noto-Signature: t=…,v1=…</code>. Compute
-				HMAC-SHA256 of <code class="text-foreground">t + "." + raw body</code> with your secret; it
-				must equal <code class="text-foreground">v1</code>, and <code>t</code> should be recent
-				(within 5 minutes). The body is
+				Each request has <code class="text-foreground">Sketchroad-Signature: t=…,v1=…</code>.
+				Compute HMAC-SHA256 of <code class="text-foreground">t + "." + raw body</code> with your
+				secret; it must equal <code class="text-foreground">v1</code>, and <code>t</code> should be
+				recent (within 5 minutes). The body is
 				<code class="text-foreground">&#123; event, at, data &#125;</code>.
 			</p>
 		</Disclosure>

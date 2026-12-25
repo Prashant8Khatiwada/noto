@@ -114,7 +114,7 @@ export const actions = {
 		for (const file of files) {
 			const text = readText(new Uint8Array(await file.arrayBuffer()));
 			if (text === null)
-				return fail(400, { importError: `${file.name} isn’t a text file Noto can read.` });
+				return fail(400, { importError: `${file.name} isn’t a text file Sketchroad can read.` });
 			if (!text) continue;
 			if (mode === 'lines') {
 				const items = parseCapture(text, today);

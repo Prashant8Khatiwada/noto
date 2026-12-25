@@ -1,8 +1,8 @@
-# Noto
+# Sketchroad
 
 **Every plan is a road. Draw yours.**
 
-Draw the way to anything, stop by stop, or paste the plan an AI gave you. Noto
+Draw the way to anything, stop by stop, or paste the plan an AI gave you. Sketchroad
 remembers how far you got, what comes next, and why you chose it.
 
 ![A road drawn by hand, with stops, to a flag](static/social.png)
@@ -33,8 +33,8 @@ If the database runs in Docker as `noto-postgres`, `make dev` starts both.
 
 ## Read on
 
-- [Running Noto](docs/operations.md): email, the daily digest, backups, errors
-- [Working on Noto](CONTRIBUTING.md): branches, commits, checks
+- [Running Sketchroad](docs/operations.md): email, the daily digest, backups, errors
+- [Working on Sketchroad](CONTRIBUTING.md): branches, commits, checks
 - [The UI](docs/ui-foundation.md) and the [API](docs/api.md)
 - [Launching](docs/launch.md): who it's for, what to say, and where
 

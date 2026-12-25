@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Paste a chat → choose what should come out → check it, with the road already
-	// drawn → save. With an API key Noto asks the model; without one, the user takes
+	// drawn → save. With an API key Sketchroad asks the model; without one, the user takes
 	// a ready-made prompt to their own AI and brings the answer back. Same draft.
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
@@ -230,7 +230,7 @@
 </script>
 
 <svelte:head>
-	{#if !draft}<title>{terms.importChat.label} · Noto</title>{/if}
+	{#if !draft}<title>{terms.importChat.label} · Sketchroad</title>{/if}
 </svelte:head>
 
 <!-- one word per stage, on the same kind of road as everything else -->

@@ -108,7 +108,7 @@ export async function exportData(userId: string) {
 	]);
 	return {
 		exportedAt: new Date().toISOString(),
-		format: 'noto-export-1',
+		format: 'sketchroad-export-1',
 		user,
 		projects,
 		items: items.map((i) => ({ ...i, day: i.day ? dateToDay(i.day) : null })),
@@ -127,7 +127,12 @@ const date = (d: Date | string | null) => (d ? new Date(d).toISOString().slice(0
 
 /** One readable Markdown file: projects with their lines, loose notes, then decisions. */
 export function toMarkdown(data: Export): string {
-	const out: string[] = [`# Noto export`, ``, `${data.user.email} · ${date(data.exportedAt)}`, ``];
+	const out: string[] = [
+		`# Sketchroad export`,
+		``,
+		`${data.user.email} · ${date(data.exportedAt)}`,
+		``
+	];
 	const children = new Map<string, ExportItem[]>();
 	for (const i of data.items)
 		if (i.parentId) children.set(i.parentId, [...(children.get(i.parentId) ?? []), i]);

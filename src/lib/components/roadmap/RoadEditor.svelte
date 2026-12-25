@@ -383,7 +383,7 @@
 		)}></textarea>
 {/snippet}
 
-<svelte:head><title>{road ? `Edit ${road.title}` : 'New roadmap'} · Noto</title></svelte:head>
+<svelte:head><title>{road ? `Edit ${road.title}` : 'New roadmap'} · Sketchroad</title></svelte:head>
 
 <svelte:window onkeydown={onkey} />
 

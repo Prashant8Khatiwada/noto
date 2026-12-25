@@ -50,7 +50,7 @@ export async function pingWebhook(userId: string, id: string) {
 	await enqueue('webhook', {
 		webhookId: hook.id,
 		event: 'ping',
-		data: { message: 'Hello from Noto' },
+		data: { message: 'Hello from Sketchroad' },
 		at: new Date().toISOString()
 	});
 	return true;

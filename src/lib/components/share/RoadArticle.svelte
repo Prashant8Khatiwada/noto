@@ -16,7 +16,7 @@
 
 	type Props = {
 		page: RoadPage;
-		/** published by Noto's own account */
+		/** published by Sketchroad's own account */
 		official?: boolean;
 		filesBase?: string;
 		today: Day;

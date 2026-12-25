@@ -31,7 +31,7 @@ const captureResult = z.object({ lines: z.array(captureLine).max(20) });
 export type CaptureLine = z.infer<typeof captureLine>;
 
 /**
- * Writes lines back in Noto's capture syntax, so the result lands in the
+ * Writes lines back in Sketchroad's capture syntax, so the result lands in the
  * capture box for review and goes through the normal parser when saved.
  * Unknown projects and invalid days are dropped rather than trusted.
  */
@@ -283,7 +283,7 @@ export function answer(
 	}
 ) {
 	const system = [
-		'You are the assistant in Noto, a notebook app where people keep notes, to-dos, open questions, decisions and projects. Talk about anything they bring up, their notes or not.',
+		'You are the assistant in Sketchroad, a notebook app where people keep notes, to-dos, open questions, decisions and projects. Talk about anything they bring up, their notes or not.',
 		'Answer in the language of the question. Be direct and brief; use Markdown lists or headings only when they make it easier to read; never tables, the app does not show them.',
 		'You cannot change or save anything in the app and you cannot open web pages. Say so if asked to; the user can save an answer as a note with the button under it.',
 		...(input.notes === null

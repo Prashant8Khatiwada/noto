@@ -1,8 +1,8 @@
 import type { RoadIconName } from '#lib/road-icons.js';
 
-// The roadmaps Noto itself publishes. Written to be useful on their own: every link
+// The roadmaps Sketchroad itself publishes. Written to be useful on their own: every link
 // was tried, and nothing claims more than it can keep. Add one at the top and run
-// `pnpm noto:official <email>` again; those already published are left alone.
+// `pnpm official <email>` again; those already published are left alone.
 
 type Part = {
 	kind: 'STEP' | 'LINK' | 'QUESTION' | 'CHOICE';

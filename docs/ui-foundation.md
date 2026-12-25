@@ -1,4 +1,4 @@
-# Noto UI foundation
+# Sketchroad UI foundation
 
 One set of rules so every page looks and behaves the same. When in doubt, use
 less: fewer boxes, fewer words, one clear action.
@@ -362,7 +362,7 @@ goes through Import a chat. Tests use a stand-in provider (`tests/smoke/fake-ai.
 `/import` turns a pasted chat into lines. Every option in
 `CONVERSATION_ACTIONS` (`#lib/conversations.ts`) gives the same draft, checked
 on one screen before saving, so a new option is one entry there. With an API
-key Noto asks the model; without one the user copies the same instructions and
+key Sketchroad asks the model; without one the user copies the same instructions and
 pastes the answer back, which opens by itself when it is right. Three stages, always
 visible: Paste, Choose, Check. The default is a new project, because lines in no
 project are hard to find again; three or more to-dos land on the Roadmap tab.

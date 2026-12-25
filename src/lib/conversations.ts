@@ -111,7 +111,7 @@ export function toDraft(answer: Draft): Draft {
 	};
 }
 
-/** The instructions, the same whether Noto asks the model or the user does. */
+/** The instructions, the same whether Sketchroad asks the model or the user does. */
 export function instructions(action: ConversationActionId, custom: string, today: Day): string {
 	const chosen = CONVERSATION_ACTIONS.find((a) => a.id === action);
 	return [

@@ -82,7 +82,7 @@ function block(n: JSONContent, inTask = false): string[] {
 	}
 }
 
-/** The editor's document as Noto's line text. */
+/** The editor's document as Sketchroad's line text. */
 export function docToText(doc: JSONContent): string {
 	const lines = (doc.content ?? []).flatMap((n) => block(n));
 	return lines
@@ -167,7 +167,7 @@ function nest(list: JSONContent, line: string) {
 		});
 }
 
-/** Noto's line text as an editor document. */
+/** Sketchroad's line text as an editor document. */
 export function textToDoc(input: string): JSONContent {
 	const lines = input.replace(/\r\n?/g, '\n').split('\n');
 	const out: JSONContent[] = [];

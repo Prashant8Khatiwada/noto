@@ -28,7 +28,7 @@
 	);
 </script>
 
-<svelte:head><title>Walk along: {data.title} · Noto</title></svelte:head>
+<svelte:head><title>Walk along: {data.title} · Sketchroad</title></svelte:head>
 
 <PublicHeader signedIn={data.signedIn} />
 <main class="mx-auto max-w-6xl px-4 pt-14 pb-28 sm:px-6 lg:px-10">

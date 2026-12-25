@@ -15,7 +15,7 @@ export async function apiUser(event: RequestEvent): Promise<string | Response> {
 	const header = event.request.headers.get('authorization') ?? '';
 	const token = /^Bearer\s+(\S+)$/i.exec(header)?.[1];
 	const owner = token ? await tokenOwner(token) : null;
-	if (!owner) return fail(401, 'Send a personal access token: Authorization: Bearer noto_…');
+	if (!owner) return fail(401, 'Send a personal access token: Authorization: Bearer sketchroad_…');
 	const limit = await hit(`api:${owner.tokenId}`, API_LIMIT, MINUTE);
 	if (!limit.ok) {
 		const s = Math.ceil(limit.retryAfter / 1000);

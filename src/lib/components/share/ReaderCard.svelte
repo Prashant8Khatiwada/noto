@@ -25,7 +25,7 @@
 	<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved above -->
 	{#if copy}
 		<p class="mt-1.5 text-sm leading-6 text-muted-foreground">
-			You have this roadmap in Noto already. Tick it off there.
+			You have this roadmap in Sketchroad already. Tick it off there.
 		</p>
 		<Button class="mt-5 w-full" href={resolve('/(app)/roadmap/[id]', { id: copy })}>
 			Open my copy

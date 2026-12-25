@@ -9,9 +9,9 @@
 <div class="relative flex min-h-screen flex-col items-center justify-center px-4 py-12">
 	<div class="absolute top-4 right-4"><ThemeToggle /></div>
 	<div class="mb-8 flex flex-col items-center text-center">
-		<Logo size="lg" class="shadow-sm" />
-		<p class="mt-3 text-lg font-semibold tracking-tight">Noto</p>
-		<p class="text-sm text-muted-foreground">Your projects, tasks and decisions, remembered.</p>
+		<Logo size="lg" />
+		<p class="mt-3 font-hand text-2xl leading-8 font-bold">Sketchroad</p>
+		<p class="text-sm text-muted-foreground">Draw the road to anything.</p>
 	</div>
 	<div class="w-full max-w-sm rounded-xl border bg-card p-6 shadow-sm">{@render children()}</div>
 </div>

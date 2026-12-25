@@ -1,5 +1,5 @@
 <script lang="ts">
-	// How Noto works, one thing at a time: a short list to pick from, and for each
+	// How Sketchroad works, one thing at a time: a short list to pick from, and for each
 	// an example, a sentence or two, and a way to try it.
 	import type { Component } from 'svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
@@ -113,7 +113,7 @@
 <Dialog.Root bind:open>
 	<Dialog.Content size="xl" class="sm:min-h-[30rem] sm:p-8">
 		<Dialog.Header>
-			<Dialog.Title class="text-xl tracking-tight">How Noto works</Dialog.Title>
+			<Dialog.Title class="text-xl tracking-tight">How Sketchroad works</Dialog.Title>
 			<Dialog.Description class="sr-only">Pick a topic to read about it.</Dialog.Description>
 		</Dialog.Header>
 

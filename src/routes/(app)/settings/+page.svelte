@@ -172,7 +172,7 @@
 					{:else if notify.permission === 'denied'}
 						Notifications are blocked for this site in your browser settings.
 					{:else}
-						While Noto is open in a tab, a notification at the same hour if anything is due.
+						While Sketchroad is open in a tab, a notification at the same hour if anything is due.
 					{/if}
 				{/snippet}
 				<Switch
@@ -281,7 +281,7 @@
 {:else}
 	<SettingsShell
 		title="AI assistant"
-		description="Optional. With your own key, Noto can tidy up what you write, suggest steps, sum up projects and sort pasted chats. Nothing is saved until you say so."
+		description="Optional. With your own key, Sketchroad can tidy up what you write, suggest steps, sum up projects and sort pasted chats. Nothing is saved until you say so."
 	>
 		{#if !data.encryptionReady}
 			<p class="flex items-start gap-2 text-sm text-destructive">

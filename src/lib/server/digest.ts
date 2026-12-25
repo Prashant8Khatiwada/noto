@@ -100,7 +100,7 @@ export function renderDigest(d: Digest, name: string | null) {
 		...(d.revisit.length
 			? ['Decisions to look at again', ...d.revisit.map((r) => `  • ${short(r.title)}`), '']
 			: []),
-		url ? `Open Noto: ${url}/today` : '',
+		url ? `Open Sketchroad: ${url}/today` : '',
 		'You get this because the daily digest is on in Settings → Reminders.'
 	].join('\n');
 
@@ -118,7 +118,7 @@ ${block(
 	'Decisions to look at again',
 	d.revisit.map((r) => `<li style="margin:0 0 6px">• ${esc(short(r.title))}</li>`)
 )}
-${url ? `<p style="margin:24px 0"><a href="${esc(url)}/today" style="background:#2563eb;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none">Open Noto</a></p>` : ''}
+${url ? `<p style="margin:24px 0"><a href="${esc(url)}/today" style="background:#2563eb;color:#fff;padding:8px 14px;border-radius:8px;text-decoration:none">Open Sketchroad</a></p>` : ''}
 <p style="color:#9ca3af;font-size:12px;margin-top:24px">You get this because the daily digest is on in Settings → Reminders.</p>
 </body></html>`;
 	return { subject, text, html };

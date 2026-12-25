@@ -121,9 +121,9 @@
 </script>
 
 {#snippet logo()}
-	<a href={resolve('/(app)/today')} class="flex items-center gap-2 font-semibold tracking-tight">
+	<a href={resolve('/(app)/today')} class="flex items-center gap-2.5">
 		<Logo size="md" />
-		Noto
+		<span class="pt-0.5 font-hand text-xl leading-6 font-bold">Sketchroad</span>
 	</a>
 {/snippet}
 
@@ -217,7 +217,7 @@
 			class="justify-start text-muted-foreground"
 			onclick={() => (ui.help = true)}
 		>
-			<CircleHelp /> How Noto works
+			<CircleHelp /> How Sketchroad works
 		</Button>
 		<Button
 			variant="ghost"

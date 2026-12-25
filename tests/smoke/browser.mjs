@@ -48,7 +48,7 @@ await page.fill('input[name=password]', 'password123');
 await page.click('button:has-text("Create account")');
 await page.waitForURL('**/today');
 await settle();
-check('welcome card for a new account', await page.getByText('Welcome to Noto').isVisible());
+check('welcome card for a new account', await page.getByText('Welcome to Sketchroad').isVisible());
 await shot('01-welcome');
 
 await page.click('button:has-text("Show me with an example project")');

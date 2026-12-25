@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import {
 	choicesSchema,
-	isNotosName,
+	isOurName,
 	makePage,
 	roadPageSchema,
 	type Choices
@@ -117,9 +117,9 @@ export async function saveDraft(
 ): Promise<string | null> {
 	const material = await publishMaterial(userId, threadId);
 	if (!material) return 'Project not found';
-	if (isNotosName(choices.author)) {
+	if (isOurName(choices.author)) {
 		const user = await db.user.findUnique({ where: { id: userId }, select: { official: true } });
-		if (!user?.official) return 'That name is Noto’s own. Choose another one.';
+		if (!user?.official) return 'That name is Sketchroad’s own. Choose another one.';
 	}
 	const draft = makePage(material, choices);
 	if (!draft.stops.length) return 'Include at least one stop';
