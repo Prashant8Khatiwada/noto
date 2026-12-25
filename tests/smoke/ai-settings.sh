@@ -9,7 +9,7 @@ UA=$(q "select id from \"User\" where email='ai-$TS@example.com'")
 FAKE="sk-ant-test-$TS-abcdWXYZ"
 
 echo "== without a key"
-r=$(get "$A" "/settings?section=ai"); [[ $r == 200* ]] && shows 'AI inside Sketchroad' && ok "settings page" || bad "settings" "$r"
+r=$(get "$A" /settings); [[ $r == 200* ]] && shows 'AI assistant' && ok "settings page" || bad "settings" "$r"
 r=$(curl -s -b "$A" -H "Origin: $B" -H 'content-type: application/json' -d '{"text":"buy milk"}' "$B/ai/capture")
 [[ $r == *'Set up AI in Settings'* ]] && ok "AI endpoints say to set up a key" || bad "no key" "$r"
 r=$(curl -s -o /dev/null -w '%{http_code}' -H "Origin: $B" -H 'content-type: application/json' -d '{"text":"x"}' "$B/ai/capture")

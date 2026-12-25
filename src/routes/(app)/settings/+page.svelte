@@ -27,6 +27,7 @@
 	import ComboField from '#lib/components/app/ComboField.svelte';
 	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
 	import SettingRow from '#lib/components/app/SettingRow.svelte';
+	import SettingsList from '#lib/components/app/SettingsList.svelte';
 	import SettingsShell from '#lib/components/app/SettingsShell.svelte';
 	import SettingsSection from '#lib/components/app/SettingsSection.svelte';
 	import { AI_PROVIDERS, providerInfo, type AiProviderName } from '#lib/ai/providers.js';
@@ -63,9 +64,9 @@
 	}));
 	onMount(loadNotify);
 
-	// the form for a key opens when it's asked for, or by a link that says so
-	// svelte-ignore state_referenced_locally
-	let changing = $state(page.url.searchParams.has('key') && !data.ai);
+	// a saved key shows as one line; its form opens on "Change"
+	let changing = $state(false);
+	const showForm = $derived(!data.ai || changing);
 
 	// reminders: Save shows once something changed
 	let emailDigest = $derived(data.reminders.emailDigest);
@@ -95,10 +96,10 @@
 
 {#if topic === 'reminders'}
 	<SettingsShell
-		topic="Reminders"
+		title="Reminders"
 		description="A morning note with what's on today, what slipped and decisions to look at again. Nothing on empty days."
 	>
-		<Form action="?section=reminders&/saveReminders" success="Reminders saved" class="grid gap-9">
+		<Form action="?section=reminders&/saveReminders" success="Reminders saved" class="divide-y">
 			<SettingsSection title="Daily digest">
 				<SettingRow label="Email me a daily digest" for="email-digest">
 					{#snippet hint()}
@@ -155,12 +156,12 @@
 				</SettingRow>
 			</SettingsSection>
 			{#if form && 'remindersError' in form}
-				<p class="text-sm text-destructive" role="alert">{form.remindersError}</p>
+				<p class="py-6 text-sm text-destructive" role="alert">{form.remindersError}</p>
 			{:else if form && 'digestSent' in form}
-				<p class="text-sm text-success" role="status">Sent. Check your inbox.</p>
+				<p class="py-6 text-sm text-success" role="status">Sent. Check your inbox.</p>
 			{/if}
 			{#if remindersChanged}
-				<div><SubmitButton>Save changes</SubmitButton></div>
+				<div class="flex justify-end py-6"><SubmitButton>Save changes</SubmitButton></div>
 			{/if}
 		</Form>
 
@@ -185,7 +186,7 @@
 	</SettingsShell>
 {:else if topic === 'data'}
 	<SettingsShell
-		topic="Your data"
+		title="Your data"
 		description="Everything you write is yours: take it with you, or bring in notes from other apps."
 	>
 		<SettingsSection title="Download everything">
@@ -277,45 +278,20 @@
 				{/if}
 			</Form>
 		</SettingsSection>
-
-		<SettingsSection
-			title="For programmers"
-			description="Read and add notes from your own programs, or hear when something changes."
-		>
-			<div>
-				<Button variant="outline" href={resolve('/(app)/developers')}>API & webhooks</Button>
-			</div>
-		</SettingsSection>
 	</SettingsShell>
-{:else}
-	<SettingsShell topic="AI">
-		<SettingsSection
-			title="ChatGPT and Claude"
-			description="Say “save this to Sketchroad” in a chat there, and it’s here. Free, no key needed."
-		>
-			<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-				<Button
-					variant={data.connected.length ? 'outline' : 'default'}
-					href={resolve('/(app)/connections')}
-				>
-					{data.connected.length ? 'See connections' : 'Connect'}
-				</Button>
-				{#if data.connected.length}
-					<p class="text-sm text-muted-foreground">{data.connected.join(', ')} connected</p>
-				{/if}
-			</div>
-		</SettingsSection>
-		<SettingsSection
-			title="AI inside Sketchroad"
-			description="Tidies up what you write, suggests steps and sorts pasted chats. It needs an API key of your own. Nothing is saved until you say so."
-		>
-			{#if !data.encryptionReady}
-				<p class="flex items-start gap-2 text-sm text-destructive">
-					<TriangleAlert class="mt-0.5 size-4 shrink-0" />
-					AI keys can't be stored until the server has an ENCRYPTION_KEY set.
-				</p>
-			{:else}
-				{#if data.ai}
+{:else if topic === 'ai'}
+	<SettingsShell
+		title="AI assistant"
+		description="Optional. With your own key, Sketchroad can tidy up what you write, suggest steps, sum up projects and sort pasted chats. Nothing is saved until you say so."
+	>
+		{#if !data.encryptionReady}
+			<p class="flex items-start gap-2 py-6 text-sm text-destructive">
+				<TriangleAlert class="mt-0.5 size-4 shrink-0" />
+				AI keys can't be stored until the server has an ENCRYPTION_KEY set.
+			</p>
+		{:else}
+			{#if data.ai}
+				<SettingsSection title="Connected">
 					<SettingRow
 						label="{providerInfo[data.ai.provider].label} is on"
 						hint="{data.ai.model} · key ending {data.ai.keyLast4}"
@@ -334,10 +310,10 @@
 							/>
 						</div>
 					</SettingRow>
-				{:else if !changing}
-					<div><Button variant="outline" onclick={() => (changing = true)}>Add a key</Button></div>
-				{/if}
-				{#if changing}
+				</SettingsSection>
+			{/if}
+			{#if showForm}
+				<SettingsSection title={data.ai ? 'Change it' : 'Connect a provider'}>
 					<form
 						method="POST"
 						action="?section=ai&/saveAi"
@@ -458,11 +434,21 @@
 							>
 								{#if pending === 'test'}<LoaderCircle class="animate-spin" />{/if} Check key
 							</Button>
-							<Button variant="ghost" onclick={() => (changing = false)}>Cancel</Button>
+							{#if data.ai}
+								<Button variant="ghost" onclick={() => (changing = false)}>Cancel</Button>
+							{/if}
 						</div>
 					</form>
-				{/if}
+				</SettingsSection>
 			{/if}
-		</SettingsSection>
+		{/if}
 	</SettingsShell>
+{:else}
+	<SettingsList
+		user={data.user}
+		devices={data.devices}
+		reminders={data.reminders}
+		ai={data.ai}
+		connected={data.connected}
+	/>
 {/if}

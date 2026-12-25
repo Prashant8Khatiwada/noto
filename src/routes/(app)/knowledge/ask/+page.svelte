@@ -243,7 +243,7 @@
 		title="Connect your AI first"
 		description="Ask uses your own key from Anthropic, OpenAI or Google. You pay them for what you use; Sketchroad adds nothing."
 	>
-		<Button href="{resolve('/(app)/settings')}?section=ai&key">Add a key</Button>
+		<Button href="{resolve('/(app)/settings')}?section=ai">Add a key</Button>
 	</Message>
 {:else if messages.length}
 	<div class="mx-auto flex min-h-[calc(100dvh-11rem)] max-w-3xl flex-col">
