@@ -3,12 +3,11 @@
 	import Check from '@lucide/svelte/icons/check';
 	import Copy from '@lucide/svelte/icons/copy';
 	import Send from '@lucide/svelte/icons/send';
-	import Webhook from '@lucide/svelte/icons/webhook';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Message from '#lib/components/app/Message.svelte';
 	import Field from '#lib/components/app/Field.svelte';
 	import Form from '#lib/components/app/Form.svelte';
 	import SettingsShell from '#lib/components/app/SettingsShell.svelte';
@@ -180,7 +179,7 @@
 		</div>
 		{#if data.webhooks.length === 0}
 			<div class="border-t p-6">
-				<EmptyState icon={Webhook} size="sm" title="No webhooks yet" />
+				<Message size="sm" title="No webhooks yet" />
 			</div>
 		{:else}
 			<ul class="divide-y border-t" aria-label="Your webhooks">

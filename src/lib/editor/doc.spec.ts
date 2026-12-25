@@ -17,11 +17,19 @@ describe('editor text', () => {
 			'**bold** and *italic* and `code`',
 			'[a link](https://example.com) and https://example.com/x',
 			'![plan.png](/files/0b6f2d61-3a5c-4f0e-9a1d-2b3c4d5e6f70) Floor plan',
-			'First\n\nSecond'
+			'First\n\nSecond',
+			'~~old~~ and ***both***',
+			'\\*not italic\\*',
+			'`` a`b ``',
+			'````md\n```js\n1\n```\n````',
+			'| a | b |\n|---|---|\n| **1** | x \\| y |'
 		])
 			expect(round(t)).toBe(t);
 	});
 
+	it('keeps ticks', () => {
+		expect(round('- [x] a\n- [ ] b')).toBe('[x] a\n[ ] b');
+	});
 	it('writes to-do steps as indented lines', () => {
 		expect(round('[ ] Pack @fri\n  plates\n  glasses\nNext')).toBe(
 			'[ ] Pack @fri\n  plates\n  glasses\nNext'

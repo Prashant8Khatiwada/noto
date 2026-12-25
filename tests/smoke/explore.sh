@@ -29,7 +29,7 @@ r=$(anon "/explore?q=$Q"); [[ $r == 200 ]] && shows "Newer 100% $Q" && shows "Ol
 [[ $(pos "Newer 100% $Q") -lt $(pos "Older $Q") ]] && ok "newest first" || bad "order" ""
 anon "/explore?q=100%25+$Q" >/dev/null; shows "Newer 100% $Q" && ! shows "Older $Q" && ok "search takes % as it is" || bad "percent" ""
 anon "/explore?q=first+older+$Q" >/dev/null; shows "Older $Q" && ok "finds what a stop is called" || bad "stop search" ""
-r=$(anon "/explore?q=nothing-$Q"); shows 'No road there yet' && ok "nothing found" || bad "none" "$r"
+r=$(anon "/explore?q=nothing-$Q"); shows 'Draw it, publish it' && ok "nothing found" || bad "none" "$r"
 r=$(anon "/explore?q=%00%27%22&show=-5&sort=odd"); [[ $r == 200 ]] && ok "odd addresses" || bad "odd" "$r"
 r=$(get "$Bj" "/explore?q=$Q"); [[ $r == 303*"/discover?q=$Q" ]] && ok "signed in: inside the app" || bad "redirect" "$r"
 r=$(get "$Bj" "/discover?q=$Q"); [[ $r == 200* ]] && shows "Older $Q" && ok "and there it is" || bad "in app" "$r"

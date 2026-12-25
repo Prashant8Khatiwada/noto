@@ -43,6 +43,8 @@
 		CONVERSATION_ACTIONS,
 		MAX_CONVERSATION,
 		promptToCopy,
+		answerIn,
+		promptToRepair,
 		readAnswer,
 		type ConversationActionId,
 		type Draft,
@@ -120,10 +122,10 @@
 	});
 	/** An answer to our own prompt, pasted where the chat goes, is the draft already. */
 	function takeText(t: string) {
-		const d = readAnswer(t);
-		if (d?.lines.length) {
+		const read = answerIn(t);
+		if (read) {
 			answer = t;
-			show(d);
+			open(read);
 		} else text = t;
 	}
 	// the draft's to-dos as the road they will be
@@ -203,8 +205,25 @@
 	// pasting the answer is enough; no button needed when it's right
 	const wrongAnswer = $derived(!!answer.trim() && !readAnswer(answer));
 	function takeAnswer() {
-		const d = readAnswer(answer);
-		if (d) show(d);
+		const read = readAnswer(answer);
+		if (read) open(read);
+	}
+	function open({ draft: d, repaired, cutOff }: NonNullable<ReturnType<typeof readAnswer>>) {
+		show(d);
+		if (!d.lines.length) return;
+		if (cutOff)
+			toast.warning(
+				'The answer stops in the middle. Everything up to there is here: check the end.'
+			);
+		else if (repaired) toast.info('The answer had small mistakes in its format. They’re fixed.');
+	}
+	async function copyRepair() {
+		try {
+			await navigator.clipboard.writeText(promptToRepair);
+			toast.success('Copied. Send it in the same chat.');
+		} catch {
+			toast.error('Your browser did not allow copying.');
+		}
 	}
 
 	// a refresh or a visit to another page and back keeps the paste and the draft
@@ -367,7 +386,7 @@
 				placeholder="Select the whole chat, copy it, and paste it here…"
 				onpaste={(e) => {
 					const t = e.clipboardData?.getData('text/plain') ?? '';
-					if (!text.trim() && readAnswer(t)?.lines.length) {
+					if (!text.trim() && answerIn(t)) {
 						e.preventDefault();
 						takeText(t);
 					}
@@ -515,7 +534,7 @@
 				<Field
 					label="Paste the answer here"
 					errors={wrongAnswer
-						? ['That is not in the right format. Copy the whole answer, with the code block.']
+						? ['There is no plan to read in that. Copy the whole answer, with the code block.']
 						: undefined}
 				>
 					<Textarea
@@ -526,6 +545,11 @@
 						oninput={() => tick().then(takeAnswer)}
 					/>
 				</Field>
+				{#if wrongAnswer}
+					<Button variant="outline" class="-mt-3 justify-self-start" onclick={copyRepair}>
+						<Copy /> Copy a message that asks for it again
+					</Button>
+				{/if}
 			</section>
 		{/if}
 	</div>

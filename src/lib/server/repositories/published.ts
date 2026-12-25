@@ -256,3 +256,12 @@ export async function copyRoad(
 	});
 	return 'error' in made ? { error: 'Project not found' } : made;
 }
+
+/** Which of one's projects have a public roadmap. */
+export async function publishedThreads(userId: string) {
+	const rows = await db.publishedRoad.findMany({
+		where: { userId, live: { not: Prisma.AnyNull } },
+		select: { threadId: true }
+	});
+	return rows.map((r) => r.threadId);
+}

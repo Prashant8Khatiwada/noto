@@ -3,8 +3,7 @@
 	import { resolve } from '$app/paths';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import Coffee from '@lucide/svelte/icons/coffee';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Message from '#lib/components/app/Message.svelte';
 	import List from '#lib/components/app/List.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Section from '#lib/components/app/Section.svelte';
@@ -66,11 +65,7 @@
 </PageHeader>
 
 {#if data.quiet}
-	<EmptyState
-		icon={Coffee}
-		title="A quiet week"
-		description="Nothing was ticked off or decided. That’s fine too."
-	/>
+	<Message title="A quiet week" description="Nothing was ticked off or decided. That’s fine too." />
 {:else}
 	<div class="grid gap-12">
 		{#if w.roads.length}

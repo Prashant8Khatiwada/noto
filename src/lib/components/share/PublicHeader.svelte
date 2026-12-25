@@ -15,8 +15,7 @@
 		href={resolve('/')}
 		class="flex items-center gap-2.5 rounded-md outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 	>
-		<Logo size="md" />
-		<span class="pt-0.5 font-hand text-xl leading-6 font-bold">Sketchroad</span>
+		<Logo name />
 	</a>
 	<span class="ml-auto flex items-center gap-2">
 		<Button
@@ -35,12 +34,20 @@
 		>
 			How to use it
 		</Button>
-		<ThemeToggle />
+		<span class="max-[359px]:hidden"><ThemeToggle /></span>
 		{#if signedIn}
-			<Button href={resolve('/(app)/today')} variant="outline" size="sm">Open Sketchroad</Button>
+			<Button href={resolve('/(app)/today')} variant="outline" size="sm">
+				<span>
+					Open <span class="max-sm:hidden">Sketchroad</span><span class="sm:hidden">it</span>
+				</span>
+			</Button>
 		{:else}
 			<Button href={resolve('/(auth)/login')} variant="ghost" size="sm">Log in</Button>
-			<Button href={resolve('/(auth)/register')} size="sm">Try Sketchroad</Button>
+			<Button href={resolve('/(auth)/register')} size="sm">
+				<span>
+					Try <span class="max-sm:hidden">Sketchroad</span><span class="sm:hidden">it</span>
+				</span>
+			</Button>
 		{/if}
 	</span>
 </header>

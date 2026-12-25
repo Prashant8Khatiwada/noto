@@ -1,15 +1,16 @@
-// A small Markdown reader for notes: headings, lists, quotes, code blocks,
-// dividers, **bold**, *italic*, `code` and links. It returns a tree that
-// Markdown.svelte renders as elements, never as raw HTML.
+// A small Markdown reader for notes: headings, lists, checklists, quotes, code blocks,
+// tables, dividers, **bold**, *italic*, ~~struck~~, `code` and links. It returns a tree
+// that Markdown.svelte renders as elements, never as raw HTML.
 
 export type Inline =
 	| { t: 'text'; v: string }
 	| { t: 'code'; v: string }
-	| { t: 'b' | 'i'; c: Inline[] }
+	| { t: 'b' | 'i' | 's'; c: Inline[] }
 	| { t: 'link'; href: string; c: Inline[] }
 	| { t: 'img'; src: string; alt: string }
 	| { t: 'tag'; v: string };
 
+export type Align = 'left' | 'center' | 'right' | null;
 export type Block =
 	| { t: 'h'; level: 1 | 2 | 3; c: Inline[] }
 	| { t: 'p'; lines: Inline[][] }
@@ -18,41 +19,121 @@ export type Block =
 	| { t: 'ol'; start: number; items: Inline[][]; level: number }
 	| { t: 'quote'; lines: Inline[][] }
 	| { t: 'code'; lang: string; v: string }
+	| { t: 'table'; align: Align[]; head: Inline[][]; rows: Inline[][][] }
 	| { t: 'hr' };
 
-// images only from our own /files/ (uploaded by the user); links to http(s) or /files/
-const INLINE =
-	/!\[([^\]\n]*)\]\((\/files\/[0-9a-f-]{36})\)|(`[^`\n]+`)|\[([^\]\n]+)\]\(((?:https?:\/\/|\/files\/)[^)\s]+)\)|(\*\*[^*\n]+\*\*)|(?<![\w*])\*([^*\s][^*\n]*?)\*(?![\w*])|(?<!\w)_([^_\s][^_\n]*?)_(?!\w)|(https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]])|(?<![\w+])\+([a-z][a-z0-9-]{0,39})(?![\w+])/gi;
+// an address may have one pair of brackets in it: …/wiki/Tree_(data_structure)
+const URL = String.raw`(?:[^\s()<>"]|\([^\s()]*\))+`;
+// images only from our own /files/ (uploaded by the user), others become links;
+// links to http(s) or /files/
+// (__init__ is a name in Python, not a bold "init")
+const INLINE = new RegExp(
+	[
+		String.raw`\\(?<esc>[\\\x60*_{}[\]()#+\-.!|~>])`,
+		String.raw`!\[(?<alt>[^\]\n]*)\]\((?<src>\/files\/[0-9a-f-]{36})\)`,
+		String.raw`!\[(?<far>[^\]\n]*)\]\((?<farSrc>https?:\/\/${URL})(?:\s+"[^"\n]*")?\)`,
+		'(?<code>`` ?[^\\n]+? ?``(?!`)|`[^`\\n]+`)',
+		String.raw`\[(?<label>(?:[^[\]\n]|\[[^\]\n]*\])+)\]\((?<href>(?:https?:\/\/|\/files\/)${URL})(?:\s+"[^"\n]*")?\)`,
+		String.raw`<(?<auto>https?:\/\/[^\s<>]+)>`,
+		String.raw`\*\*\*(?<both>[^*\n]+)\*\*\*`,
+		String.raw`\*\*(?<bold>(?=\S)(?:[^*\n]|\*(?!\*))+)\*\*`,
+		String.raw`(?<!\w)__(?!\w+__)(?<bold2>[^_\s](?:[^_\n]|_(?!_))*)__(?!\w)`,
+		String.raw`~~(?<struck>[^~\n]+)~~`,
+		String.raw`(?<![\w*])\*(?<star>[^*\s][^*\n]*?)\*(?![\w*])`,
+		String.raw`(?<!\w)_(?<under>[^_\s][^_\n]*?)_(?!\w)`,
+		String.raw`(?<url>https?:\/\/[^\s<>"']+[^\s<>"'.,;:!?)\]])`,
+		String.raw`(?<![\w+])\+(?<tag>[a-z][a-z0-9-]{0,39})(?![\w+])`
+	].join('|'),
+	'gi'
+);
 
-export function parseInline(text: string): Inline[] {
+/** literal: \* stays \*, for the editor, which saves what it shows */
+export function parseInline(text: string, literal = false): Inline[] {
 	const out: Inline[] = [];
+	const say = (v: string) => {
+		const last = out.at(-1);
+		if (last?.t === 'text') last.v += v;
+		else if (v) out.push({ t: 'text', v });
+	};
 	let last = 0;
 	for (const m of text.matchAll(INLINE)) {
-		const at = m.index;
-		if (at > last) out.push({ t: 'text', v: text.slice(last, at) });
-		const [whole, imgAlt, imgSrc, code, linkText, linkHref, bold, star, under, url, tag] = m;
-		if (imgSrc) out.push({ t: 'img', src: imgSrc, alt: imgAlt });
-		else if (code) out.push({ t: 'code', v: code.slice(1, -1) });
-		else if (linkText) out.push({ t: 'link', href: linkHref, c: parseInline(linkText) });
-		else if (bold) out.push({ t: 'b', c: parseInline(bold.slice(2, -2)) });
-		else if (star ?? under) out.push({ t: 'i', c: parseInline(star ?? under) });
-		else if (url) out.push({ t: 'link', href: url, c: [{ t: 'text', v: url }] });
-		else if (tag) out.push({ t: 'tag', v: tag.toLowerCase() });
-		last = at + whole.length;
+		if (m.index > last) say(text.slice(last, m.index));
+		last = m.index + m[0].length;
+		const g = m.groups as Record<string, string | undefined>;
+		if (g.esc) say(literal ? m[0] : g.esc);
+		else if (g.src) out.push({ t: 'img', src: g.src, alt: g.alt ?? '' });
+		else if (g.farSrc)
+			out.push({ t: 'link', href: g.farSrc, c: [{ t: 'text', v: g.far || g.farSrc }] });
+		else if (g.code) out.push({ t: 'code', v: g.code.replace(/^`` ?| ?``$|^`|`$/g, '') });
+		else if (g.href) out.push({ t: 'link', href: g.href, c: parseInline(g.label ?? '', literal) });
+		else if (g.both) out.push({ t: 'b', c: [{ t: 'i', c: parseInline(g.both, literal) }] });
+		else if (g.bold ?? g.bold2)
+			out.push({ t: 'b', c: parseInline(g.bold ?? g.bold2 ?? '', literal) });
+		else if (g.struck) out.push({ t: 's', c: parseInline(g.struck, literal) });
+		else if (g.star ?? g.under)
+			out.push({ t: 'i', c: parseInline(g.star ?? g.under ?? '', literal) });
+		else if (g.auto ?? g.url) {
+			const url = g.auto ?? g.url ?? '';
+			out.push({ t: 'link', href: url, c: [{ t: 'text', v: url }] });
+		} else if (g.tag) out.push({ t: 'tag', v: g.tag.toLowerCase() });
 	}
-	if (last < text.length) out.push({ t: 'text', v: text.slice(last) });
+	if (last < text.length) say(text.slice(last));
 	return out;
 }
 
-const UL = /^\s*[-*•]\s+(.*)$/;
+// ---- code blocks: ``` or ~~~, closed by the same, so a longer one can hold a shorter one
+
+export type Fence = { mark: string; lang: string; indent: number };
+export function fenceStart(line: string): Fence | null {
+	const m = /^(\s*)(`{3,}|~{3,})\s*([\w+#.-]*)[^`]*$/.exec(line);
+	return m && { mark: m[2], lang: m[3], indent: m[1].length };
+}
+export const fenceEnds = (line: string, { mark }: Fence) => {
+	const s = line.trim();
+	return s.length >= mark.length && s === mark[0].repeat(s.length);
+};
+/** Its lines, without what the whole block was indented by, and where it ended. */
+export function readFence(lines: string[], at: number, fence: Fence) {
+	const body: string[] = [];
+	let i = at + 1;
+	for (; i < lines.length && !fenceEnds(lines[i], fence); i++) {
+		const own = /^[ \t]*/.exec(lines[i])![0].length;
+		body.push(lines[i].slice(Math.min(own, fence.indent)));
+	}
+	return { code: body.join('\n'), end: i };
+}
+
+// ---- tables
+
+const RULE = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
+/** Splits at each | that isn't escaped or inside `code`. */
+function cells(line: string): string[] {
+	const parts = line.trim().match(/(?:\\.|`[^`]*`|[^|\\]|\\$)+|\|/g) ?? [];
+	const out = [''];
+	for (const p of parts)
+		if (p === '|') out.push('');
+		else out[out.length - 1] += p;
+	if (!out[0].trim()) out.shift();
+	if (out.length && !out.at(-1)!.trim()) out.pop();
+	return out.map((c) => c.trim().replaceAll('\\|', '|'));
+}
+/** Does a table start here: a row with | in it, and a line of dashes under it? */
+export const isTable = (line: string, under: string | undefined) =>
+	line.includes('|') &&
+	!!under?.includes('-') &&
+	under.includes('|') &&
+	RULE.test(under) &&
+	cells(line).length === cells(under).length;
+
+// a checklist line may come without its dash: that's how the editor writes to-dos
+const UL = /^\s*(?:[-*•+]\s+|(?=\[[ xX]\]\s))(.*)$/;
 const OL = /^\s*(\d+)[.)]\s+(.*)$/;
 const QUOTE = /^\s*>\s?(.*)$/;
-const HEAD = /^(#{1,3})\s+(.*)$/;
+const HEAD = /^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/;
 const HR = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/;
 /** Two spaces (or a tab) are one level; more than three can't be told apart on a phone. */
 const depth = (line: string) =>
 	Math.min(3, Math.floor(/^[ \t]*/.exec(line)![0].replaceAll('\t', '  ').length / 2));
-const FENCE = /^\s*```\s*([\w+-]*)\s*$/;
 
 export function parseMarkdown(text: string): Block[] {
 	const lines = text.replace(/\r\n?/g, '\n').split('\n');
@@ -60,11 +141,31 @@ export function parseMarkdown(text: string): Block[] {
 	const lastBlock = () => blocks.at(-1);
 	for (let i = 0; i < lines.length; i++) {
 		const line = lines[i];
-		const fence = FENCE.exec(line);
+		const fence = fenceStart(line);
 		if (fence) {
-			const body: string[] = [];
-			for (i++; i < lines.length && !/^\s*```\s*$/.test(lines[i]); i++) body.push(lines[i]);
-			blocks.push({ t: 'code', lang: fence[1], v: body.join('\n') });
+			const { code, end } = readFence(lines, i, fence);
+			blocks.push({ t: 'code', lang: fence.lang, v: code });
+			i = end;
+			continue;
+		}
+		if (isTable(line, lines[i + 1])) {
+			const align = cells(lines[i + 1]).map((c): Align =>
+				c.endsWith(':')
+					? c.startsWith(':')
+						? 'center'
+						: 'right'
+					: c.startsWith(':')
+						? 'left'
+						: null
+			);
+			const rows: Inline[][][] = [];
+			const head = cells(line).map((c) => parseInline(c));
+			for (i += 2; i < lines.length && lines[i].includes('|'); i++) {
+				const row = cells(lines[i]);
+				rows.push(head.map((_, c) => parseInline(row[c] ?? '')));
+			}
+			i--;
+			blocks.push({ t: 'table', align, head, rows });
 			continue;
 		}
 		if (!line.trim()) {
@@ -74,7 +175,7 @@ export function parseMarkdown(text: string): Block[] {
 		let m: RegExpExecArray | null;
 		const prev = lastBlock();
 		if ((m = HEAD.exec(line))) {
-			blocks.push({ t: 'h', level: m[1].length as 1 | 2 | 3, c: parseInline(m[2]) });
+			blocks.push({ t: 'h', level: Math.min(3, m[1].length) as 1 | 2 | 3, c: parseInline(m[2]) });
 		} else if (HR.test(line)) {
 			blocks.push({ t: 'hr' });
 		} else if ((m = UL.exec(line))) {
@@ -102,3 +203,20 @@ export function parseMarkdown(text: string): Block[] {
 /** True when the text is one plain line (rendered inline, without block spacing). */
 export const isSimple = (blocks: Block[]) =>
 	blocks.length === 1 && blocks[0].t === 'p' && blocks[0].lines.length === 1;
+
+/** Text somebody pasted: is it written in Markdown? One such line is enough. */
+export function looksLikeMarkdown(text: string): boolean {
+	const lines = text.replace(/\r\n?/g, '\n').split('\n');
+	return (
+		lines.some(
+			(l, i) =>
+				/^#{1,6}\s+\S/.test(l) ||
+				/^\s*(?:`{3,}|~{3,})/.test(l) ||
+				/^\s*[-*+]\s+\S/.test(l) ||
+				/^\s*>\s/.test(l) ||
+				isTable(l, lines[i + 1])
+		) ||
+		lines.filter((l) => /^\s*\d+[.)]\s+\S/.test(l)).length > 1 ||
+		/\*\*[^*\s][^*\n]*\*\*|`[^`\n]+`|\[[^\]\n]+\]\(https?:/.test(text)
+	);
+}

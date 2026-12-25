@@ -2,10 +2,9 @@
 	// Roads people published for others to find. The same page inside the app and outside.
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import Compass from '@lucide/svelte/icons/compass';
 	import Search from '@lucide/svelte/icons/search';
 	import { CATEGORIES, categoryLabel, categoryOf } from '#lib/categories.js';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Message from '#lib/components/app/Message.svelte';
 	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import RoadSketch from '#lib/components/roadmap/RoadSketch.svelte';
@@ -139,34 +138,27 @@
 		</div>
 	{/if}
 {:else if query.q}
-	<EmptyState
-		icon={Compass}
-		title="No road there yet"
-		description="Nobody has published one about “{query.q}”{query.about
-			? ` in ${categoryLabel(query.about)}`
-			: ''}. You could be the first."
+	<Message
+		kind="none"
+		title="No road to “{query.q}” yet"
+		description="{query.about
+			? `Not in ${categoryLabel(query.about)}, that is. `
+			: ''}Draw it, publish it, and the next one looking will find yours."
 	>
-		<div class="mt-4 flex flex-wrap justify-center gap-2">
-			<Button href={resolve('/(app)/roadmap/new')}>Draw it</Button>
-			<Button variant="outline" href={link({ q: '', about: '' })}>See all</Button>
-		</div>
-	</EmptyState>
+		<Button href={resolve('/(app)/roadmap/new')}>Draw it yourself</Button>
+		<Button variant="ghost" href={link({ q: '', about: '' })}>See all roads</Button>
+	</Message>
 {:else if query.about}
-	<EmptyState
-		icon={Compass}
-		title="No road there yet"
-		description="Nobody has published one about {categoryOf(query.about)
-			?.word} yet. You could be the first."
+	<Message
+		title="No roads about {categoryOf(query.about)?.word} yet"
+		description="Know the way? Draw it, publish it, and it’s the first one here."
 	>
-		<div class="mt-4 flex flex-wrap justify-center gap-2">
-			<Button href={resolve('/(app)/roadmap/new')}>Draw it</Button>
-			<Button variant="outline" href={link({ about: '' })}>See all</Button>
-		</div>
-	</EmptyState>
+		<Button href={resolve('/(app)/roadmap/new')}>Draw it yourself</Button>
+		<Button variant="ghost" href={link({ about: '' })}>See all roads</Button>
+	</Message>
 {:else}
-	<EmptyState
-		icon={Compass}
-		title="Nobody has been here yet"
-		description="Publish a roadmap with “Show it in Explore” on, and it’s the first one here."
+	<Message
+		title="No roads here yet"
+		description="Publish a roadmap with “Show it in Explore” on, and it shows up here."
 	/>
 {/if}

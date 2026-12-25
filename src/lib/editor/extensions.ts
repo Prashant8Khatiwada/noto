@@ -1,6 +1,6 @@
 // What the rich editor understands. Only what Sketchroad can save and show:
 // headings 1–3, lists, to-dos with steps, quotes, code, dividers, bold,
-// italic, inline code, links and uploaded images.
+// italic, struck through, inline code, links and uploaded images.
 
 import { Extension, type AnyExtension } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
@@ -42,7 +42,6 @@ export function extensions(placeholder: () => string): AnyExtension[] {
 	return [
 		StarterKit.configure({
 			heading: { levels: [1, 2, 3] },
-			strike: false,
 			underline: false,
 			hardBreak: false,
 			trailingNode: false,

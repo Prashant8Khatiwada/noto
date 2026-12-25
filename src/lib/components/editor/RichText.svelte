@@ -10,6 +10,7 @@
 	import { codeKey, fenceOf } from '#lib/editor/code.js';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 	import Hash from '@lucide/svelte/icons/hash';
+	import { looksLikeMarkdown } from '#lib/markdown.js';
 	import { findTrigger, matchCommands, type Trigger } from '#lib/capture/editor.js';
 	import { docToText, inlineNodes, textToDoc } from '#lib/editor/doc.js';
 	import { extensions } from '#lib/editor/extensions.js';
@@ -303,6 +304,16 @@
 		if (!files.length) return;
 		uploading += files.length;
 		for (const file of files) {
+			if (isMarkdownFile(file)) {
+				const text = (await file.text()).trim();
+				uploading--;
+				editor
+					?.chain()
+					.focus()
+					.insertContent(textToDoc(text).content ?? [])
+					.run();
+				continue;
+			}
 			const md = await uploadAsMarkdown(file);
 			uploading--;
 			if (!md || !editor) continue;
@@ -313,6 +324,34 @@
 				.run();
 		}
 	}
+	/** Code copied in VS Code or on LeetCode says what language it is: it becomes a code block. */
+	function pasteCode(code: string, from: string) {
+		const mode = /"mode":"([\w+#-]+)"/.exec(from)?.[1];
+		if (!editor || !mode || /^(markdown|plaintext)$/.test(mode) || !code.trim().includes('\n'))
+			return false;
+		if (editor.isActive('codeBlock')) return false;
+		editor.commands.insertContent([
+			{
+				type: 'codeBlock',
+				attrs: { language: mode },
+				content: [{ type: 'text', text: code.replace(/\r\n?/g, '\n').replace(/\s+$/, '') }]
+			},
+			{ type: 'paragraph' }
+		]);
+		return true;
+	}
+	/** Markdown shows as what it means at once, instead of as # and ** until it's saved. */
+	function pasteMarkdown(text: string) {
+		const ed = editor;
+		if (!ed || ed.isActive('codeBlock') || ed.isActive('code') || !looksLikeMarkdown(text))
+			return false;
+		const content = textToDoc(text.trim()).content ?? [];
+		const one = content.length === 1 && content[0].type === 'paragraph';
+		ed.commands.insertContent(one ? (content[0].content ?? []) : content);
+		return true;
+	}
+	/** A Markdown file is text to go on with, not something to attach. */
+	const isMarkdownFile = (f: File) => /\.(md|markdown)$/i.test(f.name) && f.size < 100_000;
 	function takeFiles(e: ClipboardEvent | DragEvent) {
 		const files = filesOf(e);
 		if (!files.length) return false;
@@ -347,8 +386,12 @@
 							class: cn('rich outline-none', className)
 						},
 						handleKeyDown: (_view, e) => keydown(e),
-						handlePaste: (_view, e) =>
-							takeFiles(e) || !!onpastetext?.(e.clipboardData?.getData('text/plain') ?? ''),
+						handlePaste: (_view, e) => {
+							if (takeFiles(e)) return true;
+							const plain = e.clipboardData?.getData('text/plain') ?? '';
+							const from = e.clipboardData?.getData('vscode-editor-data') ?? '';
+							return pasteCode(plain, from) || !!onpastetext?.(plain) || pasteMarkdown(plain);
+						},
 						handleDrop: (_view, e) => takeFiles(e)
 					},
 					onUpdate: ({ editor: e }) => {

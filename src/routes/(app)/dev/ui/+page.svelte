@@ -15,7 +15,7 @@
 	import Section from '#lib/components/app/Section.svelte';
 	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import Tabs from '#lib/components/app/Tabs.svelte';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Message from '#lib/components/app/Message.svelte';
 
 	const variants = ['default', 'outline', 'secondary', 'ghost', 'destructive', 'link'] as const;
 	const sizes = ['xs', 'sm', 'default', 'lg'] as const;
@@ -124,10 +124,12 @@
 		/>
 	</Section>
 
-	<Section title="Empty states">
+	<Section title="Messages">
 		<div class="grid gap-4 sm:grid-cols-2">
-			<EmptyState icon={Search} title="Nothing here yet" description="One short line of help." />
-			<EmptyState size="sm" description="Nothing open." />
+			{#each ['empty', 'none', 'lost', 'broken'] as const as kind (kind)}
+				<Message {kind} title="{kind}: one line" description="One short line of help." />
+			{/each}
+			<Message size="sm" title="Nothing open." />
 		</div>
 	</Section>
 </div>

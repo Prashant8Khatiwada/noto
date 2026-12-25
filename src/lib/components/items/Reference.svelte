@@ -2,11 +2,10 @@
 	// A project's reference notes, grouped by tag. "side": a short list next to the
 	// timeline, groups open on click. "full": the Reference tab, everything in view.
 	import { resolve } from '$app/paths';
-	import BookOpen from '@lucide/svelte/icons/book-open';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import Plus from '@lucide/svelte/icons/plus';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Message from '#lib/components/app/Message.svelte';
 	import List from '#lib/components/app/List.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -86,7 +85,7 @@
 				{/each}
 			</List>
 		{:else}
-			<EmptyState size="sm" title="Links, methods and facts to look up again." />
+			<Message size="sm" title="Links, methods and facts to look up again." />
 		{/if}
 	</Section>
 {:else}
@@ -147,8 +146,7 @@
 				{/each}
 			</div>
 		{:else}
-			<EmptyState
-				icon={BookOpen}
+			<Message
 				title="Nothing to look up yet"
 				description="Links, methods, checklists, facts: anything you'll want to find again."
 			/>

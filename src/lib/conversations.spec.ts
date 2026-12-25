@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	answerIn,
 	looksLikeConversation,
 	MAX_LINES,
 	promptToCopy,
@@ -14,13 +15,14 @@ const answer = { title: 'Lab', description: '', nextStep: '', lines: [line] };
 describe('conversations', () => {
 	it('reads an answer with a code fence and a sentence around it', () => {
 		const text = `Here you go:\n\`\`\`json\n${JSON.stringify(answer, null, 2)}\n\`\`\`\nAnything else?`;
-		expect(readAnswer(text)).toEqual(answer);
+		expect(readAnswer(text)).toEqual({ draft: answer, repaired: false, cutOff: false });
 	});
 
-	it('refuses answers in another shape', () => {
+	it('says so when there is nothing to read', () => {
 		expect(readAnswer('Sure! Here are your tasks')).toBeNull();
 		expect(readAnswer('{"lines": "none"}')).toBeNull();
 		expect(readAnswer('{ not json }')).toBeNull();
+		expect(readAnswer('')).toBeNull();
 	});
 
 	it('drops empty lines and bad days, and keeps steps on to-dos only', () => {
@@ -66,8 +68,13 @@ describe('looksLikeConversation', () => {
 		expect(looksLikeConversation('- rice\n- tea\n- soap')).toBe(false);
 	});
 
+	it('is not fooled by code in a chat', () => {
+		expect(answerIn('You: why does this fail?\nconst a = { lines: [1] }')).toBeNull();
+		expect(answerIn('Notes on { lines: }\nand so on')).toBeNull();
+	});
+
 	it('knows an answer to our own prompt', () => {
-		const answer = { title: 'A', description: '', nextStep: '', lines: [] };
+		const answer = { title: 'A', description: '', nextStep: '', lines: [line] };
 		expect(looksLikeConversation(JSON.stringify(answer))).toBe(true);
 	});
 });

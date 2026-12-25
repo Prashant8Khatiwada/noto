@@ -1,9 +1,8 @@
 <script lang="ts">
 	// Shows a note's text with its Markdown formatting. Built from elements, never raw HTML.
-	import Check from '@lucide/svelte/icons/check';
-	import Copy from '@lucide/svelte/icons/copy';
 	import { isSimple, parseMarkdown, type Inline } from '#lib/markdown.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
+	import CodeBlock from './CodeBlock.svelte';
 	import { cn } from '#lib/utils.js';
 	import { resolve } from '$app/paths';
 
@@ -22,13 +21,6 @@
 	} = $props();
 	const file = (url: string) => (url.startsWith('/files/') ? filesBase + url.slice(7) : url);
 	const blocks = $derived(parseMarkdown(text));
-
-	let copied = $state<number | null>(null);
-	async function copy(i: number, value: string) {
-		await navigator.clipboard.writeText(value);
-		copied = i;
-		setTimeout(() => (copied = null), 1500);
-	}
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- links to other sites, not app routes -->
@@ -40,7 +32,9 @@
 				{n.v}
 			</code>{:else if n.t === 'b'}<strong class="font-semibold">
 				{@render inline(n.c)}
-			</strong>{:else if n.t === 'i'}<em>{@render inline(n.c)}</em>{:else if n.t === 'link'}<a
+			</strong>{:else if n.t === 'i'}<em>{@render inline(n.c)}</em>{:else if n.t === 's'}<s>
+				{@render inline(n.c)}
+			</s>{:else if n.t === 'link'}<a
 				href={file(n.href)}
 				target="_blank"
 				rel="noopener noreferrer nofollow"
@@ -80,7 +74,7 @@
 {#if isSimple(blocks) && blocks[0].t === 'p'}
 	<p class={cn('break-words', className)}>{@render inline(blocks[0].lines[0])}</p>
 {:else}
-	<div class={cn('grid gap-2 break-words', className)}>
+	<div class={cn('grid grid-cols-[minmax(0,1fr)] gap-2 break-words', className)}>
 		{#each blocks as b, bi (bi)}
 			{#if b.t === 'h'}
 				{#if b.level === 1}
@@ -132,24 +126,33 @@
 				</blockquote>
 			{:else if b.t === 'hr'}
 				<hr class="my-1 border-border" />
-			{:else}
-				<div
-					class="group/code relative overflow-hidden rounded-lg border bg-muted/50 text-sm no-underline"
-				>
-					<div
-						class="flex items-center justify-between border-b px-3 py-1 text-xs text-muted-foreground"
-					>
-						<span class="font-mono">{b.lang || 'code'}</span>
-						<button
-							type="button"
-							class="flex items-center gap-1 rounded px-1.5 py-0.5 hover:bg-muted hover:text-foreground"
-							onclick={() => copy(bi, b.v)}
-						>
-							{#if copied === bi}<Check class="size-3.5" /> Copied{:else}<Copy class="size-3.5" /> Copy{/if}
-						</button>
-					</div>
-					<pre class="overflow-x-auto p-3 font-mono text-[13px] leading-5"><code>{b.v}</code></pre>
+			{:else if b.t === 'table'}
+				<div class="overflow-x-auto rounded-lg border">
+					<table class="w-full border-collapse text-sm leading-6">
+						<thead class="bg-muted/50">
+							<tr>
+								{#each b.head as cell, i (i)}
+									<th class="px-3 py-1.5 text-left font-semibold" style:text-align={b.align[i]}>
+										{@render inline(cell)}
+									</th>
+								{/each}
+							</tr>
+						</thead>
+						<tbody>
+							{#each b.rows as row, r (r)}
+								<tr class="border-t">
+									{#each row as cell, i (i)}
+										<td class="px-3 py-1.5 align-top" style:text-align={b.align[i]}>
+											{@render inline(cell)}
+										</td>
+									{/each}
+								</tr>
+							{/each}
+						</tbody>
+					</table>
 				</div>
+			{:else}
+				<CodeBlock code={b.v} lang={b.lang} />
 			{/if}
 		{/each}
 	</div>

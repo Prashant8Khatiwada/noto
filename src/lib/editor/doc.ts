@@ -4,7 +4,7 @@
 // editor's document and that text. Pure, so they run in tests.
 
 import type { JSONContent } from '@tiptap/core';
-import { parseInline, type Inline } from '#lib/markdown.js';
+import { fenceStart, parseInline, readFence, type Inline } from '#lib/markdown.js';
 
 type Mark = { type: string; attrs?: Record<string, unknown> };
 
@@ -17,10 +17,11 @@ function wrap(text: string, marks: Mark[]): string {
 	if (!core) return text;
 	let s = core;
 	const has = (t: string) => marks.some((m) => m.type === t);
-	if (has('code')) s = `\`${s}\``;
+	if (has('code')) s = s.includes('`') ? `\`\` ${s} \`\`` : `\`${s}\``;
 	else {
 		if (has('italic')) s = `*${s}*`;
 		if (has('bold')) s = `**${s}**`;
+		if (has('strike')) s = `~~${s}~~`;
 	}
 	const link = marks.find((m) => m.type === 'link');
 	const href = typeof link?.attrs?.href === 'string' ? link.attrs.href : '';
@@ -60,7 +61,11 @@ function block(n: JSONContent, inTask = false): string[] {
 		case 'codeBlock': {
 			const lang = typeof n.attrs?.language === 'string' ? n.attrs.language : '';
 			const code = (n.content ?? []).map((c) => c.text ?? '').join('');
-			return ['```' + lang, ...code.split('\n'), '```'];
+			// longer than any in the code itself
+			const mark = '`'.repeat(
+				Math.max(3, ...[...code.matchAll(/`{3,}/g)].map((m) => m[0].length + 1))
+			);
+			return [mark + lang, ...code.split('\n'), mark];
 		}
 		case 'horizontalRule':
 			return ['---'];
@@ -103,6 +108,7 @@ function toNodes(parts: Inline[], marks: Mark[] = []): JSONContent[] {
 		else if (p.t === 'code' && p.v) out.push(text(p.v, [...marks, { type: 'code' }]));
 		else if (p.t === 'b') out.push(...toNodes(p.c, [...marks, { type: 'bold' }]));
 		else if (p.t === 'i') out.push(...toNodes(p.c, [...marks, { type: 'italic' }]));
+		else if (p.t === 's') out.push(...toNodes(p.c, [...marks, { type: 'strike' }]));
 		else if (p.t === 'link')
 			out.push(...toNodes(p.c, [...marks, { type: 'link', attrs: { href: p.href } }]));
 		else if (p.t === 'img') out.push({ type: 'image', attrs: { src: p.src, alt: p.alt } });
@@ -113,7 +119,7 @@ function toNodes(parts: Inline[], marks: Mark[] = []): JSONContent[] {
 
 /** One line of Markdown as editor nodes (text with marks, images). */
 export function inlineNodes(md: string): JSONContent[] {
-	return toNodes(parseInline(md));
+	return toNodes(parseInline(md, true));
 }
 
 const para = (md: string): JSONContent => {
@@ -126,16 +132,15 @@ const item = (type: string, md: string, checked = false): JSONContent => ({
 	content: [para(md)]
 });
 
-const FENCE = /^\s*```\s*([\w+-]*)\s*$/;
-const HEAD = /^(#{1,3})\s+(.*)$/;
+const HEAD = /^(#{1,6})\s+(.*?)(?:\s+#+)?\s*$/;
 const HR = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/;
 const TASK = /^(?:[-*]\s*)?\[([\sxX]?)\]\s*(.*)$/;
-const UL = /^\s*[-*•]\s+(.*)$/;
+const UL = /^\s*[-*•+]\s+(.*)$/;
 const OL = /^\s*(\d+)[.)]\s+(.*)$/;
 const QUOTE = /^\s*>\s?(.*)$/;
 const INDENTED = /^[ \t]+\S/;
 const STEP = /^(?:[-*•]\s+|\[[\sxX]?\]\s*)/;
-const TICKED = /^\s*\[[xX]\]/;
+const TICKED = /^\s*(?:[-*+]\s+)?\[[xX]\]/;
 
 const isList = (n: JSONContent | undefined): n is JSONContent =>
 	n?.type === 'bulletList' || n?.type === 'orderedList';
@@ -176,13 +181,13 @@ export function textToDoc(input: string): JSONContent {
 		const line = lines[i];
 		const prev = last();
 		let m: RegExpExecArray | null;
-		if ((m = FENCE.exec(line))) {
-			const body: string[] = [];
-			for (i++; i < lines.length && !/^\s*```\s*$/.test(lines[i]); i++) body.push(lines[i]);
-			const code = body.join('\n');
+		const fence = fenceStart(line);
+		if (fence) {
+			const { code, end } = readFence(lines, i, fence);
+			i = end;
 			out.push({
 				type: 'codeBlock',
-				attrs: { language: m[1] || null },
+				attrs: { language: fence.lang || null },
 				...(code && { content: [text(code)] })
 			});
 		} else if (INDENTED.test(line) && prev?.type === 'taskList') {
@@ -195,7 +200,7 @@ export function textToDoc(input: string): JSONContent {
 			nest(prev, line);
 		} else if ((m = HEAD.exec(line))) {
 			const content = inlineNodes(m[2]);
-			out.push({ type: 'heading', attrs: { level: m[1].length }, content });
+			out.push({ type: 'heading', attrs: { level: Math.min(3, m[1].length) }, content });
 		} else if (HR.test(line)) {
 			out.push({ type: 'horizontalRule' });
 		} else if ((m = TASK.exec(line))) {

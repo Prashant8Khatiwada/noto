@@ -10,10 +10,9 @@
 	import FilePlus from '@lucide/svelte/icons/file-plus';
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import Plus from '@lucide/svelte/icons/plus';
-	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import Square from '@lucide/svelte/icons/square';
 	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
-	import EmptyState from '#lib/components/app/EmptyState.svelte';
+	import Message from '#lib/components/app/Message.svelte';
 	import List from '#lib/components/app/List.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Section from '#lib/components/app/Section.svelte';
@@ -240,13 +239,12 @@
 
 {#if !data.aiEnabled && !messages.length}
 	<PageHeader title={terms.ask.label} description={terms.ask.hint} />
-	<EmptyState
-		icon={Sparkles}
+	<Message
 		title="Connect your AI first"
 		description="Ask uses your own key from Anthropic, OpenAI or Google. You pay them for what you use; Sketchroad adds nothing."
 	>
-		<Button class="mt-4" href={resolve('/(app)/settings')}>Add a key</Button>
-	</EmptyState>
+		<Button href={resolve('/(app)/settings')}>Add a key</Button>
+	</Message>
 {:else if messages.length}
 	<div class="mx-auto flex min-h-[calc(100dvh-11rem)] max-w-3xl flex-col">
 		<PageHeader title={terms.ask.label} tabTitle={title || terms.ask.label}>

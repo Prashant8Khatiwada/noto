@@ -173,3 +173,21 @@ it('a list in a list keeps its shape', () => {
 	expect(parseCapture('Trip\n  - a\n    - b\n  - c', today)[0].body).toBe('Trip\n- a\n  - b\n- c');
 	expect(parseCapture('a\0b', today)[0].body).toBe('ab');
 });
+
+describe('a pasted document', () => {
+	const bodies = (t: string) => parseCapture(t, '2026-12-25').map((i) => i.body);
+	it('stays one note', () => {
+		const md =
+			'# Two Sum\n\nLook for the other half.\n\n## Code\n\n```js\nconst a = 1;\n\n# no heading\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n\nDone in O(n).';
+		expect(bodies(md)).toEqual([md]);
+	});
+	it('keeps its checklists', () => {
+		const md = '# Plan\n\n## Week 1\n\n[x] read\n[ ] build\n\n## Week 2\n- go';
+		expect(bodies(md)).toEqual([md]);
+	});
+	it('ends at the next title, to-do or question', () => {
+		expect(bodies('# A\n- x\n\n# B\n- y')).toEqual(['# A\n- x', '# B\n- y']);
+		expect(bodies('# A\n- x\n\n[] do it\n? why')).toEqual(['# A\n- x', 'do it', 'why']);
+		expect(bodies('# A\n- x\n\nBuy milk')).toEqual(['# A\n- x', 'Buy milk']);
+	});
+});
