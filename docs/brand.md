@@ -25,6 +25,10 @@ In code: `Logo.svelte`; the paths and colours are in `#lib/brand.ts`.
 
 Yellow is for getting there. It's never a button or text: on white it can't be read.
 
+In the dark it's a slate with chalk, never black: the sidebar lowest, then the page, then
+cards, then menus, each a step lighter. The road is drawn stronger than by day. The flag
+stays the same yellow.
+
 ## How it sounds
 
 Plain words, short sentences, to one person. We say road, stop, step and flag. We don't

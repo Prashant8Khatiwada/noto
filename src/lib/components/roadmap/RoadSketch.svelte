@@ -55,7 +55,12 @@
 	stroke-linejoin="round"
 	aria-hidden="true"
 >
-	<path {d} class="stroke-muted-foreground/60" stroke-width="1.5" stroke-dasharray="7 6 10 6" />
+	<path
+		{d}
+		class="stroke-muted-foreground/60 dark:stroke-muted-foreground/90"
+		stroke-width="1.5"
+		stroke-dasharray="7 6 10 6"
+	/>
 	<path {d} pathLength="1" class="ink stroke-foreground" stroke-width="2.5" />
 	{#each shown as s, i (s.id)}
 		{@const p = at[i]}
@@ -63,7 +68,7 @@
 			<circle {r} class="fill-card" />
 			<path
 				d={ring(i * 7 + 3, r)}
-				class="stroke-muted-foreground/80 ring"
+				class="stroke-muted-foreground/80 ring dark:stroke-muted-foreground"
 				stroke-width="1.5"
 				style="transition-delay:{Math.round((i / slots) * 800)}ms"
 			/>

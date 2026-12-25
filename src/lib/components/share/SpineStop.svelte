@@ -44,7 +44,9 @@
 		<path
 			d={wave}
 			vector-effect="non-scaling-stroke"
-			class={done ? 'stroke-foreground' : 'stroke-muted-foreground/60'}
+			class={done
+				? 'stroke-foreground'
+				: 'stroke-muted-foreground/60 dark:stroke-muted-foreground/90'}
 			stroke-width={done ? 3 : 1.75}
 			stroke-dasharray={done ? undefined : '9 8 13 7 7 9 11 8'}
 		/>
@@ -74,7 +76,11 @@
 			>
 				<path
 					d={ring(number * 7 - 4, 17)}
-					class={now ? 'stroke-primary' : done ? 'stroke-foreground' : 'stroke-muted-foreground/70'}
+					class={now
+						? 'stroke-primary'
+						: done
+							? 'stroke-foreground'
+							: 'stroke-muted-foreground/70 dark:stroke-muted-foreground'}
 					stroke-width={now || done ? 2.25 : 1.4}
 				/>
 				{#if done}

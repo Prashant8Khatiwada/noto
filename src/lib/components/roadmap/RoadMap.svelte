@@ -250,7 +250,7 @@
 	>
 		<path
 			d={road.d}
-			class="stroke-muted-foreground/60"
+			class="stroke-muted-foreground/60 dark:stroke-muted-foreground/90"
 			stroke-width="1.75"
 			stroke-dasharray="9 8 13 7 7 9 11 8"
 			mask={opening ? 'url(#pencil-line)' : undefined}
@@ -288,7 +288,9 @@
 				d={s.d}
 				class={cn(
 					'transition-[stroke] duration-300',
-					s.done ? 'stroke-foreground' : 'stroke-muted-foreground/60',
+					s.done
+						? 'stroke-foreground'
+						: 'stroke-muted-foreground/60 dark:stroke-muted-foreground/90',
 					edit && 'appear'
 				)}
 				style={reached(s.at)}
@@ -364,7 +366,7 @@
 									? 'stroke-primary'
 									: s.done
 										? 'stroke-foreground'
-										: 'stroke-muted-foreground/70'}
+										: 'stroke-muted-foreground/70 dark:stroke-muted-foreground'}
 								stroke-width={now || s.done ? 2.25 : 1.4}
 								pathLength={edit ? 1 : undefined}
 								class:pencil={edit}
