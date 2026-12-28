@@ -2,6 +2,7 @@
 // no ids, no progress, and nothing its owner didn't choose.
 import { z } from 'zod';
 import { categorySchema } from '#lib/categories.js';
+import { MAX_DOC } from '#lib/docs.js';
 import { splitNote } from '#lib/reference.js';
 import type { NodeKind } from '#lib/outline.js';
 import { MAX_STOPS } from '#lib/schemas/roadmap.js';
@@ -53,7 +54,7 @@ export const choicesSchema = z.object({
 				on: z.boolean(),
 				steps: z.boolean(),
 				/** null: what's on its page on the road */
-				note: z.string().trim().max(10_000, 'One of the notes is too long').nullable()
+				note: z.string().trim().max(MAX_DOC, 'One of the notes is too long').nullable()
 			})
 		)
 		.max(MAX_STOPS),

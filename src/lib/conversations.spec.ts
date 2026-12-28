@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	answerIn,
+	isChat,
 	looksLikeConversation,
 	MAX_LINES,
 	promptToCopy,
@@ -63,7 +64,9 @@ describe('looksLikeConversation', () => {
 	it('knows a chat from a note', () => {
 		const chat = 'You said:\nhow do I start?\nChatGPT said:\n' + 'With week one. '.repeat(20);
 		expect(looksLikeConversation(chat)).toBe(true);
+		expect(isChat(chat)).toBe(true);
 		expect(looksLikeConversation('word '.repeat(400))).toBe(true);
+		expect(isChat('word '.repeat(400))).toBe(false);
 		expect(looksLikeConversation('Called the bank: they need a form')).toBe(false);
 		expect(looksLikeConversation('- rice\n- tea\n- soap')).toBe(false);
 	});

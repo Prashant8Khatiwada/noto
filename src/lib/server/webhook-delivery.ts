@@ -1,11 +1,8 @@
 import { createHmac } from 'node:crypto';
-import { lookup } from 'node:dns';
 import { request as http } from 'node:http';
 import { request as https } from 'node:https';
-import type { LookupFunction } from 'node:net';
-import { dev } from '$app/env';
-import { isPrivateAddress } from '#lib/server/ip.js';
 import { db } from '#lib/server/db/client.js';
+import { publicOnly } from '#lib/server/public-only.js';
 import { targetProblem } from '#lib/server/webhook-target.js';
 
 // Sends one event to one webhook. Run by the job queue, which retries failures.
@@ -18,19 +15,6 @@ export function sign(secret: string, body: string, t = Math.floor(Date.now() / 1
 	const v1 = createHmac('sha256', secret).update(`${t}.${body}`).digest('hex');
 	return `t=${t},v1=${v1}`;
 }
-
-/**
- * Looks a host up and lets only public addresses through. Checked here, at the moment of
- * connecting: a name can point somewhere else than when targetProblem() looked.
- */
-const publicOnly: LookupFunction = (host, options, done) =>
-	lookup(host, { ...options, all: true }, (e, found) => {
-		if (e) return done(e, '');
-		if (!dev && found.some((a) => isPrivateAddress(a.address)))
-			return done(new Error('That address is on a private network'), '');
-		if (options.all) return done(null, found);
-		done(null, found[0].address, found[0].family);
-	});
 
 /** Sends it and gives the status. Redirects are not followed, the answer isn't read. */
 function post(url: string, body: string, headers: Record<string, string>) {

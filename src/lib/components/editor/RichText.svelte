@@ -12,6 +12,7 @@
 	import Hash from '@lucide/svelte/icons/hash';
 	import { looksLikeMarkdown } from '#lib/markdown.js';
 	import { findTrigger, matchCommands, type Trigger } from '#lib/capture/editor.js';
+	import { markdownFromHtml } from '#lib/editor/from-html.js';
 	import { docToText, inlineNodes, textToDoc } from '#lib/editor/doc.js';
 	import { extensions } from '#lib/editor/extensions.js';
 	import type { MenuItem, RichTextApi, Suggest } from '#lib/editor/types.js';
@@ -37,8 +38,12 @@
 		oncancel?: () => void;
 		oninput?: () => void;
 		suggest?: Suggest;
-		/** plain text was pasted; return true to handle it yourself */
-		onpastetext?: (text: string) => boolean;
+		/** text was pasted (md: with the formatting it had); return true to handle it yourself */
+		onpastetext?: (text: string, md: string) => boolean;
+		/** more to pick after "/", that does something for the page */
+		commands?: { key: string; label: string; hint: string; run: () => void }[];
+		/** new text from the page doesn't take the cursor */
+		quiet?: boolean;
 		uploading?: number;
 		api?: RichTextApi;
 	};
@@ -57,6 +62,8 @@
 		oninput,
 		suggest,
 		onpastetext,
+		commands = [],
+		quiet = false,
 		uploading = $bindable(0),
 		api = $bindable()
 	}: Props = $props();
@@ -75,12 +82,13 @@
 	const menu = $derived.by((): MenuItem[] => {
 		if (!trigger) return [];
 		if (trigger.kind !== 'command') return suggest?.(trigger) ?? [];
-		return matchCommands(trigger.query).map((c) => ({
-			key: c.key,
-			label: c.label,
-			hint: c.hint,
-			insert: c.insert
-		}));
+		const q = trigger.query;
+		return [
+			...matchCommands(q).map(({ key, label, hint, insert }) => ({ key, label, hint, insert })),
+			...commands
+				.filter((c) => c.key.startsWith(q) || c.label.toLowerCase().includes(q))
+				.map(({ key, label, hint }) => ({ key, label, hint, insert: '' }))
+		];
 	});
 	const menuLabel = $derived(
 		trigger?.kind === 'project' ? 'Projects' : trigger?.kind === 'date' ? 'Dates' : 'Commands'
@@ -134,7 +142,9 @@
 		trigger = null;
 		if (kind === 'command') {
 			ed.chain().focus().deleteRange({ from, to }).run();
-			command(item.key);
+			const own = commands.find((c) => c.key === item.key);
+			if (own) own.run();
+			else command(item.key);
 		} else {
 			const t = item.insert.replace('|', '');
 			ed.chain().focus().insertContentAt({ from, to }, { type: 'text', text: t }).run();
@@ -341,10 +351,10 @@
 		return true;
 	}
 	/** Markdown shows as what it means at once, instead of as # and ** until it's saved. */
-	function pasteMarkdown(text: string) {
+	function pasteMarkdown(text: string, sure = false) {
 		const ed = editor;
-		if (!ed || ed.isActive('codeBlock') || ed.isActive('code') || !looksLikeMarkdown(text))
-			return false;
+		if (!ed || ed.isActive('codeBlock') || ed.isActive('code')) return false;
+		if (!sure && !looksLikeMarkdown(text)) return false;
 		const content = textToDoc(text.trim()).content ?? [];
 		const one = content.length === 1 && content[0].type === 'paragraph';
 		ed.commands.insertContent(one ? (content[0].content ?? []) : content);
@@ -390,7 +400,13 @@
 							if (takeFiles(e)) return true;
 							const plain = e.clipboardData?.getData('text/plain') ?? '';
 							const from = e.clipboardData?.getData('vscode-editor-data') ?? '';
-							return pasteCode(plain, from) || !!onpastetext?.(plain) || pasteMarkdown(plain);
+							if (pasteCode(plain, from)) return true;
+							// in a code block it's the text alone that counts
+							const inCode = editor?.isActive('codeBlock') || editor?.isActive('code');
+							const html = inCode ? '' : (e.clipboardData?.getData('text/html') ?? '');
+							const md = markdownFromHtml(html, plain);
+							if (!inCode && onpastetext?.(plain, md ?? plain)) return true;
+							return pasteMarkdown(md ?? plain, !!md);
 						},
 						handleDrop: (_view, e) => takeFiles(e)
 					},
@@ -422,7 +438,7 @@
 		untrack(() => {
 			emitted = v;
 			ed.commands.setContent(textToDoc(v), { emitUpdate: false });
-			if (v) ed.commands.focus('end');
+			if (v && !quiet) ed.commands.focus('end');
 		});
 	});
 	// a new placeholder shows at once

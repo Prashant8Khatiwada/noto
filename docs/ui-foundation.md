@@ -175,6 +175,28 @@ article (`RoadArticle`): the story, the road, then the same road down the page
   delete its `RoadReport`s, or unpublish it). The page itself and its author stay as they are.
 - Login and register take `?next=`; only `safeNext` decides where that may lead.
 
+## Reading
+
+Anything long opens in one place, the reader (`reader/Reader.svelte`, opened with `read()`).
+
+- **Pasted documentation** keeps its headings, lists, tables, links and code
+  (`editor/from-html.ts`), up to `MAX_DOC` characters. Pasted in the box on Today it is offered
+  as one note; where a stop is named, it goes on that stop instead of becoming fifty stops.
+- **Among other things it never shows whole**: use `LongText` instead of `Markdown` wherever
+  somebody's own text can be long. It shows the beginning and "Read all of it".
+- **Links inside `data-reading`** open in the reader, if the site allows it (`/frame` asks for
+  its headers; many, like MDN and GitHub, refuse). A site known to refuse opens in a new tab.
+  ⌘-click always does. Don't copy or proxy a site's pages to get around its refusal.
+
+## Showing people around
+
+Two different things:
+
+- **The tour** (`/tour`, `GuidedTour`, steps in `tour-steps.ts`) walks through the app itself.
+  It starts by itself once, for a new account on Today, and again with /tour in the address,
+  the search or the box on Today. A new part of the app gets a step; a step is one short thing.
+- **How to use it** (`/guide`, `tour.ts`) tells what it's good for, each use as a road.
+
 ## Looking back
 
 `/today/week?to=<day>`: the seven days up to that day (`lookBack`), and the same in an email

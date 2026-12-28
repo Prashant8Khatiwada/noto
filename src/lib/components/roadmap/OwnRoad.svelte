@@ -10,7 +10,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Section from '#lib/components/app/Section.svelte';
-	import Markdown from '#lib/components/items/Markdown.svelte';
+	import LongText from '#lib/components/reader/LongText.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { everyNode, isQuestion, ticks, type RoadNode } from '#lib/outline.js';
@@ -143,6 +143,7 @@
 		bind:this={side}
 		class="scroll-mt-20 max-xl:order-first xl:sticky xl:top-22 xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto"
 		aria-label="This stop"
+		data-reading
 	>
 		{#if current}
 			<Section title={current === here ? 'Your next stop' : 'This stop'}>
@@ -175,7 +176,11 @@
 								{@render asked(current)}
 							</h3>
 							{#if current.note}
-								<Markdown text={current.note} class="mt-2 text-[15px] leading-7" />
+								<LongText
+									text={current.note}
+									title={current.title}
+									class="mt-2 text-[15px] leading-7"
+								/>
 							{/if}
 						</div>
 					</div>
@@ -230,7 +235,8 @@
 									{#if more && (isOpen(topic) || topic.url || choice)}
 										<div class="mt-1 mb-2 ml-7 grid gap-2">
 											{#if topic.note}
-												<Markdown
+												<LongText
+													title={topic.title}
 													text={topic.note}
 													class="text-sm leading-6 text-muted-foreground"
 												/>
@@ -246,7 +252,8 @@
 																{@render out(step)}
 																{@render asked(step)}
 																{#if step.note}
-																	<Markdown
+																	<LongText
+																		title={step.title}
 																		text={step.note}
 																		class="text-sm text-muted-foreground"
 																	/>

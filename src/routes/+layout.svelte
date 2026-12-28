@@ -5,6 +5,7 @@
 	import { ModeWatcher } from 'mode-watcher';
 	import { Toaster } from '#lib/components/ui/sonner/index.js';
 	import ConfirmHost from '#lib/components/app/ConfirmHost.svelte';
+	import Reader from '#lib/components/reader/Reader.svelte';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import type { LayoutProps } from './$types';
 
@@ -26,4 +27,5 @@
 <ConfirmHost />
 <Tooltip.Provider delayDuration={300}>
 	{@render children()}
+	<Reader />
 </Tooltip.Provider>

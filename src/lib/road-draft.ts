@@ -1,5 +1,6 @@
 // A roadmap while it's being drawn: stops, each with a page to write on and a list
 // of things in it. Between the saved lines, a pasted list and the editor.
+import { MAX_DOC } from '#lib/docs.js';
 import { linksIn, readerKeys, type RoadPage } from './published.js';
 import { stopName } from './roadmap.js';
 import { iconFor, isRoadIcon } from './road-icons.js';
@@ -110,7 +111,7 @@ export function stopOf(body: string) {
 			.slice(at + 1)
 			.join('\n')
 			.trim()
-			.slice(0, 10_000),
+			.slice(0, MAX_DOC),
 		links
 	};
 }

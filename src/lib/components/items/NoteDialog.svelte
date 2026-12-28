@@ -3,6 +3,7 @@
 	// note could be typed in the writing box as "# Title +tag"; this is the form for it.
 	import { untrack } from 'svelte';
 	import { page } from '$app/state';
+	import BookOpen from '@lucide/svelte/icons/book-open';
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -13,6 +14,8 @@
 	import RichText from '#lib/components/editor/RichText.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
+	import { isLong } from '#lib/docs.js';
+	import { read } from '#lib/components/reader/reader.svelte.js';
 	import { linkRuns, noteLabel, splitNote } from '#lib/reference.js';
 	import { timeAgo } from '#lib/utils/time.js';
 	import Markdown from './Markdown.svelte';
@@ -229,7 +232,7 @@
 					{/if}
 				</p>
 			</Dialog.Header>
-			<div class="mt-5 max-h-[60vh] min-h-0 flex-1 overflow-y-auto">
+			<div class="mt-5 max-h-[60vh] min-h-0 flex-1 overflow-y-auto" data-reading>
 				{#each linkRuns(parts.text) as run, i (i)}
 					{#if 'links' in run}
 						<!-- a list of nothing but links: one row each, with where it goes -->
@@ -305,6 +308,15 @@
 							<ChevronRight />
 						</Button>
 					</div>
+				{/if}
+				{#if isLong(parts.text)}
+					<Button
+						variant="outline"
+						onclick={() =>
+							note && read({ kind: 'text', title: noteLabel(note.body), text: parts.text })}
+					>
+						<BookOpen /> Full page
+					</Button>
 				{/if}
 				<Button
 					variant="outline"
