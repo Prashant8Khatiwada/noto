@@ -391,7 +391,11 @@ async function road() {
 		await note.getByRole('button', { name: 'Remove step.png' }).isVisible()
 	);
 	await page.getByRole('button', { name: 'Add a step' }).click();
-	await paste(steps.last(), '', 'Buy paper\nRead https://docs.python.org/3/tutorial/\nWhich pen?');
+	await paste(
+		steps.last(),
+		'',
+		'Buy paper\nRead https://docs.python.org/3/tutorial/introduction.html#using-python-as-a-calculator\nWhich pen?'
+	);
 	await page.waitForTimeout(300);
 	check('a list pasted on a step is steps', (await steps.count()) === 4);
 	await page.getByRole('button', { name: 'Add a step' }).click();
@@ -433,6 +437,24 @@ async function road() {
 		'an address in a step can be read here or visited',
 		(await page.getByRole('link', { name: 'Visit docs.python.org' }).count()) === 1
 	);
+
+	// in the project its long address stays inside the narrow list of open loops
+	const own = page.url();
+	await page.goto(`${B}/projects/same-as-a-project`);
+	await page.waitForLoadState('networkidle');
+	const wide = await page
+		.locator('main li a[href*="docs.python.org"]')
+		.evaluateAll((all) =>
+			all.map(
+				(a) =>
+					a.getBoundingClientRect().right -
+					(a.closest('ul')?.parentElement?.closest('ul')?.getBoundingClientRect().right ?? 0)
+			)
+		);
+	check('a long address in a step stays in its list', wide.length > 1 && wide.every((w) => w <= 0));
+	await page.screenshot({ path: `${out}/road-project.png`, fullPage: true });
+	await page.goto(own);
+	await page.waitForLoadState('networkidle');
 
 	// publishing, and as others read it
 	await page
