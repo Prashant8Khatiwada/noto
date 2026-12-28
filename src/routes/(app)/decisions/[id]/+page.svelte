@@ -124,7 +124,7 @@
 				</div>
 			</Form>
 		{:else}
-			<article class="divide-y rounded-xl border bg-card shadow-xs">
+			<article class="divide-y rounded-xl border bg-card shadow-xs" data-reading>
 				<section class="px-5 py-4">
 					<h2 class="text-sm font-semibold">Decision</h2>
 					<Markdown text={d.decision} class="mt-1.5 text-[15px] leading-6" />

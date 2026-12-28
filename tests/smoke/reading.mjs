@@ -344,7 +344,141 @@ async function pictures() {
 	await page.context().close();
 }
 
-const all = { tour, phone, reading, pictures };
+/** Pastes a picture, as after a screenshot. @param {import('playwright').Locator} locator @param {string} name @param {string} base64 */
+const pastePicture = (locator, name, base64) =>
+	locator.evaluate(
+		(el, [name, base64]) => {
+			const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+			const data = new DataTransfer();
+			data.items.add(new File([bytes], name, { type: 'image/png' }));
+			el.focus();
+			el.dispatchEvent(
+				new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })
+			);
+		},
+		[name, base64]
+	);
+
+/** What works in a project works on a road: while drawing, walking, publishing and reading. */
+async function road() {
+	const page = await signUp('road');
+	await page.locator('[data-guided-tour]').waitFor();
+	await page.keyboard.press('Escape');
+	const shot = (await page.screenshot({ clip: { x: 0, y: 0, width: 900, height: 420 } })).toString(
+		'base64'
+	);
+	await page.goto(`${B}/roadmap/new?start=empty`);
+	await page.waitForLoadState('networkidle');
+	const stops = page.locator('textarea[data-stop]');
+	const sheet = page.getByRole('textbox', { name: 'On this stop' });
+	await stops.first().fill('Look around');
+	await pastePicture(stops.first(), 'stop.png', shot);
+	await sheet.getByRole('img', { name: 'stop.png' }).waitFor();
+	check('a picture pasted on a stop goes on its page', true);
+	check(
+		'with an X there too',
+		await sheet.getByRole('button', { name: 'Remove stop.png' }).isVisible()
+	);
+	// steps: a picture, a list, a page to read, an address in the name
+	await page.getByRole('button', { name: 'Add a step' }).click();
+	const steps = page.locator('[data-part] [data-title]');
+	await steps.last().fill('See this');
+	await pastePicture(steps.last(), 'step.png', shot);
+	const note = page.getByRole('textbox', { name: 'Note', exact: true });
+	await note.getByRole('img', { name: 'step.png' }).waitFor();
+	check(
+		'a step takes pictures, with an X',
+		await note.getByRole('button', { name: 'Remove step.png' }).isVisible()
+	);
+	await page.getByRole('button', { name: 'Add a step' }).click();
+	await paste(steps.last(), '', 'Buy paper\nRead https://docs.python.org/3/tutorial/\nWhich pen?');
+	await page.waitForTimeout(300);
+	check('a list pasted on a step is steps', (await steps.count()) === 4);
+	await page.getByRole('button', { name: 'Add a step' }).click();
+	await paste(steps.last(), docs, plain);
+	await page.waitForTimeout(300);
+	check('a page pasted on a step goes under it', (await steps.count()) === 5);
+	check('and names it', (await steps.last().inputValue()) === 'An informal introduction');
+	// a whole chat on a new stop
+	const before = await stops.count();
+	await stops.last().press('Enter');
+	await paste(
+		stops.last(),
+		'',
+		`You said:\nhelp me learn\n\nChatGPT said:\n${'Start small.\n\n'.repeat(40)}`
+	);
+	await page.waitForTimeout(300);
+	check('a chat pasted on a stop is not forty stops', (await stops.count()) <= before + 1);
+	await stops.last().fill('The chat');
+	await page.getByLabel('Name', { exact: true }).fill('Same as a project');
+	await stops.first().click();
+	await page.waitForTimeout(300);
+	await page.screenshot({ path: `${out}/road-editor.png`, fullPage: true });
+
+	// walking it before it's saved, then the road itself
+	const reader = page.locator('[data-reader]');
+	const large = async (/** @type {string} */ where, /** @type {string} */ name) => {
+		await page.locator('main, [data-reading]').getByRole('img', { name }).first().click();
+		await reader.getByRole('img', { name }).waitFor();
+		check(`${where}: a picture opens large, here`, page.context().pages().length === 1);
+		await page.keyboard.press('Escape');
+		await reader.waitFor({ state: 'detached' });
+	};
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await page.waitForURL(/\/roadmap\/[0-9a-f-]{36}$/);
+	await page.waitForLoadState('networkidle');
+	await page.screenshot({ path: `${out}/road-own.png`, fullPage: true });
+	await large('on the road', 'stop.png');
+	check(
+		'an address in a step can be read here or visited',
+		(await page.getByRole('link', { name: 'Visit docs.python.org' }).count()) === 1
+	);
+
+	// publishing, and as others read it
+	await page
+		.getByRole('link', { name: 'Publish' })
+		.or(page.getByRole('button', { name: 'Publish' }))
+		.first()
+		.click();
+	await page.waitForURL(/publish/);
+	await page.waitForLoadState('networkidle');
+	await page.screenshot({ path: `${out}/road-publish.png`, fullPage: true });
+	check(
+		'publishing: pictures have their X',
+		(await page.getByRole('button', { name: 'Remove stop.png' }).count()) === 1
+	);
+	check(
+		'publishing: a long text shows its beginning',
+		(await page.locator('main [data-long-text]').count()) >= 1
+	);
+	await large('publishing', 'step.png');
+	await page.getByPlaceholder('The name readers see').fill('Reader');
+	await page.getByRole('button', { name: 'Publish', exact: true }).click();
+	const sure = page.getByRole('alertdialog').or(page.getByRole('dialog'));
+	await sure.getByRole('button', { name: 'Publish', exact: true }).click();
+	const live = page.getByRole('link', { name: 'Open it' });
+	await live.waitFor();
+	const href = (await live.getAttribute('href')) ?? '';
+	const guest = await (await browser.newContext()).newPage();
+	guest.setDefaultTimeout(15_000);
+	await guest.goto(new URL(href, B).href);
+	await guest.waitForLoadState('networkidle');
+	await guest.screenshot({ path: `${out}/road-public.png`, fullPage: true });
+	const seen = guest.getByRole('img', { name: 'stop.png' }).first();
+	await seen.scrollIntoViewIfNeeded();
+	await guest.waitForFunction(
+		() =>
+			/** @type {HTMLImageElement | null} */ (document.querySelector('img[alt="stop.png"]'))
+				?.naturalWidth
+	);
+	await seen.click();
+	await guest.locator('[data-reader]').getByRole('img', { name: 'stop.png' }).waitFor();
+	check('published: others see the pictures, and large', true);
+	await guest.context().close();
+	await page.context().close();
+}
+
+const all = { tour, phone, reading, pictures, road };
 await Promise.all(
 	Object.entries(all).map(([name, run]) =>
 		run().catch((/** @type {Error} */ e) =>

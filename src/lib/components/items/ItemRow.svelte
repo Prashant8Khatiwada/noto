@@ -29,6 +29,7 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import Markdown from './Markdown.svelte';
 	import LongText from '#lib/components/reader/LongText.svelte';
 	import NoteDialog from './NoteDialog.svelte';
 	import TextEditor from './TextEditor.svelte';
@@ -291,7 +292,7 @@
 								>
 									{#if done}<Check class="size-3" />{/if}
 								</button>
-								<span class={cn(done && 'text-muted-foreground line-through')}>{s.body}</span>
+								<Markdown text={s.body} class={cn(done && 'text-muted-foreground line-through')} />
 							</li>
 						{/each}
 					</ul>

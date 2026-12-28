@@ -30,7 +30,7 @@
 <Section title="Comments" count={comments.length}>
 	<div class="rounded-xl border bg-card">
 		{#if comments.length}
-			<ul class="divide-y">
+			<ul class="divide-y" data-reading>
 				{#each comments as c (c.id)}
 					<li class="group px-4 py-3 text-sm">
 						<div class="flex items-center gap-2 text-xs text-muted-foreground">
