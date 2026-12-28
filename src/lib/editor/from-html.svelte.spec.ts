@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { docToText, textToDoc } from './doc.js';
-import { markdownFromHtml } from './from-html.js';
+import { articleFrom, markdownFromHtml } from './from-html.js';
 
 describe('what is copied from a web page', () => {
 	it('keeps a page of documentation as it was', () => {
@@ -46,5 +46,37 @@ describe('what is copied from a web page', () => {
 	});
 	it('drops addresses that are not web pages', () => {
 		expect(markdownFromHtml('<p><a href="javascript:x()">a</a></p><p>b</p>')).toBe('a\n\nb');
+	});
+});
+
+describe('articleFrom', () => {
+	const words = 'A list keeps things in order, and you can change it later. '.repeat(8);
+	it('finds the article, without what is around it', () => {
+		const md = articleFrom(
+			`<nav>Menu</nav><main><p>A notice</p><article><p>Back</p><h1>Lists</h1><p>${words}<a href="../tuples">Tuples</a> <a href="#top">Top</a></p>
+			<img src="/a.png" alt="A list"><a href="/b"><img src="/b.png" alt="Badge"></a><aside><a href="/x">Read this next</a></aside><footer>Help</footer></article></main>`,
+			'https://docs.example.com/py/lists'
+		)!;
+		expect(md.startsWith('# Lists')).toBe(true);
+		expect(md).toContain('[Tuples](https://docs.example.com/tuples) Top');
+		expect(md).toContain('![A list](https://docs.example.com/a.png)');
+		expect(md).toContain('![Badge](https://docs.example.com/b.png)');
+		expect(md).not.toMatch(/Menu|notice|Back|next|Help/);
+	});
+	it('says so when there is nothing to read', () => {
+		expect(articleFrom('<div id="root"></div>', 'https://a.example')).toBeNull();
+		expect(
+			articleFrom(
+				`<body>${'<a href="/x">A link to somewhere</a> '.repeat(40)}`,
+				'https://a.example'
+			)
+		).toBeNull();
+	});
+	it('drops scripts and addresses that run something', () => {
+		const md = articleFrom(
+			`<main><h1>T</h1><p>${words}<a href="javascript:alert(1)">x</a><script>alert(1)</script></p></main>`,
+			'https://a.example'
+		);
+		expect(md).not.toMatch(/alert/);
 	});
 });

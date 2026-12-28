@@ -5,6 +5,7 @@
 	import { resolve } from '$app/paths';
 	import { categoryLabel, readCategory } from '#lib/categories.js';
 	import Markdown from '#lib/components/items/Markdown.svelte';
+	import ReadOrVisit from '#lib/components/reader/ReadOrVisit.svelte';
 	import LongText from '#lib/components/reader/LongText.svelte';
 	import RoadMap from '#lib/components/roadmap/RoadMap.svelte';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
@@ -171,6 +172,7 @@
 										>
 											{l.label}
 										</a>
+										<ReadOrVisit url={l.url} title={l.label} />
 										<!-- eslint-enable svelte/no-navigation-without-resolve -->
 										{#if l.note}
 											<Markdown

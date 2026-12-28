@@ -163,7 +163,7 @@ export const TOUR_GROUPS: { name: string; tours: Tour[] }[] = [
 						path: '/roadmap',
 						find: menu('/roadmap'),
 						title: 'Read without leaving',
-						text: 'Links open right here if the site allows it. The others open in a new tab.'
+						text: 'Under a link, choose Read here, or Visit to go to the site.'
 					}
 				]
 			},

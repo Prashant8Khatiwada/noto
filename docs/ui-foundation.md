@@ -185,9 +185,14 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
   quiet "Make a plan of it" under the box; where a stop is named, it goes on that stop instead of becoming fifty stops.
 - **Among other things it never shows whole**: use `LongText` instead of `Markdown` wherever
   somebody's own text can be long. It shows the beginning and "Read all of it".
-- **Links inside `data-reading`** open in the reader, if the site allows it (`/frame` asks for
-  its headers; many, like MDN and GitHub, refuse). A site known to refuse opens in a new tab.
-  ⌘-click always does. Don't copy or proxy a site's pages to get around its refusal.
+- **Links inside `data-reading`** open in the reader; ⌘-click opens a new tab. A link with a
+  line of its own also has `ReadOrVisit` under it: Read here, or Visit. If a site can't be
+  framed (`/frame` asks for its headers; many, like MDN and GitHub, refuse), the reader shows
+  the page's text instead: `/frame/page` gets it for somebody signed in, `articleFrom` finds the
+  article, and it's drawn by our own `Markdown`, never as their HTML. It says where it's from,
+  nothing of it is kept, and a page that isn't given to us is not tried another way.
+- **Pictures** are small, with an X in the corner while writing; saved, a click shows them
+  large in the reader (`data-picture`).
 
 ## Showing people around
 

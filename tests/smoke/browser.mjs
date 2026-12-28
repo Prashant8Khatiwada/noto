@@ -242,6 +242,7 @@ check(
 	)
 );
 await capture('Bring the spare keys');
+await page.getByText('Bring the spare keys').waitFor();
 check(
 	'captured line lands on the viewed day',
 	await page.getByText('Bring the spare keys').isVisible()

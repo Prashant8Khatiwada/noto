@@ -6,6 +6,7 @@
 	import Link from '@lucide/svelte/icons/link';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Split from '@lucide/svelte/icons/split';
+	import ReadOrVisit from '#lib/components/reader/ReadOrVisit.svelte';
 	import LongText from '#lib/components/reader/LongText.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
@@ -56,6 +57,7 @@
 							>
 								{p.title.trim() || p.url}
 							</a>
+							<ReadOrVisit url={href} title={p.title.trim() || p.url} />
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 						{:else}{p.title}{/if}
 						{#if p.kind === 'QUESTION'}

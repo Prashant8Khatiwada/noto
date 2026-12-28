@@ -205,7 +205,7 @@
 				</button>
 			{/if}
 
-			<div class="min-w-0 flex-1">
+			<div class="min-w-0 flex-1" data-reading>
 				<LongText
 					text={item.body}
 					class={cn(
