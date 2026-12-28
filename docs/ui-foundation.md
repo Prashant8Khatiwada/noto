@@ -180,8 +180,9 @@ article (`RoadArticle`): the story, the road, then the same road down the page
 Anything long opens in one place, the reader (`reader/Reader.svelte`, opened with `read()`).
 
 - **Pasted documentation** keeps its headings, lists, tables, links and code
-  (`editor/from-html.ts`), up to `MAX_DOC` characters. Pasted in the box on Today it is offered
-  as one note; where a stop is named, it goes on that stop instead of becoming fifty stops.
+  (`editor/from-html.ts`), up to `MAX_DOC` characters. Pasted in the box on Today it goes in
+  the box, and Enter saves it as one note: never ask first. A chat is one note too, with a
+  quiet "Make a plan of it" under the box; where a stop is named, it goes on that stop instead of becoming fifty stops.
 - **Among other things it never shows whole**: use `LongText` instead of `Markdown` wherever
   somebody's own text can be long. It shows the beginning and "Read all of it".
 - **Links inside `data-reading`** open in the reader, if the site allows it (`/frame` asks for
@@ -192,9 +193,11 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
 
 Two different things:
 
-- **The tour** (`/tour`, `GuidedTour`, steps in `tour-steps.ts`) walks through the app itself.
-  It starts by itself once, for a new account on Today, and again with /tour in the address,
-  the search or the box on Today. A new part of the app gets a step; a step is one short thing.
+- **The tours** (`/tour`, `GuidedTour`, listed in `TourList`, steps in `tour-steps.ts`) walk
+  through the app itself: one for each small part, one to four steps, a sentence or two each.
+  The first starts by itself once, for a new account on Today; /tour in the address, the
+  search or the box on Today lists them all, and `/today?tour=<id>` starts one. A new part of
+  the app gets a tour of its own, not one more step in another.
 - **How to use it** (`/guide`, `tour.ts`) tells what it's good for, each use as a road.
 
 ## Looking back
@@ -408,7 +411,7 @@ and carried here, so Today is the way in.
 
 ## Keyboard
 
-`⌘K` search (what you've written as you type, then pages and actions; `/tour` opens the tour), `⌘J` sticky notes, `C` write, `/` search, `G` then a
+`⌘K` search (what you've written as you type, then pages and actions; `/tour` lists the tours), `⌘J` sticky notes, `C` write, `/` search, `G` then a
 letter to jump, `?` lists them (`app/Shortcuts.svelte`). Shortcuts pause
 while typing or while a dialog is open.
 

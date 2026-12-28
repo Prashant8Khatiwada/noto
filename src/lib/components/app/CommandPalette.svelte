@@ -162,10 +162,10 @@
 		{ label: 'Record a decision', icon: Scale, run: () => (ui.deciding = true) },
 		{
 			// typing /tour finds it too
-			label: 'Take the tour',
+			label: 'Show me around',
 			icon: CircleHelp,
 			keys: '/tour',
-			also: '/tour show me around intro help',
+			also: '/tour take the tour intro help',
 			run: () => startTour()
 		},
 		{
