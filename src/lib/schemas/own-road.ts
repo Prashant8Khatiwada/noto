@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { categorySchema } from '#lib/categories.js';
+import { MAX_DOC } from '#lib/docs.js';
 import { MAX_LEVEL, MAX_LINES } from '#lib/outline.js';
 import { isRoadIcon } from '#lib/road-icons.js';
 import { MAX_STOPS } from '#lib/schemas/roadmap.js';
@@ -29,7 +30,7 @@ export const ownRoadSchema = z.object({
 						error: 'One of the links isn’t a web address'
 					})
 					.default(''),
-				note: z.string().trim().max(10_000, 'One of the texts is too long'),
+				note: z.string().trim().max(MAX_DOC, 'One of the texts is too long'),
 				label: z.string().trim().max(40, 'What’s written above a stop is too long').default(''),
 				icon: z
 					.string()

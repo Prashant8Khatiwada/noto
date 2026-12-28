@@ -1,7 +1,7 @@
 import { redirect } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
-// The tour for people without an account; the others get it beside the menu
+// For people without an account; with one, /tour shows you around the app itself
 export const load: PageServerLoad = ({ locals }) => {
-	if (locals.user) redirect(303, '/guide');
+	if (locals.user) redirect(303, '/today?tour');
 };

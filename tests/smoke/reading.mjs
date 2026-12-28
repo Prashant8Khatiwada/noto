@@ -1,0 +1,243 @@
+// Pasted documentation, other sites' pages in the reader, and the guided tour, in a real
+// browser. Needs the internet for one page of docs.python.org.
+//   pnpm exec node tests/smoke/reading.mjs [screenshot-dir]
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+
+const B = process.env.BASE ?? 'http://localhost:5173';
+const out = process.argv[2] ?? 'test-results/reading';
+mkdirSync(out, { recursive: true });
+const browser = await chromium.launch();
+/** @type {string[]} */
+const results = [];
+/** @type {string[]} */
+const errors = [];
+/** @param {string} name @param {boolean} cond */
+const check = (name, cond) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}`);
+/** @param {string} who @param {import('playwright').BrowserContextOptions} options */
+const signUp = async (who, options = {}) => {
+	const ctx = await browser.newContext({ viewport: { width: 1280, height: 860 }, ...options });
+	const page = await ctx.newPage();
+	page.setDefaultTimeout(15_000);
+	page.on('pageerror', (e) => errors.push(`${who}: ${e.message}`));
+	await page.goto(`${B}/register`);
+	await page.fill('input[name=name]', 'Reader');
+	await page.fill('input[name=email]', `reading-${who}-${Date.now()}@example.com`);
+	await page.fill('input[name=password]', 'password123');
+	await page.click('button:has-text("Create account")');
+	await page.waitForURL('**/today');
+	return page;
+};
+/** Pastes as the browser does: what was copied from a page has both kinds of text.
+ * @param {import('playwright').Locator} locator @param {string} html @param {string} plain */
+const paste = (locator, html, plain) =>
+	locator.evaluate(
+		(el, [html, plain]) => {
+			const data = new DataTransfer();
+			if (html) data.setData('text/html', html);
+			data.setData('text/plain', plain);
+			el.focus();
+			el.dispatchEvent(
+				new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true })
+			);
+		},
+		[html, plain]
+	);
+const prose =
+	'Lists might contain items of different types, but usually the items all have the same type, and they can be indexed and sliced like any other built-in sequence. ';
+/** @param {number} n */
+const part = (n) =>
+	`<h2>3.${n}. Part ${n}</h2><p>${prose.repeat(3)}</p><div class="highlight-python3"><pre>squares = [1, 4, 9]\nprint(squares)</pre></div><ul><li>one</li><li>two</li></ul><table><tr><th>Name</th><th>Means</th></tr><tr><td>a</td><td>b</td></tr></table>`;
+const docs = `<h1>An informal introduction</h1><p>${prose}</p>${[1, 2, 3, 4, 5, 6].map(part).join('')}`;
+const plain = 'An informal introduction\n' + prose.repeat(20);
+
+async function tour() {
+	const page = await signUp('tour');
+	const card = page.locator('[data-guided-tour]');
+	await card.waitFor();
+	check('a new account is shown around', true);
+	const box = page.locator('main input[name=text]').first();
+	await page.waitForFunction(() =>
+		/** @type {HTMLInputElement | null} */ (
+			document.querySelector('main input[name=text]')
+		)?.value.startsWith('Found a good')
+	);
+	await page.waitForTimeout(900);
+	await page.screenshot({ path: `${out}/tour-1.png` });
+	await page.keyboard.type('x');
+	const total = Number((await card.locator('.sr-only').innerText()).split(' ').at(-1));
+	const paths = [];
+	for (let i = 2; i <= total; i++) {
+		await page.keyboard.press(i % 2 ? 'Enter' : 'ArrowRight');
+		await page.waitForFunction((n) => {
+			const c = document.querySelector('[data-guided-tour]');
+			return (
+				c &&
+				!c.classList.contains('opacity-0') &&
+				c.querySelector('.sr-only').textContent.startsWith(`${n} of`)
+			);
+		}, i);
+		await page.waitForTimeout(450);
+		paths.push(new URL(page.url()).pathname);
+		const b = await card.boundingBox();
+		check(
+			`step ${i} is on the screen`,
+			b.x >= 0 && b.y >= 0 && b.x + b.width <= 1280 && b.y + b.height <= 860
+		);
+		await page.screenshot({ path: `${out}/tour-${i}.png` });
+	}
+	check('it goes through the app', new Set(paths).size >= 8);
+	await page.keyboard.press('Enter');
+	await card.waitFor({ state: 'detached' });
+	check('nothing it wrote stays', (await box.inputValue()) === '');
+	await page.reload();
+	await page.waitForLoadState('networkidle');
+	check('it starts by itself only once', (await card.count()) === 0);
+	await page.goto(`${B}/tour`);
+	await card.waitFor();
+	check('/tour in the address starts it', new URL(page.url()).search === '');
+	await page.keyboard.press('Escape');
+	await card.waitFor({ state: 'detached' });
+	const writing = page.getByRole('main').getByRole('textbox', { name: /^Capture/ });
+	await writing.click();
+	await page.keyboard.type('/tour');
+	await page.keyboard.press('Enter');
+	await card.waitFor();
+	check('/tour in the writing box starts it', true);
+	await page.keyboard.press('Escape');
+	await page.keyboard.press('Meta+k');
+	await page.keyboard.type('/tour');
+	await page.getByRole('option', { name: /Take the tour/ }).click();
+	await card.waitFor();
+	check('/tour in the search starts it', true);
+	await page.keyboard.press('Escape');
+	await page.context().close();
+}
+
+async function phone() {
+	const page = await signUp('phone', { viewport: { width: 390, height: 800 } });
+	const card = page.locator('[data-guided-tour]');
+	await card.waitFor();
+	await page.waitForTimeout(1500);
+	await page.screenshot({ path: `${out}/phone-tour-1.png` });
+	await card.getByRole('button', { name: 'Next' }).click();
+	await page.waitForTimeout(1500);
+	await page.screenshot({ path: `${out}/phone-tour-2.png` });
+	await card.getByRole('button', { name: 'Next' }).click();
+	await page.waitForTimeout(1500);
+	await page.screenshot({ path: `${out}/phone-tour-3.png` });
+	check(
+		'on a phone it stays on the screen',
+		await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+	);
+	await page.context().close();
+}
+
+async function reading() {
+	const page = await signUp('docs');
+	await page.locator('[data-guided-tour]').waitFor();
+	await page.keyboard.press('Escape');
+	const reader = page.locator('[data-reader]');
+
+	// on Today
+	await paste(page.getByRole('main').getByRole('textbox', { name: /^Capture/ }), docs, plain);
+	await page.getByRole('button', { name: 'Save as one note' }).waitFor();
+	await page.screenshot({ path: `${out}/paste-today.png` });
+	await page.getByRole('button', { name: 'Save as one note' }).click();
+	await page.locator('main [data-long-text]').waitFor();
+	const notes = await page.getByRole('button', { name: 'Sticky notes' }).innerText();
+	check('it stays on its day, and is no sticky note', !/\d/.test(notes));
+	await page.goto(`${B}/knowledge`);
+	const all = page.getByRole('button', { name: /Read all of it/ });
+	await all.first().waitFor();
+	check('a pasted page is one note', (await all.count()) === 1);
+	await page.screenshot({ path: `${out}/knowledge.png` });
+	await all.click();
+	await reader.waitFor();
+	await page.waitForTimeout(400);
+	check(
+		'its title is at the top',
+		await reader.getByRole('heading', { name: 'An informal introduction' }).first().isVisible()
+	);
+	check('contents beside it', (await reader.locator('nav button').count()) === 6);
+	check(
+		'code and tables are kept',
+		(await reader.locator('[data-code]').count()) === 6 &&
+			(await reader.locator('table').count()) === 6
+	);
+	await page.screenshot({ path: `${out}/reader-text.png` });
+	await reader.locator('nav button').nth(3).click();
+	await page.waitForTimeout(900);
+	check(
+		'the contents lead there',
+		(await reader.locator('nav [aria-current]').innerText()).includes('Part 4')
+	);
+	await page.keyboard.press('Escape');
+	await reader.waitFor({ state: 'detached' });
+
+	// on a road: a page pasted where a stop is named goes on that stop
+	await page.goto(`${B}/roadmap/new?start=learn`);
+	await page.waitForLoadState('networkidle');
+	const stops = page.locator('[data-stop]');
+	const before = await stops.count();
+	await stops.nth(0).fill('');
+	await paste(stops.nth(0), docs, plain);
+	await page.waitForTimeout(500);
+	check('a pasted page does not flood the road', (await stops.count()) === before);
+	check('it names the stop', (await stops.nth(0).inputValue()) === 'An informal introduction');
+	await page.screenshot({ path: `${out}/editor.png` });
+	const note = page.getByRole('textbox', { name: 'On this stop' });
+	check('the page keeps its size', (await note.boundingBox()).height <= 860 * 0.6 + 2);
+	await page.getByRole('button', { name: 'Link', exact: true }).click();
+	const list = page.locator('[data-part]');
+	/** @param {string} url @param {string} name */
+	const add = async (url, name) => {
+		await list.last().locator('[data-title]').fill(name);
+		await list.last().locator('[data-url]').fill(url);
+	};
+	await add('https://docs.python.org/3/tutorial/introduction.html', 'Python tutorial');
+	await page.getByRole('button', { name: 'Link', exact: true }).click();
+	await add('https://github.com/python/cpython', 'Python on GitHub');
+	await page.getByRole('textbox', { name: /name/i }).first().fill('Learn Python');
+	await page.getByRole('button', { name: /^Save/ }).first().click();
+	await page.waitForURL(/\/(roadmap|projects)\/(?!new)/);
+	await page.waitForLoadState('networkidle');
+	await page.screenshot({ path: `${out}/road.png` });
+	check('the road shows only its beginning', (await page.locator('[data-long-text]').count()) >= 1);
+	const link = page.getByRole('link', { name: /Python tutorial/ });
+	await link.click();
+	await reader.waitFor();
+	const frame = page.frameLocator('[data-reader] iframe');
+	await frame.getByRole('heading', { level: 1 }).first().waitFor();
+	await page.waitForTimeout(500);
+	check('a page of another site opens here', page.url().startsWith(B));
+	await page.screenshot({ path: `${out}/reader-site.png` });
+	await reader.getByRole('button', { name: 'Close' }).click();
+	await reader.waitFor({ state: 'detached' });
+	// one that refuses: the first click may come before its answer, then the reader says so
+	await page.getByRole('link', { name: /Python on GitHub/ }).dispatchEvent('click');
+	await reader.getByText('only opens on its own').waitFor();
+	await page.waitForTimeout(300);
+	await page.screenshot({ path: `${out}/refused.png` });
+	await page.keyboard.press('Escape');
+	await reader.waitFor({ state: 'detached' });
+	const [tab] = await Promise.all([
+		page.context().waitForEvent('page'),
+		page.getByRole('link', { name: /Python on GitHub/ }).click()
+	]);
+	check('then it opens in a new tab', !!tab);
+	await page.context().close();
+}
+
+const all = { tour, phone, reading };
+await Promise.all(
+	Object.entries(all).map(([name, run]) =>
+		run().catch((/** @type {Error} */ e) =>
+			results.push(`FAIL  ${name}: ${e.message.split('\n').slice(0, 6).join(' ')}`)
+		)
+	)
+);
+await browser.close();
+console.log(results.join('\n'));
+if (errors.length) console.log(`\nErrors in the page:\n${errors.join('\n')}`);
+process.exit(results.some((r) => r.startsWith('FAIL')) || errors.length ? 1 : 0);

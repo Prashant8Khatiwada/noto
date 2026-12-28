@@ -25,6 +25,7 @@
 	import DecisionDialog from '#lib/components/items/DecisionDialog.svelte';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
 	import { recent } from '#lib/components/app/recent.svelte.js';
+	import GuidedTour from '#lib/components/tour/GuidedTour.svelte';
 	import { ui } from '#lib/components/app/ui-state.svelte.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -129,6 +130,7 @@
 		aria-label="Sticky notes"
 		aria-expanded={ui.notes}
 		title="Sticky notes (⌘J)"
+		data-tour="notes"
 		onclick={() => (ui.notes = !ui.notes)}
 	>
 		<StickyNote class="size-4 text-amber-500" />
@@ -303,6 +305,7 @@
 					class="text-muted-foreground lg:w-56 lg:justify-start"
 					aria-label="Search and commands"
 					title="Search and commands (⌘K)"
+					data-tour="search"
 					onclick={() => (ui.palette = true)}
 				>
 					<Search />
@@ -325,6 +328,7 @@
 <Notifier hour={data.reminderHour} />
 <CommandPalette />
 <Shortcuts />
+<GuidedTour />
 {#if ui.deciding}
 	<DecisionDialog
 		bind:open={ui.deciding}

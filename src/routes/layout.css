@@ -400,6 +400,34 @@
 	}
 }
 
+/* Documentation in the reader: air above each part, and room between the lines of a list */
+@layer components {
+	.doc > :is(h3, h4, h5) {
+		scroll-margin-top: 1.5rem;
+	}
+	.doc > :is(h3, h4, h5):not(:first-child) {
+		margin-top: 1.25rem;
+	}
+	.doc > :is(ul, ol) {
+		row-gap: 0.5rem;
+	}
+}
+
+/* The guided tour: one thing lit, the rest of the page dimmed around it */
+.tour-light {
+	box-shadow: 0 0 0 200vmax oklch(0.15 0.02 262 / 55%);
+	transition:
+		left 260ms ease-out,
+		top 260ms ease-out,
+		width 260ms ease-out,
+		height 260ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+	.tour-light {
+		transition: none;
+	}
+}
+
 /* A roadmap being drawn: a line goes down as a pencil would do it (needs pathLength="1") */
 .pencil {
 	stroke-dasharray: 1;

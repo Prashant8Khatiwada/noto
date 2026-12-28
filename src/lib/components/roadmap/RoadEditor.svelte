@@ -33,6 +33,8 @@
 		type TodoRow
 	} from '#lib/road-draft.js';
 	import type { Stop } from '#lib/roadmap.js';
+	import { looksLikeDocument, MAX_DOC, splitDocument } from '#lib/docs.js';
+	import { markdownFromHtml } from '#lib/editor/from-html.js';
 	import { cn } from '#lib/utils.js';
 	import type { Day } from '#lib/utils/day.js';
 	import RoadMap from './RoadMap.svelte';
@@ -369,6 +371,19 @@
 	function onpaste(e: ClipboardEvent, i: number) {
 		const text = e.clipboardData?.getData('text/plain') ?? '';
 		if (!text.trim().includes('\n')) return;
+		const page = markdownFromHtml(e.clipboardData?.getData('text/html') ?? '', text) ?? text;
+		if (looksLikeDocument(page)) {
+			// a page to read, not a list of stops: it goes on this one
+			e.preventDefault();
+			const s = stops[i];
+			const doc = splitDocument(page);
+			const all = s.title.trim() ? page.trim() : doc.text;
+			s.title = s.title.trim() ? s.title : doc.title;
+			s.note = [s.note.trim(), all].filter(Boolean).join('\n\n').slice(0, MAX_DOC);
+			drawIcon(s);
+			openKey = s.key;
+			return;
+		}
 		const added = draftOf(text);
 		if (!added.length) return;
 		e.preventDefault();

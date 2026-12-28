@@ -28,6 +28,8 @@ const browser = await chromium.launch({
 for (const javaScriptEnabled of [true, false]) {
 	const how = javaScriptEnabled ? 'with JavaScript' : 'without JavaScript';
 	const ctx = await browser.newContext({ javaScriptEnabled });
+	// no tour in the way
+	await ctx.addInitScript("try{localStorage.setItem('sketchroad:toured','1')}catch{}");
 	const page = await ctx.newPage();
 	let went = '';
 	page.on('request', (r) => {

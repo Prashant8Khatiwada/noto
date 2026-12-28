@@ -10,6 +10,7 @@ const check = (name, good, got = '') => {
 };
 const browser = await chromium.launch();
 const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await p.addInitScript("try{localStorage.setItem('sketchroad:toured','1')}catch{}");
 p.setDefaultTimeout(8000);
 const errors = [];
 p.on('pageerror', (e) => errors.push(e.message));

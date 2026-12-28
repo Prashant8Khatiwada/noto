@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import {
+	beginning,
+	contentsOf,
+	isLong,
+	looksLikeDocument,
+	MAX_DOC,
+	minutesToRead,
+	splitDocument
+} from './docs.js';
+import { parseMarkdown } from './markdown.js';
+
+const para =
+	'Lists might contain items of different types, but usually they all have the same type. ';
+const page = `# Lists\n\n${para.repeat(12)}\n\n## Slices\n\n\`\`\`python\nx = [1, 2]\n\`\`\`\n\n${para.repeat(20)}`;
+
+describe('long texts', () => {
+	it('knows a long one from a short one', () => {
+		expect(isLong('Buy milk')).toBe(false);
+		expect(isLong(page)).toBe(true);
+	});
+	it('begins with whole blocks', () => {
+		expect(beginning(page)).toBe(`# Lists\n\n${para.repeat(12)}`.trim());
+	});
+	it('closes a code block it cuts', () => {
+		const start = beginning('```js\n' + 'let a = 1;\n'.repeat(400) + '```\nafter');
+		expect(parseMarkdown(start)).toHaveLength(1);
+		expect(start.length).toBeLessThan(2000);
+	});
+	it('cuts one endless line', () => {
+		expect(beginning('word '.repeat(5000)).length).toBeLessThan(2000);
+	});
+	it('lists its headings by block', () => {
+		expect(contentsOf('# A `b`\n\ntext\n\n### C')).toEqual([
+			{ at: 0, level: 1, title: 'A b' },
+			{ at: 2, level: 3, title: 'C' }
+		]);
+	});
+	it('tells how long it takes', () => {
+		expect(minutesToRead('a')).toBe(1);
+		expect(minutesToRead('a '.repeat(2200))).toBe(10);
+	});
+	it('tells a document from a plan', () => {
+		expect(looksLikeDocument(page)).toBe(true);
+		const plan = '# Week 1\n- Read chapter one\n- Do ten exercises\n'.repeat(20);
+		expect(looksLikeDocument(plan)).toBe(false);
+	});
+	it('takes the title off', () => {
+		expect(splitDocument('## The `for` loop\n\nText')).toEqual({
+			title: 'The for loop',
+			text: 'Text'
+		});
+	});
+	it('reads the longest one quickly', () => {
+		const start = performance.now();
+		contentsOf(page.repeat(Math.floor(MAX_DOC / page.length)));
+		expect(performance.now() - start).toBeLessThan(1000);
+	});
+});

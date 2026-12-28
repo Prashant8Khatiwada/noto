@@ -112,14 +112,14 @@ export const actions = {
 		const user = requireUser(locals);
 		const parsed = await parse(saveNoteSchema, request);
 		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
-		const { id, threadId, ...parts } = parsed.data;
+		const { id, threadId, day, ...parts } = parsed.data;
 		const body = joinNote(parts);
 		if (id) {
 			if (!(await updateNote(user.id, id, body))) return fail(404, { itemError: 'Note not found' });
 			return;
 		}
-		// no day: it's to look up, not something that happened today
-		const note = { type: 'NOTE' as const, body, project: null, day: null, steps: [] };
+		// usually no day: it's to look up, not something that happened today
+		const note = { type: 'NOTE' as const, body, project: null, day, steps: [] };
 		const result = await captureItems(
 			user.id,
 			[{ ...note, tags: tagsOf(body) }],

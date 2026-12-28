@@ -12,6 +12,7 @@
 	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
 	import Compass from '@lucide/svelte/icons/compass';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
+	import BookOpen from '@lucide/svelte/icons/book-open';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import Plug from '@lucide/svelte/icons/plug';
 	import Code from '@lucide/svelte/icons/code';
@@ -40,6 +41,7 @@
 	import type { Hit } from '#lib/server/repositories/search.js';
 	import Highlight from './Highlight.svelte';
 	import { recent } from './recent.svelte.js';
+	import { startTour } from '#lib/components/tour/guided.svelte.js';
 	import { ui } from './ui-state.svelte.js';
 
 	type Entry = {
@@ -163,7 +165,13 @@
 			label: 'Take the tour',
 			icon: CircleHelp,
 			keys: '/tour',
-			also: '/tour /help how to use it sketchroad works guide',
+			also: '/tour show me around intro help',
+			run: () => startTour()
+		},
+		{
+			label: 'How to use it',
+			icon: BookOpen,
+			also: '/help guide ideas examples what for',
 			run: to(resolve('/(app)/guide'))
 		},
 		{ label: 'Switch light / dark', icon: MoonStar, also: 'theme mode', run: toggleMode },

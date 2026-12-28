@@ -11,6 +11,8 @@ mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 1000 } });
 await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: B });
+// no tour in the way
+await ctx.addInitScript("try{localStorage.setItem('sketchroad:toured','1')}catch{}");
 const page = await ctx.newPage();
 page.setDefaultTimeout(10_000);
 let failed = 0;

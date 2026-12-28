@@ -12,6 +12,8 @@ const ctx = await browser.newContext({
 	viewport: { width: 1280, height: 900 },
 	timezoneId: 'Asia/Kathmandu'
 });
+// no tour in the way
+await ctx.addInitScript("try{localStorage.setItem('sketchroad:toured','1')}catch{}");
 const page = await ctx.newPage();
 /** @type {string[]} */
 const errors = [];
@@ -542,8 +544,11 @@ await palette.getByRole('option', { name: /Take the tour/ }).waitFor();
 await page.waitForTimeout(400);
 await shot('21c-palette-tour', false);
 await page.keyboard.press('Enter');
-await page.waitForURL('**/guide');
-check('/tour in the search opens the tour', true);
+const guidedTour = page.locator('[data-guided-tour]');
+await guidedTour.waitFor();
+check('/tour in the search starts the tour', true);
+await page.keyboard.press('Escape');
+await guidedTour.waitFor({ state: 'detached' });
 await palette.waitFor({ state: 'detached' });
 await page.keyboard.press('g');
 await page.keyboard.press('d');

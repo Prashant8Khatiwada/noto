@@ -22,6 +22,8 @@ async function person(name) {
 		deviceScaleFactor: 1200 / 880
 	});
 	await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
+	// no tour in the way
+	await ctx.addInitScript("try{localStorage.setItem('sketchroad:toured','1')}catch{}");
 	const page = await ctx.newPage();
 	page.setDefaultTimeout(8000);
 	const form = { name, email: `tour-${name}-${stamp}@example.com`, password: 'password123' };

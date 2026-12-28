@@ -29,7 +29,7 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import Markdown from './Markdown.svelte';
+	import LongText from '#lib/components/reader/LongText.svelte';
 	import NoteDialog from './NoteDialog.svelte';
 	import TextEditor from './TextEditor.svelte';
 	import DecisionDialog from './DecisionDialog.svelte';
@@ -206,7 +206,7 @@
 			{/if}
 
 			<div class="min-w-0 flex-1">
-				<Markdown
+				<LongText
 					text={item.body}
 					class={cn(
 						'text-[15px] leading-6',
@@ -349,7 +349,7 @@
 					<ul class="mt-2 grid gap-2 border-l-2 pl-3" aria-label="Replies">
 						{#each replies as reply (reply.id)}
 							<li>
-								<Markdown text={reply.body} class="leading-6" />
+								<LongText text={reply.body} class="leading-6" />
 								<time
 									class="text-xs text-muted-foreground"
 									datetime={reply.createdAt.toISOString()}

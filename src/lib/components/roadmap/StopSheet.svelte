@@ -24,6 +24,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import type { RichTextApi } from '#lib/editor/types.js';
+	import { MAX_DOC } from '#lib/docs.js';
 	import { blockEnd, type NodeKind } from '#lib/outline.js';
 	import { drawIcon, hostOf, newPart, toUrl, type DraftStop, type Part } from '#lib/road-draft.js';
 	import { isRoadIcon, ROAD_ICONS } from '#lib/road-icons.js';
@@ -286,8 +287,8 @@
 		bind:api={page}
 		bind:uploading
 		label="On this stop"
-		placeholder="Write anything: an idea, a plan, a recipe, a memory… / for headings, lists and code"
-		class="min-h-24 px-5 py-4 text-[15px] leading-7"
+		placeholder="Write anything, or paste a whole page of documentation. / for headings, lists and code"
+		class="max-h-[60dvh] min-h-24 overflow-y-auto px-5 py-4 text-[15px] leading-7"
 	/>
 	{#if uploading}<p class="px-5 pb-3 text-sm text-muted-foreground" role="status">
 			Uploading…
@@ -354,10 +355,10 @@
 								<Textarea
 									data-note
 									bind:value={p.note}
-									maxlength={10000}
+									maxlength={MAX_DOC}
 									aria-label="Note"
 									placeholder="Anything worth knowing about it"
-									class="mt-1 mb-1.5"
+									class="mt-1 mb-1.5 max-h-60"
 								/>
 							{/if}
 						</div>

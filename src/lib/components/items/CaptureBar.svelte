@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { applyAction, enhance } from '$app/forms';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -21,7 +21,11 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { ui } from '#lib/components/app/ui-state.svelte.js';
-	import { looksLikeConversation } from '#lib/conversations.js';
+	import { looksLikeDocument, minutesToRead, splitDocument } from '#lib/docs.js';
+	import { postItem } from './post.js';
+	import { guided, startTour } from '#lib/components/tour/guided.svelte.js';
+	import FileText from '@lucide/svelte/icons/file-text';
+	import { isChat, looksLikeConversation, MAX_CONVERSATION } from '#lib/conversations.js';
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import { parseCapture, type ItemKind } from '#lib/capture/parse.js';
 	import { isReference } from '#lib/reference.js';
@@ -68,10 +72,33 @@
 
 	// a whole chat pasted here: offer to sort it, where it would otherwise be one long note
 	let pasted = $state('');
-	function takePaste(t: string) {
-		if (!looksLikeConversation(t)) return false;
-		pasted = t;
+	// a page of documentation: as one note, instead of a note for each of its parts
+	let doc = $state('');
+	function takePaste(t: string, md: string) {
+		if (!isChat(t) && looksLikeDocument(md) && !text.trim()) doc = md.trim();
+		else if (looksLikeConversation(t)) pasted = t;
+		else return false;
 		return true;
+	}
+	async function keepDoc() {
+		const { title, text: body } = splitDocument(doc);
+		// in a project it's reference; otherwise it stays on the day it was put here
+		const day = target ? '' : baseDay;
+		const fields = { id: '', threadId: target?.id ?? '', day, title, tags: '', text: body };
+		if (
+			await postItem(
+				'saveNote',
+				fields,
+				target ? `Saved in ${target.title}, under Reference` : 'Saved'
+			)
+		)
+			doc = '';
+	}
+	async function writeDoc() {
+		text = doc;
+		doc = '';
+		await tick();
+		box?.focus();
 	}
 	function sortIt() {
 		ui.conversation = pasted;
@@ -86,6 +113,23 @@
 		await tick();
 		box?.focus();
 	}
+
+	// the tour writes a few lines here to show what they become; what's being written is
+	// left alone, and nothing of the tour's stays or is saved
+	let shown = '';
+	$effect(() => {
+		const line = guided.typing;
+		untrack(() => {
+			if (text !== shown) return;
+			text = shown = line;
+		});
+	});
+	const tourCommand = {
+		key: 'tour',
+		label: 'Take the tour',
+		hint: '/tour',
+		run: () => startTour()
+	};
 
 	const parsed = $derived(parseCapture(text, today));
 	// the marks under the box: click to put one in, hover to see how to use it
@@ -190,6 +234,7 @@
 	bind:this={form}
 	method="POST"
 	action="{resolve('/(app)/items')}?/capture"
+	data-tour="write"
 	class={cn(
 		// focus only changes colour (border + a soft ring drawn as a shadow), never size
 		'@container rounded-2xl border bg-card shadow-xs transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10',
@@ -233,12 +278,14 @@
 			{autofocus}
 			{suggest}
 			onpastetext={takePaste}
+			commands={[tourCommand]}
+			quiet={guided.at >= 0}
 			placeholder={placeholder ??
 				(target
 					? 'Write something…'
 					: defaultDay
 						? `Add to ${dayLabel(defaultDay, today)}…`
-						: 'Write a line, or paste Markdown or a whole AI chat…')}
+						: 'Write a line, or paste a page of docs or a whole AI chat…')}
 			class="max-h-[420px] min-h-24 overflow-y-auto pt-5 pr-6 pb-3 pl-13 text-base leading-7"
 			onsubmit={save}
 			oninput={() => (error = '')}
@@ -266,6 +313,43 @@
 			<div class="flex gap-2">
 				<Button type="button" variant="ghost" size="sm" onclick={keepIt}>Keep it as text</Button>
 				<Button type="button" size="sm" onclick={sortIt}>Make a plan of it</Button>
+			</div>
+		</div>
+	{/if}
+
+	{#if doc}
+		<div
+			class="mx-4 mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-primary/8 p-4"
+			role="status"
+		>
+			<FileText class="size-5 shrink-0 text-primary" />
+			<p class="min-w-0 flex-1 basis-60 text-sm leading-6">
+				<span class="block truncate font-medium">
+					{splitDocument(doc).title || 'That looks like a page to read'}
+				</span>
+				<span class="text-muted-foreground">
+					{minutesToRead(doc)} min to read. Saved as one note, it opens as a page with its contents.
+				</span>
+			</p>
+			<div class="flex gap-2">
+				{#if doc.length <= MAX_CONVERSATION}
+					<Button
+						type="button"
+						variant="ghost"
+						size="sm"
+						onclick={() => {
+							pasted = doc;
+							doc = '';
+							sortIt();
+						}}
+					>
+						Make a plan of it
+					</Button>
+				{/if}
+				<Button type="button" variant="ghost" size="sm" onclick={writeDoc}>
+					Put it in the box
+				</Button>
+				<Button type="button" size="sm" onclick={keepDoc}>Save as one note</Button>
 			</div>
 		</div>
 	{/if}
