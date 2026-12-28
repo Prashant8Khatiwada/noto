@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
-import { parseCapture, tagsOf } from '#lib/capture/parse.js';
+import { parseCapture, wholeNote, tagsOf } from '#lib/capture/parse.js';
 import { joinNote } from '#lib/reference.js';
 import {
 	addStepSchema,
@@ -60,7 +60,7 @@ export const actions = {
 		const today = userToday(cookies);
 		const result = await captureItems(
 			user.id,
-			parseCapture(parsed.data.text, today),
+			parsed.data.whole ? wholeNote(parsed.data.text) : parseCapture(parsed.data.text, today),
 			today,
 			parsed.data.threadId,
 			parsed.data.day
@@ -112,14 +112,14 @@ export const actions = {
 		const user = requireUser(locals);
 		const parsed = await parse(saveNoteSchema, request);
 		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
-		const { id, threadId, day, ...parts } = parsed.data;
+		const { id, threadId, ...parts } = parsed.data;
 		const body = joinNote(parts);
 		if (id) {
 			if (!(await updateNote(user.id, id, body))) return fail(404, { itemError: 'Note not found' });
 			return;
 		}
 		// usually no day: it's to look up, not something that happened today
-		const note = { type: 'NOTE' as const, body, project: null, day, steps: [] };
+		const note = { type: 'NOTE' as const, body, project: null, day: null, steps: [] };
 		const result = await captureItems(
 			user.id,
 			[{ ...note, tags: tagsOf(body) }],

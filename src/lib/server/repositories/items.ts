@@ -440,11 +440,11 @@ export function countOpen(userId: string) {
  * here until filed into a project, turned into a to-do, or deleted.
  */
 export async function stickyNotes(userId: string) {
-	// a page of documentation is to read, not to stick up; and this is loaded on every page
+	// a long text pasted on a day is to read, not to stick up; and this is loaded on every page
 	const pages = await db.$queryRaw<{ id: string }[]>`
 		SELECT id FROM "Item"
 		WHERE "userId" = ${userId}::uuid AND "threadId" IS NULL AND "parentId" IS NULL AND type = 'NOTE'
-			AND (length(body) > 20000 OR (length(body) > ${LONG} AND body LIKE '# %'))`;
+			AND (length(body) > 20000 OR (length(body) > ${LONG} AND (day IS NOT NULL OR body LIKE '# %')))`;
 	return db.item.findMany({
 		where: {
 			userId,

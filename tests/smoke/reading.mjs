@@ -51,9 +51,43 @@ const part = (n) =>
 const docs = `<h1>An informal introduction</h1><p>${prose}</p>${[1, 2, 3, 4, 5, 6].map(part).join('')}`;
 const plain = 'An informal introduction\n' + prose.repeat(20);
 
+/** @param {import('playwright').Page} page @param {string} who @param {string} [shots] */
+async function walk(page, who, shots) {
+	const card = page.locator('[data-guided-tour]');
+	const at = card.locator('[data-tour-step]');
+	for (;;) {
+		await page.waitForFunction(() => {
+			const c = document.querySelector('[data-guided-tour]');
+			return c && !c.classList.contains('opacity-0');
+		});
+		await page.waitForTimeout(450);
+		const [i, total] = (await at.innerText()).split(' of ').map(Number);
+		const b = await card.boundingBox();
+		const size = page.viewportSize();
+		check(
+			`${who} ${i}: on the screen, and points at something`,
+			!!b &&
+				!!size &&
+				b.x >= 0 &&
+				b.y >= 0 &&
+				b.x + b.width <= size.width &&
+				b.y + b.height <= size.height &&
+				(await page.locator('.tour-light').count()) === 1
+		);
+		if (shots) await page.screenshot({ path: `${out}/${shots}-${who}-${i}.png` });
+		if (i === total) return;
+		await page.keyboard.press(i % 2 ? 'ArrowRight' : 'Enter');
+		await page.waitForFunction(
+			(n) => document.querySelector('[data-tour-step]')?.textContent?.startsWith(`${n} of`),
+			i + 1
+		);
+	}
+}
+
 async function tour() {
 	const page = await signUp('tour');
 	const card = page.locator('[data-guided-tour]');
+	const list = page.locator('[data-tours]');
 	await card.waitFor();
 	check('a new account is shown around', true);
 	const box = page.locator('main input[name=text]').first();
@@ -62,55 +96,50 @@ async function tour() {
 			document.querySelector('main input[name=text]')
 		)?.value.startsWith('Found a good')
 	);
-	await page.waitForTimeout(900);
-	await page.screenshot({ path: `${out}/tour-1.png` });
 	await page.keyboard.type('x');
-	const total = Number((await card.locator('.sr-only').innerText()).split(' ').at(-1));
-	const paths = [];
-	for (let i = 2; i <= total; i++) {
-		await page.keyboard.press(i % 2 ? 'Enter' : 'ArrowRight');
-		await page.waitForFunction((n) => {
-			const c = document.querySelector('[data-guided-tour]');
-			return (
-				c &&
-				!c.classList.contains('opacity-0') &&
-				c.querySelector('.sr-only').textContent.startsWith(`${n} of`)
-			);
-		}, i);
-		await page.waitForTimeout(450);
-		paths.push(new URL(page.url()).pathname);
-		const b = await card.boundingBox();
-		check(
-			`step ${i} is on the screen`,
-			b.x >= 0 && b.y >= 0 && b.x + b.width <= 1280 && b.y + b.height <= 860
-		);
-		await page.screenshot({ path: `${out}/tour-${i}.png` });
+	await walk(page, 'start', 'tour');
+	await card.getByRole('button', { name: 'More tours' }).click();
+	await list.waitFor();
+	check('the one seen is ticked', (await list.getByLabel('Seen').count()) === 1);
+	await page.waitForTimeout(400);
+	await page.screenshot({ path: `${out}/tours.png` });
+	const ids = await list
+		.locator('[data-tour-id]')
+		.evaluateAll((all) => all.map((b) => b.getAttribute('data-tour-id') ?? ''));
+	for (const id of ids.slice(1)) {
+		await list.locator(`[data-tour-id="${id}"]`).click();
+		await walk(page, id, 'tour');
+		await card.getByRole('button', { name: 'More tours' }).click();
+		await list.waitFor();
 	}
-	check('it goes through the app', new Set(paths).size >= 8);
-	await page.keyboard.press('Enter');
-	await card.waitFor({ state: 'detached' });
-	check('nothing it wrote stays', (await box.inputValue()) === '');
-	await page.reload();
+	check('all of them ticked', (await list.getByLabel('Seen').count()) === ids.length);
+	await page.keyboard.press('Escape');
+	await list.waitFor({ state: 'detached' });
+	await page.goto(`${B}/today`);
 	await page.waitForLoadState('networkidle');
+	check('nothing they wrote stays', (await box.inputValue()) === '');
 	check('it starts by itself only once', (await card.count()) === 0);
 	await page.goto(`${B}/tour`);
+	await list.waitFor();
+	check('/tour in the address lists them', new URL(page.url()).search === '');
+	await page.goto(`${B}/today?tour=notes`);
 	await card.waitFor();
-	check('/tour in the address starts it', new URL(page.url()).search === '');
+	check('one can be opened by its address', true);
 	await page.keyboard.press('Escape');
 	await card.waitFor({ state: 'detached' });
 	const writing = page.getByRole('main').getByRole('textbox', { name: /^Capture/ });
 	await writing.click();
 	await page.keyboard.type('/tour');
 	await page.keyboard.press('Enter');
-	await card.waitFor();
-	check('/tour in the writing box starts it', true);
+	await list.waitFor();
+	check('/tour in the writing box lists them', true);
 	await page.keyboard.press('Escape');
+	await list.waitFor({ state: 'detached' });
 	await page.keyboard.press('Meta+k');
 	await page.keyboard.type('/tour');
-	await page.getByRole('option', { name: /Take the tour/ }).click();
-	await card.waitFor();
-	check('/tour in the search starts it', true);
-	await page.keyboard.press('Escape');
+	await page.getByRole('option', { name: /Show me around/ }).click();
+	await list.waitFor();
+	check('/tour in the search lists them', true);
 	await page.context().close();
 }
 
@@ -118,14 +147,14 @@ async function phone() {
 	const page = await signUp('phone', { viewport: { width: 390, height: 800 } });
 	const card = page.locator('[data-guided-tour]');
 	await card.waitFor();
-	await page.waitForTimeout(1500);
-	await page.screenshot({ path: `${out}/phone-tour-1.png` });
-	await card.getByRole('button', { name: 'Next' }).click();
-	await page.waitForTimeout(1500);
-	await page.screenshot({ path: `${out}/phone-tour-2.png` });
-	await card.getByRole('button', { name: 'Next' }).click();
-	await page.waitForTimeout(1500);
-	await page.screenshot({ path: `${out}/phone-tour-3.png` });
+	await walk(page, 'start', 'phone');
+	await card.getByRole('button', { name: 'More tours' }).click();
+	const list = page.locator('[data-tours]');
+	await list.waitFor();
+	await page.waitForTimeout(400);
+	await page.screenshot({ path: `${out}/phone-tours.png` });
+	await list.locator('[data-tour-id="draw"]').click();
+	await walk(page, 'draw', 'phone');
 	check(
 		'on a phone it stays on the screen',
 		await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
@@ -141,13 +170,36 @@ async function reading() {
 
 	// on Today
 	await paste(page.getByRole('main').getByRole('textbox', { name: /^Capture/ }), docs, plain);
-	await page.getByRole('button', { name: 'Save as one note' }).waitFor();
+	await page.waitForTimeout(400);
 	await page.screenshot({ path: `${out}/paste-today.png` });
-	await page.getByRole('button', { name: 'Save as one note' }).click();
+	await page.keyboard.press('Enter');
 	await page.locator('main [data-long-text]').waitFor();
 	const notes = await page.getByRole('button', { name: 'Sticky notes' }).innerText();
 	check('it stays on its day, and is no sticky note', !/\d/.test(notes));
-	await page.goto(`${B}/knowledge`);
+	// a chat, and a long text without any marks: the same, nothing is asked
+	const box = page.getByRole('main').getByRole('textbox', { name: /^Capture/ });
+	const chat = `You said:\nhelp me learn\n\nChatGPT said:\n${'[] Start small.\n\n'.repeat(40)}`;
+	for (const [i, text] of [chat, `${prose.repeat(4)}\n\n`.repeat(6)].entries()) {
+		await paste(box, '', text);
+		await page.waitForTimeout(300);
+		if (!i) await page.screenshot({ path: `${out}/paste-chat.png` });
+		await page.keyboard.press('Enter');
+		await page.waitForFunction(
+			() =>
+				/** @type {HTMLInputElement} */ (document.querySelector('main input[name=text]')).value ===
+				''
+		);
+	}
+	await page.reload();
+	await page.waitForLoadState('networkidle');
+	check('each is one note', await page.getByText('3 notes', { exact: true }).isVisible());
+	await page.screenshot({ path: `${out}/today-after.png`, fullPage: true });
+	check(
+		'no to-dos came out of the chat',
+		(await page.locator('main [aria-label="Not done"], main button[aria-label="Done"]').count()) ===
+			0
+	);
+	await page.goto(`${B}/knowledge?q=informal`);
 	const all = page.getByRole('button', { name: /Read all of it/ });
 	await all.first().waitFor();
 	check('a pasted page is one note', (await all.count()) === 1);

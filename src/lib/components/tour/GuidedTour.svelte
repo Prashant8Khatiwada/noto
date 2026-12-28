@@ -1,6 +1,7 @@
 <script lang="ts">
-	// Shows people around the app itself: it opens each part, lights up what it's about and
-	// says what that's for. Starts by itself once, for a new account; /tour shows it again.
+	// Shows people around the app itself, one small tour for each part: it opens the page,
+	// lights up what it's about and says what that's for. The first starts by itself once,
+	// for a new account; /tour lists them all.
 	import { tick, untrack } from 'svelte';
 	import { afterNavigate, goto, replaceState } from '$app/navigation';
 	import { page } from '$app/state';
@@ -10,35 +11,42 @@
 	import { ui } from '#lib/components/app/ui-state.svelte.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { ring } from '#lib/roadmap.js';
-	import { TOUR_STEPS } from '#lib/tour-steps.js';
+	import { TOURS } from '#lib/tour-steps.js';
 	import { cn } from '#lib/utils.js';
+	import TourList from './TourList.svelte';
 	import { guided, rememberTour, startTour, tourSeen } from './guided.svelte.js';
 
-	const step = $derived(TOUR_STEPS[guided.at]);
-	const last = $derived(guided.at === TOUR_STEPS.length - 1);
+	const steps = $derived(TOURS.find((t) => t.id === guided.tour)?.steps ?? []);
+	const step = $derived(steps[guided.at]);
+	const last = $derived(guided.at === steps.length - 1);
 	const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	afterNavigate(() => {
-		if (guided.at >= 0) return;
-		const asked = page.url.searchParams.has('tour');
+		if (guided.tour || guided.picking) return;
+		const asked = page.url.searchParams.get('tour');
 		const isNew = page.route.id === '/(app)/today' && page.data.isNew === true;
-		if (!asked && !(isNew && !tourSeen())) return;
-		if (asked) {
+		if (asked === null && !(isNew && !tourSeen())) return;
+		if (asked !== null) {
 			const url = new URL(page.url.href);
 			url.searchParams.delete('tour');
 			// eslint-disable-next-line svelte/no-navigation-without-resolve -- this same page
 			void replaceState(url, page.state);
 		}
-		startTour();
+		startTour(asked ?? 'start');
 	});
 
-	function end() {
-		guided.at = -1;
-		guided.typing = '';
-		rememberTour();
+	function end(all = false) {
+		rememberTour(all ? guided.tour : '');
+		guided.tour = guided.typing = '';
+		ui.notes = false;
+	}
+	/** Seen to the end: on to another one. */
+	function more() {
+		end(true);
+		startTour();
 	}
 	const move = (by: number) => {
-		if (by > 0 && last) return end();
+		if (by > 0 && last) return end(true);
 		guided.at = Math.max(0, guided.at + by);
 	};
 
@@ -64,25 +72,33 @@
 		return null;
 	}
 
+	const here = () => page.url.pathname + page.url.search;
+	let on = ''; // the step's page that is open; its address may have changed on the way
 	$effect(() => {
 		const s = step;
-		if (!s) return;
+		if (!s) {
+			on = '';
+			return;
+		}
 		let live = true;
 		let frame = 0;
 		const timers: ReturnType<typeof setTimeout>[] = [];
 		const wait = (ms: number) => new Promise<void>((r) => timers.push(setTimeout(r, ms)));
 
 		async function show() {
-			ui.palette = ui.notes = ui.shortcuts = false;
+			ui.palette = ui.shortcuts = false;
+			ui.notes = !!s.notes;
 			reader.open = false;
-			if (page.url.pathname !== s.path || page.url.search) {
+			if (on !== s.path && here() !== s.path) {
 				ready = false;
+				const from = here();
 				// eslint-disable-next-line svelte/no-navigation-without-resolve -- a page of the app
 				await goto(s.path);
+				if (!live) return;
+				// something unsaved kept them where they were
+				if (here() === from) return end();
 			}
-			if (!live) return;
-			// something unsaved kept them where they were
-			if (page.url.pathname !== s.path) return end();
+			on = s.path;
 			await tick();
 			const el = target(s.find);
 			const small = innerWidth < 768;
@@ -233,7 +249,7 @@
 					class="-mt-1 -mr-1 text-muted-foreground"
 					aria-label="End the tour"
 					title="End the tour (Esc)"
-					onclick={end}
+					onclick={() => end()}
 				>
 					<X />
 				</Button>
@@ -244,19 +260,19 @@
 			<div class="mt-5 flex items-center gap-2">
 				<!-- a road of its own: walked in ink, ahead in pencil -->
 				<svg
-					viewBox="0 0 {TOUR_STEPS.length * 13} 14"
+					viewBox="0 0 {steps.length * 13} 14"
 					preserveAspectRatio="xMinYMid"
 					class="h-3.5 flex-1"
 					fill="none"
 					aria-hidden="true"
 				>
 					<path
-						d="M4 7H{TOUR_STEPS.length * 13 - 6}"
+						d="M4 7H{steps.length * 13 - 6}"
 						class="stroke-muted-foreground/50"
 						stroke-dasharray="3 3"
 					/>
 					<path d="M4 7H{4 + guided.at * 13}" class="stroke-foreground" stroke-width="1.5" />
-					{#each TOUR_STEPS, i}
+					{#each steps, i}
 						<path
 							d={ring(i * 7 + 3, i === guided.at ? 4.5 : 2.75)}
 							transform="translate({4.5 + i * 13} 7)"
@@ -272,14 +288,18 @@
 						/>
 					{/each}
 				</svg>
-				<span class="sr-only">{guided.at + 1} of {TOUR_STEPS.length}</span>
-				{#if guided.at > 0}
+				<span class="sr-only" data-tour-step>{guided.at + 1} of {steps.length}</span>
+				{#if last}
+					<Button variant="ghost" size="sm" onclick={more}>More tours</Button>
+				{:else if guided.at > 0}
 					<Button variant="ghost" size="sm" onclick={() => move(-1)}>Back</Button>
 				{/if}
 				<Button size="sm" bind:ref={next} onclick={() => move(1)}>
-					{#if last}Start using it{:else}Next <ArrowRight />{/if}
+					{#if last}Done{:else}Next <ArrowRight />{/if}
 				</Button>
 			</div>
 		</div>
 	</div>
 {/if}
+
+<TourList />

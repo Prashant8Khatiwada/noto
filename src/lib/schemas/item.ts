@@ -18,6 +18,11 @@ export const captureSchema = z.object({
 		.max(MAX_DOC, 'That is too long for one note'),
 	// the project the bar was opened in, used when the text has no #tag
 	threadId: z.union([z.literal('').transform(() => undefined), z.uuid()]).optional(),
+	// '1' = a long text that was pasted: one note, not one for each line
+	whole: z
+		.string()
+		.optional()
+		.transform((v) => v === '1'),
 	// the day page the bar was used on, when it isn't today
 	day: z
 		.string()
@@ -66,11 +71,6 @@ export const saveNoteSchema = z
 		// '' = a new note
 		id: z.union([z.literal(''), z.uuid()]),
 		threadId: z.union([z.literal('').transform(() => null), z.uuid()]),
-		// a new note written on a day's page; without one it's only to look up
-		day: z
-			.string()
-			.optional()
-			.transform((v) => (v && isDay(v) ? v : null)),
 		title: z.string().trim().max(200),
 		text: z.string().trim().max(MAX_DOC, 'That is too long for one note'),
 		tags: z

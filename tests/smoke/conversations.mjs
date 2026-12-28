@@ -120,6 +120,10 @@ await page.evaluate(() =>
 );
 await page.getByRole('textbox', { name: 'Capture a note, to-do or question' }).click();
 await page.keyboard.press('ControlOrMeta+v');
+check(
+	'the chat is in the box',
+	(await page.locator('main input[name=text]').inputValue()).includes('Start small.')
+);
 await page.getByRole('button', { name: 'Make a plan of it' }).click();
 await page.waitForURL('**/import');
 check('a chat pasted on Today arrives here', (await chat.inputValue()).includes('Start small.'));

@@ -21,13 +21,10 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { ui } from '#lib/components/app/ui-state.svelte.js';
-	import { looksLikeDocument, minutesToRead, splitDocument } from '#lib/docs.js';
-	import { postItem } from './post.js';
+	import { looksLikeDocument } from '#lib/docs.js';
 	import { guided, startTour } from '#lib/components/tour/guided.svelte.js';
-	import FileText from '@lucide/svelte/icons/file-text';
-	import { isChat, looksLikeConversation, MAX_CONVERSATION } from '#lib/conversations.js';
-	import MessagesSquare from '@lucide/svelte/icons/messages-square';
-	import { parseCapture, type ItemKind } from '#lib/capture/parse.js';
+	import { isChat, MAX_CONVERSATION } from '#lib/conversations.js';
+	import { parseCapture, wholeNote, type ItemKind } from '#lib/capture/parse.js';
 	import { isReference } from '#lib/reference.js';
 	import { itemNames } from '#lib/terms.js';
 	import { cn } from '#lib/utils.js';
@@ -70,48 +67,21 @@
 		defaultProject && dismissedDefault !== defaultProject.id ? defaultProject : null
 	);
 
-	// a whole chat pasted here: offer to sort it, where it would otherwise be one long note
-	let pasted = $state('');
-	// a page of documentation: as one note, instead of a note for each of its parts
-	let doc = $state('');
+	// a long text pasted here (a chat, a page of docs) is one note, not one for each line
+	let pasted = $state(0);
+	const whole = $derived(pasted > 0 && text.length > pasted / 2);
 	function takePaste(t: string, md: string) {
-		if (!isChat(t) && looksLikeDocument(md) && !text.trim()) doc = md.trim();
-		else if (looksLikeConversation(t)) pasted = t;
-		else return false;
-		return true;
-	}
-	async function keepDoc() {
-		const { title, text: body } = splitDocument(doc);
-		// in a project it's reference; otherwise it stays on the day it was put here
-		const day = target ? '' : baseDay;
-		const fields = { id: '', threadId: target?.id ?? '', day, title, tags: '', text: body };
-		if (
-			await postItem(
-				'saveNote',
-				fields,
-				target ? `Saved in ${target.title}, under Reference` : 'Saved'
-			)
-		)
-			doc = '';
-	}
-	async function writeDoc() {
-		text = doc;
-		doc = '';
-		await tick();
-		box?.focus();
+		const marked = (s: string) => parseCapture(s, today).some((p) => p.type !== 'NOTE');
+		const reading = isChat(t) || looksLikeDocument(md) || (t.length > 1500 && !marked(md));
+		if (reading && !marked(text)) pasted = t.length;
+		return false; // it goes in the box like anything else
 	}
 	function sortIt() {
-		ui.conversation = pasted;
-		pasted = '';
+		ui.conversation = text;
+		text = '';
 		const into = target ? `?project=${target.id}` : '';
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved here
 		void goto(`${resolve('/(app)/import')}${into}`);
-	}
-	async function keepIt() {
-		text = text.trim() ? `${text}\n${pasted}` : pasted;
-		pasted = '';
-		await tick();
-		box?.focus();
 	}
 
 	// the tour writes a few lines here to show what they become; what's being written is
@@ -126,12 +96,12 @@
 	});
 	const tourCommand = {
 		key: 'tour',
-		label: 'Take the tour',
+		label: 'Show me around',
 		hint: '/tour',
 		run: () => startTour()
 	};
 
-	const parsed = $derived(parseCapture(text, today));
+	const parsed = $derived(whole ? wholeNote(text) : parseCapture(text, today));
 	// the marks under the box: click to put one in, hover to see how to use it
 	const marks = [
 		{
@@ -266,6 +236,7 @@
 	}}
 >
 	<input type="hidden" name="threadId" value={target?.id ?? ''} />
+	<input type="hidden" name="whole" value={whole ? '1' : ''} />
 	<input type="hidden" name="day" value={defaultDay ?? ''} />
 	<div class="relative">
 		<RichText
@@ -279,7 +250,7 @@
 			{suggest}
 			onpastetext={takePaste}
 			commands={[tourCommand]}
-			quiet={guided.at >= 0}
+			quiet={guided.tour !== ''}
 			placeholder={placeholder ??
 				(target
 					? 'Write something…'
@@ -288,7 +259,10 @@
 						: 'Write a line, or paste a page of docs or a whole AI chat…')}
 			class="max-h-[420px] min-h-24 overflow-y-auto pt-5 pr-6 pb-3 pl-13 text-base leading-7"
 			onsubmit={save}
-			oninput={() => (error = '')}
+			oninput={() => {
+				error = '';
+				if (!text.trim()) pasted = 0;
+			}}
 			oncancel={() => (document.activeElement as HTMLElement | null)?.blur()}
 		/>
 		<PenLine
@@ -296,63 +270,6 @@
 			aria-hidden="true"
 		/>
 	</div>
-
-	{#if pasted}
-		<div
-			class="mx-4 mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-primary/8 p-4"
-			role="status"
-		>
-			<MessagesSquare class="size-5 shrink-0 text-primary" />
-			<p class="min-w-0 flex-1 basis-60 text-sm leading-6">
-				<span class="block font-medium">That looks like a whole conversation</span>
-				<span class="text-muted-foreground">
-					{pasted.split(/\s+/).length.toLocaleString()} words. Sketchroad can make a plan of it: a road
-					with stops, open questions and notes.
-				</span>
-			</p>
-			<div class="flex gap-2">
-				<Button type="button" variant="ghost" size="sm" onclick={keepIt}>Keep it as text</Button>
-				<Button type="button" size="sm" onclick={sortIt}>Make a plan of it</Button>
-			</div>
-		</div>
-	{/if}
-
-	{#if doc}
-		<div
-			class="mx-4 mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-primary/8 p-4"
-			role="status"
-		>
-			<FileText class="size-5 shrink-0 text-primary" />
-			<p class="min-w-0 flex-1 basis-60 text-sm leading-6">
-				<span class="block truncate font-medium">
-					{splitDocument(doc).title || 'That looks like a page to read'}
-				</span>
-				<span class="text-muted-foreground">
-					{minutesToRead(doc)} min to read. Saved as one note, it opens as a page with its contents.
-				</span>
-			</p>
-			<div class="flex gap-2">
-				{#if doc.length <= MAX_CONVERSATION}
-					<Button
-						type="button"
-						variant="ghost"
-						size="sm"
-						onclick={() => {
-							pasted = doc;
-							doc = '';
-							sortIt();
-						}}
-					>
-						Make a plan of it
-					</Button>
-				{/if}
-				<Button type="button" variant="ghost" size="sm" onclick={writeDoc}>
-					Put it in the box
-				</Button>
-				<Button type="button" size="sm" onclick={keepDoc}>Save as one note</Button>
-			</div>
-		</div>
-	{/if}
 
 	<!-- where it goes and, while writing, what will be saved -->
 	<div
@@ -409,6 +326,16 @@
 				</span>
 			{/each}
 			{#if parsed.length > 4}<span>and {parsed.length - 4} more</span>{/if}
+			{#if whole && text.length <= MAX_CONVERSATION && isChat(text)}
+				<button
+					type="button"
+					class="ml-auto shrink-0 rounded-sm underline-offset-4 hover:text-foreground hover:underline"
+					title="Sort this chat into a road, to-dos or notes"
+					onclick={sortIt}
+				>
+					Make a plan of it
+				</button>
+			{/if}
 		{/if}
 	</div>
 

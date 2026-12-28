@@ -27,6 +27,13 @@ export type ParsedItem = {
 
 const TAG = /(?<![\w+])\+([a-z][a-z0-9-]{0,39})(?![\w+])/gi;
 
+/** A long text that was pasted: one note as it is, whatever its lines look like. */
+export function wholeNote(input: string): ParsedItem[] {
+	const body = input.replace(/\0/g, '').replace(/\r\n?/g, '\n').trim();
+	if (!body) return [];
+	return [{ type: 'NOTE', body, project: null, day: undefined, steps: [], tags: tagsOf(body) }];
+}
+
 /** The +tags in a piece of text (outside code), lowercased and unique. */
 export function tagsOf(text: string): string[] {
 	const plain = text.replace(/(`{3,}|~{3,})[\s\S]*?(\1|$)/g, '').replace(/`[^`\n]*`/g, '');
