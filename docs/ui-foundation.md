@@ -273,9 +273,10 @@ to be opened to be read; pulling the board's left edge makes room for more colum
   scrolls the board, so touch uses the menu.
 - No scrollbars on paper: a stuck note too long for its size fades out.
 
-The writing is by hand (`font-hand`, Kalam: Latin and Devanagari); the paper is bright
-by day and a dark sheet with light ink in dark mode. Colours: `#lib/sticky.ts` and
-`.paper` / `.sheet` in `layout.css`. Positions and width are kept per browser.
+A note is one of the app's cards with a wash of colour: the same corners, thin border, ink
+and blue. Writing is in the app's font; only a note's headings are by hand (`font-hand`), as
+titles are elsewhere. No tilt and no heavy shadow; one off the board floats like a menu.
+Colours: `#lib/sticky.ts` and `.paper` / `.sheet` in `layout.css`. Positions and width are kept per browser.
 
 - Timelines read oldest first; `?order=desc` puts the newest first.
 
