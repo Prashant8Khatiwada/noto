@@ -25,7 +25,6 @@
 		startResize,
 		stick,
 		sticky,
-		tilt,
 		toFront,
 		unstick
 	} from './sticky.svelte.js';
@@ -199,9 +198,7 @@
 	{@attach stuck ? ownEscape : null}
 	class={cn(
 		'paper sheet group/note relative flex flex-col',
-		note && 'rotate-(--tilt)',
 		note && !editing && 'cursor-grab select-none',
-		editing && 'rotate-0',
 		note && sticky.dragging === note.id && 'scale-103 cursor-grabbing',
 		// see-through over a place that takes it, so you can see where it goes
 		note && sticky.dragging === note.id && (drop.over || drop.board) && 'opacity-60',
@@ -211,7 +208,7 @@
 	data-paper={color}
 	data-lifted={stuck || editing || undefined}
 	data-sticky-note={stuck || undefined}
-	style="{note ? `--tilt:${tilt(note.id) * (stuck ? 1 : 0.35)}deg;` : ''}{style ?? ''}"
+	{style}
 	onpointerdown={note ? hold : undefined}
 	onfocusout={away}
 >
@@ -222,18 +219,18 @@
 			data-top
 		>
 			{#if rolled}
-				<span class="min-w-0 flex-1 truncate text-[15px]">
+				<span class="min-w-0 flex-1 truncate text-sm font-medium">
 					{body.split('\n')[0].replace(/^(#+|\[.?\]|[-*])\s*/, '')}
 				</span>
 			{:else}
 				<time
-					class="font-sans text-xs text-muted-foreground"
+					class="text-xs text-muted-foreground"
 					datetime={n.createdAt.toISOString()}
 					title={n.createdAt.toLocaleString()}
 				>
 					{timeAgo(n.createdAt)}
 				</time>
-				<span class="ml-auto font-sans text-xs text-muted-foreground" role="status">
+				<span class="ml-auto text-xs text-muted-foreground" role="status">
 					{#if pen?.state === 'saved'}Saved{:else if pen?.state === 'failed'}Not saved{/if}
 				</span>
 			{/if}
@@ -281,8 +278,8 @@
 								>
 									<span
 										class={cn(
-											'paper paper-chip block size-5 rounded-full ring-1 ring-black/15 dark:ring-white/25',
-											c === color && 'ring-2 ring-foreground/70 dark:ring-foreground/80'
+											'paper paper-chip block size-5 rounded-full',
+											c === color && 'ring-2 ring-primary ring-offset-2 ring-offset-popover'
 										)}
 										data-paper={c}
 									></span>
@@ -386,7 +383,7 @@
 	{:else}
 		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 		<div
-			class="note-text min-h-24 cursor-text px-5 pt-5"
+			class="note-text min-h-24 cursor-text px-4 pt-4"
 			onclick={(e) => {
 				// anywhere on the sheet, not only on its first line
 				if (e.target === e.currentTarget)
@@ -405,7 +402,7 @@
 				oncancel={() => (text.trim() ? done() : oncancel?.())}
 			/>
 		</div>
-		<div class="flex h-11 items-center gap-1 px-3.5">
+		<div class="flex h-11 items-center gap-1 px-2.5">
 			{#each STICKY_COLORS as c (c)}
 				<button
 					type="button"
@@ -418,21 +415,20 @@
 				>
 					<span
 						class={cn(
-							'paper paper-chip size-4 rounded-full ring-1 ring-black/20 transition-transform dark:ring-white/25',
-							c === color && 'scale-125 ring-2 ring-foreground/60'
+							'paper paper-chip size-4 rounded-full transition-transform',
+							c === color && 'ring-2 ring-primary ring-offset-2 ring-offset-card'
 						)}
 						data-paper={c}
 					></span>
 				</button>
 			{/each}
-			<span class="ml-auto font-sans text-xs text-muted-foreground" role="status">
+			<span class="ml-auto text-xs text-muted-foreground" role="status">
 				{#if pen?.state === 'saved'}Saved{:else if pen?.state === 'failed'}Not saved{/if}
 			</span>
 			{#if text.trim()}
 				<Button
 					variant="ghost"
 					size="sm"
-					class="font-sans"
 					title="Put it on the board and take a new sheet (⌘↵)"
 					onmousedown={(e: MouseEvent) => e.preventDefault()}
 					onclick={done}

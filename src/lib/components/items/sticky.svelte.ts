@@ -1,6 +1,5 @@
 // Where sticky notes are on this screen: the board at the right, open or put away
 // and how wide, and the notes stuck on the screen. Kept in this browser, since every screen has its own room.
-import { noteNumber } from '#lib/sticky.js';
 import { ui } from '#lib/components/app/ui-state.svelte.js';
 
 const OPEN = 'noto:notes-open';
@@ -36,9 +35,6 @@ export function loadSticky() {
 	// there's room to leave it out; on a phone it covers the page
 	return localStorage.getItem(OPEN) === '1' && matchMedia('(min-width: 48rem)').matches;
 }
-
-/** A small tilt of its own for each note, always the same one. */
-export const tilt = (id: string) => ((noteNumber(id) % 9) - 4) * 0.55;
 
 const save = () => localStorage.setItem(STUCK, JSON.stringify(sticky.stuck));
 const fit = (w: number) =>

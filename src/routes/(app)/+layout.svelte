@@ -133,7 +133,7 @@
 		data-tour="notes"
 		onclick={() => (ui.notes = !ui.notes)}
 	>
-		<StickyNote class="size-4 text-amber-500" />
+		<StickyNote class="size-4 text-muted-foreground" />
 		<span class="hidden sm:inline">Notes</span>
 		{#if data.stickyNotes.length}
 			<span class="text-xs font-normal text-muted-foreground tabular-nums">
