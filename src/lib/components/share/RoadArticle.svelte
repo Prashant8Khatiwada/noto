@@ -175,7 +175,7 @@
 										<ReadOrVisit url={l.url} title={l.label} />
 										<!-- eslint-enable svelte/no-navigation-without-resolve -->
 										{#if l.note}
-											<Markdown
+											<LongText
 												text={l.note}
 												{filesBase}
 												plainTags

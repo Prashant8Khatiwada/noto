@@ -22,6 +22,7 @@
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import { guardUnsaved } from '#lib/components/app/unsaved.svelte.js';
 	import RichText from '#lib/components/editor/RichText.svelte';
+	import LongText from '#lib/components/reader/LongText.svelte';
 	import Markdown from '#lib/components/items/Markdown.svelte';
 	import RoadMap from '#lib/components/roadmap/RoadMap.svelte';
 	import SpineEnd from '#lib/components/share/SpineEnd.svelte';
@@ -210,7 +211,7 @@
 {/snippet}
 
 {#if m.stops.length}
-	<div class="mx-auto max-w-6xl">
+	<div class="mx-auto max-w-6xl" data-reading>
 		<header class="max-w-3xl">
 			<p class="font-hand text-xl leading-7 text-primary">A roadmap by {author.trim() || '…'}</p>
 			<h1 class="sr-only">Publish {m.thread.title}</h1>
@@ -276,7 +277,7 @@
 										label="About {s.title}"
 										placeholder="Why it matters, what helped…"
 										enterSaves={false}
-										class="px-2 py-1 text-base leading-7"
+										class="max-h-[60dvh] overflow-y-auto px-2 py-1 text-base leading-7"
 									/>
 								</div>
 								{#if s.steps.length}
@@ -291,7 +292,16 @@
 													class="mt-1.5 size-4 shrink-0 rounded-[4px] border border-input"
 													aria-hidden="true"
 												></span>
-												<Markdown text={step} plainTags class="min-w-0" />
+												<div class="min-w-0">
+													<Markdown text={step} plainTags />
+													{#if s.more?.[k]?.note}
+														<LongText
+															text={s.more[k].note}
+															plainTags
+															class="text-sm leading-6 text-muted-foreground"
+														/>
+													{/if}
+												</div>
 											</li>
 										{/each}
 									</ul>
@@ -308,7 +318,22 @@
 									</Button>
 								{/if}
 								{#if s.links.length}
-									<p class="mt-2 text-primary">{s.links.map((l) => l.label).join(' · ')}</p>
+									<ul class="mt-2 flex flex-wrap gap-x-6 gap-y-1">
+										{#each s.links as l (l.url)}
+											<li class="min-w-0">
+												<!-- eslint-disable svelte/no-navigation-without-resolve -- another site -->
+												<a
+													href={l.url}
+													target="_blank"
+													rel="noopener noreferrer nofollow"
+													class="break-words text-primary underline decoration-primary/30 underline-offset-4 hover:decoration-primary"
+												>
+													{l.label}
+												</a>
+												<!-- eslint-enable svelte/no-navigation-without-resolve -->
+											</li>
+										{/each}
+									</ul>
 								{/if}
 							{:else}
 								<div class="flex items-center gap-3 text-muted-foreground">
@@ -365,7 +390,7 @@
 						<div class="mt-6 grid gap-8">
 							{#each onPage.notes as n (n.id)}
 								<div class="flex items-start gap-3">
-									<Markdown text={asRead(n.id)} plainTags class="min-w-0 flex-1 leading-7" />
+									<LongText text={asRead(n.id)} plainTags class="min-w-0 flex-1 leading-7" />
 									{@render take(noteLabel(n.body), () => (notes = notes.filter((x) => x !== n.id)))}
 								</div>
 							{/each}

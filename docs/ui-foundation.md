@@ -191,6 +191,10 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
   the page's text instead: `/frame/page` gets it for somebody signed in, `articleFrom` finds the
   article, and it's drawn by our own `Markdown`, never as their HTML. It says where it's from,
   nothing of it is kept, and a page that isn't given to us is not tried another way.
+- **A road does what a project does.** What is pasted on the name of a stop or step but is no
+  name (a picture, a chat, a page to read) goes on its page (`roadmap/attach.ts`); a step's note
+  is the same writing box; an address in a name is its link. Whatever is added to notes in a
+  project has to work in the editor, on the road, when publishing and as published.
 - **Pictures** are small, with an X in the corner while writing; saved, a click shows them
   large in the reader (`data-picture`).
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	isReading,
 	beginning,
 	contentsOf,
 	isLong,
@@ -56,4 +57,12 @@ describe('long texts', () => {
 		contentsOf(page.repeat(Math.floor(MAX_DOC / page.length)));
 		expect(performance.now() - start).toBeLessThan(1000);
 	});
+});
+
+it('a long text of sentences is to read, a long list is not', () => {
+	const line =
+		'This is a whole sentence that goes on for a while, as they do in an article about something. ';
+	expect(isReading(`${line.repeat(2)}\n\n`.repeat(10))).toBe(true);
+	expect(isReading(`- ${line.repeat(2)}\n`.repeat(10))).toBe(false);
+	expect(isReading('Buy milk\n'.repeat(300))).toBe(false);
 });

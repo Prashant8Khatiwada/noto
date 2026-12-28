@@ -58,6 +58,16 @@ export function looksLikeDocument(text: string): boolean {
 	return code || prose.reduce((n, l) => n + l.length, 0) > text.length * 0.4;
 }
 
+/** Something to read rather than a list: a document, or a long text of whole sentences. */
+export function isReading(text: string): boolean {
+	if (looksLikeDocument(text)) return true;
+	if (text.length < 1500) return false;
+	const prose = text
+		.split('\n')
+		.filter((l) => l.length > 100 && !/^\s*(?:[-*+•]|\d+[.)])\s/.test(l));
+	return prose.reduce((n, l) => n + l.length, 0) > text.length * 0.6;
+}
+
 /** A pasted document as a title and what's under it. */
 export function splitDocument(text: string): { title: string; text: string } {
 	const [first, ...rest] = text.trim().split('\n');

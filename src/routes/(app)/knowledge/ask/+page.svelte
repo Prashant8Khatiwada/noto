@@ -256,7 +256,7 @@
 				{/if}
 			{/snippet}
 		</PageHeader>
-		<div class="grid gap-8" aria-live="polite" aria-busy={busy}>
+		<div class="grid gap-8" aria-live="polite" aria-busy={busy} data-reading>
 			{#each messages as m, i (i)}
 				{#if m.role === 'user'}
 					<p

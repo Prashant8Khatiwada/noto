@@ -22,13 +22,21 @@
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import * as Popover from '#lib/components/ui/popover/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
-	import { Textarea } from '#lib/components/ui/textarea/index.js';
+	import TextEditor from '#lib/components/items/TextEditor.svelte';
 	import type { RichTextApi } from '#lib/editor/types.js';
-	import { MAX_DOC } from '#lib/docs.js';
 	import { blockEnd, type NodeKind } from '#lib/outline.js';
-	import { drawIcon, hostOf, newPart, toUrl, type DraftStop, type Part } from '#lib/road-draft.js';
+	import {
+		draftOf,
+		drawIcon,
+		hostOf,
+		newPart,
+		toUrl,
+		type DraftStop,
+		type Part
+	} from '#lib/road-draft.js';
 	import { isRoadIcon, ROAD_ICONS } from '#lib/road-icons.js';
 	import { cn } from '#lib/utils.js';
+	import { attach, pasteOnPage } from './attach.js';
 	import RoadIcon from './RoadIcon.svelte';
 
 	type Props = {
@@ -67,7 +75,10 @@
 
 	async function focus(part: Part | undefined, field = 'title', all = false) {
 		await tick();
-		const el = list?.querySelector<HTMLInputElement>(`[data-part="${part?.key}"] [data-${field}]`);
+		const at = `[data-part="${part?.key}"] [data-${field}]`;
+		const el = list?.querySelector<HTMLInputElement>(
+			field === 'note' ? `${at} [role=textbox]` : at
+		);
 		el?.focus();
 		if (el && field === 'title') el.setSelectionRange(all ? 0 : el.value.length, el.value.length);
 	}
@@ -158,13 +169,58 @@
 			void focus(stop.parts[i + vertical]);
 		}
 	}
-	/** An address pasted where a name goes is its link. */
+	/** An address pasted where a name goes is its link; a list is more steps; a picture or a
+	 * page to read goes under it. */
 	function onpaste(e: ClipboardEvent, p: Part) {
+		if (pasteOnPage(e, p)) {
+			p.title ||= e.clipboardData?.files.length ? 'Look at this' : 'Read this';
+			return;
+		}
 		const text = e.clipboardData?.getData('text/plain').trim() ?? '';
+		if (text.includes('\n')) {
+			e.preventDefault();
+			const under = p.level === 2;
+			const added = draftOf(text).flatMap((s) => {
+				const url = s.parts.length === 1 && s.parts[0].kind === 'LINK' ? s.parts[0].url : '';
+				const kind =
+					url && p.kind === 'LINK' ? 'LINK' : s.title.endsWith('?') ? 'QUESTION' : 'STEP';
+				const inside =
+					url || kind !== 'STEP'
+						? []
+						: s.parts.map((x) => ({ ...x, level: 2 as const, kind: 'STEP' as const }));
+				return under
+					? [newPart({ level: 2, title: s.title, url }), ...inside]
+					: [newPart({ kind, title: s.title, url }), ...inside];
+			});
+			const at = stop.parts.indexOf(p);
+			const empty = !p.title.trim() && !p.url && !p.note;
+			stop.parts.splice(
+				empty ? at : under ? at + 1 : blockEnd(stop.parts, at),
+				empty ? 1 : 0,
+				...added
+			);
+			void focus(added.at(-1));
+			return;
+		}
 		if (p.url || !/^https?:\/\//i.test(text) || !toUrl(text)) return;
 		e.preventDefault();
 		p.url = text;
 		p.title ||= hostOf(text);
+	}
+	/** the step a picture is being picked for; null: the stop's page */
+	let picking = $state<Part | null>(null);
+	async function put(chosen: File[]) {
+		const p = picking;
+		picking = null;
+		if (!p) return void page?.insertFiles(chosen);
+		uploading += chosen.length;
+		await attach(p, chosen);
+		p.title ||= 'Look at this';
+		uploading -= chosen.length;
+	}
+	function pick(p: Part | null) {
+		picking = p;
+		files?.click();
 	}
 	const palette = $derived([
 		...(['LINK', 'QUESTION', 'CHOICE'] as const).map((kind) => ({
@@ -173,7 +229,7 @@
 			title: undefined,
 			run: () => add(kind)
 		})),
-		{ icon: Image, label: 'Picture', title: 'Picture or file', run: () => files?.click() }
+		{ icon: Image, label: 'Picture', title: 'Picture or file', run: () => pick(null) }
 	]);
 </script>
 
@@ -246,6 +302,7 @@
 				maxlength={200}
 				aria-label="Name of this stop"
 				placeholder="Name this stop"
+				onpaste={(e) => pasteOnPage(e, stop)}
 				class="mt-0.5 block field-sizing-content w-full resize-none bg-transparent text-lg leading-7 font-semibold outline-none placeholder:text-muted-foreground/70"
 				onkeydown={(e) => {
 					if (e.key !== 'Enter' || e.isComposing) return;
@@ -352,14 +409,14 @@
 								/>
 							{/if}
 							{#if p.note || open[p.key] === 'note'}
-								<Textarea
-									data-note
-									bind:value={p.note}
-									maxlength={MAX_DOC}
-									aria-label="Note"
-									placeholder="Anything worth knowing about it"
-									class="mt-1 mb-1.5 max-h-60"
-								/>
+								<div data-note class="mt-1 mb-1.5">
+									<TextEditor
+										bind:value={p.note}
+										label="Note"
+										placeholder="Anything worth knowing about it, pictures too"
+										class="max-h-80"
+									/>
+								</div>
 							{/if}
 						</div>
 						<DropdownMenu.Root>
@@ -382,6 +439,9 @@
 										<NotebookPen /> Add a note
 									</DropdownMenu.Item>
 								{/if}
+								<DropdownMenu.Item onSelect={() => pick(p)}>
+									<Image /> Add a picture or file
+								</DropdownMenu.Item>
 								{#if !p.url && p.kind !== 'LINK' && p.kind !== 'CHOICE'}
 									<DropdownMenu.Item onSelect={() => setTimeout(() => reveal(p, 'url'))}>
 										<Link /> Add a link
@@ -455,7 +515,7 @@
 		hidden
 		aria-label="Picture or file"
 		onchange={(e) => {
-			void page?.insertFiles([...(e.currentTarget.files ?? [])]);
+			void put([...(e.currentTarget.files ?? [])]);
 			e.currentTarget.value = '';
 		}}
 	/>
