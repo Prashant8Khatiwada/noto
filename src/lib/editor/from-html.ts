@@ -41,6 +41,7 @@ function inline(n: Node): string {
 		case 'A': {
 			const text = inner();
 			const href = n.getAttribute('href') ?? '';
+			if (/!\[[^\]]*\]\(/.test(text)) return text; // a picture that leads somewhere: the picture
 			const label = text.trim().replace(/[[\]\n]/g, '');
 			// an address with a space or a loose bracket in it wouldn't be read back
 			if (!label || !/^https?:\/\/[^\s<>"]+$/i.test(href)) return text;
@@ -99,9 +100,9 @@ function code(pre: Element) {
 }
 
 function table(t: HTMLTableElement) {
-	const rows = [...t.rows].map((r) =>
-		[...r.cells].map((c) => line(c).replace(/(?<!\\)\|/g, '\\|') || ' ')
-	);
+	const rows = [...t.rows]
+		.map((r) => [...r.cells].map((c) => line(c).replace(/(?<!\\)\|/g, '\\|') || ' '))
+		.filter((r, i) => !i || r.some((c) => c.trim()));
 	const wide = Math.max(0, ...rows.map((r) => r.length));
 	if (wide < 2) return rows.map((r) => r.join(' ')).join('\n\n');
 	const row = (r: string[]) =>
@@ -200,4 +201,53 @@ export function markdownFromHtml(html: string, plain = ''): string | null {
 	if (has('pre') === 1 && body.querySelector('pre')!.textContent.trim() === plain.trim())
 		return null;
 	return blocks(body).join('\n\n') || null;
+}
+
+const ASIDE =
+	'nav,footer,form,dialog,[role=navigation],[role=search],[role=dialog],[aria-hidden=true],.mw-editsection,sup.reference,.reflist,.shortdescription,.noprint,.navbox,.sidebar,.article-footer';
+
+/** What a page of another site says, without what's around it. Null when that isn't clear. */
+export function articleFrom(html: string, url: string): string | null {
+	const page = new DOMParser().parseFromString(html, 'text/html');
+	const size = (el: Element) => el.textContent.trim().length;
+	const biggest = (what: string) =>
+		[...page.querySelectorAll(what)].sort((a, b) => size(b) - size(a)).at(0);
+	const main = biggest('main, [role=main], #main, #content') ?? page.body;
+	const article = biggest('article, .mw-parser-output');
+	// a README is what a page of code is about, however much there is around it
+	const readme = biggest('.markdown-body');
+	const root =
+		readme && size(readme) > 800
+			? readme
+			: article && size(article) > size(main) * 0.4
+				? article
+				: main;
+	const title = (root.querySelector('h1') ?? page.querySelector('h1'))?.textContent.trim();
+	for (const el of root.querySelectorAll(ASIDE)) el.remove();
+	// a box beside the text that is mostly links leads elsewhere; one with words is a remark
+	for (const el of root.querySelectorAll('aside')) {
+		const links = [...el.querySelectorAll('a')].reduce((n, a) => n + size(a), 0);
+		if (links > size(el) / 2) el.remove();
+	}
+	const here = url.replace(/#.*$/, '');
+	for (const [what, at] of [
+		['a[href]', 'href'],
+		['img[src]', 'src']
+	] as const)
+		for (const el of root.querySelectorAll(what)) {
+			const raw = el.getAttribute(at)!;
+			const full = URL.canParse(raw, url) ? new URL(raw, url).href : '';
+			// a link to a place on this same page has nowhere to go here
+			if (!full || full.replace(/#.*$/, '') === here) el.removeAttribute(at);
+			else el.setAttribute(at, full);
+		}
+	const parts = blocks(root);
+	// the title is where it begins: notices and ways back come before it
+	const first = root.querySelector('h1') ? parts.findIndex((b) => b.startsWith('# ')) : -1;
+	const text = parts.slice(first > 0 && first < 12 ? first : 0).join('\n\n');
+	const inLinks = [...root.querySelectorAll('a')].reduce((n, a) => n + size(a), 0);
+	if (root === page.body && inLinks > size(root) / 2) return null;
+	// a page that is only put together by its scripts says next to nothing yet
+	if (text.length < 300) return null;
+	return title && !text.startsWith('# ') ? `# ${title.replace(/\s+/g, ' ')}\n\n${text}` : text;
 }

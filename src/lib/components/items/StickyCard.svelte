@@ -338,6 +338,7 @@
 					stuck && 'min-h-0 overflow-y-auto',
 					stuck && !style?.includes('height') && 'max-h-[60vh]'
 				)}
+				data-reading
 				data-more={(stuck && more) || undefined}
 				onscroll={stuck ? measure : undefined}
 				onclick={edit}

@@ -3,13 +3,13 @@
 	// steps to tick, the day it's planned for, and what's still to find out.
 	import type { Snippet } from 'svelte';
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
-	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import Link from '@lucide/svelte/icons/link';
 	import Split from '@lucide/svelte/icons/split';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Section from '#lib/components/app/Section.svelte';
+	import ReadOrVisit from '#lib/components/reader/ReadOrVisit.svelte';
 	import LongText from '#lib/components/reader/LongText.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
@@ -88,8 +88,9 @@
 			rel="noopener noreferrer nofollow"
 			class="rounded-sm underline decoration-muted-foreground/40 underline-offset-4 outline-none hover:text-primary hover:decoration-primary focus-visible:ring-3 focus-visible:ring-ring/50"
 		>
-			{n.title}<ExternalLink class="ml-1.5 inline size-3.5 text-muted-foreground" />
+			{n.title}
 		</a>
+		<ReadOrVisit url={n.url} title={n.title} />
 	{:else}{n.title}{/if}
 {/snippet}
 <!-- eslint-enable svelte/no-navigation-without-resolve -->

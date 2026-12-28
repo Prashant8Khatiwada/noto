@@ -256,8 +256,11 @@ async function reading() {
 	await page.waitForLoadState('networkidle');
 	await page.screenshot({ path: `${out}/road.png` });
 	check('the road shows only its beginning', (await page.locator('[data-long-text]').count()) >= 1);
-	const link = page.getByRole('link', { name: /Python tutorial/ });
-	await link.click();
+	check(
+		'a link says where it leads',
+		await page.getByRole('link', { name: 'Visit docs.python.org' }).isVisible()
+	);
+	await page.getByRole('button', { name: 'Read here' }).first().click();
 	await reader.waitFor();
 	const frame = page.frameLocator('[data-reader] iframe');
 	await frame.getByRole('heading', { level: 1 }).first().waitFor();
@@ -266,22 +269,82 @@ async function reading() {
 	await page.screenshot({ path: `${out}/reader-site.png` });
 	await reader.getByRole('button', { name: 'Close' }).click();
 	await reader.waitFor({ state: 'detached' });
-	// one that refuses: the first click may come before its answer, then the reader says so
-	await page.getByRole('link', { name: /Python on GitHub/ }).dispatchEvent('click');
-	await reader.getByText('only opens on its own').waitFor();
-	await page.waitForTimeout(300);
-	await page.screenshot({ path: `${out}/refused.png` });
+	// one that can't be framed is read as text
+	await page.getByRole('link', { name: /Python on GitHub/ }).click();
+	await reader.getByText('This is the text of a page of github.com').waitFor();
+	check('a site that refuses is read as text', (await reader.locator('article h4').count()) > 2);
+	check('nothing of its own page is in it', (await reader.locator('iframe, script').count()) === 0);
+	await page.screenshot({ path: `${out}/reader-refused.png` });
 	await page.keyboard.press('Escape');
 	await reader.waitFor({ state: 'detached' });
 	const [tab] = await Promise.all([
 		page.context().waitForEvent('page'),
-		page.getByRole('link', { name: /Python on GitHub/ }).click()
+		page.getByRole('link', { name: 'Visit github.com' }).click()
 	]);
-	check('then it opens in a new tab', !!tab);
+	check('or visited, in a new tab', !!tab);
+	await tab.close();
+	// a site that's nothing to read, and a link in a note on Today
+	await page.goto(`${B}/today`);
+	await page.waitForLoadState('networkidle');
+	await box.click();
+	await page.keyboard.type(
+		'Look at https://developer.mozilla.org/en-US/docs/Learn_web_development '
+	);
+	await page.keyboard.press('Enter');
+	await page
+		.locator('main li')
+		.getByRole('link', { name: /developer.mozilla/ })
+		.click();
+	await reader
+		.getByRole('heading', { name: 'Learn web development', exact: true })
+		.first()
+		.waitFor();
+	check('a link in a note opens here too', await reader.locator('nav button').first().isVisible());
+	await page.waitForTimeout(500);
+	await page.screenshot({ path: `${out}/reader-mdn.png` });
 	await page.context().close();
 }
 
-const all = { tour, phone, reading };
+async function pictures() {
+	const page = await signUp('pictures');
+	await page.locator('[data-guided-tour]').waitFor();
+	await page.keyboard.press('Escape');
+	const box = page.getByRole('main').getByRole('textbox', { name: /^Capture/ });
+	const pics = box.locator('.picture');
+	const files = page.locator('main input[type=file]');
+	const one = await page.screenshot({ clip: { x: 0, y: 0, width: 900, height: 420 } });
+	for (const name of ['first.png', 'second.png']) {
+		await files.setInputFiles({ name, mimeType: 'image/png', buffer: one });
+		await box.getByRole('img', { name }).waitFor();
+	}
+	await page.waitForTimeout(400);
+	await page.screenshot({ path: `${out}/pictures-box.png` });
+	const pic = await pics.first().boundingBox();
+	const x = await pics.first().getByRole('button').boundingBox();
+	check('small while writing', !!pic && pic.height <= 140);
+	check(
+		'with an X in its top right corner',
+		!!pic && !!x && x.y - pic.y < 12 && pic.x + pic.width - (x.x + x.width) < 12
+	);
+	await box.getByRole('button', { name: 'Remove first.png' }).click();
+	check('the X takes out that one', (await pics.count()) === 1);
+	check('the other stays', await box.getByRole('img', { name: 'second.png' }).isVisible());
+	await page.keyboard.type('how it looks');
+	await page.keyboard.press('Enter');
+	const saved = page.locator('main li').getByRole('img', { name: 'second.png' });
+	await saved.waitFor();
+	await page.waitForTimeout(400);
+	await page.screenshot({ path: `${out}/pictures-saved.png` });
+	await saved.click();
+	const reader = page.locator('[data-reader]');
+	await reader.getByRole('img', { name: 'second.png' }).waitFor();
+	await page.waitForTimeout(400);
+	await page.screenshot({ path: `${out}/pictures-large.png` });
+	check('a saved one opens large, here', page.context().pages().length === 1);
+	await page.context().close();
+}
+
+const all = { tour, phone, reading, pictures };
 await Promise.all(
 	Object.entries(all).map(([name, run]) =>
 		run().catch((/** @type {Error} */ e) =>
