@@ -277,7 +277,7 @@
 					<ul class="mt-2 grid gap-1">
 						{#each steps as s (s.id)}
 							{@const done = s.status === 'DONE'}
-							<li class="flex items-center gap-2">
+							<li class="flex min-w-0 items-center gap-2">
 								<button
 									type="button"
 									onclick={() =>
@@ -292,7 +292,10 @@
 								>
 									{#if done}<Check class="size-3" />{/if}
 								</button>
-								<Markdown text={s.body} class={cn(done && 'text-muted-foreground line-through')} />
+								<Markdown
+									text={s.body}
+									class={cn('min-w-0 wrap-anywhere', done && 'text-muted-foreground line-through')}
+								/>
 							</li>
 						{/each}
 					</ul>
