@@ -1,4 +1,5 @@
 import { KEEP, listed, type Contents, type Keep } from '#lib/activity.js';
+import { countRoad, readRoad } from '#lib/outline.js';
 import { db } from '#lib/server/db/client.js';
 import { isTaken } from '#lib/server/db/taken.js';
 import { record } from '#lib/server/repositories/activity.js';
@@ -7,9 +8,39 @@ import { dayToDate, type Day } from '#lib/utils/day.js';
 import { slugify } from '#lib/utils/slug.js';
 import type { Prisma, ThreadKind } from '#lib/server/generated/prisma/client.js';
 
+/**
+ * How far along the roads of these projects are, counted as the roads themselves say it:
+ * a project and its roadmap never give two different numbers.
+ */
+async function roadCounts(where: Prisma.RoadmapWhereInput) {
+	const roads = await db.roadmap.findMany({
+		where,
+		select: {
+			threadId: true,
+			nodes: {
+				orderBy: { position: 'asc' },
+				select: {
+					id: true,
+					parentId: true,
+					kind: true,
+					title: true,
+					url: true,
+					label: true,
+					icon: true,
+					done: true,
+					item: { select: { id: true, type: true, status: true } }
+				}
+			}
+		}
+	});
+	return new Map(
+		roads.map((r) => [r.threadId, countRoad(readRoad(r.nodes.map((n) => ({ ...n, note: '' }))))])
+	);
+}
+
 /** Projects for the list page: pinned first, then by activity; or only the archived ones. */
 export async function listThreads(userId: string, archived = false) {
-	const [threads, notes, open, todos] = await Promise.all([
+	const [threads, notes, open, todos, roads] = await Promise.all([
 		db.thread.findMany({
 			where: { userId, roadOnly: false, status: archived ? 'ARCHIVED' : { not: 'ARCHIVED' } },
 			orderBy: [{ pinned: 'desc' }, { lastActivityAt: 'desc' }]
@@ -30,12 +61,19 @@ export async function listThreads(userId: string, archived = false) {
 			},
 			_count: true
 		}),
-		// to-dos (and their steps) by status, for the progress bar
+		// to-dos (and their steps) that aren't on the road, by status, for the progress bar
 		db.item.groupBy({
 			by: ['threadId', 'status'],
-			where: { userId, type: 'TODO', threadId: { not: null }, status: { in: ['OPEN', 'DONE'] } },
+			where: {
+				userId,
+				type: 'TODO',
+				nodeId: null,
+				threadId: { not: null },
+				status: { in: ['OPEN', 'DONE'] }
+			},
 			_count: true
-		})
+		}),
+		roadCounts({ userId })
 	]);
 	const count = (rows: { threadId: string | null; _count: number }[], id: string) =>
 		rows.find((r) => r.threadId === id)?._count ?? 0;
@@ -45,20 +83,25 @@ export async function listThreads(userId: string, archived = false) {
 		...t,
 		noteCount: count(notes, t.id),
 		openCount: count(open, t.id),
-		todoDone: todo(t.id, 'DONE'),
-		todoTotal: todo(t.id, 'DONE') + todo(t.id, 'OPEN')
+		todoDone: todo(t.id, 'DONE') + (roads.get(t.id)?.done ?? 0),
+		todoTotal: todo(t.id, 'DONE') + todo(t.id, 'OPEN') + (roads.get(t.id)?.total ?? 0)
 	}));
 }
 
-/** Done and total to-dos (steps included) in one project. */
+/** Done and total in one project: its road, and the to-dos (steps included) beside it. */
 export async function threadProgress(threadId: string) {
-	const rows = await db.item.groupBy({
-		by: ['status'],
-		where: { threadId, type: 'TODO', status: { in: ['OPEN', 'DONE'] } },
-		_count: true
-	});
+	const [rows, roads] = await Promise.all([
+		db.item.groupBy({
+			by: ['status'],
+			where: { threadId, type: 'TODO', nodeId: null, status: { in: ['OPEN', 'DONE'] } },
+			_count: true
+		}),
+		roadCounts({ threadId })
+	]);
+	const road = roads.get(threadId) ?? { done: 0, total: 0 };
 	const done = rows.find((r) => r.status === 'DONE')?._count ?? 0;
-	return { done, total: done + (rows.find((r) => r.status === 'OPEN')?._count ?? 0) };
+	const open = rows.find((r) => r.status === 'OPEN')?._count ?? 0;
+	return { done: done + road.done, total: done + open + road.total };
 }
 
 export function getThreadBySlug(userId: string, slug: string) {

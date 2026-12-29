@@ -1,11 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import type { RoadNode } from './outline.js';
 import {
+	countResources,
 	groupReference,
 	joinNote,
 	linkRuns,
 	noteLabel,
 	notePreview,
 	readTags,
+	roadResources,
 	startOf,
 	splitNote
 } from './reference.js';
@@ -78,4 +81,45 @@ describe('reference notes', () => {
 
 it('a preview leaves out the boxes of a checklist', () => {
 	expect(notePreview('# Pack\n- [ ] Boots\n- [x] Jacket\n[ ] Hat')).toBe('Boots · Jacket · Hat');
+});
+
+describe('roadResources', () => {
+	const node = (id: string, more: Partial<RoadNode> = {}): RoadNode => ({
+		id,
+		parentId: null,
+		kind: 'STEP',
+		title: id,
+		url: '',
+		note: '',
+		label: '',
+		icon: '',
+		done: false,
+		item: null,
+		children: [],
+		...more
+	});
+	it('lists links and pages by stop, each address once', () => {
+		const step = node('Docs', {
+			url: 'https://www.a.io/docs',
+			note: 'See [videos](https://v.io/x) or https://b.io/y. ![p](https://p.io/1.png)'
+		});
+		const stops = roadResources([
+			node('one', { label: 'Day 1', note: 'A page', children: [step] }),
+			node('two'),
+			node('three', { children: [node('Again', { url: 'https://v.io/x' })] })
+		]);
+		expect(stops).toEqual([
+			{
+				id: 'one',
+				name: 'Day 1: one',
+				page: true,
+				links: [
+					{ label: 'Docs', href: 'https://www.a.io/docs', host: 'a.io' },
+					{ label: 'videos', href: 'https://v.io/x', host: 'v.io' },
+					{ label: 'b.io/y', href: 'https://b.io/y', host: 'b.io' }
+				]
+			}
+		]);
+		expect(countResources(stops)).toBe(4);
+	});
 });

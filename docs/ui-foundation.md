@@ -285,6 +285,9 @@ Small events (a next step set, a project started) are quieter rows:
   tag. There is one kind of note and three ways to make it: `# Title +tag` in the
   writing box (its hint row says "also in Reference"), the form (`NoteDialog`),
   or many at once from Import a chat. Say so wherever one of them is offered.
+- What's on the project's roadmap is in Reference too, by stop: its links, those written on its
+  pages, and the pages themselves (`roadResources`). It's read from the road, never copied, so
+  there is one place to change it: the road.
 - A note tagged `+template` is what the project's new notes start with, so every
   project can have its own page layout. If there are several, the oldest counts.
 - `NoteDialog` reads like a page: title, tags, text; a list of nothing but links
@@ -328,6 +331,9 @@ Colours: `#lib/sticky.ts` and `.paper` / `.sheet` in `layout.css`. Positions and
 
 Sizes: `default` and every field are 36px tall, `sm` 32px, `xs` 28px,
 `lg` 40px; `icon`, `icon-sm`, `icon-xs` match them. Never set a height by hand.
+
+Buttons that stand beside each other look alike: all outlined but the main one, the "⋯" of a
+page header and Cancel too. A bare `ghost` next to an outlined button reads as plain text.
 
 Icons go before the label at `size-4` (the button styles handle it).
 Labels are verbs: "Save", "Record a decision", not "OK" or "Submit".

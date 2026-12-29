@@ -2,6 +2,7 @@
 // a +tag. The form shows title, tags and text apart; they are stored together
 // as the same Markdown you could type in the writing box.
 import { tagsOf } from '#lib/capture/parse.js';
+import { everyNode, type RoadNode } from '#lib/outline.js';
 
 export type NoteParts = { title: string; tags: string[]; text: string };
 
@@ -115,3 +116,36 @@ export function groupReference<T extends { body: string }>(notes: T[]) {
 				a.tag.localeCompare(b.tag)
 		);
 }
+
+const IN_TEXT =
+	/!\[[^\]\n]*\]\([^)\n]*\)|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>)\]]*[^\s<>)\].,;:!?'"])/g;
+
+export type StopResources = { id: string; name: string; page: boolean; links: LinkRow[] };
+
+/**
+ * What a roadmap has to look up, stop by stop: the links on it, those written on its pages,
+ * and whether the stop has a page. An address is listed once, where it comes first.
+ */
+export function roadResources(stages: RoadNode[]): StopResources[] {
+	const seen = new Set<string>();
+	return stages
+		.map((stop) => {
+			const links: LinkRow[] = [];
+			const add = (href: string, label?: string) => {
+				if (seen.has(href) || !URL.canParse(href)) return;
+				seen.add(href);
+				const host = new URL(href).hostname.replace(/^www\./, '');
+				links.push({ label: label || href.replace(/^https?:\/\/(www\.)?/, ''), href, host });
+			};
+			for (const n of everyNode([stop])) {
+				if (n.url) add(n.url, n.title);
+				for (const [, label, href, bare] of n.note.matchAll(IN_TEXT))
+					if (href || bare) add(href ?? bare, label);
+			}
+			const name = stop.label ? `${stop.label}: ${stop.title}` : stop.title;
+			return { id: stop.id, name, page: !!stop.note.trim(), links };
+		})
+		.filter((s) => s.page || s.links.length);
+}
+export const countResources = (stops: StopResources[]) =>
+	stops.reduce((n, s) => n + s.links.length + Number(s.page), 0);
