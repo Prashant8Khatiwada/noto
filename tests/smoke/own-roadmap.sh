@@ -25,6 +25,7 @@ r=$(q "select string_agg(body,',' order by position) from \"Item\" where \"paren
 r=$(q "select string_agg(body,',') from \"Item\" where \"threadId\"='$P' and type='LOOP' and status='OPEN'"); [[ $r == 'Which framework?' ]] && ok "what asks is an open question" || bad "question" "$r"
 get "$A" /today >/dev/null; shows 'Next on your roadmap' && ok "Today knows the next stop" || bad "today" ""
 r=$(get "$A" "/roadmap/$R"); [[ $r == 200* ]] && shows 'Cookies' && shows '0 of 5 done' && ok "its page" || bad "page" "$r"
+get "$A" /projects/backend >/dev/null; shows '0 of 5 done' && get "$A" /projects >/dev/null && shows '0 of 5 done' && ok "the project counts the same" || bad "project count" "$(text | grep -o '[0-9]* of [0-9]* done' | head -1)"
 r=$(get "$A" /roadmap); [[ $r == 200* ]] && shows 'Backend' && shows 'Next: HTTP' && ok "in the list" || bad "list" "$r"
 
 echo "== what a stop can hold"

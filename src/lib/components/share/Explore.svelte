@@ -146,7 +146,7 @@
 			: ''}Draw it, publish it, and the next one looking will find yours."
 	>
 		<Button href={resolve('/(app)/roadmap/new')}>Draw it yourself</Button>
-		<Button variant="ghost" href={link({ q: '', about: '' })}>See all roads</Button>
+		<Button variant="outline" href={link({ q: '', about: '' })}>See all roads</Button>
 	</Message>
 {:else if query.about}
 	<Message
@@ -154,7 +154,7 @@
 		description="Know the way? Draw it, publish it, and it’s the first one here."
 	>
 		<Button href={resolve('/(app)/roadmap/new')}>Draw it yourself</Button>
-		<Button variant="ghost" href={link({ about: '' })}>See all roads</Button>
+		<Button variant="outline" href={link({ about: '' })}>See all roads</Button>
 	</Message>
 {:else}
 	<Message

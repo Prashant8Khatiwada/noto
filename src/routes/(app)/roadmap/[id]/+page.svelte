@@ -31,7 +31,7 @@
 		{/if}
 	{/snippet}
 	{#snippet actions()}
-		<Button variant="ghost" href={resolve('/(app)/roadmap/[id]/edit', { id: road.id })}>
+		<Button variant="outline" href={resolve('/(app)/roadmap/[id]/edit', { id: road.id })}>
 			<Pencil /> Edit
 		</Button>
 		<Button

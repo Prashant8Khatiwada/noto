@@ -36,7 +36,7 @@
 	import Reference from '#lib/components/items/Reference.svelte';
 	import Timeline from '#lib/components/items/Timeline.svelte';
 	import ProjectAiTools from '#lib/components/ai/ProjectAiTools.svelte';
-	import { isReference } from '#lib/reference.js';
+	import { countResources, isReference, roadResources } from '#lib/reference.js';
 	import { terms } from '#lib/terms.js';
 	import { cn } from '#lib/utils.js';
 	import { formatDay, isOverdue, timeAgo } from '#lib/utils/time.js';
@@ -71,7 +71,10 @@
 	// one thing at a time, full width; next to the timeline, a short look at the rest
 	const views = ['timeline', 'roadmap', 'loops', 'decisions', 'reference'] as const;
 	const view = $derived(views.find((v) => v === page.url.searchParams.get('view')) ?? 'timeline');
-	const references = $derived(data.reference.filter((n) => isReference(n.body)).length);
+	const resources = $derived(roadResources(data.road?.stages ?? []));
+	const references = $derived(
+		data.reference.filter((n) => isReference(n.body)).length + countResources(resources)
+	);
 	const tabs = $derived([
 		{ label: 'Timeline', href: projectPath, active: view === 'timeline' },
 		{
@@ -137,7 +140,7 @@
 		<Button variant="outline" onclick={() => (deciding = true)}>
 			<Scale /> Record a decision
 		</Button>
-		<Button variant="ghost" onclick={() => (sharing = true)}>
+		<Button variant="outline" onclick={() => (sharing = true)}>
 			<Share2 /> Share
 			{#if data.sharing.link || data.sharing.members.length}
 				<span class="size-1.5 rounded-full bg-success" aria-label="(shared)"></span>
@@ -249,7 +252,13 @@
 
 		<!-- short on purpose: the tabs above have all of it (and are the way there on phones) -->
 		<aside class="grid content-start gap-10 lg:col-start-2 lg:row-start-2">
-			<Reference notes={data.reference} threadId={project.id} class="max-lg:hidden" />
+			<Reference
+				notes={data.reference}
+				road={resources}
+				roadHref="{projectPath}?view=roadmap"
+				threadId={project.id}
+				class="max-lg:hidden"
+			/>
 			<Section title={terms.loops.label} count={data.open.length} class="max-lg:hidden">
 				{#snippet action()}
 					{#if data.open.length > PEEK}{@render seeAll(`${projectPath}?view=loops`, 'See all')}{/if}
@@ -298,19 +307,12 @@
 				{data.road.stages.filter((s) => s.done).length} of {data.road.stages.length} stops done
 			</p>
 			<div class="flex items-center gap-2">
-				<Button
-					variant="ghost"
-					href={resolve('/(app)/roadmap/[id]/edit', { id: data.road.id })}
-					class="text-muted-foreground"
-				>
+				<Button variant="outline" href={resolve('/(app)/roadmap/[id]/edit', { id: data.road.id })}>
 					<Pencil /> Edit the roadmap
 				</Button>
-				<Button
-					variant="ghost"
-					href="{resolve('/(app)/roadmap/publish')}?project={project.id}"
-					class="text-muted-foreground"
-				>
-					<Globe /> Publish
+				<Button variant="outline" href="{resolve('/(app)/roadmap/publish')}?project={project.id}">
+					<Globe />
+					{data.published ? 'Published' : 'Publish'}
 				</Button>
 				<OwnRoadMenu road={data.road} />
 			</div>
@@ -375,7 +377,13 @@
 		Include replaced and reversed ones
 	</Button>
 {:else}
-	<Reference notes={data.reference} threadId={project.id} view="full" />
+	<Reference
+		notes={data.reference}
+		road={resources}
+		roadHref="{projectPath}?view=roadmap"
+		threadId={project.id}
+		view="full"
+	/>
 {/if}
 
 <DecisionDialog bind:open={deciding} threadId={project.id} />

@@ -12,6 +12,7 @@ import {
 } from '#lib/server/repositories/thread.js';
 import { projectOpenItems, referenceNotes } from '#lib/server/repositories/items.js';
 import { company } from '#lib/server/repositories/walking.js';
+import { publishedThreads } from '#lib/server/repositories/published.js';
 import { projectRoad } from '#lib/server/repositories/roadmaps.js';
 import { projectTimeline } from '#lib/server/repositories/timeline.js';
 import { activeThreadDecisions } from '#lib/server/repositories/decisions.js';
@@ -63,7 +64,7 @@ export const load: PageServerLoad = async ({ parent, params, url, cookies }) => 
 	}
 	// the story from the beginning by default; ?order=desc puts the newest first
 	const order = url.searchParams.get('order') === 'desc' ? 'desc' : 'asc';
-	const [timeline, open, decisions, sharing, comments, progress, reference, road] =
+	const [timeline, open, decisions, sharing, comments, progress, reference, road, published] =
 		await Promise.all([
 			projectTimeline(user.id, thread, userTimeZone(cookies), order),
 			projectOpenItems(user.id, thread.id),
@@ -72,7 +73,8 @@ export const load: PageServerLoad = async ({ parent, params, url, cookies }) => 
 			listComments(thread.id),
 			threadProgress(thread.id),
 			referenceNotes(user.id, thread.id),
-			projectRoad(user.id, thread.id)
+			projectRoad(user.id, thread.id),
+			publishedThreads(user.id)
 		]);
 	return {
 		thread,
@@ -85,6 +87,7 @@ export const load: PageServerLoad = async ({ parent, params, url, cookies }) => 
 		progress,
 		reference,
 		road,
+		published: published.includes(thread.id),
 		people: road ? ((await company(user.id, road.id))?.people ?? []) : []
 	};
 };

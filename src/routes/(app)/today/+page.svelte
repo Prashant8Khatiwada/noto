@@ -173,7 +173,7 @@
 			<Button variant="outline" href={resolve('/(app)/projects')}>
 				<Plus /> Start my own project
 			</Button>
-			<Button variant="ghost" onclick={() => startTour()}>Show me around</Button>
+			<Button variant="outline" onclick={() => startTour()}>Show me around</Button>
 		</div>
 	</section>
 {/if}

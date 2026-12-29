@@ -187,7 +187,7 @@
 						<SubmitButton disabled={data.webhooks.length >= data.maxWebhooks}>
 							Add webhook
 						</SubmitButton>
-						<Button variant="ghost" onclick={() => (adding = false)}>Cancel</Button>
+						<Button variant="outline" onclick={() => (adding = false)}>Cancel</Button>
 					</div>
 				</Form>
 			{/if}

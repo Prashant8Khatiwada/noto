@@ -65,7 +65,11 @@ for (const text of [
 ]) {
 	await box.click();
 	await p.keyboard.type(text);
+	// saved before the next one is typed
+	const saved = p.waitForResponse((r) => r.url().includes('/items?/capture'));
 	await p.keyboard.press('Meta+Enter');
+	await saved;
+	await p.waitForLoadState('networkidle');
 	await p.getByRole('main').getByText(text.replace('[] ', '')).first().waitFor();
 }
 
