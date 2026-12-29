@@ -32,7 +32,9 @@
 	import { stageStop } from './stops.js';
 
 	type Props = {
-		road: Pick<OwnRoadmap, 'id' | 'title' | 'stages'> & { thread?: { slug: string } };
+		road: Pick<OwnRoadmap, 'id' | 'title' | 'stages'> & {
+			thread?: { slug: string; roadOnly: boolean };
+		};
 		/** the project's open questions, on the road or not */
 		questions?: ItemRowData[];
 		today: Day;
@@ -119,7 +121,7 @@
 		disabled={busy || isQuestion(n)}
 		onCheckedChange={(v: boolean) => set(n, v)}
 		aria-label={n.title}
-		title={isQuestion(n) ? 'Answer it in the project' : undefined}
+		title={isQuestion(n) ? 'Answer it under Open loops' : undefined}
 		class="mt-1"
 	/>
 {/snippet}
@@ -134,12 +136,16 @@
 
 {#snippet asked(n: RoadNode)}
 	{#if isQuestion(n) && road.thread}
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved -->
 		<a
-			href="{resolve('/(app)/projects/[slug]', { slug: road.thread.slug })}?view=loops"
+			href={road.thread.roadOnly
+				? resolve('/(app)/open-loops')
+				: `${resolve('/(app)/projects/[slug]', { slug: road.thread.slug })}?view=loops`}
 			class="text-xs font-medium whitespace-nowrap text-warning hover:underline"
 		>
 			Open question
 		</a>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	{/if}
 {/snippet}
 

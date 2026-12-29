@@ -19,7 +19,13 @@ import type { OwnRoad } from '#lib/schemas/own-road.js';
 import { MAX_STOPS } from '#lib/schemas/roadmap.js';
 import { db } from '#lib/server/db/client.js';
 import type { Prisma } from '#lib/server/generated/prisma/client.js';
-import { createThread, updateThread } from '#lib/server/repositories/thread.js';
+import { record } from '#lib/server/repositories/activity.js';
+import {
+	createThread,
+	deleteThread,
+	letGo,
+	updateThread
+} from '#lib/server/repositories/thread.js';
 import { emit } from '#lib/server/repositories/webhooks.js';
 
 // A project and its roadmap are one thing. The road holds how it's drawn: the order,
@@ -37,7 +43,16 @@ const select = {
 	fromAuthor: true,
 	updatedAt: true,
 	thread: {
-		select: { id: true, title: true, description: true, category: true, slug: true, status: true }
+		select: {
+			id: true,
+			title: true,
+			description: true,
+			category: true,
+			slug: true,
+			status: true,
+			/** its project was deleted, and it was kept */
+			roadOnly: true
+		}
 	},
 	nodes: {
 		orderBy: { position: 'asc' },
@@ -209,12 +224,16 @@ export async function createRoad(
 					roadmap: { select: { id: true } }
 				}
 			})
-		: await createThread(userId, {
-				title: about.title,
-				description: about.description ?? undefined,
-				kind: 'PROJECT',
-				category: about.category
-			});
+		: await createThread(
+				userId,
+				{
+					title: about.title,
+					description: about.description ?? undefined,
+					kind: 'PROJECT',
+					category: about.category
+				},
+				true
+			);
 	if (!thread) return { error: 'missing' };
 	if ('roadmap' in thread && thread.roadmap) return { error: 'taken' };
 	const id = randomUUID();
@@ -238,6 +257,15 @@ export async function createRoad(
 			await link(tx, userId, thread.id, lines, rows);
 			await settle(tx, userId, id);
 			await tx.thread.update({ where: { id: thread.id }, data: { lastActivityAt: new Date() } });
+			await record(tx, userId, {
+				what: 'roadmap',
+				did: 'created',
+				title: about.title,
+				detail: copy?.fromAuthor ? `A copy of one by ${copy.fromAuthor}` : '',
+				threadId: thread.id,
+				place: about.title,
+				refId: id
+			});
 		}, LONG);
 	} catch (e) {
 		if (!road.threadId) await db.thread.delete({ where: { id: thread.id } });
@@ -314,6 +342,16 @@ export async function saveRoad(
 				userId,
 				left.flatMap((n) => n.item?.id ?? [])
 			);
+			// what's no longer on it has no project to stay in
+			if (before.thread.roadOnly) await letGo(tx, userId, before.threadId);
+			await record(tx, userId, {
+				what: 'roadmap',
+				did: 'edited',
+				title: road.title,
+				threadId: before.threadId,
+				place: road.title,
+				refId: id
+			});
 			await tx.thread.update({
 				where: { id: before.threadId },
 				data: { lastActivityAt: new Date() }
@@ -418,8 +456,27 @@ async function settle(tx: Tx, userId: string, id: string) {
 
 /** Takes the roadmap away, drawing and pages. The project stays, with its to-dos. */
 export async function deleteRoad(userId: string, id: string) {
-	const { count } = await db.roadmap.deleteMany({ where: { id, userId } });
-	return count > 0;
+	const road = await db.roadmap.findFirst({
+		where: { id, userId },
+		select: { threadId: true, thread: { select: { title: true, roadOnly: true } } }
+	});
+	if (!road) return false;
+	const { threadId, thread } = road;
+	if (thread.roadOnly)
+		return !!(await deleteThread(userId, threadId, ['notes', 'decisions', 'todos']));
+	return db.$transaction(async (tx) => {
+		const { count } = await tx.roadmap.deleteMany({ where: { id, userId } });
+		if (count)
+			await record(tx, userId, {
+				what: 'roadmap',
+				did: 'deleted',
+				title: thread.title,
+				detail: 'The project stayed',
+				threadId,
+				refId: id
+			});
+		return count > 0;
+	});
 }
 
 /**
@@ -523,8 +580,13 @@ export async function takeOffRoad(tx: Tx, userId: string, nodeId: string, keep =
 		});
 	await tx.roadNode.delete({ where: { id: nodeId } });
 	// no stops left: there's no road any more
-	if (!(await tx.roadNode.count({ where: { roadmapId: road.id } })))
-		await tx.roadmap.delete({ where: { id: road.id } });
+	const empty = !(await tx.roadNode.count({ where: { roadmapId: road.id } }));
+	if (empty) await tx.roadmap.delete({ where: { id: road.id } });
+	// a road without a project has nowhere to leave things
+	if (road.thread.roadOnly) {
+		await letGo(tx, userId, road.threadId);
+		if (empty) await tx.thread.delete({ where: { id: road.threadId } });
+	}
 }
 
 /** Puts steps on the way to a stop, before the first one that's still to do there. */
@@ -563,6 +625,13 @@ export async function addSteps(userId: string, id: string, stopId: string, title
 			data: { day: stop.item.day }
 		});
 		await tx.thread.update({ where: { id: road.threadId }, data: { lastActivityAt: new Date() } });
+		await record(tx, userId, {
+			what: 'roadmap',
+			did: 'steps',
+			title: stop.title,
+			detail: titles.join(', '),
+			threadId: road.threadId
+		});
 		return 'ok' as const;
 	}, LONG);
 }
@@ -597,6 +666,13 @@ export async function tickRoad(
 		await tx.thread.update({
 			where: { id: road.threadId },
 			data: { lastActivityAt: new Date() }
+		});
+		await record(tx, userId, {
+			what: 'roadmap',
+			did: on ? 'ticked' : 'unticked',
+			title: lineText(node),
+			threadId: road.threadId,
+			refId: nodeId
 		});
 		return change.items.filter((i) => i.done).map((i) => i.id);
 	});

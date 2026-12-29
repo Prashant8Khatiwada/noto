@@ -37,7 +37,7 @@ r=$(q "select string_agg(type||':'||body,',' order by body) from \"Item\" where 
 [[ $r == 'TODO:Day 1: Mustang,LOOP:Open in May,TODO:Sleep' ]] && ok "in a project: to-dos and a question, no to-do of a link" || bad "project" "$r"
 [[ $(q "select status from \"Item\" where \"nodeId\"='$(node $T Sleep)'") == DONE ]] && ok "what was picked is done" || bad "picked" ""
 q "update \"Item\" set day=now() where body='Sleep' and \"userId\"='$UA'" >/dev/null
-r=$(act "$A" "/projects/trek?/delete" "confirm=1"); [[ $r == *redirect* && $(q "select count(*) from \"Roadmap\" where id='$T'") == 0 && $(q "select string_agg(body,',') from \"Item\" where \"userId\"='$UA' and \"threadId\" is null") == *Sleep* && $(q "select count(*) from \"Item\" where \"userId\"='$UA' and body='Open in May'") == 0 ]] && ok "deleting the project: the road and untouched steps go, the rest stays" || bad "delete project" "$r"
+r=$(act "$A" "/projects/trek?/delete" "confirm=1" "chosen=1" "keep=notes" "keep=decisions" "keep=todos"); [[ $r == *redirect* && $(q "select count(*) from \"Roadmap\" where id='$T'") == 0 && $(q "select string_agg(body,',') from \"Item\" where \"userId\"='$UA' and \"threadId\" is null") == *Sleep* && $(q "select count(*) from \"Item\" where \"userId\"='$UA' and body='Open in May'") == 0 ]] && ok "deleting the project without its roadmap: the road and untouched steps go, the rest stays" || bad "delete project" "$r"
 q "delete from \"Item\" where \"userId\"='$UA' and \"threadId\" is null" >/dev/null
 
 echo "== ticking"
@@ -68,7 +68,7 @@ echo "== one thing, two places"
 COOK=$(node $R Cookies); act "$A" "/roadmap/$R?/tick" "node=$COOK" "on=1" >/dev/null; [[ $(done_ "$COOK") == DONE ]] && ok "ticked on the road, done in the project" || bad "road to item" ""
 ST=$(node $R Joins); act "$A" '/items?/status' "id=$(q "select id from \"Item\" where \"nodeId\"='$ST'")" "status=DONE" "resolution=" >/dev/null
 get "$A" "/roadmap/$R" >/dev/null; shows '3 of 5 done' && ok "ticked in the project, done on the road" || bad "item to road" "$(text | grep -o '[0-9]* of [0-9]* done' | head -1)"
-r=$(act "$A" "/roadmap/$R?/tick" "node=$(node $R 'Which framework?')" "on=1"); [[ $r == *'Answer it in its project'* ]] && ok "a question wants an answer" || bad "answer" "$r"
+r=$(act "$A" "/roadmap/$R?/tick" "node=$(node $R 'Which framework?')" "on=1"); [[ $r == *'Answer it under Open loops'* ]] && ok "a question wants an answer" || bad "answer" "$r"
 act "$A" "/roadmap/$R?/tick" "node=$(node $R HTTP)" "on=1" >/dev/null; [[ $(done_ "$(node $R HTTP)") == OPEN && $(done_ "$(node $R Status)") == DONE ]] && ok "so its stage stays open" || bad "stage" ""
 V=$(q "select to_char(\"updatedAt\",'YYYY-MM-DD\"T\"HH24:MI:SS.MS\"Z\"') from \"Roadmap\" where id='$R'"); SEEN=$(q "select string_agg('\"'||id||'\"',',') from \"RoadNode\" where \"roadmapId\"='$R'")
 MORE="$(line 0 'HTTP basics' '' "$(ID HTTP)"),$(line 1 Cookies '' "$(ID Cookies)"),$(line 1 Caching ''),$(line 0 Deploy '')"

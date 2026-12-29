@@ -128,6 +128,11 @@ export type Comment = Prisma.CommentModel
  */
 export type Job = Prisma.JobModel
 /**
+ * Model Activity
+ * 
+ */
+export type Activity = Prisma.ActivityModel
+/**
  * Model ErrorLog
  * 
  */

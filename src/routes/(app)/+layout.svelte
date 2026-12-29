@@ -6,6 +6,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Sun from '@lucide/svelte/icons/sun';
+	import History from '@lucide/svelte/icons/history';
 	import Compass from '@lucide/svelte/icons/compass';
 	import Milestone from '@lucide/svelte/icons/milestone';
 	import Layers from '@lucide/svelte/icons/layers';
@@ -220,6 +221,18 @@
 		>
 			<Compass />
 			{terms.explore.label}
+		</Button>
+		<Button
+			variant="ghost"
+			href={resolve('/(app)/activity')}
+			aria-current={page.url.pathname.startsWith('/activity') ? 'page' : undefined}
+			class={cn(
+				'justify-start text-muted-foreground',
+				page.url.pathname.startsWith('/activity') && 'bg-sidebar-accent text-foreground'
+			)}
+		>
+			<History />
+			{terms.activity.label}
 		</Button>
 		<Button
 			variant="ghost"

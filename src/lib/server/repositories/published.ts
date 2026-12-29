@@ -14,6 +14,7 @@ import { Prisma } from '#lib/server/generated/prisma/client.js';
 import { dateToDay } from '#lib/utils/day.js';
 import { slugify } from '#lib/utils/slug.js';
 import { saveAttachment } from './attachments.js';
+import { record } from './activity.js';
 import { createRoad, projectRoad } from './roadmaps.js';
 
 // Publishing a roadmap in two steps: saving makes a draft page, which its owner
@@ -158,15 +159,30 @@ export async function publishDraft(userId: string, threadId: string, stamp: stri
 			publishedAt: row.live ? row.publishedAt : new Date()
 		}
 	});
+	if (count)
+		await record(db, userId, {
+			what: 'roadmap',
+			did: 'published',
+			title: page.title,
+			threadId,
+			refId: row.id
+		});
 	return count > 0;
 }
 
 export async function unpublish(userId: string, threadId: string) {
-	const { count } = await db.publishedRoad.updateMany({
+	const row = await db.publishedRoad.findFirst({
 		where: { threadId, userId },
+		select: { id: true, thread: { select: { title: true } } }
+	});
+	if (!row) return false;
+	await db.publishedRoad.update({
+		where: { id: row.id },
 		data: { live: Prisma.DbNull, publishedAt: null }
 	});
-	return count > 0;
+	const { title } = row.thread;
+	await record(db, userId, { what: 'roadmap', did: 'unpublished', title, threadId, refId: row.id });
+	return true;
 }
 
 /** What anyone may read: the frozen copy and nothing else. */

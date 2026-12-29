@@ -38,6 +38,10 @@ export const terms = {
 		label: 'Ask',
 		hint: 'Talk with your own AI, about your notes or anything else.'
 	},
+	activity: {
+		label: 'Activity',
+		hint: 'What you did, and when: kept even after the thing itself is deleted.'
+	},
 	importChat: {
 		label: 'Import a chat',
 		hint: 'Turn a chat into something you can use'
