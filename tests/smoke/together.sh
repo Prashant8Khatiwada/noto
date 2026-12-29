@@ -33,7 +33,7 @@ act "$Bj" "/roadmap/walk/$R?/tick" "node=$(node Boots)" on=1 >/dev/null; [[ $(ti
 act "$Bj" "/roadmap/walk/$R?/tick" "node=$(node Rope)" on=1 >/dev/null; [[ $(ticks) == 3 ]] && ok "the last step ticks its stop" || bad "stop" "$(ticks)"
 act "$Bj" "/roadmap/walk/$R?/tick" "node=$(node 'Is it')" on=1 >/dev/null; [[ $(ticks) == 4 ]] && ok "a question, for themselves" || bad "question" "$(ticks)"
 [[ $(q "select count(*) from \"Item\" where \"userId\"='$UA' and status='DONE'") == 0 && $(q "select count(*) from \"Item\" where \"userId\"='$UB'") == 0 ]] && ok "the owner's to-dos stay as they are" || bad "items touched" ""
-get "$A" "/roadmap/$R" >/dev/null; shows 'on the way to Climb' && shows 'Reached Is it open?' && ! has 'Othername' && ! has "wt-b-$TS" && ok "the owner sees how far they are" || bad "owner view" ""
+get "$A" "/roadmap/$R" >/dev/null; shows 'at Climb' && shows 'Reached Is it open?' && ! has 'Othername' && ! has "wt-b-$TS" && ok "the owner sees how far they are" || bad "owner view" ""
 act "$Bj" "/roadmap/walk/$R?/tick" "node=$(node Rope)" on=0 >/dev/null; [[ $(ticks) == 2 ]] && ok "taken back" || bad "untick" "$(ticks)"
 r=$(act "$A" "/roadmap/walk/$R?/tick" "node=$(node Rope)" on=1); [[ $r == *'"status":404'* ]] && ok "the owner ticks on their own page" || bad "owner tick" "$r"
 r=$(act "$Bj" "/roadmap/$R?/tick" "node=$(node Rope)" on=1); [[ $r == *'"status":404'* ]] && ok "and nobody else there" || bad "FOREIGN TICK" "$r"

@@ -32,9 +32,14 @@ r=$(post "$A" '/projects/old-style?/edit' "title=Garden shed build")
 r=$(post "$Bj" '/projects/garden-shed-build?/edit' "title=hacked")
 [[ $r == 404* && $(q "select title from \"Thread\" where id='$PA'") == "Garden shed build" ]] && ok "B can't rename A's project" || bad "B rename" "$r"
 
-act "$A" '/items?/capture' "text=Buy screws" "threadId=$PA" >/dev/null
+act "$A" '/items?/capture' "text=[] Buy screws" "threadId=$PA" >/dev/null
 act "$A" '/items?/decide' "decision=Use cedar" "reasoning=Lasts longer" "threadId=$PA" >/dev/null
 post "$A" '/projects/garden-shed-build?/setNextStep' "nextStep=Measure the base" >/dev/null
+echo "== copying it"
+r=$(get "$A" '/projects/garden-shed-build/copy?as=md'); [[ $r == 200* ]] && has '# Garden shed build' && has '- [ ] Buy screws' && has '**Why:** Lasts longer' && has '**Next step:** Measure the base' && ok "as Markdown" || bad "copy md" "$r"
+r=$(get "$A" '/projects/garden-shed-build/copy?as=json'); [[ $r == 200* && $(node -p "const p=JSON.parse(require('fs').readFileSync('$D/body','utf8')); p.title+'|'+p.todos[0].text+'|'+p.decisions[0].decision+'|'+('id' in p)") == 'Garden shed build|Buy screws|Use cedar|false' ]] && ok "as JSON, without ids" || bad "copy json" "$r"
+r=$(get "$A" '/projects/garden-shed-build/copy?as=pdf'); [[ $r == 400* ]] && ok "nothing else" || bad "copy pdf" "$r"
+r=$(get "$Bj" '/projects/garden-shed-build/copy?as=json'); [[ $r == 404* ]] && ! has 'Buy screws' && ok "B can't copy A's project" || bad "COPY LEAK" "$r"
 r=$(act "$A" '/projects/garden-shed-build?/delete' "confirm=0")
 [[ $r == *'"status":400'* && $(q "select count(*) from \"Thread\" where id='$PA'") == 1 ]] && ok "delete needs confirming" || bad "unconfirmed delete" "$r"
 r=$(post "$Bj" '/projects/garden-shed-build?/delete' "confirm=1")

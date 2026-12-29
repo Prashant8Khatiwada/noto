@@ -6,12 +6,22 @@
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import CopySub from '#lib/components/app/CopySub.svelte';
 	import { confirm } from '#lib/components/app/confirm.svelte.js';
 	import { deleteProjectText } from '#lib/components/projects/delete.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 
-	let { road }: { road: { id: string; title: string; thread: { slug: string } } } = $props();
+	import { plainRoad, roadMarkdown, written, type CopyAs } from '#lib/copy.js';
+	import type { OwnRoadmap } from '#lib/server/repositories/roadmaps.js';
+
+	type Props = {
+		road: Pick<OwnRoadmap, 'id' | 'title' | 'description' | 'stages'> & {
+			thread: { slug: string };
+		};
+	};
+	let { road }: Props = $props();
 	let erasing = $state<HTMLFormElement>();
 	let deleting = $state<HTMLFormElement>();
 
@@ -50,6 +60,10 @@
 		>
 			<Layers /> Open the project
 		</DropdownMenu.Item>
+		<CopySub
+			label="Copy the roadmap"
+			get={(as: CopyAs) => written(as, plainRoad(road, page.url.origin), roadMarkdown)}
+		/>
 		<DropdownMenu.Separator />
 		<DropdownMenu.Item onSelect={erase}>
 			<Eraser /> Remove only the roadmap…

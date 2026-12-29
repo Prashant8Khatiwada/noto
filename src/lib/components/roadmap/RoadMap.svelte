@@ -1,7 +1,7 @@
 <script lang="ts">
 	// A plan drawn by hand. What's ahead is in pencil: a dashed line, thin rings.
-	// What's done is gone over in ink. Short strokes across the line are a stop's
-	// steps, inked one by one as they're ticked.
+	// What's done is gone over in ink. The road begins at the first stop. Short strokes
+	// across the line after a stop are its steps, inked one by one as they're ticked.
 	import { onMount, untrack, type Snippet } from 'svelte';
 	import Milestone from '@lucide/svelte/icons/milestone';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -15,7 +15,6 @@
 		layRoad,
 		lengthAt,
 		morph,
-		progress,
 		ring,
 		shaky,
 		stopName,
@@ -48,7 +47,7 @@
 			name: Snippet<[number]>;
 			insert: (at: number) => void;
 			move: (from: number, to: number) => void;
-			/** a new step on the way to this stop */
+			/** a new step in this stop */
 			addStep: (at: number) => void;
 			openStep: (at: number, step: string) => void;
 		};
@@ -117,7 +116,13 @@
 		opening ? `animation-delay:${Math.round((at / laid.length) * 1000)}ms` : '';
 	const here = $derived(plan ? -1 : stops.findIndex((s) => !s.done));
 	const arrived = $derived(!plan && here < 0 && stops.length > 0);
-	const target = $derived(plan ? 0 : arrived ? road.length : lengthAt(road, progress(stops)));
+	const target = $derived.by(() => {
+		if (plan || !stops.length) return 0;
+		if (arrived) return road.length;
+		// as far as the mark of the last step that's done
+		const steps = stops[here].steps.filter((x) => x.done).length;
+		return steps ? between(here, steps - 1) : road.stops[here].at;
+	});
 
 	const walk = new Tween(0, { duration: 1100, easing: cubicInOut });
 	let shown = false;
@@ -131,6 +136,10 @@
 		});
 	});
 	const pen = $derived(road.pointAt(walk.current));
+	// "you're here" goes above the ring while you're at one
+	const lift = $derived(
+		Math.max(0, 14 - 0.4 * Math.min(...road.stops.map((s) => Math.abs(s.at - walk.current))))
+	);
 
 	// ---- the others: above the line where they are, side by side if it's the same place
 	const others = $derived.by(() => {
@@ -144,22 +153,27 @@
 				const near = (q: { x: number; y: number }) => Math.hypot(q.x - x, q.y - y) < 40;
 				const beside = placed.filter(near).length;
 				placed.push({ x, y });
-				// on a phone beside the line, and just past a stop they've reached: its name is there
+				// on a phone beside the line, and at a stop just under it: its name is there
 				if (road.upright && !there)
-					return { ...p, x: x + 28 + beside * 24, y: y + (p.at && p.at % 1 === 0 ? 36 : 0) };
+					return { ...p, x: x + 28 + beside * 24, y: y + (p.at % 1 === 0 ? 36 : 0) };
 				// "you're here" is written there
 				const past = me && near(me) && !arrived ? 72 : 0;
 				return { ...p, x: x + past + beside * 24, y: y - (there ? 66 : 42) };
 			});
 	});
 
-	/** Where step k on the way to stop i is; while drawing there's a place left for one more. */
+	/** While drawing, there's always room for another stop before the flag. */
+	const beyondAt = $derived.by(() => {
+		const [a, b] = [road.stops[stops.length - 1]?.at ?? 0, road.stops[stops.length].at];
+		return b - (road.upright ? 62 : (b - a) * 0.3);
+	});
+	/** Where step k of stop i is, after it; while drawing there's a place left for one more. */
 	function between(i: number, k: number) {
-		const from = i ? road.stops[i - 1].at : 0;
-		// clear of the rings at both ends
-		const lead = i ? 30 : 0;
-		const places = stops[i].steps.length + (edit ? 2 : 1);
-		return from + lead + ((road.stops[i].at - from - 30 - lead) * (k + 1)) / places;
+		// clear of the rings at both ends, and of the flag
+		const from = road.stops[i].at + 30;
+		const end = i === stops.length - 1;
+		const to = end && edit ? beyondAt - 26 : road.stops[i + 1].at - (end && road.upright ? 50 : 30);
+		return from + ((to - from) * (k + 1)) / (stops[i].steps.length + (edit ? 2 : 1));
 	}
 	const strokes = $derived(
 		stops.flatMap((s, i) => {
@@ -184,13 +198,11 @@
 	);
 	const last = $derived(road.stops[stops.length]);
 
-	// ---- drawing: on the way to every stop there's room for a step, or for another stop
+	// ---- drawing: after every stop there's room for a step of it, or for another stop
 	const gaps = $derived(
-		edit ? stops.map((s, i) => ({ to: i, ...road.pointAt(between(i, s.steps.length)) })) : []
+		edit ? stops.map((s, i) => ({ after: i, ...road.pointAt(between(i, s.steps.length)) })) : []
 	);
-	const beyond = $derived(
-		road.pointAt((road.stops[stops.length - 1].at + road.stops[stops.length].at) / 2)
-	);
+	const beyond = $derived(road.pointAt(beyondAt));
 	let map = $state<HTMLElement>();
 	let held = $state<string | null>(null);
 	/** Pull a ring to another place on the road; a click only opens it. */
@@ -463,8 +475,8 @@
 					></button>
 				</li>
 			{/each}
-			{#each gaps as g (g.to)}
-				{@const next = stopName(stops[g.to].body).title || `stop ${g.to + 1}`}
+			{#each gaps as g (g.after)}
+				{@const stop = stopName(stops[g.after].body).title || `stop ${g.after + 1}`}
 				<li
 					class="appear absolute"
 					style="left:{g.x - 14}px;top:{g.y - 14}px;{opening ? 'animation-delay:1000ms' : ''}"
@@ -475,7 +487,7 @@
 								<button
 									{...props}
 									type="button"
-									aria-label="Add on the way to stop {g.to + 1}"
+									aria-label="Add after stop {g.after + 1}"
 									title="Add a step or a stop here"
 									class="group/gap grid size-7 place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
 								>
@@ -492,21 +504,21 @@
 							class="w-72"
 							onCloseAutoFocus={(e: Event) => e.preventDefault()}
 						>
-							<DropdownMenu.Item onSelect={() => edit.addStep(g.to)}>
+							<DropdownMenu.Item onSelect={() => edit.addStep(g.after)}>
 								<Tally />
 								<span class="min-w-0">
 									<span class="block">A step</span>
 									<span class="block truncate text-xs text-muted-foreground">
-										A small mark on the way to {next}
+										A small mark, in {stop}
 									</span>
 								</span>
 							</DropdownMenu.Item>
-							<DropdownMenu.Item onSelect={() => edit.insert(g.to)}>
+							<DropdownMenu.Item onSelect={() => edit.insert(g.after + 1)}>
 								<Milestone />
 								<span class="min-w-0">
 									<span class="block">A stop</span>
 									<span class="block truncate text-xs text-muted-foreground">
-										A new ring before {next}
+										A new ring after {stop}
 									</span>
 								</span>
 							</DropdownMenu.Item>
@@ -535,6 +547,8 @@
 		<li
 			class={cn(
 				'absolute flex',
+				// the + before it is under its box
+				edit && 'pointer-events-none',
 				road.upright ? 'items-start gap-4' : 'flex-col items-center text-center'
 			)}
 			style={road.upright
@@ -592,7 +606,7 @@
 	{#if stops.length && !plan && !edit && !arrived && !road.upright}
 		<div
 			class="pointer-events-none absolute font-hand text-[15px] whitespace-nowrap text-primary"
-			style="transform:translate({Math.max(4, pen.x - 34)}px,{pen.y - 58}px)"
+			style="transform:translate({Math.max(4, pen.x - 34)}px,{pen.y - 58 - lift}px)"
 			aria-hidden="true"
 		>
 			you’re here

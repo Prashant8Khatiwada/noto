@@ -18,6 +18,8 @@
 	import { toast } from 'svelte-sonner';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import CopySub from '#lib/components/app/CopySub.svelte';
+	import type { CopyAs } from '#lib/copy.js';
 	import { deleteProjectText } from './delete.js';
 	import { confirm } from '#lib/components/app/confirm.svelte.js';
 
@@ -70,6 +72,13 @@
 		}
 	}
 
+	/** All of it: the road, to-dos, questions, notes and decisions. */
+	async function whole(as: CopyAs) {
+		const res = await fetch(`${href}/copy?as=${as}`);
+		if (!res.ok || res.redirected) throw new Error('Not copied');
+		return res.text();
+	}
+
 	async function remove() {
 		const ok = await confirm(deleteProjectText(project.title));
 		if (ok) await post('delete', { confirm: '1' }, 'Project deleted');
@@ -116,6 +125,7 @@
 				<Milestone /> Roadmap
 			</DropdownMenu.Item>
 		{/if}
+		<CopySub label="Copy the project" get={whole} />
 		{#if onedit}
 			<DropdownMenu.Item onSelect={onedit}><Pencil /> Rename or describe…</DropdownMenu.Item>
 		{/if}

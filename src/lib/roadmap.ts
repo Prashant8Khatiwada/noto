@@ -40,7 +40,7 @@ export function stopName(body: string): { phase: string; title: string } {
 	return m ? { phase: m[1], title: m[2] } : { phase: '', title: line };
 }
 
-/** How far along: whole stops reached plus the part of the next one's steps. */
+/** How far along: whole stops done plus the part of the steps in the one you're at. */
 export function progress(stops: Stop[]): number {
 	const here = stops.findIndex((s) => !s.done);
 	if (here < 0) return stops.length;
@@ -64,7 +64,7 @@ export type Road = {
 };
 
 const ROW = 208;
-const TOP = 74;
+const TOP = 90;
 const EDGE = 14;
 
 /** A steady number from -1 to 1: the hand is unsteady, but always in the same way. */
@@ -72,6 +72,9 @@ export const shaky = (n: number) => {
 	const v = Math.sin(n * 127.1 + 11.7) * 43758.5453;
 	return (v - Math.floor(v)) * 2 - 1;
 };
+/** On a phone: the goal is a bit further, so its flag leaves room for the last stop's steps. */
+const uprightAt = (i: number, count: number) =>
+	count === 1 ? 96 : 28 + i * 108 + (i === count - 1 ? 40 : 0);
 const r1 = (v: number) => Math.round(v * 10) / 10;
 const toPath = (points: Point[]) =>
 	points.map((p, i) => `${i ? 'L' : 'M'}${r1(p.x)} ${r1(p.y)}`).join('');
@@ -104,7 +107,10 @@ function firstFrom(rising: number[], v: number): number {
 	return lo;
 }
 
-/** Lays `count` stops along a path that wanders down a page `width` wide. */
+/**
+ * Lays `count` stops along a path that wanders down a page `width` wide. The road begins at
+ * the first of them and ends at the last, which is the goal; a goal alone has a bit of road.
+ */
 export function layRoad(count: number, width: number): Road {
 	const upright = width < 560;
 	const columns = upright ? 1 : Math.max(2, Math.min(6, Math.floor(width / 200)));
@@ -113,11 +119,11 @@ export function layRoad(count: number, width: number): Road {
 	// what the path goes through: the stops, and the bends at the ends of a row
 	const knots: (Point & { stop?: boolean })[] = [];
 	if (upright) {
-		knots.push({ x: 28, y: 6 });
+		if (count === 1) knots.push({ x: 28, y: 6 });
 		for (let i = 0; i < count; i++)
-			knots.push({ x: 28 + shaky(i) * 6, y: 96 + i * 108, stop: true });
+			knots.push({ x: 28 + shaky(i) * 6, y: uprightAt(i, count), stop: true });
 	} else {
-		knots.push({ x: EDGE, y: TOP + 14 });
+		if (count === 1) knots.push({ x: EDGE, y: TOP + 14 });
 		for (let i = 0; i < count; i++) {
 			const row = Math.floor(i / columns);
 			const right = row % 2 === 0; // this row runs to the right
@@ -142,7 +148,7 @@ export function layRoad(count: number, width: number): Road {
 
 	const points: Point[] = count ? [knots[0]] : [];
 	const lengths = [0];
-	const stops: Road['stops'] = [];
+	const stops: Road['stops'] = knots[0]?.stop ? [{ x: knots[0].x, y: knots[0].y, at: 0 }] : [];
 	for (let i = 1; count && i < knots.length; i++) {
 		const [b, c] = [knots[i - 1], knots[i]];
 		const a = knots[i - 2] ?? { x: b.x - (c.x - b.x) / 2, y: b.y - (c.y - b.y) / 2 };
@@ -167,7 +173,7 @@ export function layRoad(count: number, width: number): Road {
 	}
 
 	const rows = Math.ceil(count / columns);
-	const height = upright ? 60 + count * 108 : TOP + (rows - 1) * ROW + 130;
+	const height = upright ? uprightAt(count - 1, count) + 72 : TOP + (rows - 1) * ROW + 130;
 	return { d: toPath(points), length, height, column, upright, stops, pointAt };
 }
 
@@ -220,7 +226,8 @@ export function morph(from: Drawn, to: Road, ids: string[], t: number): PointAt 
 /** The road with one stop pulled to a point: the line follows, its neighbours stay put. */
 export function bend(pointAt: PointAt, road: Road, stop: number, to: Point, k: number): PointAt {
 	const at = road.stops[stop].at;
-	const before = stop ? road.stops[stop - 1].at : 0;
+	// the first one is where the road begins: it's pulled along with its end
+	const before = stop ? road.stops[stop - 1].at : -1;
 	const after = road.stops[stop + 1]?.at ?? road.length;
 	const place = pointAt(at);
 	const [dx, dy] = [(to.x - place.x) * k, (to.y - place.y) * k];
@@ -239,11 +246,11 @@ export const trace = (pointAt: PointAt, length: number) => {
 	return toPath(Array.from({ length: n + 1 }, (_, i) => pointAt((length * i) / n)));
 };
 
-/** Where on the road a progress of e.g. 2.4 stops is. */
+/** Where on the road a progress of e.g. 2.4 is: two stops done, so on the way from the third. */
 export function lengthAt(road: Road, reached: number): number {
 	const whole = Math.floor(reached);
-	const from = whole > 0 ? (road.stops[whole - 1]?.at ?? road.length) : 0;
-	const to = road.stops[whole]?.at ?? road.length;
+	const from = road.stops[whole]?.at ?? road.length;
+	const to = road.stops[whole + 1]?.at ?? road.length;
 	return from + (to - from) * (reached - whole);
 }
 

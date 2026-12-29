@@ -28,6 +28,8 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import CopySub from '#lib/components/app/CopySub.svelte';
+	import { oneItemMarkdown, plainItem, written, type CopyAs } from '#lib/copy.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import Markdown from './Markdown.svelte';
 	import LongText from '#lib/components/reader/LongText.svelte';
@@ -522,8 +524,11 @@
 							<Undo2 /> Reopen
 						</DropdownMenu.Item>
 					{/if}
+					<DropdownMenu.Separator />
+					<CopySub
+						get={(as: CopyAs) => written(as, plainItem(item, page.url.origin), oneItemMarkdown)}
+					/>
 					{#if projects.length}
-						<DropdownMenu.Separator />
 						<DropdownMenu.Sub>
 							<DropdownMenu.SubTrigger>
 								<FolderInput />
