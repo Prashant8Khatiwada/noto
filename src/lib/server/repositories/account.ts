@@ -62,7 +62,7 @@ export async function usage(userId: string) {
 		peek(aiDayKey(userId, day)),
 		db.attachment.aggregate({ where: { userId }, _sum: { size: true }, _count: true }),
 		db.item.count({ where: { userId } }),
-		db.thread.count({ where: { userId } }),
+		db.thread.count({ where: { userId, roadOnly: false } }),
 		db.decision.count({ where: { userId } })
 	]);
 	return {

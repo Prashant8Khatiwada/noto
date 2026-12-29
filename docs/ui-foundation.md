@@ -130,6 +130,16 @@ Markdown or JSON, always both. In a "⋯" menu it's `CopySub`; beside a stop or 
 Both forms are written from one plain object, so a new field goes in there. A project's comes
 from `/projects/<slug>/copy`; no ids, and pictures with their whole address.
 
+### Deleting a project
+
+`DeleteProject` is the one dialog for it, in the project's menu and the roadmap's. It lists what
+there is to keep (roadmap, notes, decisions, to-dos and questions), all ticked, so being quick
+loses nothing. What's unticked goes for good; what's kept is just no longer in a project.
+
+A roadmap that's kept needs its row in `Thread` to hold it, so that stays with `roadOnly` set.
+Such a row is not a project: every list, picker and search of projects filters it out, its old
+address leads to the roadmap, and nothing can be filed in it. "Make it a project again" undoes it.
+
 ### Walking together
 
 One road, its owner's; everyone ticks it off for themselves (`repositories/walking.ts`).
@@ -221,6 +231,15 @@ Two different things:
 once a week if switched on (`weekEmail` in Settings → Reminders, job `week`). It says what
 moved, never what didn't: no streaks, scores or red numbers. On its day of the week Today has
 one line that leads there.
+
+## Activity
+
+`/activity` lists what someone did, newest first, by day. The words are in `#lib/activity.ts`;
+a new kind of entry gets its words there. Whatever changes something calls `record()`
+(`repositories/activity.ts`) where the change is made, in the same transaction, so pages, the API
+and connected assistants are all covered. Entries keep the names as they were and no database
+relation, so they outlive what they're about. One entry for a pasted list, and for a text that
+saves itself while it's typed. Looking, pinning and settings aren't activity.
 
 ## Settings
 

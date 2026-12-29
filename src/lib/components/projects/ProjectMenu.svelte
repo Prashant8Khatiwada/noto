@@ -3,6 +3,7 @@
 	// Each choice posts the project's own form action.
 	import Archive from '@lucide/svelte/icons/archive';
 	import ArchiveRestore from '@lucide/svelte/icons/archive-restore';
+	import History from '@lucide/svelte/icons/history';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import ExternalLink from '@lucide/svelte/icons/arrow-up-right';
 	import Milestone from '@lucide/svelte/icons/milestone';
@@ -14,17 +15,15 @@
 	import { applyAction, deserialize } from '$app/forms';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { page } from '$app/state';
 	import { toast } from 'svelte-sonner';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import CopySub from '#lib/components/app/CopySub.svelte';
 	import type { CopyAs } from '#lib/copy.js';
-	import { deleteProjectText } from './delete.js';
-	import { confirm } from '#lib/components/app/confirm.svelte.js';
+	import DeleteProject from './DeleteProject.svelte';
 
 	type Props = {
-		project: { slug: string; title: string; pinned: boolean; status: string };
+		project: { id: string; slug: string; title: string; pinned: boolean; status: string };
 		/** show "Open" (on the list) */
 		showOpen?: boolean;
 		onedit?: () => void;
@@ -54,16 +53,7 @@
 			headers: { 'x-sveltekit-action': 'true' }
 		});
 		const result = deserialize(await res.text());
-		if (result.type === 'redirect' && page.url.pathname === href) {
-			// on the project's own page (e.g. after deleting it): follow the server
-			// eslint-disable-next-line svelte/no-navigation-without-resolve -- a server redirect
-			await goto(result.location, { invalidateAll: true });
-			if (success) toast.success(success);
-		} else if (result.type === 'redirect') {
-			// on the list: stay where you are
-			await invalidateAll();
-			if (success) toast.success(success);
-		} else if (result.type === 'success') {
+		if (result.type === 'success') {
 			await invalidateAll();
 			if (success) toast.success(success);
 		} else if (result.type === 'failure' || result.type === 'error') {
@@ -79,10 +69,7 @@
 		return res.text();
 	}
 
-	async function remove() {
-		const ok = await confirm(deleteProjectText(project.title));
-		if (ok) await post('delete', { confirm: '1' }, 'Project deleted');
-	}
+	let deleting = $state(false);
 </script>
 
 <DropdownMenu.Root>
@@ -129,6 +116,9 @@
 		{#if onedit}
 			<DropdownMenu.Item onSelect={onedit}><Pencil /> Rename or describe…</DropdownMenu.Item>
 		{/if}
+		<DropdownMenu.Item onSelect={() => goto(`${resolve('/(app)/activity')}?project=${project.id}`)}>
+			<History /> Activity
+		</DropdownMenu.Item>
 		<DropdownMenu.Item
 			onSelect={() =>
 				post(
@@ -140,8 +130,9 @@
 			{#if archived}<ArchiveRestore /> Restore{:else}<Archive /> Archive{/if}
 		</DropdownMenu.Item>
 		<DropdownMenu.Separator />
-		<DropdownMenu.Item variant="destructive" onSelect={remove}>
+		<DropdownMenu.Item variant="destructive" onSelect={() => (deleting = true)}>
 			<Trash2 /> Delete…
 		</DropdownMenu.Item>
 	</DropdownMenu.Content>
 </DropdownMenu.Root>
+<DeleteProject bind:open={deleting} {project} />

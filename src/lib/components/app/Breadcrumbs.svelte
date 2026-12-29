@@ -86,6 +86,8 @@
 				return [{ label: terms.importChat.label }];
 			case '/(app)/settings':
 				return topic ? [settings, { label: topic }] : [{ label: 'Settings' }];
+			case '/(app)/activity':
+				return [{ label: terms.activity.label }];
 			case '/(app)/shared':
 				return [{ label: 'Shared with me' }];
 			case '/(app)/shared/[id]':

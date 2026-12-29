@@ -5,107 +5,122 @@ import { dateToDay } from '#lib/utils/day.js';
 // passwords, sessions or the AI key.
 
 export async function exportData(userId: string) {
-	const [user, projects, items, decisions, events, published, chats, roadmaps] = await Promise.all([
-		db.user.findUniqueOrThrow({
-			where: { id: userId },
-			select: { name: true, email: true, createdAt: true }
-		}),
-		db.thread.findMany({
-			where: { userId },
-			orderBy: { createdAt: 'asc' },
-			select: {
-				id: true,
-				title: true,
-				slug: true,
-				description: true,
-				status: true,
-				nextStep: true,
-				lastActivityAt: true,
-				createdAt: true
-			}
-		}),
-		db.item.findMany({
-			where: { userId },
-			orderBy: [{ createdAt: 'asc' }, { position: 'asc' }],
-			select: {
-				id: true,
-				threadId: true,
-				parentId: true,
-				position: true,
-				type: true,
-				status: true,
-				body: true,
-				tags: true,
-				nodeId: true,
-				color: true,
-				day: true,
-				resolution: true,
-				closedAt: true,
-				closedByDecisionId: true,
-				createdAt: true
-			}
-		}),
-		db.decision.findMany({
-			where: { userId },
-			orderBy: { decidedAt: 'asc' },
-			select: {
-				id: true,
-				threadId: true,
-				title: true,
-				decision: true,
-				reasoning: true,
-				context: true,
-				alternatives: true,
-				consequences: true,
-				status: true,
-				decidedAt: true,
-				revisitAt: true,
-				reversedAt: true,
-				supersededById: true
-			}
-		}),
-		db.threadEvent.findMany({
-			where: { userId },
-			orderBy: { createdAt: 'asc' },
-			select: { threadId: true, type: true, text: true, createdAt: true }
-		}),
-		db.publishedRoad.findMany({
-			where: { userId },
-			orderBy: { createdAt: 'asc' },
-			select: { threadId: true, slug: true, draft: true, live: true, publishedAt: true }
-		}),
-		db.chat.findMany({
-			where: { userId },
-			orderBy: { createdAt: 'asc' },
-			select: { title: true, messages: true, createdAt: true }
-		}),
-		db.roadmap.findMany({
-			where: { userId },
-			orderBy: { createdAt: 'asc' },
-			select: {
-				id: true,
-				threadId: true,
-				thread: { select: { title: true } },
-				fromSlug: true,
-				fromAuthor: true,
-				createdAt: true,
-				nodes: {
-					orderBy: { position: 'asc' },
-					select: {
-						id: true,
-						parentId: true,
-						kind: true,
-						title: true,
-						url: true,
-						note: true,
-						label: true,
-						icon: true,
-						done: true
+	const [user, projects, items, decisions, events, published, chats, roadmaps, activity] =
+		await Promise.all([
+			db.user.findUniqueOrThrow({
+				where: { id: userId },
+				select: { name: true, email: true, createdAt: true }
+			}),
+			db.thread.findMany({
+				where: { userId },
+				orderBy: { createdAt: 'asc' },
+				select: {
+					id: true,
+					title: true,
+					slug: true,
+					description: true,
+					status: true,
+					roadOnly: true,
+					nextStep: true,
+					lastActivityAt: true,
+					createdAt: true
+				}
+			}),
+			db.item.findMany({
+				where: { userId },
+				orderBy: [{ createdAt: 'asc' }, { position: 'asc' }],
+				select: {
+					id: true,
+					threadId: true,
+					parentId: true,
+					position: true,
+					type: true,
+					status: true,
+					body: true,
+					tags: true,
+					nodeId: true,
+					color: true,
+					day: true,
+					resolution: true,
+					closedAt: true,
+					closedByDecisionId: true,
+					createdAt: true
+				}
+			}),
+			db.decision.findMany({
+				where: { userId },
+				orderBy: { decidedAt: 'asc' },
+				select: {
+					id: true,
+					threadId: true,
+					title: true,
+					decision: true,
+					reasoning: true,
+					context: true,
+					alternatives: true,
+					consequences: true,
+					status: true,
+					decidedAt: true,
+					revisitAt: true,
+					reversedAt: true,
+					supersededById: true
+				}
+			}),
+			db.threadEvent.findMany({
+				where: { userId },
+				orderBy: { createdAt: 'asc' },
+				select: { threadId: true, type: true, text: true, createdAt: true }
+			}),
+			db.publishedRoad.findMany({
+				where: { userId },
+				orderBy: { createdAt: 'asc' },
+				select: { threadId: true, slug: true, draft: true, live: true, publishedAt: true }
+			}),
+			db.chat.findMany({
+				where: { userId },
+				orderBy: { createdAt: 'asc' },
+				select: { title: true, messages: true, createdAt: true }
+			}),
+			db.roadmap.findMany({
+				where: { userId },
+				orderBy: { createdAt: 'asc' },
+				select: {
+					id: true,
+					threadId: true,
+					thread: { select: { title: true } },
+					fromSlug: true,
+					fromAuthor: true,
+					createdAt: true,
+					nodes: {
+						orderBy: { position: 'asc' },
+						select: {
+							id: true,
+							parentId: true,
+							kind: true,
+							title: true,
+							url: true,
+							note: true,
+							label: true,
+							icon: true,
+							done: true
+						}
 					}
 				}
-			}
-		})
-	]);
+			}),
+			db.activity.findMany({
+				where: { userId },
+				orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+				select: {
+					what: true,
+					did: true,
+					title: true,
+					detail: true,
+					threadId: true,
+					place: true,
+					createdAt: true
+				}
+			})
+		]);
 	return {
 		exportedAt: new Date().toISOString(),
 		format: 'sketchroad-export-1',
@@ -116,7 +131,8 @@ export async function exportData(userId: string) {
 		events,
 		published,
 		chats,
-		roadmaps: roadmaps.map(({ thread, ...r }) => ({ ...r, title: thread.title }))
+		roadmaps: roadmaps.map(({ thread, ...r }) => ({ ...r, title: thread.title })),
+		activity
 	};
 }
 
@@ -164,7 +180,7 @@ export function toMarkdown(data: Export): string {
 
 	const top = data.items.filter((i) => !i.parentId);
 	out.push(`## Projects`, ``);
-	for (const p of data.projects) {
+	for (const p of data.projects.filter((p) => !p.roadOnly)) {
 		out.push(`### ${p.title}`, ``);
 		if (p.description) out.push(p.description, ``);
 		if (p.nextStep) out.push(`**Next step:** ${p.nextStep}`, ``);

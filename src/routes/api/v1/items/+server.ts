@@ -68,7 +68,10 @@ export const POST: RequestHandler = async (event) => {
 	const { text, project, day, timeZone } = b.data;
 	let threadId: string | undefined;
 	if (project) {
-		const t = await db.thread.findFirst({ where: { userId, slug: project }, select: { id: true } });
+		const t = await db.thread.findFirst({
+			where: { userId, slug: project, roadOnly: false },
+			select: { id: true }
+		});
 		if (!t) return fail(404, `No project called ${project}`);
 		threadId = t.id;
 	}

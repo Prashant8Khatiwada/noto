@@ -1,3 +1,4 @@
+import { record } from '#lib/server/repositories/activity.js';
 import { emit } from '#lib/server/repositories/webhooks.js';
 import { db } from '#lib/server/db/client.js';
 import type { DecisionStatus, Prisma } from '#lib/server/generated/prisma/client.js';
@@ -11,7 +12,7 @@ const chainLink = { select: { id: true, title: true, status: true, decidedAt: tr
 
 async function ownsThread(userId: string, threadId: string | null) {
 	if (!threadId) return true;
-	return (await db.thread.count({ where: { id: threadId, userId } })) > 0;
+	return (await db.thread.count({ where: { id: threadId, userId, roadOnly: false } })) > 0;
 }
 
 function touchThread(tx: Tx, threadId: string | null) {
@@ -113,6 +114,14 @@ export async function createDecision(userId: string, data: DecisionInput, closes
 			});
 		}
 		await touchThread(tx, data.threadId);
+		await record(tx, userId, {
+			what: 'decision',
+			did: 'created',
+			title: data.title,
+			detail: data.decision === data.title ? '' : data.decision,
+			threadId: data.threadId,
+			refId: decision.id
+		});
 		return { ...decision, closed: ids.length, ids };
 	});
 	await emit(
@@ -139,17 +148,37 @@ export async function updateDecision(userId: string, id: string, data: DecisionI
 	if (!(await ownsThread(userId, data.threadId))) return false;
 	return db.$transaction(async (tx) => {
 		const { count } = await tx.decision.updateMany({ where: { id, userId }, data });
-		if (count) await touchThread(tx, data.threadId);
-		return count > 0;
+		if (!count) return false;
+		await touchThread(tx, data.threadId);
+		await record(tx, userId, {
+			what: 'decision',
+			did: 'edited',
+			title: data.title,
+			threadId: data.threadId,
+			refId: id
+		});
+		return true;
 	});
 }
 
 export async function setConsequences(userId: string, id: string, consequences: string | null) {
 	return db.$transaction(async (tx) => {
-		const d = await tx.decision.findFirst({ where: { id, userId }, select: { threadId: true } });
+		const d = await tx.decision.findFirst({
+			where: { id, userId },
+			select: { threadId: true, title: true }
+		});
 		if (!d) return false;
 		await tx.decision.updateMany({ where: { id, userId }, data: { consequences } });
 		await touchThread(tx, d.threadId);
+		if (consequences)
+			await record(tx, userId, {
+				what: 'decision',
+				did: 'outcome',
+				title: d.title,
+				detail: consequences,
+				threadId: d.threadId,
+				refId: id
+			});
 		return true;
 	});
 }
@@ -159,7 +188,7 @@ export async function reverseDecision(userId: string, id: string) {
 	return db.$transaction(async (tx) => {
 		const d = await tx.decision.findFirst({
 			where: { id, userId, status: 'ACTIVE' },
-			select: { threadId: true }
+			select: { threadId: true, title: true }
 		});
 		if (!d) return false;
 		await tx.decision.updateMany({
@@ -167,6 +196,13 @@ export async function reverseDecision(userId: string, id: string) {
 			data: { status: 'REVERSED', reversedAt: new Date() }
 		});
 		await touchThread(tx, d.threadId);
+		await record(tx, userId, {
+			what: 'decision',
+			did: 'reversed',
+			title: d.title,
+			threadId: d.threadId,
+			refId: id
+		});
 		return true;
 	});
 }
@@ -181,7 +217,7 @@ export async function supersedeDecision(userId: string, oldId: string, data: Dec
 	return db.$transaction(async (tx) => {
 		const old = await tx.decision.findFirst({
 			where: { id: oldId, userId, status: 'ACTIVE' },
-			select: { id: true, threadId: true }
+			select: { id: true, threadId: true, title: true }
 		});
 		if (!old) return null;
 
@@ -195,6 +231,14 @@ export async function supersedeDecision(userId: string, oldId: string, data: Dec
 
 		await touchThread(tx, data.threadId);
 		if (old.threadId !== data.threadId) await touchThread(tx, old.threadId);
+		await record(tx, userId, {
+			what: 'decision',
+			did: 'replaced',
+			title: old.title,
+			detail: `Now: ${data.title}`,
+			threadId: data.threadId,
+			refId: created.id
+		});
 		return created;
 	});
 }

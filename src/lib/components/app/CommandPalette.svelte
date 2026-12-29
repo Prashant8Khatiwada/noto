@@ -9,6 +9,7 @@
 	import { toggleMode } from 'mode-watcher';
 	import { Command as CommandPrimitive } from 'bits-ui';
 	import Circle from '@lucide/svelte/icons/circle';
+	import History from '@lucide/svelte/icons/history';
 	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
 	import Compass from '@lucide/svelte/icons/compass';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
@@ -119,6 +120,12 @@
 			keys: 'G I',
 			also: 'conversations chatgpt claude gemini paste',
 			run: to(resolve('/(app)/import'))
+		},
+		{
+			label: terms.activity.label,
+			icon: History,
+			also: 'log history what i did deleted',
+			run: to(resolve('/(app)/activity'))
 		},
 		{
 			label: 'Settings',

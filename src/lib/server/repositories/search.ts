@@ -65,6 +65,7 @@ export async function searchEverything(userId: string, { q, project, tag }: Sear
 			: db.thread.findMany({
 					where: {
 						userId,
+						roadOnly: false,
 						OR: [{ title: has }, { description: has }, { nextStep: has }]
 					},
 					orderBy: { lastActivityAt: 'desc' },
