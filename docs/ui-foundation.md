@@ -125,6 +125,11 @@ day each stop was reached and a photo from it (a reply's, else its page's), to s
 It's drawn on the server (`picture/keepsake.ts`, photos made small in `picture/photo.ts`) and only
 its owner can load it: what is shared is the file.
 
+**Copying** (`#lib/copy.ts`): a project, a roadmap, a stop, a step, or a line of a project, as
+Markdown or JSON, always both. In a "⋯" menu it's `CopySub`; beside a stop or step, `CopyButton`.
+Both forms are written from one plain object, so a new field goes in there. A project's comes
+from `/projects/<slug>/copy`; no ids, and pictures with their whole address.
+
 ### Walking together
 
 One road, its owner's; everyone ticks it off for themselves (`repositories/walking.ts`).

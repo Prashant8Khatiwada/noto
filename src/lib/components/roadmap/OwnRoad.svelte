@@ -19,11 +19,13 @@
 	import { cn } from '#lib/utils.js';
 	import type { Person } from '#lib/server/repositories/walking.js';
 	import type { ItemRowData } from '#lib/server/repositories/items.js';
+	import CopyButton from '#lib/components/app/CopyButton.svelte';
 	import DateField from '#lib/components/app/DateField.svelte';
 	import List from '#lib/components/app/List.svelte';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
 	import { postItem } from '#lib/components/items/post.js';
 	import { dateToDay, type Day } from '#lib/utils/day.js';
+	import { plainStep, stepMarkdown, stopMarkdown, written, type CopyAs } from '#lib/copy.js';
 	import { postRoad } from './post.js';
 	import RoadMap from './RoadMap.svelte';
 	import StuckHere from './StuckHere.svelte';
@@ -70,6 +72,11 @@
 		busy = false;
 	}
 
+	const copyOf =
+		(n: RoadNode, markdown = stepMarkdown) =>
+		(as: CopyAs) =>
+			written(as, plainStep(n, page.url.origin), (s) => markdown(s));
+
 	let side = $state<HTMLElement>();
 	function select(id: string) {
 		picked = id;
@@ -114,6 +121,14 @@
 		aria-label={n.title}
 		title={isQuestion(n) ? 'Answer it in the project' : undefined}
 		class="mt-1"
+	/>
+{/snippet}
+
+{#snippet copyStep(n: RoadNode)}
+	<CopyButton
+		name={n.title}
+		get={copyOf(n)}
+		class="opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
 	/>
 {/snippet}
 
@@ -184,14 +199,15 @@
 								/>
 							{/if}
 						</div>
+						<CopyButton name={current.title} get={copyOf(current, stopMarkdown)} class="-mr-1.5" />
 					</div>
 					{#if current.children.length}
 						<ul class="border-t py-2 text-[15px]">
 							{#each current.children as topic (topic.id)}
 								{@const more = !!topic.note || topic.children.length > 0}
 								{@const choice = topic.kind === 'CHOICE' && topic.children.length > 0}
-								<li class="px-5 py-1.5">
-									<div class="flex items-start gap-3">
+								<li class="py-1.5 pr-3.5 pl-5">
+									<div class="group/row flex items-start gap-3">
 										{@render box(topic)}
 										{#if more && !topic.url && !choice}
 											<button
@@ -232,6 +248,7 @@
 												{/if}
 											</span>
 										{/if}
+										{@render copyStep(topic)}
 									</div>
 									{#if more && (isOpen(topic) || topic.url || choice)}
 										<div class="mt-1 mb-2 ml-7 grid gap-2">
@@ -245,7 +262,7 @@
 											{#if topic.children.length}
 												<ul class="grid gap-1.5">
 													{#each topic.children as step (step.id)}
-														<li class="flex items-start gap-3 text-sm leading-6">
+														<li class="group/row flex items-start gap-3 text-sm leading-6">
 															{@render box(step)}
 															<div
 																class={cn('min-w-0 flex-1', step.done && 'text-muted-foreground')}
@@ -260,6 +277,7 @@
 																	/>
 																{/if}
 															</div>
+															{@render copyStep(step)}
 														</li>
 													{/each}
 												</ul>

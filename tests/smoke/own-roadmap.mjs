@@ -171,6 +171,36 @@ await p.getByRole('heading', { name: 'E', exact: true }).waitFor();
 check('one of a choice is enough to finish a stop', true);
 
 await go('/projects/alphabet?view=roadmap');
+// copying: a step, a stop, the roadmap, the project
+await p.context().grantPermissions(['clipboard-read', 'clipboard-write']);
+const copied = async (/** @type {string} */ as) => {
+	await p.getByRole('menuitem', { name: `As ${as}` }).click();
+	await p.getByText(`Copied as ${as}`).last().waitFor();
+	await p.waitForTimeout(200);
+	return p.evaluate(() => navigator.clipboard.readText());
+};
+await p.getByRole('button', { name: 'Copy F', exact: true }).click();
+let text = await copied('Markdown');
+check('a step is copied as Markdown', text === '- [ ] F\n  - [ ] G', text);
+await p.getByRole('button', { name: 'Copy E', exact: true }).click();
+text = await copied('JSON');
+check('a stop as JSON', /"title": "E"[^]*"title": "F"[^]*"title": "G"/.test(text), text);
+await p.getByRole('button', { name: 'More for Alphabet' }).last().click();
+await p.getByRole('menuitem', { name: 'Copy the roadmap' }).press('ArrowRight');
+text = await copied('Markdown');
+check(
+	'the whole roadmap',
+	text.startsWith('# Alphabet\n\n## D (done)') && text.includes('[Read B](https://example.com/b)'),
+	text
+);
+await p.getByRole('button', { name: 'More for Alphabet' }).first().click();
+await p.getByRole('menuitem', { name: 'Copy the project' }).press('ArrowRight');
+text = await copied('JSON');
+check(
+	'the whole project',
+	/^\{\n {2}"title": "Alphabet"[^]*"roadmap": \[[^]*"title": "H"/.test(text),
+	text
+);
 await p.getByRole('checkbox', { name: 'G', exact: true }).click();
 await p.getByRole('heading', { name: 'H', exact: true }).waitFor();
 await go(road);
