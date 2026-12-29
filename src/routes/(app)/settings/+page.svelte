@@ -127,7 +127,7 @@
 							<Eye /> Preview
 						</Button>
 						{#if data.emailReady}
-							<Button variant="ghost" type="submit" formaction="?section=reminders&/sendDigest">
+							<Button variant="outline" type="submit" formaction="?section=reminders&/sendDigest">
 								<Send /> Send it to me now
 							</Button>
 						{/if}
@@ -435,7 +435,7 @@
 								{#if pending === 'test'}<LoaderCircle class="animate-spin" />{/if} Check key
 							</Button>
 							{#if data.ai}
-								<Button variant="ghost" onclick={() => (changing = false)}>Cancel</Button>
+								<Button variant="outline" onclick={() => (changing = false)}>Cancel</Button>
 							{/if}
 						</div>
 					</form>

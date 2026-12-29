@@ -30,7 +30,7 @@
 			</span>{/if}
 	</p>
 	<div class="flex items-center gap-2">
-		<Button variant="ghost" href="{resolve('/(app)/roadmap/publish')}?project={data.project}">
+		<Button variant="outline" href="{resolve('/(app)/roadmap/publish')}?project={data.project}">
 			Keep editing
 		</Button>
 		{#if !data.same}

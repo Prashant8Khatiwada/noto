@@ -77,7 +77,7 @@
 		{#snippet child({ props })}
 			<Button
 				{...props}
-				variant="ghost"
+				variant={size === 'icon' ? 'outline' : 'ghost'}
 				{size}
 				class={className}
 				aria-label="More for {project.title}"

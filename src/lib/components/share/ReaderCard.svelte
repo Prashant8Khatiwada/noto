@@ -47,7 +47,7 @@
 	{/if}
 	{#if project}
 		<Button
-			variant="ghost"
+			variant="outline"
 			class="mt-2 w-full text-muted-foreground"
 			href="{resolve('/(app)/roadmap/publish')}?project={project}"
 		>

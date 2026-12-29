@@ -122,7 +122,7 @@
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			<div class="flex gap-2">
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved above -->
-				{#if data.paged}<Button variant="ghost" href={to({})}>Back to the latest</Button>{/if}
+				{#if data.paged}<Button variant="outline" href={to({})}>Back to the latest</Button>{/if}
 				{#if data.older}
 					<Button variant="outline" href={to({ after: data.older })}>Show older</Button>
 				{/if}

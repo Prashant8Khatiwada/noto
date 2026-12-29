@@ -95,7 +95,7 @@
 			{/if}
 			<div class="flex items-center gap-2">
 				<SubmitButton>Add to my roadmaps</SubmitButton>
-				<Button variant="ghost" href={resolve('/r/[slug]', { slug: data.slug })}>Cancel</Button>
+				<Button variant="outline" href={resolve('/r/[slug]', { slug: data.slug })}>Cancel</Button>
 			</div>
 		</Form>
 	</div>

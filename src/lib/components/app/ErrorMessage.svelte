@@ -28,6 +28,6 @@
 >
 	<Button href={resolve('/(app)/today')}>Back to Today</Button>
 	{#if !missing}
-		<Button variant="ghost" onclick={() => location.reload()}>Try again</Button>
+		<Button variant="outline" onclick={() => location.reload()}>Try again</Button>
 	{/if}
 </Message>

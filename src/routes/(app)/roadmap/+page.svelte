@@ -98,6 +98,6 @@
 		description="Draw one for anything you want to learn, make or do. It becomes a project you can tick off."
 	>
 		<Button href={create}>Make a roadmap</Button>
-		<Button variant="ghost" href={explore}>See what others walked</Button>
+		<Button variant="outline" href={explore}>See what others walked</Button>
 	</Message>
 {/if}

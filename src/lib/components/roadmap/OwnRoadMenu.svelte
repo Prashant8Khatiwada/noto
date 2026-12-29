@@ -46,7 +46,7 @@
 		{#snippet child({ props }: { props: Record<string, unknown> })}
 			<Button
 				{...props}
-				variant="ghost"
+				variant="outline"
 				size="icon"
 				class="text-muted-foreground"
 				aria-label="More for {road.title}"
