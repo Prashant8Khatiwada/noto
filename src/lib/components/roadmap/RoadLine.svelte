@@ -17,9 +17,11 @@
 	const W = $derived(width || 600);
 	const H = $derived(plan ? 64 : 44);
 	const here = $derived(plan ? -1 : stops.findIndex((s) => !s.done));
+	// it begins at the first stop; after the last one it goes on to the goal
+	const edge = $derived(plan ? 18 : 12);
 	const at = $derived(
 		stops.map((_, i) => ({
-			x: 14 + ((W - 28) * (i + 0.5)) / stops.length,
+			x: edge + ((W - edge) * i) / stops.length,
 			y: H / 2 + shaky(i + 2) * 7
 		}))
 	);
@@ -30,7 +32,7 @@
 			const mid = (q.x + p.x) / 2;
 			return `${d}C${mid} ${q.y} ${mid} ${p.y} ${p.x} ${p.y}`;
 		}, '');
-	const all = $derived([{ x: 4, y: H / 2 }, ...at, { x: W - 4, y: H / 2 }]);
+	const all = $derived([...at, { x: W - 4, y: H / 2 }]);
 	const walked = $derived(plan ? [] : here < 0 ? all : all.slice(0, here + 1));
 	const r = $derived(Math.min(plan ? 16 : 8, (W * 0.36) / stops.length));
 </script>

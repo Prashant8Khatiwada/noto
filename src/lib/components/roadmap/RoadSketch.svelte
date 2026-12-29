@@ -30,20 +30,17 @@
 	);
 	const flag = $derived(at[at.length - 1]);
 	const d = $derived(
-		at.reduce(
-			(path, p, i) => {
-				const q = at[i - 1];
-				if (!q) return `${path}S${p.x - 16} ${p.y} ${p.x} ${p.y}`;
-				if (q.row !== p.row) {
-					// round the bend, on the side where the row ended
-					const out = (q.row % 2 ? -1 : 1) * 52;
-					return `${path}C${q.x + out} ${q.y} ${p.x + out} ${p.y} ${p.x} ${p.y}`;
-				}
-				const mid = (q.x + p.x) / 2;
-				return `${path}C${mid} ${q.y} ${mid} ${p.y} ${p.x} ${p.y}`;
-			},
-			`M8 ${at[0].y + 4}`
-		)
+		at.reduce((path, p, i) => {
+			const q = at[i - 1];
+			if (!q) return `M${p.x} ${p.y}`;
+			if (q.row !== p.row) {
+				// round the bend, on the side where the row ended
+				const out = (q.row % 2 ? -1 : 1) * 52;
+				return `${path}C${q.x + out} ${q.y} ${p.x + out} ${p.y} ${p.x} ${p.y}`;
+			}
+			const mid = (q.x + p.x) / 2;
+			return `${path}C${mid} ${q.y} ${mid} ${p.y} ${p.x} ${p.y}`;
+		}, '')
 	);
 </script>
 

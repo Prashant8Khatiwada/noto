@@ -314,7 +314,7 @@
 	const TIPS = [
 		['enter', 'Press Enter after a name, and the road goes on'],
 		['pull', 'Pull a ring: the road bends, and you can let go somewhere else'],
-		['step', 'Press a small + on the line for a step on the way'],
+		['step', 'Press the small + after a stop to give it a step'],
 		['walk', 'Now walk it, and see how it feels']
 	] as const;
 	type Tip = (typeof TIPS)[number][0];

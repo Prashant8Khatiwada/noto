@@ -59,8 +59,7 @@
 		});
 		if (yes) removing[p.id]?.requestSubmit();
 	}
-	const place = (p: Person) =>
-		p.arrived ? 'got there' : p.next ? `on the way to ${p.next}` : 'at the start';
+	const place = (p: Person) => (p.arrived ? 'got there' : p.next ? `at ${p.next}` : 'at the start');
 </script>
 
 {#if people.length || invite}

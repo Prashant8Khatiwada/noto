@@ -76,7 +76,8 @@ is done, and on which day, is always the to-do's to say.
 
 It is drawn by hand (`RoadMap`, geometry in `#lib/roadmap.ts`): what's ahead in
 pencil (dashed line, thin rings), what's done gone over in ink, a stop's steps as
-short strokes across the line. Handwriting for numbers, phases and the goal, the
+short strokes across the line after it. The road begins at the first stop, where you
+start, and from every stop it goes on past that stop's own steps. Handwriting for numbers, phases and the goal, the
 usual type for what has to be read. One accent colour, for where you are; no glow,
 no gradients. The unsteady hand (`shaky`) is always unsteady in the same way.
 
@@ -93,8 +94,8 @@ Not a list of to-dos: a road for anything, and each stop is a page.
   editor with an example to write over (`ROAD_STARTS`); a pasted list and an AI chat are
   there too. A new kind of start is one entry in `road-starts.ts`.
 - **Drawing** (`RoadEditor`): it looks like the finished road, and you write on it. Enter
-  makes the next stop. The small marks between rings are steps; a + on the line adds a
-  step on the way to the next stop, or a stop. A mark opens its step.
+  makes the next stop. The small marks between rings are steps; a + after a stop adds a
+  step to it, or another stop. A mark opens its step.
 - **The road is a string, not a diagram** (`freeze`, `morph`, `bend` in `#lib/roadmap.ts`):
   it draws itself once when a new one opens, a new stop grows out of the line, a pulled
   ring bends it and it springs back. With reduced motion it just changes.
@@ -106,8 +107,8 @@ Not a list of to-dos: a road for anything, and each stop is a page.
 - **Walking it** (`WalkStop`): the road as it will be read, one stop at a time, inked as you
   go. Ticks there are only for trying. One handwritten tip at a time, until it's been done.
 - **A stop** (`StopSheet`): words above it ("Day 1"), a picture in its ring
-  (`road-icons.ts`), a free page (the shared rich editor) and under it the steps on the
-  way there, with links, questions and "pick one" (`RoadNode.kind`). Boxes typed on the
+  (`road-icons.ts`), a free page (the shared rich editor) and under it its
+  steps, with links, questions and "pick one" (`RoadNode.kind`). Boxes typed on the
   page become real steps.
 - Links are never ticked, nor waited for; of a "pick one", one is enough. `road-draft.ts`
   goes between the editor, a pasted list (`parseOutline`) and what is saved.

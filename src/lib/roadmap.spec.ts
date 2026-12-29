@@ -64,8 +64,18 @@ describe('roadmap', () => {
 			const b = road.pointAt(at);
 			expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeLessThan(5.1);
 		}
-		expect(lengthAt(road, 1)).toBeCloseTo(road.stops[0].at);
-		expect(lengthAt(road, 17)).toBeCloseTo(road.length);
+		// it begins at the first stop and ends at the goal
+		expect(road.stops).toHaveLength(17);
+		expect(road.stops[0].at).toBe(0);
+		expect(road.stops[16].at).toBeCloseTo(road.length);
+		expect(lengthAt(road, 0)).toBe(0);
+		expect(lengthAt(road, 1)).toBeCloseTo(road.stops[1].at);
+		expect(lengthAt(road, 1.5)).toBeCloseTo((road.stops[1].at + road.stops[2].at) / 2);
+		expect(lengthAt(road, 16)).toBeCloseTo(road.length);
+	});
+
+	it('a goal alone has a bit of road before it', () => {
+		for (const width of [360, 1120]) expect(layRoad(1, width).length).toBeGreaterThan(50);
 	});
 
 	it('an empty road is no road', () => {
@@ -97,6 +107,9 @@ describe('roadmap', () => {
 			const p = bend(now.pointAt, now, 1, to, 1);
 			expect(far(p(now.stops[1].at), to)).toBeLessThan(0.5);
 			for (const i of [0, 2, 3]) expect(far(p(now.stops[i].at), now.stops[i])).toBeLessThan(0.5);
+			const first = bend(now.pointAt, now, 0, to, 1);
+			expect(far(first(0), to)).toBeLessThan(0.5);
+			expect(far(first(now.stops[1].at), now.stops[1])).toBeLessThan(0.5);
 		});
 	});
 });

@@ -64,7 +64,7 @@
 
 	// ---- the things in it
 	const looks: Record<NodeKind, { icon: typeof Link; label: string; ask: string }> = {
-		STEP: { icon: SquareCheck, label: 'Step', ask: 'A step to get here' },
+		STEP: { icon: SquareCheck, label: 'Step', ask: 'Something to do here' },
 		LINK: { icon: Link, label: 'Link', ask: 'What to call it' },
 		QUESTION: { icon: CircleQuestionMark, label: 'Question', ask: 'What do you want to find out?' },
 		CHOICE: { icon: Split, label: 'Pick one', ask: 'Pick one of these' }
@@ -352,9 +352,7 @@
 		</p>{/if}
 
 	<div class="border-t pt-4 pb-2">
-		<h3 class="px-5 text-sm font-semibold">
-			{number === 1 ? 'Steps to get here' : 'Steps on the way here'}
-		</h3>
+		<h3 class="px-5 text-sm font-semibold">Steps in this stop</h3>
 		<ul bind:this={list} class="mt-1">
 			{#each stop.parts as p, i (p.key)}
 				{@const look = looks[p.kind]}

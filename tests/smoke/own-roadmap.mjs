@@ -44,12 +44,12 @@ for (const name of ['A', 'E', 'H']) {
 	await p.waitForTimeout(100);
 }
 check('Enter makes the next stop', (await written()) === 'A E H', await written());
-const way = async (/** @type {number} */ to, /** @type {RegExp} */ what) => {
-	await p.getByRole('button', { name: `Add on the way to stop ${to}` }).click();
+const way = async (/** @type {number} */ after, /** @type {RegExp} */ what) => {
+	await p.getByRole('button', { name: `Add after stop ${after}` }).click();
 	await p.getByRole('menuitem', { name: what }).click();
 	await p.waitForTimeout(300);
 };
-await way(2, /A stop/);
+await way(1, /A stop/);
 await p.keyboard.type('D');
 check('a + puts one in between', (await written()) === 'A D E H', await written());
 await key('Alt+ArrowLeft');
