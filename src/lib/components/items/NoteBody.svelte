@@ -73,6 +73,18 @@
 	{:else if n.type === 'heading'}
 		<svelte:element this={`h${n.attrs?.level ?? 1}`}>{@render line(n)}</svelte:element>
 	{:else if n.type === 'codeBlock'}<pre><code>{words(n)}</code></pre>
+	{:else if n.type === 'table'}
+		<div class="tableWrapper">
+			<table><tbody>{@render blocks(n)}</tbody></table>
+		</div>
+	{:else if n.type === 'tableRow'}<tr>{@render blocks(n)}</tr>
+	{:else if n.type === 'tableHeader' || n.type === 'tableCell'}
+		<svelte:element
+			this={n.type === 'tableHeader' ? 'th' : 'td'}
+			style:text-align={n.attrs?.align as string | null}
+		>
+			{@render blocks(n)}
+		</svelte:element>
 	{:else if n.type === 'horizontalRule'}<hr />
 	{:else if n.type === 'blockquote'}<blockquote>{@render blocks(n)}</blockquote>
 	{:else if n.type === 'bulletList'}<ul>{@render blocks(n)}</ul>

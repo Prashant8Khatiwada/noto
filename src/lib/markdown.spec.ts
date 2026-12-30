@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { isSimple, parseInline, parseMarkdown, looksLikeMarkdown } from './markdown.js';
+import {
+	isLong,
+	isSimple,
+	linesOf,
+	parseInline,
+	parseMarkdown,
+	looksLikeMarkdown
+} from './markdown.js';
 
 describe('inline', () => {
 	it('reads bold, italic, code and links', () => {
@@ -147,4 +154,49 @@ describe('what AI chats and README files use', () => {
 			parseMarkdown(c.repeat(20_000 / c.length));
 		expect(performance.now() - from).toBeLessThan(3000);
 	});
+});
+
+describe('text cut at the width of a terminal', () => {
+	it('is put together again, also in the middle of a word', () => {
+		const cut = [
+			'One call gives them FA eligibi',
+			'lity of all students.',
+			'',
+			'| Query | Notes |',
+			'|---|---|',
+			'| `id` | One plan each so no p',
+			'rogram filter is needed. |',
+			'| `status` | `nq` or not (see',
+			'below). |',
+			'',
+			'## Next'
+		];
+		expect(linesOf(cut.join('\n'))).toEqual([
+			'One call gives them FA eligibility of all students.',
+			'',
+			'| Query | Notes |',
+			'|---|---|',
+			'| `id` | One plan each so no program filter is needed. |',
+			'| `status` | `nq` or not (see below). |',
+			'',
+			'## Next'
+		]);
+	});
+	it('leaves other texts alone', () => {
+		for (const t of [
+			'| a | b\n|---|---\n| 1 | 2\nand more',
+			'```sh\nls\n| grep a\nb |\n```',
+			'A line\nand another one\nthe end'
+		])
+			expect(linesOf(t)).toEqual(t.split('\n'));
+	});
+});
+
+it('shows long documents as a file, but not code on its own', () => {
+	const code = '```js\n' + 'let a = 1;\n'.repeat(200) + '```';
+	expect(isLong('# A\n' + '- b\n'.repeat(30))).toBe(true);
+	expect(isLong('word '.repeat(400))).toBe(true);
+	expect(isLong('# A\n- b\n- c')).toBe(false);
+	expect(isLong(code)).toBe(false);
+	expect(isLong(`# Title\n${code}`)).toBe(true);
 });

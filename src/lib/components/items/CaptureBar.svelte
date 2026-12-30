@@ -21,6 +21,8 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { ui } from '#lib/components/app/ui-state.svelte.js';
+	import { isLong, isOnlyCode } from '#lib/markdown.js';
+	import DocCard from './DocCard.svelte';
 	import { looksLikeConversation } from '#lib/conversations.js';
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import { parseCapture, type ItemKind } from '#lib/capture/parse.js';
@@ -66,23 +68,28 @@
 		defaultProject && dismissedDefault !== defaultProject.id ? defaultProject : null
 	);
 
-	// a whole chat pasted here: offer to sort it, where it would otherwise be one long note
-	let pasted = $state('');
+	// long texts pasted here: each a card under the box, saved as one note
+	let docs = $state<string[]>([]);
 	function takePaste(t: string) {
-		if (!looksLikeConversation(t)) return false;
-		pasted = t;
-		return true;
+		if (isOnlyCode(t)) return false;
+		// a long list of to-dos or lines is still many items, so it goes in the box
+		const whole = looksLikeConversation(t) || (isLong(t) && parseCapture(t, today).length === 1);
+		if (whole) docs.push(t.trim());
+		return whole;
 	}
-	function sortIt() {
-		ui.conversation = pasted;
-		pasted = '';
+	function removeDoc(i: number) {
+		docs.splice(i, 1);
+		error = '';
+	}
+	function sortIt(i: number) {
+		ui.conversation = docs[i];
 		const into = target ? `?project=${target.id}` : '';
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved here
 		void goto(`${resolve('/(app)/import')}${into}`);
 	}
-	async function keepIt() {
-		text = text.trim() ? `${text}\n${pasted}` : pasted;
-		pasted = '';
+	async function toBox(i: number) {
+		text = text.trim() ? `${text}\n${docs[i]}` : docs[i];
+		removeDoc(i);
 		await tick();
 		box?.focus();
 	}
@@ -177,7 +184,7 @@
 	let fileInput = $state<HTMLInputElement>();
 
 	function save() {
-		if (!uploading && parsed.length) form?.requestSubmit();
+		if (!uploading && (parsed.length || docs.length)) form?.requestSubmit();
 	}
 
 	function summary(count: number, names: string[]) {
@@ -206,6 +213,7 @@
 			if (result.type === 'success') {
 				const d = result.data as { captured: number; projects: string[] };
 				text = '';
+				docs = [];
 				toast.success(summary(d.captured, d.projects));
 				await invalidateAll();
 				box?.focus();
@@ -250,24 +258,30 @@
 		/>
 	</div>
 
-	{#if pasted}
-		<div
-			class="mx-4 mb-4 flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl bg-primary/8 p-4"
-			role="status"
-		>
-			<MessagesSquare class="size-5 shrink-0 text-primary" />
-			<p class="min-w-0 flex-1 basis-60 text-sm leading-6">
-				<span class="block font-medium">That looks like a whole conversation</span>
-				<span class="text-muted-foreground">
-					{pasted.split(/\s+/).length.toLocaleString()} words. Sketchroad can make a plan of it: a road
-					with stops, open questions and notes.
-				</span>
-			</p>
-			<div class="flex gap-2">
-				<Button type="button" variant="ghost" size="sm" onclick={keepIt}>Keep it as text</Button>
-				<Button type="button" size="sm" onclick={sortIt}>Make a plan of it</Button>
-			</div>
-		</div>
+	{#if docs.length}
+		<ul class="grid gap-2 px-4 pb-4" aria-label="Pasted texts">
+			{#each docs as doc, i (i)}
+				<li class="flex flex-wrap items-center gap-2">
+					<input type="hidden" name="doc" value={doc} />
+					<DocCard text={doc} onremove={() => removeDoc(i)}>
+						{#snippet actions()}
+							<Button variant="outline" onclick={() => toBox(i)}>Edit in the box</Button>
+						{/snippet}
+					</DocCard>
+					{#if looksLikeConversation(doc)}
+						<Button
+							variant="ghost"
+							size="sm"
+							class="text-primary"
+							title="A road with stops, open questions and notes"
+							onclick={() => sortIt(i)}
+						>
+							<MessagesSquare /> Make a plan of it
+						</Button>
+					{/if}
+				</li>
+			{/each}
+		</ul>
 	{/if}
 
 	<!-- where it goes and, while writing, what will be saved -->
@@ -398,7 +412,7 @@
 			<Button
 				type="submit"
 				size="sm"
-				disabled={pending || uploading > 0 || parsed.length === 0}
+				disabled={pending || uploading > 0 || !(parsed.length || docs.length)}
 				aria-label="Save"
 				title="Save (Enter)"
 			>

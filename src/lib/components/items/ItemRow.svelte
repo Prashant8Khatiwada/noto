@@ -29,6 +29,8 @@
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import DocCard from './DocCard.svelte';
+	import { isLong } from '#lib/markdown.js';
 	import Markdown from './Markdown.svelte';
 	import NoteDialog from './NoteDialog.svelte';
 	import TextEditor from './TextEditor.svelte';
@@ -206,15 +208,19 @@
 			{/if}
 
 			<div class="min-w-0 flex-1">
-				<Markdown
-					text={item.body}
-					class={cn(
-						'text-[15px] leading-6',
-						item.status === 'DONE' &&
-							'text-muted-foreground line-through decoration-muted-foreground/50',
-						item.status === 'DROPPED' && 'text-muted-foreground'
-					)}
-				/>
+				{#if isLong(item.body)}
+					<DocCard text={item.body} />
+				{:else}
+					<Markdown
+						text={item.body}
+						class={cn(
+							'text-[15px] leading-6',
+							item.status === 'DONE' &&
+								'text-muted-foreground line-through decoration-muted-foreground/50',
+							item.status === 'DROPPED' && 'text-muted-foreground'
+						)}
+					/>
+				{/if}
 
 				<!-- one line of meta: facts separated by · -->
 				<div
@@ -349,7 +355,10 @@
 					<ul class="mt-2 grid gap-2 border-l-2 pl-3" aria-label="Replies">
 						{#each replies as reply (reply.id)}
 							<li>
-								<Markdown text={reply.body} class="leading-6" />
+								{#if isLong(reply.body)}<DocCard text={reply.body} />{:else}<Markdown
+										text={reply.body}
+										class="leading-6"
+									/>{/if}
 								<time
 									class="text-xs text-muted-foreground"
 									datetime={reply.createdAt.toISOString()}

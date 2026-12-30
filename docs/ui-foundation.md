@@ -342,6 +342,8 @@ Every place you write uses the same tools (`CaptureBar` for new lines,
   Knowledge filtered by it, and is stored in `Item.tags`.
 - Paste, drop or the paperclip adds an image or file (`/files/:id`, owner
   only); images show inline, other files as links.
+- A long text (`isLong`) is a file, not a wall of words: pasted in the capture box
+  or saved, it's a `DocCard` that opens formatted in a popup.
 - Enter saves a plain line; it continues a list, and adds lines inside a code
   block or a note that starts with a heading. Shift+Enter is always a new
   line, ⌘/Ctrl+Enter always saves.

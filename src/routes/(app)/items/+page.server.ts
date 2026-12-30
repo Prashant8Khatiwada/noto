@@ -54,13 +54,27 @@ const firstError = (e: z.ZodError) => e.issues[0]?.message ?? 'Invalid input';
 export const actions = {
 	capture: async ({ request, locals, cookies }) => {
 		const user = requireUser(locals);
-		const parsed = await parse(captureSchema, request);
+		const data = await request.formData();
+		const parsed = captureSchema.safeParse({
+			...Object.fromEntries(data),
+			docs: data.getAll('doc')
+		});
 		if (!parsed.success) return fail(400, { captureError: firstError(parsed.error) });
 
 		const today = userToday(cookies);
 		const result = await captureItems(
 			user.id,
-			parseCapture(parsed.data.text, today),
+			[
+				...parseCapture(parsed.data.text, today),
+				...parsed.data.docs.map((body) => ({
+					type: 'NOTE' as const,
+					body: body.replace(/\0/g, '').replace(/\r\n?/g, '\n'),
+					project: null,
+					day: undefined,
+					steps: [],
+					tags: tagsOf(body)
+				}))
+			],
 			today,
 			parsed.data.threadId,
 			parsed.data.day

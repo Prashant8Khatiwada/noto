@@ -185,6 +185,10 @@ describe('a pasted document', () => {
 		const md = '# Plan\n\n## Week 1\n\n[x] read\n[ ] build\n\n## Week 2\n- go';
 		expect(bodies(md)).toEqual([md]);
 	});
+	it('keeps a table without a title in one piece', () => {
+		const md = '| a | b |\n|---|---|\n| 1 | 2 |';
+		expect(bodies(md)).toEqual([md]);
+	});
 	it('ends at the next title, to-do or question', () => {
 		expect(bodies('# A\n- x\n\n# B\n- y')).toEqual(['# A\n- x', '# B\n- y']);
 		expect(bodies('# A\n- x\n\n[] do it\n? why')).toEqual(['# A\n- x', 'do it', 'why']);

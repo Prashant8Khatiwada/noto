@@ -340,6 +340,24 @@
 	.rich pre code {
 		@apply bg-transparent p-0;
 	}
+	.rich .tableWrapper {
+		@apply my-2 overflow-x-auto rounded-lg border whitespace-normal;
+	}
+	.rich table {
+		@apply w-full border-collapse text-sm leading-6;
+	}
+	.rich :is(th, td) {
+		@apply px-3 py-1.5 text-left align-top;
+	}
+	.rich th {
+		@apply bg-muted/50 font-semibold;
+	}
+	.rich tr + tr {
+		@apply border-t;
+	}
+	.rich .selectedCell {
+		@apply bg-primary/10;
+	}
 	.rich hr {
 		@apply my-3 border-border;
 	}
@@ -392,7 +410,7 @@
 		@apply pointer-events-none float-left h-0 text-muted-foreground;
 		content: attr(data-placeholder);
 	}
-	.rich li .is-empty::before {
+	.rich :is(li, td, th) .is-empty::before {
 		content: none;
 	}
 	.rich pre.is-empty::before {
