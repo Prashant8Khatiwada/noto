@@ -196,3 +196,29 @@ it('a to-do becomes a stop, with its steps and links', () => {
 	]);
 	expect(todoStop({ id: 'u', body: 'https://www.b.io/x/', children: [] }).title).toBe('b.io/x');
 });
+
+it('a to-do keeps its pictures when it becomes a stop', () => {
+	const pic = '![plan.png](/files/1)';
+	expect(todoStop({ id: 't', body: `Look at ${pic}\nslowly`, children: [] })).toMatchObject({
+		title: 'Look at',
+		note: `${pic}\nslowly`
+	});
+	expect(todoStop({ id: 't', body: pic, children: [] })).toMatchObject({
+		title: 'Picture or file',
+		note: pic
+	});
+});
+it('an address typed in a name is a link', () => {
+	const stops = [
+		newStop({
+			title: 'Read https://a.io/x',
+			parts: [newPart({ title: 'Try https://b.io/y' }), newPart({ title: 'Plain' })]
+		})
+	];
+	expect(short(stops)).toEqual([
+		'0S Read',
+		'1S Try https://b.io/y',
+		'1S Plain',
+		'1L a.io/x https://a.io/x'
+	]);
+});

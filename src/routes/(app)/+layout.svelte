@@ -6,6 +6,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Sun from '@lucide/svelte/icons/sun';
+	import History from '@lucide/svelte/icons/history';
 	import Compass from '@lucide/svelte/icons/compass';
 	import Milestone from '@lucide/svelte/icons/milestone';
 	import Layers from '@lucide/svelte/icons/layers';
@@ -25,6 +26,7 @@
 	import DecisionDialog from '#lib/components/items/DecisionDialog.svelte';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
 	import { recent } from '#lib/components/app/recent.svelte.js';
+	import GuidedTour from '#lib/components/tour/GuidedTour.svelte';
 	import { ui } from '#lib/components/app/ui-state.svelte.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -129,9 +131,10 @@
 		aria-label="Sticky notes"
 		aria-expanded={ui.notes}
 		title="Sticky notes (⌘J)"
+		data-tour="notes"
 		onclick={() => (ui.notes = !ui.notes)}
 	>
-		<StickyNote class="size-4 text-amber-500" />
+		<StickyNote class="size-4 text-muted-foreground" />
 		<span class="hidden sm:inline">Notes</span>
 		{#if data.stickyNotes.length}
 			<span class="text-xs font-normal text-muted-foreground tabular-nums">
@@ -221,6 +224,18 @@
 		</Button>
 		<Button
 			variant="ghost"
+			href={resolve('/(app)/activity')}
+			aria-current={page.url.pathname.startsWith('/activity') ? 'page' : undefined}
+			class={cn(
+				'justify-start text-muted-foreground',
+				page.url.pathname.startsWith('/activity') && 'bg-sidebar-accent text-foreground'
+			)}
+		>
+			<History />
+			{terms.activity.label}
+		</Button>
+		<Button
+			variant="ghost"
 			href={resolve('/(app)/guide')}
 			class={cn(
 				'justify-start text-muted-foreground',
@@ -303,6 +318,7 @@
 					class="text-muted-foreground lg:w-56 lg:justify-start"
 					aria-label="Search and commands"
 					title="Search and commands (⌘K)"
+					data-tour="search"
 					onclick={() => (ui.palette = true)}
 				>
 					<Search />
@@ -325,6 +341,7 @@
 <Notifier hour={data.reminderHour} />
 <CommandPalette />
 <Shortcuts />
+<GuidedTour />
 {#if ui.deciding}
 	<DecisionDialog
 		bind:open={ui.deciding}

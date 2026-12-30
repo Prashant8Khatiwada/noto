@@ -1,19 +1,33 @@
 <script lang="ts">
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import Eraser from '@lucide/svelte/icons/eraser';
+	import History from '@lucide/svelte/icons/history';
 	import Layers from '@lucide/svelte/icons/layers';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
+	import CopySub from '#lib/components/app/CopySub.svelte';
 	import { confirm } from '#lib/components/app/confirm.svelte.js';
-	import { deleteProjectText } from '#lib/components/projects/delete.js';
+	import DeleteProject from '#lib/components/projects/DeleteProject.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 
-	let { road }: { road: { id: string; title: string; thread: { slug: string } } } = $props();
+	import { plainRoad, roadMarkdown, written, type CopyAs } from '#lib/copy.js';
+	import type { OwnRoadmap } from '#lib/server/repositories/roadmaps.js';
+
+	type Props = {
+		road: Pick<OwnRoadmap, 'id' | 'title' | 'description' | 'stages'> & {
+			threadId: string;
+			thread: { slug: string; roadOnly: boolean };
+		};
+	};
+	let { road }: Props = $props();
 	let erasing = $state<HTMLFormElement>();
-	let deleting = $state<HTMLFormElement>();
+	let reviving = $state<HTMLFormElement>();
+	let deleting = $state(false);
+	const alone = $derived(road.thread.roadOnly);
 
 	async function erase() {
 		const yes = await confirm({
@@ -25,9 +39,6 @@
 		});
 		if (yes) erasing?.requestSubmit();
 	}
-	async function remove() {
-		if (await confirm(deleteProjectText(road.title))) deleting?.requestSubmit();
-	}
 </script>
 
 <DropdownMenu.Root>
@@ -35,7 +46,7 @@
 		{#snippet child({ props }: { props: Record<string, unknown> })}
 			<Button
 				{...props}
-				variant="ghost"
+				variant="outline"
 				size="icon"
 				class="text-muted-foreground"
 				aria-label="More for {road.title}"
@@ -45,17 +56,37 @@
 		{/snippet}
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Content align="end" class="w-60">
+		{#if alone}
+			<DropdownMenu.Item onSelect={() => reviving?.requestSubmit()}>
+				<Layers /> Make it a project again
+			</DropdownMenu.Item>
+		{:else}
+			<DropdownMenu.Item
+				onSelect={() => goto(resolve('/(app)/projects/[slug]', { slug: road.thread.slug }))}
+			>
+				<Layers /> Open the project
+			</DropdownMenu.Item>
+		{/if}
+		<CopySub
+			label="Copy the roadmap"
+			get={(as: CopyAs) => written(as, plainRoad(road, page.url.origin), roadMarkdown)}
+		/>
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved -->
 		<DropdownMenu.Item
-			onSelect={() => goto(resolve('/(app)/projects/[slug]', { slug: road.thread.slug }))}
+			onSelect={() => goto(`${resolve('/(app)/activity')}?project=${road.threadId}`)}
 		>
-			<Layers /> Open the project
+			<History /> Activity
 		</DropdownMenu.Item>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		<DropdownMenu.Separator />
-		<DropdownMenu.Item onSelect={erase}>
-			<Eraser /> Remove only the roadmap…
-		</DropdownMenu.Item>
-		<DropdownMenu.Item variant="destructive" onSelect={remove}>
-			<Trash2 /> Delete the project…
+		{#if !alone}
+			<DropdownMenu.Item onSelect={erase}>
+				<Eraser /> Remove only the roadmap…
+			</DropdownMenu.Item>
+		{/if}
+		<DropdownMenu.Item variant="destructive" onSelect={() => (deleting = true)}>
+			<Trash2 />
+			{alone ? 'Delete the roadmap…' : 'Delete the project…'}
 		</DropdownMenu.Item>
 	</DropdownMenu.Content>
 </DropdownMenu.Root>
@@ -69,11 +100,10 @@
 	<input type="hidden" name="confirm" value="1" />
 </form>
 <form
-	bind:this={deleting}
+	bind:this={reviving}
 	method="POST"
-	action="{resolve('/(app)/projects/[slug]', { slug: road.thread.slug })}?/delete"
+	action="{resolve('/(app)/projects/[slug]', { slug: road.thread.slug })}?/revive"
 	hidden
 	use:enhance
->
-	<input type="hidden" name="confirm" value="1" />
-</form>
+></form>
+<DeleteProject bind:open={deleting} project={{ slug: road.thread.slug, title: road.title }} />

@@ -1,5 +1,6 @@
 // A roadmap while it's being drawn: stops, each with a page to write on and a list
 // of things in it. Between the saved lines, a pasted list and the editor.
+import { MAX_DOC } from '#lib/docs.js';
 import { linksIn, readerKeys, type RoadPage } from './published.js';
 import { stopName } from './roadmap.js';
 import { iconFor, isRoadIcon } from './road-icons.js';
@@ -94,23 +95,28 @@ const partOf = ({ id, kind, title, url, note }: RoadNode, level: 1 | 2): Part =>
 	note
 });
 
-/** A to-do's text as a stop: what comes before the colon goes above it, its links go in it. */
+const FILES = /!?\[[^\]\n]*\]\(\/files\/[^)\s]+\)/g;
+
+/** A to-do's text as a stop: what comes before the colon goes above it, its links go in it,
+ * its pictures and files on its page. */
 export function stopOf(body: string) {
 	const lines = body.split('\n');
 	const at = Math.max(
 		0,
 		lines.findIndex((l) => l.trim())
 	);
-	const links = linksIn(lines[at]);
-	const { phase, title } = stopName(lines[at].replace(/(?<!\()https?:\/\/\S+/g, ''));
+	const files = lines[at].match(FILES) ?? [];
+	const first = lines[at].replace(FILES, '');
+	const links = linksIn(first);
+	const { phase, title } = stopName(first.replace(/(?<!\()https?:\/\/\S+/g, ''));
 	return {
 		label: phase.slice(0, 40),
-		title: (title.replace(/[\s:–—-]+$/, '') || links[0]?.label || 'Stop').slice(0, 200),
-		note: lines
-			.slice(at + 1)
-			.join('\n')
-			.trim()
-			.slice(0, 10_000),
+		title: (
+			title.replace(/[\s:–—-]+$/, '') ||
+			links[0]?.label ||
+			(files.length ? 'Picture or file' : 'Stop')
+		).slice(0, 200),
+		note: [...files, ...lines.slice(at + 1)].join('\n').trim().slice(0, MAX_DOC),
 		links
 	};
 }
@@ -224,17 +230,41 @@ export function toLines(stops: DraftStop[]): DraftLine[] {
 	for (const [i, s] of stops.entries()) {
 		const page = liftParts(s.note);
 		const kept: DraftLine[] = [];
-		for (const { id, item, level, kind, title, url, note } of [...s.parts, ...page.parts]) {
+		// an address typed in the name of a stop is a link in it
+		const own = /https?:\/\//.test(s.title) ? stopOf(s.title) : null;
+		const name = own ? [own.label, own.title].filter(Boolean).join(': ') : s.title.trim();
+		const links = (own?.links ?? []).map((l) =>
+			newPart({ kind: 'LINK', title: l.label.slice(0, 200), url: l.url })
+		);
+		for (const p of [...s.parts, ...page.parts, ...links]) {
+			const { id, item, level, kind } = p;
+			let { title, url, note } = p;
+			// and in the name of a step, the step's
+			if (!url.trim() && kind !== 'CHOICE' && /https?:\/\//.test(title)) {
+				const w = written(title, kind);
+				({ title, url } = w);
+				note = [w.note, note].filter(Boolean).join('\n');
+			}
 			// not an address: kept as typed, and saving says so
 			const address = toUrl(url) || url.trim();
-			const name =
+			const called =
 				title.trim() ||
 				hostOf(address) ||
 				(note.includes('](/files/') ? 'Picture or file' : firstLine(note)) ||
 				// a choice counts by its options
 				(kind === 'CHOICE' ? 'Pick one' : '');
-			if (name)
-				kept.push({ id, item, level, kind, title: name, url: address, note, label: '', icon: '' });
+			if (called)
+				kept.push({
+					id,
+					item,
+					level,
+					kind,
+					title: called,
+					url: address,
+					note,
+					label: '',
+					icon: ''
+				});
 		}
 		// a choice nobody filled in
 		const parts = kept.filter(
@@ -246,7 +276,7 @@ export function toLines(stops: DraftStop[]): DraftLine[] {
 			item: s.item,
 			level: 0,
 			kind: 'STEP',
-			title: s.title.trim() || s.label.trim() || `Stop ${i + 1}`,
+			title: name.slice(0, 200) || s.label.trim() || `Stop ${i + 1}`,
 			url: '',
 			note: page.note,
 			label: s.title.trim() ? s.label.trim() : '',

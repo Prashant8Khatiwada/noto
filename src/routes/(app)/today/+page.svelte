@@ -18,6 +18,7 @@
 	import SubmitButton from '#lib/components/app/SubmitButton.svelte';
 	import { concepts } from '#lib/components/app/concepts.js';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
+	import { startTour } from '#lib/components/tour/guided.svelte.js';
 	import CaptureBar from '#lib/components/items/CaptureBar.svelte';
 	import { addDays, daysBetween, longDayLabel } from '#lib/utils/day.js';
 	import { formatDay } from '#lib/utils/time.js';
@@ -172,7 +173,7 @@
 			<Button variant="outline" href={resolve('/(app)/projects')}>
 				<Plus /> Start my own project
 			</Button>
-			<Button variant="ghost" href={resolve('/(app)/guide')}>What can I use it for?</Button>
+			<Button variant="outline" onclick={() => startTour()}>Show me around</Button>
 		</div>
 	</section>
 {/if}

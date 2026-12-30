@@ -1,6 +1,6 @@
 import { fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
-import { parseCapture, tagsOf } from '#lib/capture/parse.js';
+import { parseCapture, wholeNote, tagsOf } from '#lib/capture/parse.js';
 import { joinNote } from '#lib/reference.js';
 import {
 	addStepSchema,
@@ -54,27 +54,13 @@ const firstError = (e: z.ZodError) => e.issues[0]?.message ?? 'Invalid input';
 export const actions = {
 	capture: async ({ request, locals, cookies }) => {
 		const user = requireUser(locals);
-		const data = await request.formData();
-		const parsed = captureSchema.safeParse({
-			...Object.fromEntries(data),
-			docs: data.getAll('doc')
-		});
+		const parsed = await parse(captureSchema, request);
 		if (!parsed.success) return fail(400, { captureError: firstError(parsed.error) });
 
 		const today = userToday(cookies);
 		const result = await captureItems(
 			user.id,
-			[
-				...parseCapture(parsed.data.text, today),
-				...parsed.data.docs.map((body) => ({
-					type: 'NOTE' as const,
-					body: body.replace(/\0/g, '').replace(/\r\n?/g, '\n'),
-					project: null,
-					day: undefined,
-					steps: [],
-					tags: tagsOf(body)
-				}))
-			],
+			parsed.data.whole ? wholeNote(parsed.data.text) : parseCapture(parsed.data.text, today),
 			today,
 			parsed.data.threadId,
 			parsed.data.day
@@ -132,7 +118,7 @@ export const actions = {
 			if (!(await updateNote(user.id, id, body))) return fail(404, { itemError: 'Note not found' });
 			return;
 		}
-		// no day: it's to look up, not something that happened today
+		// usually no day: it's to look up, not something that happened today
 		const note = { type: 'NOTE' as const, body, project: null, day: null, steps: [] };
 		const result = await captureItems(
 			user.id,

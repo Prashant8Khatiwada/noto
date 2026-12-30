@@ -76,7 +76,8 @@ is done, and on which day, is always the to-do's to say.
 
 It is drawn by hand (`RoadMap`, geometry in `#lib/roadmap.ts`): what's ahead in
 pencil (dashed line, thin rings), what's done gone over in ink, a stop's steps as
-short strokes across the line. Handwriting for numbers, phases and the goal, the
+short strokes across the line after it. The road begins at the first stop, where you
+start, and from every stop it goes on past that stop's own steps. Handwriting for numbers, phases and the goal, the
 usual type for what has to be read. One accent colour, for where you are; no glow,
 no gradients. The unsteady hand (`shaky`) is always unsteady in the same way.
 
@@ -93,8 +94,8 @@ Not a list of to-dos: a road for anything, and each stop is a page.
   editor with an example to write over (`ROAD_STARTS`); a pasted list and an AI chat are
   there too. A new kind of start is one entry in `road-starts.ts`.
 - **Drawing** (`RoadEditor`): it looks like the finished road, and you write on it. Enter
-  makes the next stop. The small marks between rings are steps; a + on the line adds a
-  step on the way to the next stop, or a stop. A mark opens its step.
+  makes the next stop. The small marks between rings are steps; a + after a stop adds a
+  step to it, or another stop. A mark opens its step.
 - **The road is a string, not a diagram** (`freeze`, `morph`, `bend` in `#lib/roadmap.ts`):
   it draws itself once when a new one opens, a new stop grows out of the line, a pulled
   ring bends it and it springs back. With reduced motion it just changes.
@@ -106,8 +107,8 @@ Not a list of to-dos: a road for anything, and each stop is a page.
 - **Walking it** (`WalkStop`): the road as it will be read, one stop at a time, inked as you
   go. Ticks there are only for trying. One handwritten tip at a time, until it's been done.
 - **A stop** (`StopSheet`): words above it ("Day 1"), a picture in its ring
-  (`road-icons.ts`), a free page (the shared rich editor) and under it the steps on the
-  way there, with links, questions and "pick one" (`RoadNode.kind`). Boxes typed on the
+  (`road-icons.ts`), a free page (the shared rich editor) and under it its
+  steps, with links, questions and "pick one" (`RoadNode.kind`). Boxes typed on the
   page become real steps.
 - Links are never ticked, nor waited for; of a "pick one", one is enough. `road-draft.ts`
   goes between the editor, a pasted list (`parseOutline`) and what is saved.
@@ -123,6 +124,21 @@ put on the road (`addSteps`), before what's still to do there.
 day each stop was reached and a photo from it (a reply's, else its page's), to save or share.
 It's drawn on the server (`picture/keepsake.ts`, photos made small in `picture/photo.ts`) and only
 its owner can load it: what is shared is the file.
+
+**Copying** (`#lib/copy.ts`): a project, a roadmap, a stop, a step, or a line of a project, as
+Markdown or JSON, always both. In a "⋯" menu it's `CopySub`; beside a stop or step, `CopyButton`.
+Both forms are written from one plain object, so a new field goes in there. A project's comes
+from `/projects/<slug>/copy`; no ids, and pictures with their whole address.
+
+### Deleting a project
+
+`DeleteProject` is the one dialog for it, in the project's menu and the roadmap's. It lists what
+there is to keep (roadmap, notes, decisions, to-dos and questions), all ticked, so being quick
+loses nothing. What's unticked goes for good; what's kept is just no longer in a project.
+
+A roadmap that's kept needs its row in `Thread` to hold it, so that stays with `roadOnly` set.
+Such a row is not a project: every list, picker and search of projects filters it out, its old
+address leads to the roadmap, and nothing can be filed in it. "Make it a project again" undoes it.
 
 ### Walking together
 
@@ -175,12 +191,55 @@ article (`RoadArticle`): the story, the road, then the same road down the page
   delete its `RoadReport`s, or unpublish it). The page itself and its author stay as they are.
 - Login and register take `?next=`; only `safeNext` decides where that may lead.
 
+## Reading
+
+Anything long opens in one place, the reader (`reader/Reader.svelte`, opened with `read()`).
+
+- **Pasted documentation** keeps its headings, lists, tables, links and code
+  (`editor/from-html.ts`), up to `MAX_DOC` characters. Pasted in the box on Today it goes in
+  the box, and Enter saves it as one note: never ask first. A chat is one note too, with a
+  quiet "Make a plan of it" under the box; where a stop is named, it goes on that stop instead of becoming fifty stops.
+- **Among other things it never shows whole**: use `LongText` instead of `Markdown` wherever
+  somebody's own text can be long. It shows the beginning and "Read all of it".
+- **Links inside `data-reading`** open in the reader; ⌘-click opens a new tab. A link with a
+  line of its own also has `ReadOrVisit` under it: Read here, or Visit. If a site can't be
+  framed (`/frame` asks for its headers; many, like MDN and GitHub, refuse), the reader shows
+  the page's text instead: `/frame/page` gets it for somebody signed in, `articleFrom` finds the
+  article, and it's drawn by our own `Markdown`, never as their HTML. It says where it's from,
+  nothing of it is kept, and a page that isn't given to us is not tried another way.
+- **A road does what a project does.** What is pasted on the name of a stop or step but is no
+  name (a picture, a chat, a page to read) goes on its page (`roadmap/attach.ts`); a step's note
+  is the same writing box; an address in a name is its link. Whatever is added to notes in a
+  project has to work in the editor, on the road, when publishing and as published.
+- **Pictures** are small, with an X in the corner while writing; saved, a click shows them
+  large in the reader (`data-picture`).
+
+## Showing people around
+
+Two different things:
+
+- **The tours** (`/tour`, `GuidedTour`, listed in `TourList`, steps in `tour-steps.ts`) walk
+  through the app itself: one for each small part, one to four steps, a sentence or two each.
+  The first starts by itself once, for a new account on Today; /tour in the address, the
+  search or the box on Today lists them all, and `/today?tour=<id>` starts one. A new part of
+  the app gets a tour of its own, not one more step in another.
+- **How to use it** (`/guide`, `tour.ts`) tells what it's good for, each use as a road.
+
 ## Looking back
 
 `/today/week?to=<day>`: the seven days up to that day (`lookBack`), and the same in an email
 once a week if switched on (`weekEmail` in Settings → Reminders, job `week`). It says what
 moved, never what didn't: no streaks, scores or red numbers. On its day of the week Today has
 one line that leads there.
+
+## Activity
+
+`/activity` lists what someone did, newest first, by day. The words are in `#lib/activity.ts`;
+a new kind of entry gets its words there. Whatever changes something calls `record()`
+(`repositories/activity.ts`) where the change is made, in the same transaction, so pages, the API
+and connected assistants are all covered. Entries keep the names as they were and no database
+relation, so they outlive what they're about. One entry for a pasted list, and for a text that
+saves itself while it's typed. Looking, pinning and settings aren't activity.
 
 ## Settings
 
@@ -226,6 +285,9 @@ Small events (a next step set, a project started) are quieter rows:
   tag. There is one kind of note and three ways to make it: `# Title +tag` in the
   writing box (its hint row says "also in Reference"), the form (`NoteDialog`),
   or many at once from Import a chat. Say so wherever one of them is offered.
+- What's on the project's roadmap is in Reference too, by stop: its links, those written on its
+  pages, and the pages themselves (`roadResources`). It's read from the road, never copied, so
+  there is one place to change it: the road.
 - A note tagged `+template` is what the project's new notes start with, so every
   project can have its own page layout. If there are several, the oldest counts.
 - `NoteDialog` reads like a page: title, tags, text; a list of nothing but links
@@ -251,9 +313,10 @@ to be opened to be read; pulling the board's left edge makes room for more colum
   scrolls the board, so touch uses the menu.
 - No scrollbars on paper: a stuck note too long for its size fades out.
 
-The writing is by hand (`font-hand`, Kalam: Latin and Devanagari); the paper is bright
-by day and a dark sheet with light ink in dark mode. Colours: `#lib/sticky.ts` and
-`.paper` / `.sheet` in `layout.css`. Positions and width are kept per browser.
+A note is one of the app's cards with a wash of colour: the same corners, thin border, ink
+and blue. Writing is in the app's font; only a note's headings are by hand (`font-hand`), as
+titles are elsewhere. No tilt and no heavy shadow; one off the board floats like a menu.
+Colours: `#lib/sticky.ts` and `.paper` / `.sheet` in `layout.css`. Positions and width are kept per browser.
 
 - Timelines read oldest first; `?order=desc` puts the newest first.
 
@@ -268,6 +331,9 @@ by day and a dark sheet with light ink in dark mode. Colours: `#lib/sticky.ts` a
 
 Sizes: `default` and every field are 36px tall, `sm` 32px, `xs` 28px,
 `lg` 40px; `icon`, `icon-sm`, `icon-xs` match them. Never set a height by hand.
+
+Buttons that stand beside each other look alike: all outlined but the main one, the "⋯" of a
+page header and Cancel too. A bare `ghost` next to an outlined button reads as plain text.
 
 Icons go before the label at `size-4` (the button styles handle it).
 Labels are verbs: "Save", "Record a decision", not "OK" or "Submit".
@@ -342,8 +408,6 @@ Every place you write uses the same tools (`CaptureBar` for new lines,
   Knowledge filtered by it, and is stored in `Item.tags`.
 - Paste, drop or the paperclip adds an image or file (`/files/:id`, owner
   only); images show inline, other files as links.
-- A long text (`isLong`) is a file, not a wall of words: pasted in the capture box
-  or saved, it's a `DocCard` that opens formatted in a popup.
 - Enter saves a plain line; it continues a list, and adds lines inside a code
   block or a note that starts with a heading. Shift+Enter is always a new
   line, ⌘/Ctrl+Enter always saves.
@@ -387,7 +451,7 @@ and carried here, so Today is the way in.
 
 ## Keyboard
 
-`⌘K` search (what you've written as you type, then pages and actions; `/tour` opens the tour), `⌘J` sticky notes, `C` write, `/` search, `G` then a
+`⌘K` search (what you've written as you type, then pages and actions; `/tour` lists the tours), `⌘J` sticky notes, `C` write, `/` search, `G` then a
 letter to jump, `?` lists them (`app/Shortcuts.svelte`). Shortcuts pause
 while typing or while a dialog is open.
 

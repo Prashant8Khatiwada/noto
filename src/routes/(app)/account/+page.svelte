@@ -99,7 +99,7 @@
 				{/if}
 				<div class="flex gap-2">
 					<SubmitButton>Change password</SubmitButton>
-					<Button variant="ghost" onclick={() => (changing = false)}>Cancel</Button>
+					<Button variant="outline" onclick={() => (changing = false)}>Cancel</Button>
 				</div>
 			</Form>
 		{/if}
@@ -207,7 +207,7 @@
 					<Button type="button" variant="destructive" onclick={askDelete}>
 						<Trash2 /> Delete my account
 					</Button>
-					<Button variant="ghost" onclick={() => (deleting = false)}>Cancel</Button>
+					<Button variant="outline" onclick={() => (deleting = false)}>Cancel</Button>
 				</div>
 			</form>
 		{/if}

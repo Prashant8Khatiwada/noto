@@ -89,7 +89,7 @@ export async function apiItem(userId: string, id: string) {
 
 export async function apiProjects(userId: string) {
 	const rows = await db.thread.findMany({
-		where: { userId },
+		where: { userId, roadOnly: false },
 		orderBy: { lastActivityAt: 'desc' },
 		select: {
 			id: true,

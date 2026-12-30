@@ -6,7 +6,8 @@
 	import Link from '@lucide/svelte/icons/link';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Split from '@lucide/svelte/icons/split';
-	import Markdown from '#lib/components/items/Markdown.svelte';
+	import ReadOrVisit from '#lib/components/reader/ReadOrVisit.svelte';
+	import LongText from '#lib/components/reader/LongText.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { toUrl, type DraftStop, type Part } from '#lib/road-draft.js';
@@ -23,11 +24,11 @@
 	const flip = (p: Part) => (ticked.has(p.key) ? ticked.delete(p.key) : ticked.add(p.key));
 </script>
 
-<div class="rounded-2xl border bg-card p-6">
+<div class="rounded-2xl border bg-card p-6" data-reading>
 	{#if stop.label}<p class="font-hand text-[15px] leading-5 text-primary">{stop.label}</p>{/if}
 	<h2 class="text-lg leading-7 font-semibold">{stop.title.trim() || `Stop ${number}`}</h2>
 	{#if stop.note.trim()}
-		<Markdown text={stop.note} class="mt-3 text-[15px] leading-7" plainTags />
+		<LongText text={stop.note} title={stop.title} class="mt-3 text-[15px] leading-7" plainTags />
 	{/if}
 	{#if parts.length}
 		<ul class="mt-5 grid gap-3 text-[15px] leading-6">
@@ -56,6 +57,7 @@
 							>
 								{p.title.trim() || p.url}
 							</a>
+							<ReadOrVisit url={href} title={p.title.trim() || p.url} />
 							<!-- eslint-enable svelte/no-navigation-without-resolve -->
 						{:else}{p.title}{/if}
 						{#if p.kind === 'QUESTION'}
@@ -65,7 +67,12 @@
 							/>
 						{/if}
 						{#if p.note}
-							<Markdown text={p.note} class="mt-1 text-sm text-muted-foreground" plainTags />
+							<LongText
+								text={p.note}
+								title={p.title}
+								class="mt-1 text-sm text-muted-foreground"
+								plainTags
+							/>
 						{/if}
 					</span>
 				</li>

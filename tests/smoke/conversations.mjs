@@ -9,6 +9,8 @@ mkdirSync(out, { recursive: true });
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
 await ctx.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: B });
+// no tour in the way
+await ctx.addInitScript("try{localStorage.setItem('sketchroad:toured','1')}catch{}");
 const page = await ctx.newPage();
 page.setDefaultTimeout(8000);
 let failed = 0;
@@ -110,13 +112,11 @@ check('unticked lines are left out', (await page.getByText('Drop me').count()) =
 check('the original is linked', await page.getByText('conversation.txt').first().isVisible());
 await shot('conversations-project');
 
-// ---- long Markdown pasted on Today is a card that opens, before and after saving
+// ---- Markdown pasted on Today, a table in it too, shows formatted and saves as one note
 await page.goto(`${B}/today`);
 await page.waitForLoadState('networkidle');
 {
 	const box = page.getByRole('textbox', { name: 'Capture a note, to-do or question' });
-	const cards = page.getByRole('list', { name: 'Pasted texts' }).getByRole('listitem');
-	const popup = page.getByRole('dialog');
 	/** @param {string} md */
 	const paste = async (md) => {
 		await page.evaluate((t) => navigator.clipboard.writeText(t), md);
@@ -127,57 +127,14 @@ await page.waitForLoadState('networkidle');
 	const table =
 		'# Grid `API`\n\nOne call gives them FA eligibi\nlity of all students.\n\n' +
 		'| Query | Notes |\n|---|---|\n| `id` | One plan each so no p\nrogram filter is needed. |\n| `status` | `nq` |';
-	const long = `${table}\n\n## More\n\n${'- a **point**\n'.repeat(40)}`;
 	/** @param {import('playwright').Locator} where */
 	const whole = async (where) =>
 		(await where.locator('table tr').count()) === 3 &&
 		(await where.locator('td').nth(1).innerText()) ===
 			'One plan each so no program filter is needed.';
 
-	await paste(long);
-	await cards.first().waitFor();
-	check('long Markdown is a card, not text in the box', !(await box.innerText()).includes('Grid'));
-	await shot('conversations-card');
-	await page.getByRole('button', { name: 'Preview Grid API' }).click();
-	await popup.waitFor();
-	check(
-		'its popup shows it formatted',
-		(await whole(popup)) && (await popup.locator('strong').count()) === 40
-	);
-	await page.waitForTimeout(300);
-	await page.screenshot({ path: `${out}/conversations-popup.png` });
-	await page.keyboard.press('Escape');
-	await popup.waitFor({ state: 'detached' });
-	await page.getByRole('button', { name: 'Remove Grid API' }).click();
-	check('it can be taken off', (await cards.count()) === 0);
-
-	await paste(long);
-	await page.getByRole('button', { name: 'Preview Grid API' }).click();
-	await popup.getByRole('button', { name: 'Edit in the box' }).click();
-	await popup.waitFor({ state: 'detached' });
-	check('it can go in the box after all', (await cards.count()) === 0 && (await whole(box)));
-	await page.keyboard.press('ControlOrMeta+a');
-	await page.keyboard.press('Backspace');
-
-	// a line and a long text: two notes, the text in one piece
-	await paste(long);
-	await box.click();
-	await page.keyboard.type('See the grid');
-	await page.keyboard.press('Enter');
-	await page.getByText('Saved 2 items').waitFor();
-	check('saving takes the card away', (await cards.count()) === 0);
-	const saved = page.getByRole('main').getByRole('button', { name: 'Preview Grid API' });
-	await saved.waitFor();
-	check('the saved note is a card too', (await saved.count()) === 1);
-	check('without its text in the list', (await page.locator('main table').count()) === 0);
-	await shot('conversations-saved');
-	await saved.click();
-	check('which opens the same popup', await whole(popup));
-	await page.keyboard.press('Escape');
-	await popup.waitFor({ state: 'detached' });
-
 	await paste(table);
-	check('short Markdown still shows in the box, formatted', await whole(box));
+	check('it shows in the box, formatted', await whole(box));
 	await box.locator('td').first().click();
 	await page.keyboard.press('Enter');
 	await page.keyboard.press('End');
@@ -189,11 +146,6 @@ await page.waitForLoadState('networkidle');
 	await page.keyboard.press('ControlOrMeta+Enter');
 	await page.locator('main li table').waitFor();
 	check('and saves as a table', (await page.locator('main li table tr').count()) === 3);
-
-	await paste('[] one thing\n'.repeat(30));
-	check('a long list of to-dos stays to-dos', (await cards.count()) === 0);
-	await page.keyboard.press('ControlOrMeta+a');
-	await page.keyboard.press('Backspace');
 }
 
 // ---- a chat pasted on Today is recognised and carried over
@@ -202,6 +154,10 @@ await page.evaluate(() =>
 );
 await page.getByRole('textbox', { name: 'Capture a note, to-do or question' }).click();
 await page.keyboard.press('ControlOrMeta+v');
+check(
+	'the chat is in the box',
+	(await page.locator('main input[name=text]').inputValue()).includes('Start small.')
+);
 await page.getByRole('button', { name: 'Make a plan of it' }).click();
 await page.waitForURL('**/import');
 check('a chat pasted on Today arrives here', (await chat.inputValue()).includes('Start small.'));

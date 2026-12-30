@@ -5,6 +5,8 @@
 	import { resolve } from '$app/paths';
 	import { categoryLabel, readCategory } from '#lib/categories.js';
 	import Markdown from '#lib/components/items/Markdown.svelte';
+	import ReadOrVisit from '#lib/components/reader/ReadOrVisit.svelte';
+	import LongText from '#lib/components/reader/LongText.svelte';
 	import RoadMap from '#lib/components/roadmap/RoadMap.svelte';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { isOption, readerKeys, tickable, type RoadPage } from '#lib/published.js';
@@ -55,7 +57,7 @@
 		});
 </script>
 
-<article class="mx-auto max-w-6xl">
+<article class="mx-auto max-w-6xl" data-reading>
 	<header class="max-w-3xl">
 		<p class="font-hand text-xl leading-7 text-primary">
 			A roadmap by {page.author}
@@ -113,7 +115,8 @@
 							{s.title}
 						</h2>
 						{#if s.note}
-							<Markdown
+							<LongText
+								title={s.title}
 								text={s.note}
 								{filesBase}
 								plainTags
@@ -144,7 +147,7 @@
 												<p class="text-sm leading-6 text-muted-foreground">one is enough</p>
 											{/if}
 											{#if more?.note}
-												<Markdown
+												<LongText
 													text={more.note}
 													{filesBase}
 													plainTags
@@ -169,9 +172,10 @@
 										>
 											{l.label}
 										</a>
+										<ReadOrVisit url={l.url} title={l.label} />
 										<!-- eslint-enable svelte/no-navigation-without-resolve -->
 										{#if l.note}
-											<Markdown
+											<LongText
 												text={l.note}
 												{filesBase}
 												plainTags
@@ -213,7 +217,7 @@
 					<h2 class="text-2xl font-semibold tracking-tight">Worth keeping</h2>
 					<div class="mt-6 grid gap-8">
 						{#each page.notes as n, i (i)}
-							<Markdown text={n} {filesBase} plainTags class="leading-7" />
+							<LongText text={n} {filesBase} plainTags class="leading-7" />
 						{/each}
 					</div>
 				</section>

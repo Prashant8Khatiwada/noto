@@ -1,5 +1,8 @@
 <script lang="ts">
 	// The tour's front page: what do you want to do? And every part of the app in a line.
+	import Play from '@lucide/svelte/icons/play';
+	import { Button } from '#lib/components/ui/button/index.js';
+	import { startTour } from './guided.svelte.js';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import RoadLine from '#lib/components/roadmap/RoadLine.svelte';
@@ -25,7 +28,11 @@
 	title="What do you want to use it for?"
 	tabTitle="How to use Sketchroad"
 	description="Sketchroad does the same few things for very different plans. Pick yours: each is a short road through the app."
+	actions={signedIn ? around : undefined}
 />
+{#snippet around()}
+	<Button onclick={() => startTour()}><Play /> Show me around</Button>
+{/snippet}
 <!-- eslint-disable svelte/no-navigation-without-resolve -- paths of this app -->
 <ul class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
 	{#each cards as c (c.id)}

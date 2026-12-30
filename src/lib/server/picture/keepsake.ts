@@ -78,8 +78,9 @@ export function drawKeepsake(k: Keepsake): string {
 	}
 	const height = Math.round(top - 90 + 150);
 
+	/** from place i to the next one */
 	const between = (i: number) => {
-		const [q, p] = [at[i - 1] ?? { x: EDGE - 46, y: at[0].y + 12, row: 0 }, at[i]];
+		const [q, p] = [at[i], at[i + 1]];
 		if (q.row !== p.row) {
 			const round = (q.row % 2 ? -1 : 1) * Math.min(230, column);
 			return { q, p, a: { x: q.x + round, y: q.y }, b: { x: p.x + round, y: p.y } };
@@ -87,7 +88,7 @@ export function drawKeepsake(k: Keepsake): string {
 		const mid = (q.x + p.x) / 2;
 		return { q, p, a: { x: mid, y: q.y }, b: { x: mid, y: p.y } };
 	};
-	const path = at.map((_, i) => {
+	const path = k.stops.map((_, i) => {
 		const { q, p, a, b } = between(i);
 		return `${i ? '' : `M${q.x} ${q.y}`}C${a.x} ${a.y} ${b.x} ${b.y} ${p.x} ${p.y}`;
 	});
@@ -95,15 +96,15 @@ export function drawKeepsake(k: Keepsake): string {
 
 	k.stops.forEach((s, i) => {
 		const p = at[i];
-		const { q } = between(i);
-		// its steps, on the way there
-		if (q.row === p.row) {
+		const next = at[i + 1];
+		// its steps, on the way on from it
+		if (next.row === p.row) {
 			const n = Math.min(7, s.steps);
 			for (let j = 0; j < n; j++) {
-				const u = 0.5 + ((j - (n - 1) / 2) * 15) / Math.abs(p.x - q.x || 1);
-				const x = q.x + (p.x - q.x) * u;
-				if (Math.min(Math.abs(p.x - x), i ? Math.abs(x - q.x) : 99) < 48) continue;
-				const line = q.y + (p.y - q.y) * u * u * (3 - 2 * u);
+				const u = 0.5 + ((j - (n - 1) / 2) * 15) / Math.abs(next.x - p.x || 1);
+				const x = p.x + (next.x - p.x) * u;
+				if (Math.min(Math.abs(x - p.x), Math.abs(next.x - x)) < 48) continue;
+				const line = p.y + (next.y - p.y) * u * u * (3 - 2 * u);
 				const lean = shaky(i * 9 + j) * 3;
 				out.push(
 					`<path d="M${x + lean} ${line - 13}L${x - lean} ${line + 13}" stroke="${INK}" stroke-width="3.6" />`

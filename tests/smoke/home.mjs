@@ -5,6 +5,8 @@ import { chromium } from 'playwright';
 const B = process.env.BASE ?? 'http://localhost:5173';
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] });
+// no tour in the way
+await ctx.addInitScript("try{localStorage.setItem('sketchroad:toured','1')}catch{}");
 const page = await ctx.newPage();
 page.setDefaultTimeout(20_000);
 let failed = 0;

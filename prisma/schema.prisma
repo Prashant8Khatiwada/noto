@@ -41,6 +41,7 @@ model User {
   passwordResets  PasswordReset[]
   oauthCodes      OAuthCode[]
   connections     Connection[]
+  activities      Activity[]
 }
 
 model Session {
@@ -102,6 +103,7 @@ model Thread {
   status         ThreadStatus @default(ACTIVE)
   nextStep       String?
   pinned         Boolean      @default(false)
+  roadOnly       Boolean      @default(false) // deleted as a project: only holds its roadmap
   lastActivityAt DateTime     @default(now())
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
@@ -428,6 +430,24 @@ model Job {
 }
 
 // Unexpected server and browser errors, with a short reference shown to the user.
+// What someone did. See #lib/activity.ts for the words.
+model Activity {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  what      String // project | roadmap | todo | question | note | decision
+  did       String
+  title     String // as it was called then
+  detail    String   @default("")
+  threadId  String?  @db.Uuid // no relation: an entry outlives its project
+  place     String   @default("") // the project's name then
+  refId     String?  @db.Uuid // the thing itself, which may be gone
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt, id])
+  @@index([userId, threadId, createdAt])
+}
+
 model ErrorLog {
   id        String   @id @default(uuid()) @db.Uuid
   ref       String   @unique

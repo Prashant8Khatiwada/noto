@@ -35,6 +35,7 @@ export type ThreadMinAggregateOutputType = {
   status: $Enums.ThreadStatus | null
   nextStep: string | null
   pinned: boolean | null
+  roadOnly: boolean | null
   lastActivityAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -51,6 +52,7 @@ export type ThreadMaxAggregateOutputType = {
   status: $Enums.ThreadStatus | null
   nextStep: string | null
   pinned: boolean | null
+  roadOnly: boolean | null
   lastActivityAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -67,6 +69,7 @@ export type ThreadCountAggregateOutputType = {
   status: number
   nextStep: number
   pinned: number
+  roadOnly: number
   lastActivityAt: number
   createdAt: number
   updatedAt: number
@@ -85,6 +88,7 @@ export type ThreadMinAggregateInputType = {
   status?: true
   nextStep?: true
   pinned?: true
+  roadOnly?: true
   lastActivityAt?: true
   createdAt?: true
   updatedAt?: true
@@ -101,6 +105,7 @@ export type ThreadMaxAggregateInputType = {
   status?: true
   nextStep?: true
   pinned?: true
+  roadOnly?: true
   lastActivityAt?: true
   createdAt?: true
   updatedAt?: true
@@ -117,6 +122,7 @@ export type ThreadCountAggregateInputType = {
   status?: true
   nextStep?: true
   pinned?: true
+  roadOnly?: true
   lastActivityAt?: true
   createdAt?: true
   updatedAt?: true
@@ -206,6 +212,7 @@ export type ThreadGroupByOutputType = {
   status: $Enums.ThreadStatus
   nextStep: string | null
   pinned: boolean
+  roadOnly: boolean
   lastActivityAt: Date
   createdAt: Date
   updatedAt: Date
@@ -243,6 +250,7 @@ export type ThreadWhereInput = {
   status?: Prisma.EnumThreadStatusFilter<"Thread"> | $Enums.ThreadStatus
   nextStep?: Prisma.StringNullableFilter<"Thread"> | string | null
   pinned?: Prisma.BoolFilter<"Thread"> | boolean
+  roadOnly?: Prisma.BoolFilter<"Thread"> | boolean
   lastActivityAt?: Prisma.DateTimeFilter<"Thread"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Thread"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Thread"> | Date | string
@@ -270,6 +278,7 @@ export type ThreadOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   nextStep?: Prisma.SortOrderInput | Prisma.SortOrder
   pinned?: Prisma.SortOrder
+  roadOnly?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -301,6 +310,7 @@ export type ThreadWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumThreadStatusFilter<"Thread"> | $Enums.ThreadStatus
   nextStep?: Prisma.StringNullableFilter<"Thread"> | string | null
   pinned?: Prisma.BoolFilter<"Thread"> | boolean
+  roadOnly?: Prisma.BoolFilter<"Thread"> | boolean
   lastActivityAt?: Prisma.DateTimeFilter<"Thread"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Thread"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Thread"> | Date | string
@@ -328,6 +338,7 @@ export type ThreadOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   nextStep?: Prisma.SortOrderInput | Prisma.SortOrder
   pinned?: Prisma.SortOrder
+  roadOnly?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -350,6 +361,7 @@ export type ThreadScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumThreadStatusWithAggregatesFilter<"Thread"> | $Enums.ThreadStatus
   nextStep?: Prisma.StringNullableWithAggregatesFilter<"Thread"> | string | null
   pinned?: Prisma.BoolWithAggregatesFilter<"Thread"> | boolean
+  roadOnly?: Prisma.BoolWithAggregatesFilter<"Thread"> | boolean
   lastActivityAt?: Prisma.DateTimeWithAggregatesFilter<"Thread"> | Date | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Thread"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Thread"> | Date | string
@@ -365,6 +377,7 @@ export type ThreadCreateInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -392,6 +405,7 @@ export type ThreadUncheckedCreateInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -417,6 +431,7 @@ export type ThreadUpdateInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -444,6 +459,7 @@ export type ThreadUncheckedUpdateInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -470,6 +486,7 @@ export type ThreadCreateManyInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -485,6 +502,7 @@ export type ThreadUpdateManyMutationInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -501,6 +519,7 @@ export type ThreadUncheckedUpdateManyInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -532,6 +551,7 @@ export type ThreadCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   nextStep?: Prisma.SortOrder
   pinned?: Prisma.SortOrder
+  roadOnly?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -548,6 +568,7 @@ export type ThreadMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   nextStep?: Prisma.SortOrder
   pinned?: Prisma.SortOrder
+  roadOnly?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -564,6 +585,7 @@ export type ThreadMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   nextStep?: Prisma.SortOrder
   pinned?: Prisma.SortOrder
+  roadOnly?: Prisma.SortOrder
   lastActivityAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -787,6 +809,7 @@ export type ThreadCreateWithoutUserInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -812,6 +835,7 @@ export type ThreadUncheckedCreateWithoutUserInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -867,6 +891,7 @@ export type ThreadScalarWhereInput = {
   status?: Prisma.EnumThreadStatusFilter<"Thread"> | $Enums.ThreadStatus
   nextStep?: Prisma.StringNullableFilter<"Thread"> | string | null
   pinned?: Prisma.BoolFilter<"Thread"> | boolean
+  roadOnly?: Prisma.BoolFilter<"Thread"> | boolean
   lastActivityAt?: Prisma.DateTimeFilter<"Thread"> | Date | string
   createdAt?: Prisma.DateTimeFilter<"Thread"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Thread"> | Date | string
@@ -882,6 +907,7 @@ export type ThreadCreateWithoutEntriesInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -908,6 +934,7 @@ export type ThreadUncheckedCreateWithoutEntriesInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -948,6 +975,7 @@ export type ThreadUpdateWithoutEntriesInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -974,6 +1002,7 @@ export type ThreadUncheckedUpdateWithoutEntriesInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -998,6 +1027,7 @@ export type ThreadCreateWithoutOpenLoopsInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1024,6 +1054,7 @@ export type ThreadUncheckedCreateWithoutOpenLoopsInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1064,6 +1095,7 @@ export type ThreadUpdateWithoutOpenLoopsInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1090,6 +1122,7 @@ export type ThreadUncheckedUpdateWithoutOpenLoopsInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1114,6 +1147,7 @@ export type ThreadCreateWithoutDecisionsInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1140,6 +1174,7 @@ export type ThreadUncheckedCreateWithoutDecisionsInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1180,6 +1215,7 @@ export type ThreadUpdateWithoutDecisionsInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1206,6 +1242,7 @@ export type ThreadUncheckedUpdateWithoutDecisionsInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1230,6 +1267,7 @@ export type ThreadCreateWithoutItemsInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1256,6 +1294,7 @@ export type ThreadUncheckedCreateWithoutItemsInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1296,6 +1335,7 @@ export type ThreadUpdateWithoutItemsInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1322,6 +1362,7 @@ export type ThreadUncheckedUpdateWithoutItemsInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1346,6 +1387,7 @@ export type ThreadCreateWithoutEventsInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1372,6 +1414,7 @@ export type ThreadUncheckedCreateWithoutEventsInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1412,6 +1455,7 @@ export type ThreadUpdateWithoutEventsInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1438,6 +1482,7 @@ export type ThreadUncheckedUpdateWithoutEventsInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1462,6 +1507,7 @@ export type ThreadCreateWithoutShareLinksInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1488,6 +1534,7 @@ export type ThreadUncheckedCreateWithoutShareLinksInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1528,6 +1575,7 @@ export type ThreadUpdateWithoutShareLinksInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1554,6 +1602,7 @@ export type ThreadUncheckedUpdateWithoutShareLinksInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1578,6 +1627,7 @@ export type ThreadCreateWithoutMembersInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1604,6 +1654,7 @@ export type ThreadUncheckedCreateWithoutMembersInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1644,6 +1695,7 @@ export type ThreadUpdateWithoutMembersInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1670,6 +1722,7 @@ export type ThreadUncheckedUpdateWithoutMembersInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1694,6 +1747,7 @@ export type ThreadCreateWithoutCommentsInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1720,6 +1774,7 @@ export type ThreadUncheckedCreateWithoutCommentsInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1760,6 +1815,7 @@ export type ThreadUpdateWithoutCommentsInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1786,6 +1842,7 @@ export type ThreadUncheckedUpdateWithoutCommentsInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1810,6 +1867,7 @@ export type ThreadCreateWithoutPublishedInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1836,6 +1894,7 @@ export type ThreadUncheckedCreateWithoutPublishedInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1876,6 +1935,7 @@ export type ThreadUpdateWithoutPublishedInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1902,6 +1962,7 @@ export type ThreadUncheckedUpdateWithoutPublishedInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1926,6 +1987,7 @@ export type ThreadCreateWithoutRoadmapInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1952,6 +2014,7 @@ export type ThreadUncheckedCreateWithoutRoadmapInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1992,6 +2055,7 @@ export type ThreadUpdateWithoutRoadmapInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2018,6 +2082,7 @@ export type ThreadUncheckedUpdateWithoutRoadmapInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2042,6 +2107,7 @@ export type ThreadCreateManyUserInput = {
   status?: $Enums.ThreadStatus
   nextStep?: string | null
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: Date | string
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2057,6 +2123,7 @@ export type ThreadUpdateWithoutUserInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2082,6 +2149,7 @@ export type ThreadUncheckedUpdateWithoutUserInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2107,6 +2175,7 @@ export type ThreadUncheckedUpdateManyWithoutUserInput = {
   status?: Prisma.EnumThreadStatusFieldUpdateOperationsInput | $Enums.ThreadStatus
   nextStep?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   pinned?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadOnly?: Prisma.BoolFieldUpdateOperationsInput | boolean
   lastActivityAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2217,6 +2286,7 @@ export type ThreadSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   status?: boolean
   nextStep?: boolean
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2245,6 +2315,7 @@ export type ThreadSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   status?: boolean
   nextStep?: boolean
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2262,6 +2333,7 @@ export type ThreadSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   status?: boolean
   nextStep?: boolean
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -2279,12 +2351,13 @@ export type ThreadSelectScalar = {
   status?: boolean
   nextStep?: boolean
   pinned?: boolean
+  roadOnly?: boolean
   lastActivityAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ThreadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "slug" | "description" | "kind" | "category" | "status" | "nextStep" | "pinned" | "lastActivityAt" | "createdAt" | "updatedAt", ExtArgs["result"]["thread"]>
+export type ThreadOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "title" | "slug" | "description" | "kind" | "category" | "status" | "nextStep" | "pinned" | "roadOnly" | "lastActivityAt" | "createdAt" | "updatedAt", ExtArgs["result"]["thread"]>
 export type ThreadInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   entries?: boolean | Prisma.Thread$entriesArgs<ExtArgs>
@@ -2332,6 +2405,7 @@ export type $ThreadPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     status: $Enums.ThreadStatus
     nextStep: string | null
     pinned: boolean
+    roadOnly: boolean
     lastActivityAt: Date
     createdAt: Date
     updatedAt: Date
@@ -2779,6 +2853,7 @@ export interface ThreadFieldRefs {
   readonly status: Prisma.FieldRef<"Thread", 'ThreadStatus'>
   readonly nextStep: Prisma.FieldRef<"Thread", 'String'>
   readonly pinned: Prisma.FieldRef<"Thread", 'Boolean'>
+  readonly roadOnly: Prisma.FieldRef<"Thread", 'Boolean'>
   readonly lastActivityAt: Prisma.FieldRef<"Thread", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Thread", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Thread", 'DateTime'>

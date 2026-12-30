@@ -46,7 +46,7 @@
 		/>
 		<div class="flex items-center gap-3">
 			<Button disabled={!found.length} onclick={() => (pasted = found)}>Draw the road</Button>
-			<Button variant="ghost" href={resolve('/(app)/roadmap/new')}>Cancel</Button>
+			<Button variant="outline" href={resolve('/(app)/roadmap/new')}>Cancel</Button>
 			{#if found.length}
 				<span class="text-sm text-muted-foreground" role="status">
 					{found.length}

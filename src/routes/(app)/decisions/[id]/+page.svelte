@@ -76,7 +76,7 @@
 	{/snippet}
 	{#snippet actions()}
 		{#if mode === 'view'}
-			<Button variant="ghost" onclick={() => (mode = 'edit')}><Pencil /> Edit</Button>
+			<Button variant="outline" onclick={() => (mode = 'edit')}><Pencil /> Edit</Button>
 			{#if d.status === 'ACTIVE'}
 				<Button variant="outline" onclick={() => (mode = 'supersede')}>
 					<GitBranch /> Replace
@@ -102,7 +102,7 @@
 				/>
 				<div class="flex gap-2">
 					<SubmitButton>Save changes</SubmitButton>
-					<Button variant="ghost" onclick={() => (mode = 'view')}>Cancel</Button>
+					<Button variant="outline" onclick={() => (mode = 'view')}>Cancel</Button>
 				</div>
 			</Form>
 		{:else if mode === 'supersede'}
@@ -120,11 +120,11 @@
 				/>
 				<div class="flex gap-2">
 					<SubmitButton>Replace decision</SubmitButton>
-					<Button variant="ghost" onclick={() => (mode = 'view')}>Cancel</Button>
+					<Button variant="outline" onclick={() => (mode = 'view')}>Cancel</Button>
 				</div>
 			</Form>
 		{:else}
-			<article class="divide-y rounded-xl border bg-card shadow-xs">
+			<article class="divide-y rounded-xl border bg-card shadow-xs" data-reading>
 				<section class="px-5 py-4">
 					<h2 class="text-sm font-semibold">Decision</h2>
 					<Markdown text={d.decision} class="mt-1.5 text-[15px] leading-6" />

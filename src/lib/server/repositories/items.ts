@@ -1,12 +1,19 @@
+import { LONG } from '#lib/docs.js';
 import { ownRoads, putOnRoad, stepOnRoad, takeOffRoad } from '#lib/server/repositories/roadmaps.js';
+import { record, type Entry } from '#lib/server/repositories/activity.js';
+import { reviveThread } from '#lib/server/repositories/thread.js';
 import { emit } from '#lib/server/repositories/webhooks.js';
 import type { Json } from '#lib/server/webhook-delivery.js';
 import { db } from '#lib/server/db/client.js';
 import type { ItemStatus, ItemType, Prisma } from '#lib/server/generated/prisma/client.js';
+import { nameOf } from '#lib/activity.js';
 import { tagsOf, type ParsedItem } from '#lib/capture/parse.js';
-import { dayToDate, type Day } from '#lib/utils/day.js';
+import { dayToDate, longDayLabel, type Day } from '#lib/utils/day.js';
 
 type Tx = Prisma.TransactionClient;
+/** what the activity log calls them */
+const whatIs = { NOTE: 'note', TODO: 'todo', LOOP: 'question' } as const;
+const MANY = { NOTE: 'notes', TODO: 'to-dos', LOOP: 'questions' } as const;
 
 const threadLink = { select: { id: true, title: true, slug: true } } as const;
 // Children are checklist steps (TO-DOs, ordered) and replies (NOTEs, by time).
@@ -52,7 +59,7 @@ export type CaptureResult =
 export async function missingProject(userId: string, items: ParsedItem[]) {
 	const slugs = [...new Set(items.flatMap((i) => i.project ?? []))];
 	const found = await db.thread.findMany({
-		where: { userId, slug: { in: slugs } },
+		where: { userId, slug: { in: slugs }, roadOnly: false },
 		select: { slug: true }
 	});
 	return slugs.find((s) => !found.some((t) => t.slug === s)) ?? null;
@@ -79,7 +86,10 @@ export async function captureItems(
 	const threads = await db.thread.findMany({
 		where: {
 			userId,
-			OR: [{ slug: { in: slugs } }, ...(defaultThreadId ? [{ id: defaultThreadId }] : [])]
+			OR: [
+				{ slug: { in: slugs }, roadOnly: false },
+				...(defaultThreadId ? [{ id: defaultThreadId }] : [])
+			]
 		},
 		select: { id: true, slug: true, title: true }
 	});
@@ -93,6 +103,7 @@ export async function captureItems(
 	const used = new Map<string, string>(); // id -> title, for the toast
 	const created: Json[] = []; // for webhooks
 	const ids: string[] = [];
+	const places: (string | null)[] = [];
 	await db.$transaction(async (tx) => {
 		for (const item of items) {
 			const thread = item.project
@@ -127,6 +138,7 @@ export async function captureItems(
 			}
 			if (thread) used.set(thread.id, thread.title);
 			ids.push(createdItem.id);
+			places.push(thread?.id ?? null);
 			created.push({
 				id: createdItem.id,
 				type: item.type,
@@ -138,6 +150,36 @@ export async function captureItems(
 			});
 		}
 		await touchThreads(tx, used.keys());
+		// an assistant can still write into a road whose project was deleted
+		for (const id of used.keys()) await reviveThread(userId, id, tx);
+		const written = items.map((item, i) => ({
+			what: whatIs[item.type],
+			did: 'created' as const,
+			title: item.body,
+			threadId: places[i],
+			refId: ids[i]
+		}));
+		await record(
+			tx,
+			userId,
+			(['NOTE', 'TODO', 'LOOP'] as const).flatMap((type): Entry[] => {
+				const some = written.filter((w) => w.what === whatIs[type]);
+				// a pasted plan is one entry, not forty
+				return some.length > 5
+					? [
+							{
+								what: whatIs[type],
+								did: 'many' as const,
+								title: `${some.length} ${MANY[type]}`,
+								detail: some.map((w) => nameOf(w.title)).join(', '),
+								threadId: some.every((w) => w.threadId === some[0].threadId)
+									? some[0].threadId
+									: null
+							}
+						]
+					: some;
+			})
+		);
 	});
 	await emit(userId, 'item.created', created);
 	return { ok: true, count: items.length, projects: [...used.values()], ids };
@@ -146,7 +188,10 @@ export async function captureItems(
 // ---------------------------------------------------------------- changes
 
 async function threadOf(tx: Tx, userId: string, id: string) {
-	return tx.item.findFirst({ where: { id, userId }, select: { threadId: true, type: true } });
+	return tx.item.findFirst({
+		where: { id, userId },
+		select: { threadId: true, type: true, body: true }
+	});
 }
 
 /**
@@ -174,6 +219,14 @@ export async function setItemStatus(
 			}
 		});
 		if (item.threadId) await touchThreads(tx, [item.threadId]);
+		await record(tx, userId, {
+			what: item.type === 'LOOP' ? 'question' : 'todo',
+			did: open ? 'reopened' : status === 'DONE' ? 'done' : 'dropped',
+			title: item.body,
+			detail: (!open && resolution) || '',
+			threadId: item.threadId,
+			refId: id
+		});
 		return 'ok';
 	});
 	if (result === 'ok' && status !== 'OPEN')
@@ -188,6 +241,14 @@ export async function updateNote(userId: string, id: string, body: string) {
 		if (note?.type !== 'NOTE') return false;
 		await tx.item.updateMany({ where: { id, userId }, data: { body, tags: tagsOf(body) } });
 		if (note.threadId) await touchThreads(tx, [note.threadId]);
+		if (note.body !== body)
+			await record(tx, userId, {
+				what: 'note',
+				did: 'edited',
+				title: body,
+				threadId: note.threadId,
+				refId: id
+			});
 		return true;
 	});
 }
@@ -195,11 +256,26 @@ export async function updateNote(userId: string, id: string, body: string) {
 /** Puts an open item on another day, or on no day (someday). Steps move with it. */
 export async function moveItem(userId: string, id: string, day: Day | null) {
 	const date = day ? dayToDate(day) : null;
-	const [moved] = await db.$transaction([
-		db.item.updateMany({ where: { id, userId, parentId: null }, data: { day: date } }),
-		db.item.updateMany({ where: { parentId: id, userId }, data: { day: date } })
-	]);
-	return moved.count > 0;
+	return db.$transaction(async (tx) => {
+		const item = await tx.item.findFirst({
+			where: { id, userId, parentId: null },
+			select: { type: true, body: true, threadId: true }
+		});
+		if (!item) return false;
+		await tx.item.updateMany({
+			where: { userId, OR: [{ id }, { parentId: id }] },
+			data: { day: date }
+		});
+		await record(tx, userId, {
+			what: whatIs[item.type],
+			did: 'moved',
+			title: item.body,
+			detail: day ? `For ${longDayLabel(day)}` : 'For someday',
+			threadId: item.threadId,
+			refId: id
+		});
+		return true;
+	});
 }
 
 /** Adds a checklist step to a to-do. Only to-dos have steps. */
@@ -208,6 +284,7 @@ export async function addStep(userId: string, parentId: string, body: string) {
 		const parent = await tx.item.findFirst({
 			where: { id: parentId, userId, type: 'TODO', parentId: null },
 			select: {
+				body: true,
 				threadId: true,
 				nodeId: true,
 				day: true,
@@ -228,6 +305,14 @@ export async function addStep(userId: string, parentId: string, body: string) {
 			}
 		});
 		if (parent.nodeId) await stepOnRoad(tx, parent.nodeId, step);
+		await record(tx, userId, {
+			what: 'todo',
+			did: 'step',
+			title: parent.body,
+			detail: body,
+			threadId: parent.threadId,
+			refId: parentId
+		});
 		if (parent.threadId) await touchThreads(tx, [parent.threadId]);
 		return true;
 	});
@@ -238,7 +323,7 @@ export async function addReply(userId: string, parentId: string, body: string, t
 	return db.$transaction(async (tx) => {
 		const parent = await tx.item.findFirst({
 			where: { id: parentId, userId, parentId: null },
-			select: { threadId: true }
+			select: { threadId: true, type: true, body: true }
 		});
 		if (!parent) return false;
 		await tx.item.create({
@@ -251,6 +336,14 @@ export async function addReply(userId: string, parentId: string, body: string, t
 				body
 			}
 		});
+		await record(tx, userId, {
+			what: whatIs[parent.type],
+			did: 'replied',
+			title: parent.body,
+			detail: body,
+			threadId: parent.threadId,
+			refId: parentId
+		});
 		if (parent.threadId) await touchThreads(tx, [parent.threadId]);
 		return true;
 	});
@@ -258,11 +351,20 @@ export async function addReply(userId: string, parentId: string, body: string, t
 
 /** Turns a note into a to-do or an open question. */
 export async function convertNote(userId: string, id: string, type: 'TODO' | 'LOOP') {
-	const { count } = await db.item.updateMany({
-		where: { id, userId, type: 'NOTE', parentId: null },
-		data: { type, status: 'OPEN' }
+	return db.$transaction(async (tx) => {
+		const where = { id, userId, type: 'NOTE', parentId: null } as const;
+		const note = await tx.item.findFirst({ where, select: { body: true, threadId: true } });
+		if (!note) return false;
+		await tx.item.updateMany({ where, data: { type, status: 'OPEN' } });
+		await record(tx, userId, {
+			what: 'note',
+			did: 'turned',
+			title: note.body,
+			threadId: note.threadId,
+			refId: id
+		});
+		return true;
 	});
-	return count > 0;
 }
 
 /** Open to-dos and questions in a project, for "this decision settles…". */
@@ -276,11 +378,12 @@ export function openInThread(userId: string, threadId: string) {
 
 /** Files an item (and its steps) into a project, or takes it out of one (null). */
 export async function fileItem(userId: string, id: string, threadId: string | null) {
-	if (threadId && !(await db.thread.count({ where: { id: threadId, userId } }))) return false;
+	if (threadId && !(await db.thread.count({ where: { id: threadId, userId, roadOnly: false } })))
+		return false;
 	return db.$transaction(async (tx) => {
 		const item = await tx.item.findFirst({
 			where: { id, userId, parentId: null },
-			select: { threadId: true, nodeId: true }
+			select: { threadId: true, nodeId: true, type: true, body: true }
 		});
 		if (!item) return false;
 		// a road belongs to its project
@@ -288,6 +391,14 @@ export async function fileItem(userId: string, id: string, threadId: string | nu
 		await tx.item.update({ where: { id }, data: { threadId } });
 		await tx.item.updateMany({ where: { parentId: id, userId }, data: { threadId } });
 		if (threadId) await touchThreads(tx, [threadId]);
+		await record(tx, userId, {
+			what: whatIs[item.type],
+			did: 'filed',
+			title: item.body,
+			detail: threadId ? '' : 'In no project any more',
+			threadId,
+			refId: id
+		});
 		return true;
 	});
 }
@@ -295,8 +406,18 @@ export async function fileItem(userId: string, id: string, threadId: string | nu
 /** Deletes a line; its steps go with it, and if it's on a roadmap, its place there. */
 export async function deleteItem(userId: string, id: string) {
 	return db.$transaction(async (tx) => {
-		const item = await tx.item.findFirst({ where: { id, userId }, select: { nodeId: true } });
+		const item = await tx.item.findFirst({
+			where: { id, userId },
+			select: { nodeId: true, type: true, body: true, threadId: true }
+		});
 		if (!item) return false;
+		await record(tx, userId, {
+			what: whatIs[item.type],
+			did: 'deleted',
+			title: item.body,
+			threadId: item.threadId,
+			refId: id
+		});
 		if (item.nodeId) await takeOffRoad(tx, userId, item.nodeId, false);
 		await tx.item.delete({ where: { id } });
 		return true;
@@ -419,12 +540,20 @@ export async function setOnRoad(
 ): Promise<'ok' | 'missing' | 'full'> {
 	const item = await db.item.findFirst({
 		where: { id, userId, ...topLevel, type: 'TODO', threadId: { not: null } },
-		select: { threadId: true, nodeId: true }
+		select: { threadId: true, nodeId: true, body: true }
 	});
 	if (!item?.threadId) return 'missing';
 	const { threadId, nodeId } = item;
 	return db.$transaction(async (tx) => {
 		if (on && !nodeId && !(await putOnRoad(tx, userId, threadId, [id]))) return 'full';
+		if (on !== !!nodeId)
+			await record(tx, userId, {
+				what: 'roadmap',
+				did: on ? 'on' : 'off',
+				title: item.body,
+				threadId,
+				refId: id
+			});
 		if (!on && nodeId) await takeOffRoad(tx, userId, nodeId);
 		return 'ok';
 	});
@@ -438,9 +567,20 @@ export function countOpen(userId: string) {
  * Sticky notes: notes that aren't in any project yet, newest first. They stay
  * here until filed into a project, turned into a to-do, or deleted.
  */
-export function stickyNotes(userId: string) {
+export async function stickyNotes(userId: string) {
+	// a long text pasted on a day is to read, not to stick up; and this is loaded on every page
+	const pages = await db.$queryRaw<{ id: string }[]>`
+		SELECT id FROM "Item"
+		WHERE "userId" = ${userId}::uuid AND "threadId" IS NULL AND "parentId" IS NULL AND type = 'NOTE'
+			AND (length(body) > 20000 OR (length(body) > ${LONG} AND (day IS NOT NULL OR body LIKE '# %')))`;
 	return db.item.findMany({
-		where: { userId, type: 'NOTE', threadId: null, ...topLevel },
+		where: {
+			userId,
+			type: 'NOTE',
+			threadId: null,
+			...topLevel,
+			...(pages.length && { id: { notIn: pages.map((p) => p.id) } })
+		},
 		orderBy: { createdAt: 'desc' },
 		take: 200,
 		select: { id: true, body: true, color: true, createdAt: true }

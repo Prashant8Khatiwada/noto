@@ -39,6 +39,38 @@ const Tokens = Extension.create({
 	}
 });
 
+/** A picture while writing: small, with an X in its corner to take it out. */
+const Picture = Image.extend({
+	addNodeView() {
+		return ({ node, editor, getPos }) => {
+			const dom = document.createElement('span');
+			dom.className = 'picture';
+			dom.contentEditable = 'false';
+			const img = document.createElement('img');
+			img.src = String(node.attrs.src);
+			img.alt = String(node.attrs.alt ?? '');
+			const x = document.createElement('button');
+			x.type = 'button';
+			x.title = 'Remove';
+			x.setAttribute('aria-label', `Remove ${img.alt || 'picture'}`);
+			// the cursor stays where it is
+			x.addEventListener('mousedown', (e) => e.preventDefault());
+			x.addEventListener('click', (e) => {
+				e.stopPropagation();
+				const at = getPos();
+				if (at === undefined) return;
+				editor
+					.chain()
+					.focus()
+					.deleteRange({ from: at, to: at + node.nodeSize })
+					.run();
+			});
+			dom.append(img, x);
+			return { dom, stopEvent: (e) => e.target === x };
+		};
+	}
+});
+
 export function extensions(placeholder: () => string): AnyExtension[] {
 	return [
 		StarterKit.configure({
@@ -57,7 +89,7 @@ export function extensions(placeholder: () => string): AnyExtension[] {
 		TaskList.configure({ HTMLAttributes: { class: 'task-list' } }),
 		TaskItem.configure({ nested: true, HTMLAttributes: { class: 'task-item' } }),
 		TableKit.configure({ table: { renderWrapper: true } }),
-		Image.configure({ inline: true, allowBase64: false }),
+		Picture.configure({ inline: true, allowBase64: false }),
 		Placeholder.configure({
 			showOnlyCurrent: true,
 			placeholder: ({ editor, node }) => {

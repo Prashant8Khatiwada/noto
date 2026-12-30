@@ -5,7 +5,7 @@ export type StickyColor = (typeof STICKY_COLORS)[number];
 export const stickyColor = (value: string | null | undefined): StickyColor =>
 	STICKY_COLORS.find((c) => c === value) ?? 'yellow';
 
-/** A steady number from a note's id, for its tilt and, if none was picked, its colour. */
+/** A steady number from a note's id, for its colour if none was picked. */
 export function noteNumber(id: string) {
 	let h = 0;
 	for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 9973;

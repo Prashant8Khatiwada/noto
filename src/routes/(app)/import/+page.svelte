@@ -528,7 +528,7 @@
 							</Button>
 						{/each}
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
-						<Button variant="ghost" onclick={copyPrompt}><Copy /> Copy again</Button>
+						<Button variant="outline" onclick={copyPrompt}><Copy /> Copy again</Button>
 					</div>
 				</div>
 				<Field

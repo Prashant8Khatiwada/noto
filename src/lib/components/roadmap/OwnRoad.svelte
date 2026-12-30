@@ -3,14 +3,14 @@
 	// steps to tick, the day it's planned for, and what's still to find out.
 	import type { Snippet } from 'svelte';
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
-	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import Link from '@lucide/svelte/icons/link';
 	import Split from '@lucide/svelte/icons/split';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Section from '#lib/components/app/Section.svelte';
-	import Markdown from '#lib/components/items/Markdown.svelte';
+	import ReadOrVisit from '#lib/components/reader/ReadOrVisit.svelte';
+	import LongText from '#lib/components/reader/LongText.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { everyNode, isQuestion, ticks, type RoadNode } from '#lib/outline.js';
@@ -19,18 +19,22 @@
 	import { cn } from '#lib/utils.js';
 	import type { Person } from '#lib/server/repositories/walking.js';
 	import type { ItemRowData } from '#lib/server/repositories/items.js';
+	import CopyButton from '#lib/components/app/CopyButton.svelte';
 	import DateField from '#lib/components/app/DateField.svelte';
 	import List from '#lib/components/app/List.svelte';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
 	import { postItem } from '#lib/components/items/post.js';
 	import { dateToDay, type Day } from '#lib/utils/day.js';
+	import { plainStep, stepMarkdown, stopMarkdown, written, type CopyAs } from '#lib/copy.js';
 	import { postRoad } from './post.js';
 	import RoadMap from './RoadMap.svelte';
 	import StuckHere from './StuckHere.svelte';
 	import { stageStop } from './stops.js';
 
 	type Props = {
-		road: Pick<OwnRoadmap, 'id' | 'title' | 'stages'> & { thread?: { slug: string } };
+		road: Pick<OwnRoadmap, 'id' | 'title' | 'stages'> & {
+			thread?: { slug: string; roadOnly: boolean };
+		};
 		/** the project's open questions, on the road or not */
 		questions?: ItemRowData[];
 		today: Day;
@@ -70,6 +74,11 @@
 		busy = false;
 	}
 
+	const copyOf =
+		(n: RoadNode, markdown = stepMarkdown) =>
+		(as: CopyAs) =>
+			written(as, plainStep(n, page.url.origin), (s) => markdown(s));
+
 	let side = $state<HTMLElement>();
 	function select(id: string) {
 		picked = id;
@@ -88,8 +97,9 @@
 			rel="noopener noreferrer nofollow"
 			class="rounded-sm underline decoration-muted-foreground/40 underline-offset-4 outline-none hover:text-primary hover:decoration-primary focus-visible:ring-3 focus-visible:ring-ring/50"
 		>
-			{n.title}<ExternalLink class="ml-1.5 inline size-3.5 text-muted-foreground" />
+			{n.title}
 		</a>
+		<ReadOrVisit url={n.url} title={n.title} />
 	{:else}{n.title}{/if}
 {/snippet}
 <!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -111,19 +121,31 @@
 		disabled={busy || isQuestion(n)}
 		onCheckedChange={(v: boolean) => set(n, v)}
 		aria-label={n.title}
-		title={isQuestion(n) ? 'Answer it in the project' : undefined}
+		title={isQuestion(n) ? 'Answer it under Open loops' : undefined}
 		class="mt-1"
+	/>
+{/snippet}
+
+{#snippet copyStep(n: RoadNode)}
+	<CopyButton
+		name={n.title}
+		get={copyOf(n)}
+		class="opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
 	/>
 {/snippet}
 
 {#snippet asked(n: RoadNode)}
 	{#if isQuestion(n) && road.thread}
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved -->
 		<a
-			href="{resolve('/(app)/projects/[slug]', { slug: road.thread.slug })}?view=loops"
+			href={road.thread.roadOnly
+				? resolve('/(app)/open-loops')
+				: `${resolve('/(app)/projects/[slug]', { slug: road.thread.slug })}?view=loops`}
 			class="text-xs font-medium whitespace-nowrap text-warning hover:underline"
 		>
 			Open question
 		</a>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	{/if}
 {/snippet}
 
@@ -143,6 +165,7 @@
 		bind:this={side}
 		class="scroll-mt-20 max-xl:order-first xl:sticky xl:top-22 xl:max-h-[calc(100dvh-7rem)] xl:overflow-y-auto"
 		aria-label="This stop"
+		data-reading
 	>
 		{#if current}
 			<Section title={current === here ? 'Your next stop' : 'This stop'}>
@@ -175,17 +198,22 @@
 								{@render asked(current)}
 							</h3>
 							{#if current.note}
-								<Markdown text={current.note} class="mt-2 text-[15px] leading-7" />
+								<LongText
+									text={current.note}
+									title={current.title}
+									class="mt-2 text-[15px] leading-7"
+								/>
 							{/if}
 						</div>
+						<CopyButton name={current.title} get={copyOf(current, stopMarkdown)} class="-mr-1.5" />
 					</div>
 					{#if current.children.length}
 						<ul class="border-t py-2 text-[15px]">
 							{#each current.children as topic (topic.id)}
 								{@const more = !!topic.note || topic.children.length > 0}
 								{@const choice = topic.kind === 'CHOICE' && topic.children.length > 0}
-								<li class="px-5 py-1.5">
-									<div class="flex items-start gap-3">
+								<li class="py-1.5 pr-3.5 pl-5">
+									<div class="group/row flex items-start gap-3">
 										{@render box(topic)}
 										{#if more && !topic.url && !choice}
 											<button
@@ -226,11 +254,13 @@
 												{/if}
 											</span>
 										{/if}
+										{@render copyStep(topic)}
 									</div>
 									{#if more && (isOpen(topic) || topic.url || choice)}
 										<div class="mt-1 mb-2 ml-7 grid gap-2">
 											{#if topic.note}
-												<Markdown
+												<LongText
+													title={topic.title}
 													text={topic.note}
 													class="text-sm leading-6 text-muted-foreground"
 												/>
@@ -238,7 +268,7 @@
 											{#if topic.children.length}
 												<ul class="grid gap-1.5">
 													{#each topic.children as step (step.id)}
-														<li class="flex items-start gap-3 text-sm leading-6">
+														<li class="group/row flex items-start gap-3 text-sm leading-6">
 															{@render box(step)}
 															<div
 																class={cn('min-w-0 flex-1', step.done && 'text-muted-foreground')}
@@ -246,12 +276,14 @@
 																{@render out(step)}
 																{@render asked(step)}
 																{#if step.note}
-																	<Markdown
+																	<LongText
+																		title={step.title}
 																		text={step.note}
 																		class="text-sm text-muted-foreground"
 																	/>
 																{/if}
 															</div>
+															{@render copyStep(step)}
 														</li>
 													{/each}
 												</ul>

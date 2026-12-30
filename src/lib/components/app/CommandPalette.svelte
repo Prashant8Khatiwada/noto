@@ -9,9 +9,11 @@
 	import { toggleMode } from 'mode-watcher';
 	import { Command as CommandPrimitive } from 'bits-ui';
 	import Circle from '@lucide/svelte/icons/circle';
+	import History from '@lucide/svelte/icons/history';
 	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
 	import Compass from '@lucide/svelte/icons/compass';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
+	import BookOpen from '@lucide/svelte/icons/book-open';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import Plug from '@lucide/svelte/icons/plug';
 	import Code from '@lucide/svelte/icons/code';
@@ -40,6 +42,7 @@
 	import type { Hit } from '#lib/server/repositories/search.js';
 	import Highlight from './Highlight.svelte';
 	import { recent } from './recent.svelte.js';
+	import { startTour } from '#lib/components/tour/guided.svelte.js';
 	import { ui } from './ui-state.svelte.js';
 
 	type Entry = {
@@ -119,6 +122,12 @@
 			run: to(resolve('/(app)/import'))
 		},
 		{
+			label: terms.activity.label,
+			icon: History,
+			also: 'log history what i did deleted',
+			run: to(resolve('/(app)/activity'))
+		},
+		{
 			label: 'Settings',
 			icon: Settings,
 			keys: 'G S',
@@ -160,10 +169,16 @@
 		{ label: 'Record a decision', icon: Scale, run: () => (ui.deciding = true) },
 		{
 			// typing /tour finds it too
-			label: 'Take the tour',
+			label: 'Show me around',
 			icon: CircleHelp,
 			keys: '/tour',
-			also: '/tour /help how to use it sketchroad works guide',
+			also: '/tour take the tour intro help',
+			run: () => startTour()
+		},
+		{
+			label: 'How to use it',
+			icon: BookOpen,
+			also: '/help guide ideas examples what for',
 			run: to(resolve('/(app)/guide'))
 		},
 		{ label: 'Switch light / dark', icon: MoonStar, also: 'theme mode', run: toggleMode },

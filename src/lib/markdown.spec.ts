@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-	isLong,
-	isSimple,
-	linesOf,
-	parseInline,
-	parseMarkdown,
-	looksLikeMarkdown
-} from './markdown.js';
+import { isSimple, linesOf, parseInline, parseMarkdown, looksLikeMarkdown } from './markdown.js';
 
 describe('inline', () => {
 	it('reads bold, italic, code and links', () => {
@@ -190,13 +183,4 @@ describe('text cut at the width of a terminal', () => {
 		])
 			expect(linesOf(t)).toEqual(t.split('\n'));
 	});
-});
-
-it('shows long documents as a file, but not code on its own', () => {
-	const code = '```js\n' + 'let a = 1;\n'.repeat(200) + '```';
-	expect(isLong('# A\n' + '- b\n'.repeat(30))).toBe(true);
-	expect(isLong('word '.repeat(400))).toBe(true);
-	expect(isLong('# A\n- b\n- c')).toBe(false);
-	expect(isLong(code)).toBe(false);
-	expect(isLong(`# Title\n${code}`)).toBe(true);
 });

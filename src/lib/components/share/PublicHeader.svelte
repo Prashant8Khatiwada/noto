@@ -27,7 +27,7 @@
 			Explore
 		</Button>
 		<Button
-			href={resolve('/tour')}
+			href={signedIn ? resolve('/(app)/guide') : resolve('/tour')}
 			variant="ghost"
 			size="sm"
 			class="text-muted-foreground max-sm:hidden"

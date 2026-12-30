@@ -10,7 +10,8 @@
 		text,
 		class: className,
 		filesBase = '/files/',
-		plainTags = false
+		plainTags = false,
+		doc = false
 	}: {
 		text: string;
 		class?: string;
@@ -18,9 +19,17 @@
 		filesBase?: string;
 		/** tags as text, not links (pages for people without Knowledge) */
 		plainTags?: boolean;
+		/** as a page of documentation: larger headings, which can be jumped to (#doc-3) */
+		doc?: boolean;
 	} = $props();
 	const file = (url: string) => (url.startsWith('/files/') ? filesBase + url.slice(7) : url);
 	const blocks = $derived(parseMarkdown(text));
+	/** Is there text right before or after a picture? It gets a line of its own; pictures share one. */
+	function words(nodes: Inline[], i: number, step: 1 | -1) {
+		let at = nodes[i + step];
+		if (at?.t === 'text' && !at.v.trim()) at = nodes[i + 2 * step];
+		return !!at && at.t !== 'img';
+	}
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- links to other sites, not app routes -->
@@ -42,20 +51,22 @@
 				onclick={(e) => e.stopPropagation()}
 			>
 				{@render inline(n.c)}
-			</a>{:else if n.t === 'img'}<a
+			</a>{:else if n.t === 'img'}{#if words(nodes, i, -1)}<br />{/if}<a
 				href={file(n.src)}
 				target="_blank"
 				rel="noopener"
-				class="my-1 block w-fit"
+				title="Look at it"
+				data-picture
+				class="my-1 mr-2 inline-block w-fit max-w-full cursor-zoom-in align-top"
 				onclick={(e) => e.stopPropagation()}
 			>
 				<img
 					src={file(n.src)}
 					alt={n.alt}
 					loading="lazy"
-					class="max-h-80 max-w-full rounded-lg border object-contain"
+					class="{doc ? 'max-h-120' : 'max-h-48'} max-w-full rounded-lg border object-contain"
 				/>
-			</a>{:else if n.t === 'tag' && plainTags}<span
+			</a>{#if words(nodes, i, 1)}<br />{/if}{:else if n.t === 'tag' && plainTags}<span
 				class="rounded-md bg-primary/10 px-1.5 py-0.5 text-[0.85em] font-medium text-primary"
 			>
 				+{n.v}
@@ -71,18 +82,35 @@
 			row
 		)}{/each}{/snippet}
 
-{#if isSimple(blocks) && blocks[0].t === 'p'}
+{#if isSimple(blocks) && blocks[0].t === 'p' && !doc}
 	<p class={cn('break-words', className)}>{@render inline(blocks[0].lines[0])}</p>
 {:else}
-	<div class={cn('grid grid-cols-[minmax(0,1fr)] gap-2 break-words', className)}>
+	<div
+		class={cn('grid grid-cols-[minmax(0,1fr)] gap-2 break-words', doc && 'doc gap-5', className)}
+	>
 		{#each blocks as b, bi (bi)}
 			{#if b.t === 'h'}
 				{#if b.level === 1}
-					<h3 class="text-lg leading-7 font-semibold tracking-tight">{@render inline(b.c)}</h3>
+					<h3
+						id={doc ? `doc-${bi}` : undefined}
+						class={cn(
+							'text-lg leading-7 font-semibold tracking-tight',
+							doc && 'text-2xl leading-8'
+						)}
+					>
+						{@render inline(b.c)}
+					</h3>
 				{:else if b.level === 2}
-					<h4 class="text-base font-semibold">{@render inline(b.c)}</h4>
+					<h4
+						id={doc ? `doc-${bi}` : undefined}
+						class={cn('text-base font-semibold', doc && 'text-xl leading-8 tracking-tight')}
+					>
+						{@render inline(b.c)}
+					</h4>
 				{:else}
-					<h5 class="font-semibold">{@render inline(b.c)}</h5>
+					<h5 id={doc ? `doc-${bi}` : undefined} class={cn('font-semibold', doc && 'text-lg')}>
+						{@render inline(b.c)}
+					</h5>
 				{/if}
 			{:else if b.t === 'p'}
 				<p>{@render lines(b.lines)}</p>

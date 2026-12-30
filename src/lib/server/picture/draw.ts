@@ -45,7 +45,7 @@ export function drawRoad(page: RoadPage): string {
 		x: EDGE + column * (i + 0.5),
 		y: 372 + shaky(i + 40) * 20
 	}));
-	const line = [{ x: EDGE - 30, y: 386 }, ...at.slice(0, -1), { x: at[slots - 1].x - 14, y: 384 }];
+	const line = [...at.slice(0, -1), { x: at[slots - 1].x - 14, y: 384 }];
 	const mid = (i: number) => (line[i].x + line[i + 1].x) / 2;
 	const d = line.slice(1).reduce((path, p, i) => {
 		const q = line[i];
@@ -57,16 +57,17 @@ export function drawRoad(page: RoadPage): string {
 	shown.forEach((s, i) => {
 		const p = at[i];
 		const name = stopName(s.title);
-		// its steps, as marks on the way there
+		// its steps, as marks on the way on from it
 		const steps = Math.min(5, s.steps.filter((_, k) => !isOption(s, k)).length);
 		for (let k = 0; k < steps; k++) {
-			const x = (i ? mid(i) : p.x - 62) + (k - (steps - 1) / 2) * 13;
+			const next = line[i + 1];
+			const x = mid(i) + (k - (steps - 1) / 2) * 13;
 			// where the line is there
-			const u = Math.max(0, (x - line[i].x) / (p.x - line[i].x));
-			const y = line[i].y + (p.y - line[i].y) * u * u * (3 - 2 * u);
+			const u = (x - p.x) / (next.x - p.x);
+			const y = p.y + (next.y - p.y) * u * u * (3 - 2 * u);
 			const lean = shaky(i * 9 + k) * 2;
 			// close to a ring there's no room for them
-			if (p.x - x > 44)
+			if (Math.min(x - p.x, next.x - x) > 44)
 				out.push(
 					`<path d="M${x + lean} ${y - 11}L${x - lean} ${y + 11}" stroke="${PENCIL}" stroke-width="2.6" />`
 				);

@@ -12,6 +12,8 @@ const ctx = await browser.newContext({
 	viewport: { width: 1280, height: 900 },
 	timezoneId: 'Asia/Kathmandu'
 });
+// no tour in the way
+await ctx.addInitScript("try{localStorage.setItem('sketchroad:toured','1')}catch{}");
 const page = await ctx.newPage();
 /** @type {string[]} */
 const errors = [];
@@ -240,6 +242,7 @@ check(
 	)
 );
 await capture('Bring the spare keys');
+await page.getByText('Bring the spare keys').waitFor();
 check(
 	'captured line lands on the viewed day',
 	await page.getByText('Bring the spare keys').isVisible()
@@ -538,12 +541,15 @@ await page.getByRole('dialog').first().waitFor({ state: 'detached' });
 await page.keyboard.press('Meta+k');
 await palette.locator('input:focus').waitFor();
 await page.keyboard.type('/tour');
-await palette.getByRole('option', { name: /Take the tour/ }).waitFor();
+await palette.getByRole('option', { name: /Show me around/ }).waitFor();
 await page.waitForTimeout(400);
 await shot('21c-palette-tour', false);
 await page.keyboard.press('Enter');
-await page.waitForURL('**/guide');
-check('/tour in the search opens the tour', true);
+const guidedTour = page.locator('[data-tours]');
+await guidedTour.waitFor();
+check('/tour in the search lists the tours', true);
+await page.keyboard.press('Escape');
+await guidedTour.waitFor({ state: 'detached' });
 await palette.waitFor({ state: 'detached' });
 await page.keyboard.press('g');
 await page.keyboard.press('d');

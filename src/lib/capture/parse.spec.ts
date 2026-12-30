@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseCapture, parseDateWord, tagsOf } from './parse.js';
+import { wholeNote, parseCapture, parseDateWord, tagsOf } from './parse.js';
 
 // 2026-12-21 is a Monday
 const today = '2026-12-21';
@@ -193,5 +193,22 @@ describe('a pasted document', () => {
 		expect(bodies('# A\n- x\n\n# B\n- y')).toEqual(['# A\n- x', '# B\n- y']);
 		expect(bodies('# A\n- x\n\n[] do it\n? why')).toEqual(['# A\n- x', 'do it', 'why']);
 		expect(bodies('# A\n- x\n\nBuy milk')).toEqual(['# A\n- x', 'Buy milk']);
+	});
+});
+
+describe('wholeNote', () => {
+	it('keeps a long pasted text as one note, whatever its lines look like', () => {
+		const text = '[] one\r\n\r\n? two #flat-hunt @fri\n# Three +python';
+		expect(wholeNote(text)).toEqual([
+			{
+				type: 'NOTE',
+				body: '[] one\n\n? two #flat-hunt @fri\n# Three +python',
+				project: null,
+				day: undefined,
+				steps: [],
+				tags: ['python']
+			}
+		]);
+		expect(wholeNote(' \n ')).toEqual([]);
 	});
 });

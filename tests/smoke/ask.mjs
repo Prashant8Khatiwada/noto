@@ -11,6 +11,8 @@ const ctx = await browser.newContext({
 	viewport: { width: 1440, height: 900 },
 	colorScheme: 'dark'
 });
+// no tour in the way
+await ctx.addInitScript("try{localStorage.setItem('sketchroad:toured','1')}catch{}");
 const page = await ctx.newPage();
 page.setDefaultTimeout(10_000);
 let failed = 0;

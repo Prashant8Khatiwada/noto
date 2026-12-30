@@ -3,6 +3,7 @@ import { stageStop } from '#lib/components/roadmap/stops.js';
 import { countRoad, everyNode, readRoad, tick, type NodeRow, type RoadNode } from '#lib/outline.js';
 import { progress } from '#lib/roadmap.js';
 import { db } from '#lib/server/db/client.js';
+import { record } from '#lib/server/repositories/activity.js';
 import type { Prisma } from '#lib/server/generated/prisma/client.js';
 
 // Walking a road together. There is one road, the owner's; everybody ticks it off for
@@ -166,6 +167,14 @@ export async function tickWalk(userId: string, roadmapId: string, nodeId: string
 		]);
 		const change = tick(roadOf(nodes, new Map(ticks.map((t) => [t.nodeId, t.at]))), nodeId, on);
 		if (!change) return false;
+		const line = nodes.find((n) => n.id === nodeId);
+		if (line)
+			await record(tx, userId, {
+				what: 'roadmap',
+				did: on ? 'ticked' : 'unticked',
+				title: line.title,
+				refId: nodeId
+			});
 		const pick = (done: boolean) => change.nodes.filter((n) => n.done === done).map((n) => n.id);
 		await tx.walkTick.deleteMany({ where: { walkerId: walker.id, nodeId: { in: pick(false) } } });
 		await tx.walkTick.createMany({
@@ -182,7 +191,12 @@ export async function tickWalk(userId: string, roadmapId: string, nodeId: string
 export async function inviteAlong(userId: string, roadmapId: string) {
 	const road = await db.roadmap.findFirst({
 		where: { id: roadmapId, userId },
-		select: { walkToken: true, updatedAt: true }
+		select: {
+			walkToken: true,
+			updatedAt: true,
+			threadId: true,
+			thread: { select: { title: true } }
+		}
 	});
 	if (!road) return false;
 	if (road.walkToken) return true;
@@ -198,6 +212,13 @@ export async function inviteAlong(userId: string, roadmapId: string) {
 			update: {}
 		})
 	]);
+	await record(db, userId, {
+		what: 'roadmap',
+		did: 'opened',
+		title: road.thread.title,
+		threadId: road.threadId,
+		refId: roadmapId
+	});
 	return true;
 }
 
@@ -205,13 +226,26 @@ export async function inviteAlong(userId: string, roadmapId: string) {
 export async function closeInvite(userId: string, roadmapId: string) {
 	const road = await db.roadmap.findFirst({
 		where: { id: roadmapId, userId },
-		select: { updatedAt: true }
+		select: {
+			updatedAt: true,
+			walkToken: true,
+			threadId: true,
+			thread: { select: { title: true } }
+		}
 	});
 	if (!road) return false;
 	await db.roadmap.updateMany({
 		where: { id: roadmapId, userId },
 		data: { walkToken: null, updatedAt: road.updatedAt }
 	});
+	if (road.walkToken)
+		await record(db, userId, {
+			what: 'roadmap',
+			did: 'closed',
+			title: road.thread.title,
+			threadId: road.threadId,
+			refId: roadmapId
+		});
 	return true;
 }
 
@@ -248,6 +282,13 @@ export async function comeAlong(userId: string, token: string) {
 			create: { roadmapId: road.id, userId },
 			update: {}
 		});
+		await record(tx, userId, {
+			what: 'roadmap',
+			did: 'joined',
+			title: road.title,
+			detail: `With ${road.by}`,
+			refId: road.id
+		});
 		return { id: road.id };
 	});
 }
@@ -259,6 +300,20 @@ export async function leaveRoad(userId: string, roadmapId: string, walkerId?: st
 			? { id: walkerId, roadmapId, userId: { not: userId }, roadmap: { userId } }
 			: { roadmapId, userId, roadmap: { userId: { not: userId } } }
 	});
+	const road =
+		count && !walkerId
+			? await db.roadmap.findUnique({
+					where: { id: roadmapId },
+					select: { thread: { select: { title: true } } }
+				})
+			: null;
+	if (road)
+		await record(db, userId, {
+			what: 'roadmap',
+			did: 'left',
+			title: road.thread.title,
+			refId: roadmapId
+		});
 	return count > 0;
 }
 

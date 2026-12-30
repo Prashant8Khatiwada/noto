@@ -256,16 +256,6 @@ export function parseMarkdown(text: string): Block[] {
 export const isSimple = (blocks: Block[]) =>
 	blocks.length === 1 && blocks[0].t === 'p' && blocks[0].lines.length === 1;
 
-/** One code block and nothing else: it has a box of its own already. */
-export function isOnlyCode(text: string): boolean {
-	const blocks = parseMarkdown(text);
-	return blocks.length === 1 && blocks[0].t === 'code';
-}
-
-/** Too long to read in a list: it shows as a file that opens. */
-export const isLong = (text: string) =>
-	(text.length > 1500 || text.split('\n').filter((l) => l.trim()).length > 25) && !isOnlyCode(text);
-
 /** Text somebody pasted: is it written in Markdown? One such line is enough. */
 export function looksLikeMarkdown(text: string): boolean {
 	const lines = text.replace(/\r\n?/g, '\n').split('\n');

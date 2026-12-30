@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { tick, untrack } from 'svelte';
 	import { applyAction, enhance } from '$app/forms';
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -21,11 +21,10 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import { ui } from '#lib/components/app/ui-state.svelte.js';
-	import { isLong, isOnlyCode } from '#lib/markdown.js';
-	import DocCard from './DocCard.svelte';
-	import { looksLikeConversation } from '#lib/conversations.js';
-	import MessagesSquare from '@lucide/svelte/icons/messages-square';
-	import { parseCapture, type ItemKind } from '#lib/capture/parse.js';
+	import { looksLikeDocument } from '#lib/docs.js';
+	import { guided, startTour } from '#lib/components/tour/guided.svelte.js';
+	import { isChat, MAX_CONVERSATION } from '#lib/conversations.js';
+	import { parseCapture, wholeNote, type ItemKind } from '#lib/capture/parse.js';
 	import { isReference } from '#lib/reference.js';
 	import { itemNames } from '#lib/terms.js';
 	import { cn } from '#lib/utils.js';
@@ -68,33 +67,41 @@
 		defaultProject && dismissedDefault !== defaultProject.id ? defaultProject : null
 	);
 
-	// long texts pasted here: each a card under the box, saved as one note
-	let docs = $state<string[]>([]);
-	function takePaste(t: string) {
-		if (isOnlyCode(t)) return false;
-		// a long list of to-dos or lines is still many items, so it goes in the box
-		const whole = looksLikeConversation(t) || (isLong(t) && parseCapture(t, today).length === 1);
-		if (whole) docs.push(t.trim());
-		return whole;
+	// a long text pasted here (a chat, a page of docs) is one note, not one for each line
+	let pasted = $state(0);
+	const whole = $derived(pasted > 0 && text.length > pasted / 2);
+	function takePaste(t: string, md: string) {
+		const marked = (s: string) => parseCapture(s, today).some((p) => p.type !== 'NOTE');
+		const reading = isChat(t) || looksLikeDocument(md) || (t.length > 1500 && !marked(md));
+		if (reading && !marked(text)) pasted = t.length;
+		return false; // it goes in the box like anything else
 	}
-	function removeDoc(i: number) {
-		docs.splice(i, 1);
-		error = '';
-	}
-	function sortIt(i: number) {
-		ui.conversation = docs[i];
+	function sortIt() {
+		ui.conversation = text;
+		text = '';
 		const into = target ? `?project=${target.id}` : '';
 		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved here
 		void goto(`${resolve('/(app)/import')}${into}`);
 	}
-	async function toBox(i: number) {
-		text = text.trim() ? `${text}\n${docs[i]}` : docs[i];
-		removeDoc(i);
-		await tick();
-		box?.focus();
-	}
 
-	const parsed = $derived(parseCapture(text, today));
+	// the tour writes a few lines here to show what they become; what's being written is
+	// left alone, and nothing of the tour's stays or is saved
+	let shown = '';
+	$effect(() => {
+		const line = guided.typing;
+		untrack(() => {
+			if (text !== shown) return;
+			text = shown = line;
+		});
+	});
+	const tourCommand = {
+		key: 'tour',
+		label: 'Show me around',
+		hint: '/tour',
+		run: () => startTour()
+	};
+
+	const parsed = $derived(whole ? wholeNote(text) : parseCapture(text, today));
 	// the marks under the box: click to put one in, hover to see how to use it
 	const marks = [
 		{
@@ -184,7 +191,7 @@
 	let fileInput = $state<HTMLInputElement>();
 
 	function save() {
-		if (!uploading && (parsed.length || docs.length)) form?.requestSubmit();
+		if (!uploading && parsed.length) form?.requestSubmit();
 	}
 
 	function summary(count: number, names: string[]) {
@@ -197,6 +204,7 @@
 	bind:this={form}
 	method="POST"
 	action="{resolve('/(app)/items')}?/capture"
+	data-tour="write"
 	class={cn(
 		// focus only changes colour (border + a soft ring drawn as a shadow), never size
 		'@container rounded-2xl border bg-card shadow-xs transition-[border-color,box-shadow] focus-within:border-primary/50 focus-within:ring-2 focus-within:ring-primary/10',
@@ -213,7 +221,6 @@
 			if (result.type === 'success') {
 				const d = result.data as { captured: number; projects: string[] };
 				text = '';
-				docs = [];
 				toast.success(summary(d.captured, d.projects));
 				await invalidateAll();
 				box?.focus();
@@ -229,6 +236,7 @@
 	}}
 >
 	<input type="hidden" name="threadId" value={target?.id ?? ''} />
+	<input type="hidden" name="whole" value={whole ? '1' : ''} />
 	<input type="hidden" name="day" value={defaultDay ?? ''} />
 	<div class="relative">
 		<RichText
@@ -241,15 +249,20 @@
 			{autofocus}
 			{suggest}
 			onpastetext={takePaste}
+			commands={[tourCommand]}
+			quiet={guided.tour !== ''}
 			placeholder={placeholder ??
 				(target
 					? 'Write something…'
 					: defaultDay
 						? `Add to ${dayLabel(defaultDay, today)}…`
-						: 'Write a line, or paste Markdown or a whole AI chat…')}
+						: 'Write a line, or paste a page of docs or a whole AI chat…')}
 			class="max-h-[420px] min-h-24 overflow-y-auto pt-5 pr-6 pb-3 pl-13 text-base leading-7"
 			onsubmit={save}
-			oninput={() => (error = '')}
+			oninput={() => {
+				error = '';
+				if (!text.trim()) pasted = 0;
+			}}
 			oncancel={() => (document.activeElement as HTMLElement | null)?.blur()}
 		/>
 		<PenLine
@@ -257,32 +270,6 @@
 			aria-hidden="true"
 		/>
 	</div>
-
-	{#if docs.length}
-		<ul class="grid gap-2 px-4 pb-4" aria-label="Pasted texts">
-			{#each docs as doc, i (i)}
-				<li class="flex flex-wrap items-center gap-2">
-					<input type="hidden" name="doc" value={doc} />
-					<DocCard text={doc} onremove={() => removeDoc(i)}>
-						{#snippet actions()}
-							<Button variant="outline" onclick={() => toBox(i)}>Edit in the box</Button>
-						{/snippet}
-					</DocCard>
-					{#if looksLikeConversation(doc)}
-						<Button
-							variant="ghost"
-							size="sm"
-							class="text-primary"
-							title="A road with stops, open questions and notes"
-							onclick={() => sortIt(i)}
-						>
-							<MessagesSquare /> Make a plan of it
-						</Button>
-					{/if}
-				</li>
-			{/each}
-		</ul>
-	{/if}
 
 	<!-- where it goes and, while writing, what will be saved -->
 	<div
@@ -339,6 +326,16 @@
 				</span>
 			{/each}
 			{#if parsed.length > 4}<span>and {parsed.length - 4} more</span>{/if}
+			{#if whole && text.length <= MAX_CONVERSATION && isChat(text)}
+				<button
+					type="button"
+					class="ml-auto shrink-0 rounded-sm underline-offset-4 hover:text-foreground hover:underline"
+					title="Sort this chat into a road, to-dos or notes"
+					onclick={sortIt}
+				>
+					Make a plan of it
+				</button>
+			{/if}
 		{/if}
 	</div>
 
@@ -412,7 +409,7 @@
 			<Button
 				type="submit"
 				size="sm"
-				disabled={pending || uploading > 0 || !(parsed.length || docs.length)}
+				disabled={pending || uploading > 0 || parsed.length === 0}
 				aria-label="Save"
 				title="Save (Enter)"
 			>

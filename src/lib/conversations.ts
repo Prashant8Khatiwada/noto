@@ -211,12 +211,16 @@ export function answerIn(text: string): Read | null {
  */
 export function looksLikeConversation(text: string): boolean {
 	if (text.length > MAX_CONVERSATION) return false;
+	return isChat(text) || text.length > 1500;
+}
+/** Not only long: it says who said what, or answers our prompt. */
+export function isChat(text: string): boolean {
 	if (answerIn(text)) return true;
 	const turns =
 		text.match(
 			/^\s*(?:\*\*)?(?:you said|chatgpt said|claude responded|gemini said|you|me|user|human|assistant|ai|chatgpt|claude|gemini|copilot)(?:\*\*)?\s*:/gim
 		)?.length ?? 0;
-	return (turns >= 2 && text.length > 200) || text.length > 1500;
+	return turns >= 2 && text.length > 200;
 }
 
 /** What the page sends to be saved, after the user has checked it. */

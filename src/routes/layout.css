@@ -169,90 +169,61 @@
 	}
 }
 
-/* Sticky notes: real paper, written by hand, with the gummed edge on top and the
-   free corner lifting off the page. Bright sheets by day; at night dark sheets
-   written on in coloured ink, so a note never lights up a dark screen. */
+/* Sticky notes: the app's own cards, each with a wash of colour. Ink, blue and borders are
+   the app's; only the wash and the dot are a note's own. */
 @layer components {
 	.paper {
-		--paper: oklch(0.93 0.13 98);
-		--paper-ink: oklch(0.29 0.045 80);
-		--color-foreground: var(--paper-ink);
-		--color-primary: var(--paper-ink);
-		--color-muted-foreground: color-mix(in oklab, var(--paper-ink) 74%, var(--paper));
-		--color-muted: color-mix(in oklab, var(--paper-ink) 10%, transparent);
-		--color-border: color-mix(in oklab, var(--paper-ink) 25%, transparent);
-		--color-input: color-mix(in oklab, var(--paper-ink) 45%, transparent);
-		background-color: var(--paper);
-		color: var(--paper-ink);
+		--paper: oklch(0.968 0.045 92);
+		--paper-edge: oklch(0.895 0.072 92);
+		--dot: oklch(0.83 0.15 92);
 	}
 	.paper[data-paper='pink'] {
-		--paper: oklch(0.87 0.085 0);
-		--paper-ink: oklch(0.29 0.06 0);
+		--paper: oklch(0.968 0.022 5);
+		--paper-edge: oklch(0.895 0.035 5);
+		--dot: oklch(0.72 0.13 5);
 	}
 	.paper[data-paper='blue'] {
-		--paper: oklch(0.88 0.07 230);
-		--paper-ink: oklch(0.28 0.055 245);
+		--paper: oklch(0.968 0.022 250);
+		--paper-edge: oklch(0.895 0.035 250);
+		--dot: oklch(0.72 0.13 250);
 	}
 	.paper[data-paper='green'] {
-		--paper: oklch(0.9 0.1 145);
-		--paper-ink: oklch(0.28 0.055 150);
+		--paper: oklch(0.968 0.03 155);
+		--paper-edge: oklch(0.895 0.048 155);
+		--dot: oklch(0.72 0.13 155);
 	}
 	.paper[data-paper='violet'] {
-		--paper: oklch(0.86 0.075 300);
-		--paper-ink: oklch(0.28 0.07 295);
+		--paper: oklch(0.968 0.022 300);
+		--paper-edge: oklch(0.895 0.035 300);
+		--dot: oklch(0.72 0.13 300);
 	}
 	.dark .paper {
-		--paper: oklch(0.335 0.042 82);
-		--paper-ink: oklch(0.91 0.1 94);
-		--gum: oklch(0.82 0.14 92);
+		--paper: oklch(0.305 0.03 85);
+		--paper-edge: oklch(0.42 0.045 85);
 	}
 	.dark .paper[data-paper='pink'] {
-		--paper: oklch(0.325 0.055 0);
-		--paper-ink: oklch(0.89 0.07 5);
-		--gum: oklch(0.75 0.14 0);
+		--paper: oklch(0.305 0.03 5);
+		--paper-edge: oklch(0.42 0.045 5);
 	}
 	.dark .paper[data-paper='blue'] {
-		--paper: oklch(0.325 0.05 245);
-		--paper-ink: oklch(0.89 0.065 232);
-		--gum: oklch(0.74 0.12 235);
+		--paper: oklch(0.305 0.03 250);
+		--paper-edge: oklch(0.42 0.045 250);
 	}
 	.dark .paper[data-paper='green'] {
-		--paper: oklch(0.325 0.045 160);
-		--paper-ink: oklch(0.9 0.085 150);
-		--gum: oklch(0.76 0.13 152);
+		--paper: oklch(0.305 0.03 155);
+		--paper-edge: oklch(0.42 0.045 155);
 	}
 	.dark .paper[data-paper='violet'] {
-		--paper: oklch(0.325 0.06 295);
-		--paper-ink: oklch(0.89 0.065 300);
-		--gum: oklch(0.73 0.13 298);
+		--paper: oklch(0.305 0.03 300);
+		--paper-edge: oklch(0.42 0.045 300);
 	}
-	/* flags and colour dots show the ink's colour at night: the sheets are too alike */
-	.dark .paper-chip {
-		background-color: var(--gum);
+	.paper-chip {
+		background-color: var(--dot);
 	}
 	.sheet {
-		font-family: var(--font-hand);
-		border-radius: 2px 2px 28px 2px / 2px 2px 7px 2px;
-		background-image: linear-gradient(
-			to bottom,
-			oklch(0 0 0 / 7%),
-			oklch(0 0 0 / 3%) 1.9rem,
-			transparent 2.1rem,
-			transparent 70%,
-			oklch(1 0 0 / 16%)
-		);
-		box-shadow:
-			0 1px 1px oklch(0 0 0 / 12%),
-			0 14px 18px -12px oklch(0 0 0 / 45%);
-	}
-	.dark .sheet {
-		background-image: linear-gradient(
-			to bottom,
-			var(--gum) 3px,
-			oklch(1 0 0 / 6%) 3px,
-			oklch(1 0 0 / 3%) 2rem,
-			transparent 2.1rem
-		);
+		@apply rounded-xl border text-foreground shadow-xs transition-shadow;
+		background-color: var(--paper);
+		border-color: var(--paper-edge);
 	}
 	.dragging-note,
 	.dragging-note * {
@@ -265,39 +236,36 @@
 		overscroll-behavior: contain;
 	}
 	.note-text .rich {
-		@apply text-[17px] leading-6;
+		@apply text-[15px] leading-6;
 	}
 	.note-text .rich > * + * {
 		@apply mt-1;
 	}
 	.note-text .rich h1 {
-		@apply mt-0 text-xl leading-7 font-semibold tracking-normal;
+		@apply mt-0 font-hand text-xl leading-7 font-normal tracking-normal;
 	}
 	.note-text .rich h2 {
-		@apply mt-0 text-lg leading-6 font-semibold;
+		@apply mt-0 font-hand text-lg leading-6 font-normal;
 	}
 	.note-text .rich li.task-item > label {
-		@apply pointer-events-auto mt-1;
+		@apply pointer-events-auto mt-[3px];
 	}
 	.note-text .rich li.task-item > label input {
-		@apply block size-4 shrink-0 cursor-pointer appearance-none rounded-[3px] border-[1.5px] border-muted-foreground/70;
+		@apply block size-[18px] shrink-0 cursor-pointer appearance-none rounded-full border-[1.5px] border-muted-foreground/60 transition-colors hover:border-primary;
 	}
 	.note-text .rich li.task-item > label input:checked {
-		background: center / 100% no-repeat
-			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.5 6.5 12 13.5 3.5'/%3E%3C/svg%3E");
+		@apply border-primary bg-primary;
+		background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 8.3 7 10.8 11.5 5.6'/%3E%3C/svg%3E");
 	}
 	.note-text .rich li.task-item[data-checked='true'] > div > p {
-		text-decoration: line-through;
-		@apply opacity-60;
+		@apply text-muted-foreground line-through;
 	}
 	.note-text[data-more] {
 		mask-image: linear-gradient(to bottom, black calc(100% - 2.5rem), transparent);
 	}
-	/* held in the hand: further from the page, softer shadow */
+	/* off the board or being written on: above the page, like a menu */
 	.sheet[data-lifted] {
-		box-shadow:
-			0 2px 3px oklch(0 0 0 / 10%),
-			0 28px 34px -14px oklch(0 0 0 / 50%);
+		@apply shadow-lg;
 	}
 }
 
@@ -365,10 +333,22 @@
 		@apply text-primary underline underline-offset-2;
 	}
 	.rich img {
-		@apply inline-block max-h-40 rounded-md border align-middle;
+		@apply inline-block max-h-32 rounded-lg border align-middle;
 	}
-	.rich img.ProseMirror-selectednode {
+	.rich .picture {
+		@apply relative my-1 mr-1.5 inline-block max-w-full rounded-lg align-middle;
+	}
+	.rich .picture.ProseMirror-selectednode {
 		@apply ring-2 ring-primary;
+	}
+	.rich .picture > button {
+		@apply absolute top-1.5 right-1.5 size-6 cursor-pointer rounded-full border bg-popover text-popover-foreground shadow-sm transition-colors hover:bg-muted;
+	}
+	.rich .picture > button::before {
+		content: '';
+		@apply absolute inset-0 bg-current;
+		mask: center / 14px no-repeat
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M18 6 6 18M6 6l12 12'/%3E%3C/svg%3E");
 	}
 	/* to-dos: a round box like the lists, steps indented under them */
 	.rich .task-list {
@@ -415,6 +395,34 @@
 	}
 	.rich pre.is-empty::before {
 		@apply font-sans text-xs;
+	}
+}
+
+/* Documentation in the reader: air above each part, and room between the lines of a list */
+@layer components {
+	.doc > :is(h3, h4, h5) {
+		scroll-margin-top: 1.5rem;
+	}
+	.doc > :is(h3, h4, h5):not(:first-child) {
+		margin-top: 1.25rem;
+	}
+	.doc > :is(ul, ol) {
+		row-gap: 0.5rem;
+	}
+}
+
+/* The guided tour: one thing lit, the rest of the page dimmed around it */
+.tour-light {
+	box-shadow: 0 0 0 200vmax oklch(0.15 0.02 262 / 55%);
+	transition:
+		left 260ms ease-out,
+		top 260ms ease-out,
+		width 260ms ease-out,
+		height 260ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+	.tour-light {
+		transition: none;
 	}
 }
 

@@ -3,6 +3,7 @@ import {
 	deleteThread,
 	finishNextStep,
 	getThreadBySlug,
+	reviveThread,
 	threadProgress,
 	setArchived,
 	setPinned,
@@ -11,11 +12,13 @@ import {
 } from '#lib/server/repositories/thread.js';
 import { projectOpenItems, referenceNotes } from '#lib/server/repositories/items.js';
 import { company } from '#lib/server/repositories/walking.js';
+import { publishedThreads } from '#lib/server/repositories/published.js';
 import { projectRoad } from '#lib/server/repositories/roadmaps.js';
 import { projectTimeline } from '#lib/server/repositories/timeline.js';
 import { activeThreadDecisions } from '#lib/server/repositories/decisions.js';
 import { editThreadSchema, nextStepSchema } from '#lib/schemas/thread.js';
 import { userTimeZone, userToday } from '#lib/server/user-day.js';
+import { KEEP } from '#lib/activity.js';
 import { z } from 'zod';
 import {
 	enableShareLink,
@@ -54,9 +57,14 @@ async function requireThread(userId: string, slug: string) {
 export const load: PageServerLoad = async ({ parent, params, url, cookies }) => {
 	const { user } = await parent();
 	const thread = await requireThread(user.id, params.slug);
+	// deleted as a project: only its roadmap is there
+	if (thread.roadOnly) {
+		const road = await projectRoad(user.id, thread.id);
+		if (road) redirect(303, `/roadmap/${road.id}`);
+	}
 	// the story from the beginning by default; ?order=desc puts the newest first
 	const order = url.searchParams.get('order') === 'desc' ? 'desc' : 'asc';
-	const [timeline, open, decisions, sharing, comments, progress, reference, road] =
+	const [timeline, open, decisions, sharing, comments, progress, reference, road, published] =
 		await Promise.all([
 			projectTimeline(user.id, thread, userTimeZone(cookies), order),
 			projectOpenItems(user.id, thread.id),
@@ -65,7 +73,8 @@ export const load: PageServerLoad = async ({ parent, params, url, cookies }) => 
 			listComments(thread.id),
 			threadProgress(thread.id),
 			referenceNotes(user.id, thread.id),
-			projectRoad(user.id, thread.id)
+			projectRoad(user.id, thread.id),
+			publishedThreads(user.id)
 		]);
 	return {
 		thread,
@@ -78,6 +87,7 @@ export const load: PageServerLoad = async ({ parent, params, url, cookies }) => 
 		progress,
 		reference,
 		road,
+		published: published.includes(thread.id),
 		people: road ? ((await company(user.id, road.id))?.people ?? []) : []
 	};
 };
@@ -196,7 +206,18 @@ export const actions = {
 		const thread = await requireThread(user.id, params.slug);
 		const fd = await request.formData();
 		if (fd.get('confirm') !== '1') return fail(400, { form: 'delete' });
-		await deleteThread(user.id, thread.id);
-		redirect(303, '/projects');
+		// without a choice nothing in it is lost
+		const keep = fd.has('chosen') ? KEEP.filter((k) => fd.getAll('keep').includes(k)) : KEEP;
+		const deleted = await deleteThread(user.id, thread.id, keep);
+		if (deleted?.road) redirect(303, `/roadmap/${deleted.road}`);
+		redirect(303, thread.roadOnly ? '/roadmap' : '/projects');
+	},
+
+	/** A roadmap that was kept becomes a project again. */
+	revive: async ({ locals, params }) => {
+		const user = requireUser(locals);
+		const thread = await requireThread(user.id, params.slug);
+		await reviveThread(user.id, thread.id);
+		redirect(303, `/projects/${thread.slug}`);
 	}
 } satisfies Actions;

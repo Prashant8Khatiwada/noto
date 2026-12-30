@@ -1,6 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { db } from '#lib/server/db/client.js';
 import type { MemberRole, Prisma } from '#lib/server/generated/prisma/client.js';
+import { record } from './activity.js';
 import { itemSelect } from './items.js';
 
 // Sharing a project: a read-only link, and invited members (viewer or commenter).
@@ -8,7 +9,10 @@ import { itemSelect } from './items.js';
 // apart from comments.
 
 const ownThread = (ownerId: string, threadId: string) =>
-	db.thread.findFirst({ where: { id: threadId, userId: ownerId }, select: { id: true } });
+	db.thread.findFirst({
+		where: { id: threadId, userId: ownerId, roadOnly: false },
+		select: { id: true, title: true }
+	});
 
 // ---------------------------------------------------------------- owner
 
@@ -29,7 +33,8 @@ export async function shareStatus(ownerId: string, threadId: string) {
 
 /** Turns the read-only link on (the same link again if it's already on). */
 export async function enableShareLink(ownerId: string, threadId: string) {
-	if (!(await ownThread(ownerId, threadId))) return null;
+	const thread = await ownThread(ownerId, threadId);
+	if (!thread) return null;
 	const live = await db.shareLink.findFirst({
 		where: { threadId, revokedAt: null },
 		select: { token: true }
@@ -37,6 +42,7 @@ export async function enableShareLink(ownerId: string, threadId: string) {
 	if (live) return live.token;
 	const token = randomBytes(24).toString('base64url');
 	await db.shareLink.create({ data: { userId: ownerId, threadId, token } });
+	await record(db, ownerId, { what: 'project', did: 'shared', title: thread.title, threadId });
 	return token;
 }
 
@@ -46,6 +52,9 @@ export async function revokeShareLink(ownerId: string, threadId: string) {
 		where: { threadId, userId: ownerId, revokedAt: null },
 		data: { revokedAt: new Date() }
 	});
+	const thread = count ? await ownThread(ownerId, threadId) : null;
+	if (thread)
+		await record(db, ownerId, { what: 'project', did: 'unshared', title: thread.title, threadId });
 	return count > 0;
 }
 
@@ -57,7 +66,8 @@ export async function inviteMember(
 	email: string,
 	role: MemberRole
 ): Promise<InviteResult> {
-	if (!(await ownThread(ownerId, threadId))) return { ok: false, error: 'Project not found' };
+	const thread = await ownThread(ownerId, threadId);
+	if (!thread) return { ok: false, error: 'Project not found' };
 	const user = await db.user.findUnique({ where: { email }, select: { id: true, name: true } });
 	if (!user)
 		return {
@@ -71,6 +81,13 @@ export async function inviteMember(
 		where: { threadId_userId: { threadId, userId: user.id } },
 		create: { threadId, userId: user.id, role, invitedById: ownerId },
 		update: { role }
+	});
+	await record(db, ownerId, {
+		what: 'project',
+		did: 'invited',
+		title: thread.title,
+		detail: user.name ?? email,
+		threadId
 	});
 	return { ok: true, name: user.name ?? email };
 }

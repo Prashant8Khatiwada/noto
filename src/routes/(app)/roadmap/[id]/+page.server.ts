@@ -42,7 +42,7 @@ export const actions = {
 		const { node, on } = parsed.data;
 		const result = await tickRoad(user.id, params.id, node, on === '1');
 		if (result === 'question')
-			return fail(400, { roadError: 'This is an open question. Answer it in its project.' });
+			return fail(400, { roadError: 'This is an open question. Answer it under Open loops.' });
 		if (result === 'missing')
 			return fail(404, { roadError: 'That line is gone. Reload the page.' });
 	},

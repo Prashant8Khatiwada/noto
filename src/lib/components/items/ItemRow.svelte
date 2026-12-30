@@ -28,10 +28,11 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import CopySub from '#lib/components/app/CopySub.svelte';
+	import { oneItemMarkdown, plainItem, written, type CopyAs } from '#lib/copy.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
-	import DocCard from './DocCard.svelte';
-	import { isLong } from '#lib/markdown.js';
 	import Markdown from './Markdown.svelte';
+	import LongText from '#lib/components/reader/LongText.svelte';
 	import NoteDialog from './NoteDialog.svelte';
 	import TextEditor from './TextEditor.svelte';
 	import DecisionDialog from './DecisionDialog.svelte';
@@ -207,20 +208,16 @@
 				</button>
 			{/if}
 
-			<div class="min-w-0 flex-1">
-				{#if isLong(item.body)}
-					<DocCard text={item.body} />
-				{:else}
-					<Markdown
-						text={item.body}
-						class={cn(
-							'text-[15px] leading-6',
-							item.status === 'DONE' &&
-								'text-muted-foreground line-through decoration-muted-foreground/50',
-							item.status === 'DROPPED' && 'text-muted-foreground'
-						)}
-					/>
-				{/if}
+			<div class="min-w-0 flex-1" data-reading>
+				<LongText
+					text={item.body}
+					class={cn(
+						'text-[15px] leading-6',
+						item.status === 'DONE' &&
+							'text-muted-foreground line-through decoration-muted-foreground/50',
+						item.status === 'DROPPED' && 'text-muted-foreground'
+					)}
+				/>
 
 				<!-- one line of meta: facts separated by · -->
 				<div
@@ -282,7 +279,7 @@
 					<ul class="mt-2 grid gap-1">
 						{#each steps as s (s.id)}
 							{@const done = s.status === 'DONE'}
-							<li class="flex items-center gap-2">
+							<li class="flex min-w-0 items-center gap-2">
 								<button
 									type="button"
 									onclick={() =>
@@ -297,7 +294,10 @@
 								>
 									{#if done}<Check class="size-3" />{/if}
 								</button>
-								<span class={cn(done && 'text-muted-foreground line-through')}>{s.body}</span>
+								<Markdown
+									text={s.body}
+									class={cn('min-w-0 wrap-anywhere', done && 'text-muted-foreground line-through')}
+								/>
 							</li>
 						{/each}
 					</ul>
@@ -355,10 +355,7 @@
 					<ul class="mt-2 grid gap-2 border-l-2 pl-3" aria-label="Replies">
 						{#each replies as reply (reply.id)}
 							<li>
-								{#if isLong(reply.body)}<DocCard text={reply.body} />{:else}<Markdown
-										text={reply.body}
-										class="leading-6"
-									/>{/if}
+								<LongText text={reply.body} class="leading-6" />
 								<time
 									class="text-xs text-muted-foreground"
 									datetime={reply.createdAt.toISOString()}
@@ -527,8 +524,11 @@
 							<Undo2 /> Reopen
 						</DropdownMenu.Item>
 					{/if}
+					<DropdownMenu.Separator />
+					<CopySub
+						get={(as: CopyAs) => written(as, plainItem(item, page.url.origin), oneItemMarkdown)}
+					/>
 					{#if projects.length}
-						<DropdownMenu.Separator />
 						<DropdownMenu.Sub>
 							<DropdownMenu.SubTrigger>
 								<FolderInput />

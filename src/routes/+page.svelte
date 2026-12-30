@@ -127,7 +127,7 @@
 					A list from ChatGPT, a course outline, the chapters of a book. Paste it, and its lines
 					become stops.
 				</p>
-				<p>Every stop is a page: words, pictures, links, questions, and the steps to get there.</p>
+				<p>Every stop is a page: words, pictures, links, questions, and steps to tick off.</p>
 			{/snippet}
 			{#snippet picture()}
 				<div class="rounded-2xl border bg-card p-6">

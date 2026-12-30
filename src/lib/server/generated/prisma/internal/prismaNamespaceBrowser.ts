@@ -68,6 +68,7 @@ export const ModelName = {
   ProjectMember: 'ProjectMember',
   Comment: 'Comment',
   Job: 'Job',
+  Activity: 'Activity',
   ErrorLog: 'ErrorLog',
   AiSetting: 'AiSetting',
   ApiToken: 'ApiToken',
@@ -157,6 +158,7 @@ export const ThreadScalarFieldEnum = {
   status: 'status',
   nextStep: 'nextStep',
   pinned: 'pinned',
+  roadOnly: 'roadOnly',
   lastActivityAt: 'lastActivityAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -346,6 +348,22 @@ export const JobScalarFieldEnum = {
 } as const
 
 export type JobScalarFieldEnum = (typeof JobScalarFieldEnum)[keyof typeof JobScalarFieldEnum]
+
+
+export const ActivityScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  what: 'what',
+  did: 'did',
+  title: 'title',
+  detail: 'detail',
+  threadId: 'threadId',
+  place: 'place',
+  refId: 'refId',
+  createdAt: 'createdAt'
+} as const
+
+export type ActivityScalarFieldEnum = (typeof ActivityScalarFieldEnum)[keyof typeof ActivityScalarFieldEnum]
 
 
 export const ErrorLogScalarFieldEnum = {

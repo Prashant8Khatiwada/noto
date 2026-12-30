@@ -15,6 +15,7 @@ const someone = async () => {
 	const page = await (
 		await browser.newContext({ viewport: { width: 1440, height: 900 } })
 	).newPage();
+	await page.addInitScript("try{localStorage.setItem('sketchroad:toured','1')}catch{}");
 	page.setDefaultTimeout(8000);
 	page.on('pageerror', (e) => errors.push(e.message));
 	return page;

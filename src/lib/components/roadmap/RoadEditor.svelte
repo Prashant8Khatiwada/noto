@@ -33,6 +33,7 @@
 		type TodoRow
 	} from '#lib/road-draft.js';
 	import type { Stop } from '#lib/roadmap.js';
+	import { pasteOnPage } from './attach.js';
 	import { cn } from '#lib/utils.js';
 	import type { Day } from '#lib/utils/day.js';
 	import RoadMap from './RoadMap.svelte';
@@ -313,7 +314,7 @@
 	const TIPS = [
 		['enter', 'Press Enter after a name, and the road goes on'],
 		['pull', 'Pull a ring: the road bends, and you can let go somewhere else'],
-		['step', 'Press a small + on the line for a step on the way'],
+		['step', 'Press the small + after a stop to give it a step'],
 		['walk', 'Now walk it, and see how it feels']
 	] as const;
 	type Tip = (typeof TIPS)[number][0];
@@ -365,8 +366,14 @@
 			void write(stops.indexOf(s));
 		}
 	}
-	/** Several lines at once: a list from a chat, a site or a document. */
+	/** Several lines at once: a list from a chat, a site or a document. A page to read, a chat
+	 * or a picture isn't a list of stops: it goes on this one. */
 	function onpaste(e: ClipboardEvent, i: number) {
+		if (pasteOnPage(e, stops[i])) {
+			drawIcon(stops[i]);
+			openKey = stops[i].key;
+			return;
+		}
 		const text = e.clipboardData?.getData('text/plain') ?? '';
 		if (!text.trim().includes('\n')) return;
 		const added = draftOf(text);

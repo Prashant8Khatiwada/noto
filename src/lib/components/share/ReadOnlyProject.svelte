@@ -8,6 +8,7 @@
 	import X from '@lucide/svelte/icons/x';
 	import List from '#lib/components/app/List.svelte';
 	import Section from '#lib/components/app/Section.svelte';
+	import LongText from '#lib/components/reader/LongText.svelte';
 	import Markdown from '#lib/components/items/Markdown.svelte';
 	import type { ItemRowData } from '#lib/server/repositories/items.js';
 	import { cn } from '#lib/utils.js';
@@ -63,7 +64,7 @@
 			{/if}
 		</span>
 		<div class="min-w-0 flex-1">
-			<Markdown
+			<LongText
 				text={item.body}
 				{filesBase}
 				plainTags
@@ -116,7 +117,7 @@
 	</div>
 {/if}
 
-<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
+<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]" data-reading>
 	<div class="grid content-start gap-10">
 		{#if open.length}
 			<Section title="Open" count={open.length}>
