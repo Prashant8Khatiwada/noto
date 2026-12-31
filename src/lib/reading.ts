@@ -25,7 +25,7 @@ type Colours = {
 export type Theme = { id: string; name: string; colours: Colours | null };
 
 export const THEMES = [
-	{ id: 'app', name: 'Same as the app', colours: null },
+	{ id: 'app', name: 'Like the app', colours: null },
 	{
 		id: 'paper',
 		name: 'Paper',
@@ -51,19 +51,19 @@ export const THEMES = [
 		name: 'Sage',
 		colours: {
 			dark: false,
-			page: '#eef3e9',
-			box: '#e2eadb',
-			line: '#cdd9c4',
-			ink: '#29332a',
-			soft: '#526051',
-			link: '#256345',
-			h1: '#1e5638',
-			h2: '#1f6058',
-			h3: '#575d18',
-			bold: '#17472c',
-			italic: '#6a4c1c',
-			word: '#1f5a73',
-			string: '#4f6112'
+			page: '#d9e8d0',
+			box: '#c9dcbe',
+			line: '#aec7a1',
+			ink: '#1d2c20',
+			soft: '#40513f',
+			link: '#17553a',
+			h1: '#0f4a2d',
+			h2: '#13524b',
+			h3: '#474d0c',
+			bold: '#0d3d22',
+			italic: '#5c3f12',
+			word: '#174c63',
+			string: '#40510a'
 		}
 	},
 	{
@@ -104,6 +104,46 @@ export const THEMES = [
 			italic: '#d5bfd0',
 			word: '#e9a884',
 			string: '#bccb8c'
+		}
+	},
+	{
+		id: 'calm',
+		name: 'Calm',
+		colours: {
+			dark: true,
+			page: '#42382d',
+			box: '#4d4236',
+			line: '#655747',
+			ink: '#f5eada',
+			soft: '#cdbda7',
+			link: '#f0c08a',
+			h1: '#f7cb96',
+			h2: '#f0bfa8',
+			h3: '#dfcd92',
+			bold: '#fde6c4',
+			italic: '#e3cfdc',
+			word: '#f0b998',
+			string: '#cbd99e'
+		}
+	},
+	{
+		id: 'quiet',
+		name: 'Quiet',
+		colours: {
+			dark: true,
+			page: '#3a3a3c',
+			box: '#454548',
+			line: '#5b5b60',
+			ink: '#efeff1',
+			soft: '#c0c0c6',
+			link: '#b4cbea',
+			h1: '#f3e3c6',
+			h2: '#c4d8e6',
+			h3: '#cfd9b8',
+			bold: '#fbf3df',
+			italic: '#e2cbd6',
+			word: '#cfc1ea',
+			string: '#c0d8b0'
 		}
 	},
 	{
@@ -183,7 +223,9 @@ export const lookSchema = z.object({
 		.catch(17),
 	font: one(FONTS).catch('sans'),
 	space: one(SPACES).catch('usual'),
-	width: one(WIDTHS).catch('usual')
+	width: one(WIDTHS).catch('usual'),
+	/** how long one reads is counted */
+	time: z.boolean().catch(true)
 });
 export type Look = z.infer<typeof lookSchema>;
 export const USUAL: Look = lookSchema.parse({});

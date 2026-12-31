@@ -596,6 +596,23 @@ export type EnumRoadNodeKindWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumRoadNodeKindFilter<$PrismaModel>
 }
 
+export type EnumMarkKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.MarkKind | Prisma.EnumMarkKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MarkKind[] | Prisma.ListEnumMarkKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MarkKind[] | Prisma.ListEnumMarkKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMarkKindFilter<$PrismaModel> | $Enums.MarkKind
+}
+
+export type EnumMarkKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MarkKind | Prisma.EnumMarkKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MarkKind[] | Prisma.ListEnumMarkKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MarkKind[] | Prisma.ListEnumMarkKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMarkKindWithAggregatesFilter<$PrismaModel> | $Enums.MarkKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMarkKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMarkKindFilter<$PrismaModel>
+}
+
 export type NestedUuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -1131,6 +1148,23 @@ export type NestedEnumRoadNodeKindWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumRoadNodeKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumRoadNodeKindFilter<$PrismaModel>
+}
+
+export type NestedEnumMarkKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.MarkKind | Prisma.EnumMarkKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MarkKind[] | Prisma.ListEnumMarkKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MarkKind[] | Prisma.ListEnumMarkKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMarkKindFilter<$PrismaModel> | $Enums.MarkKind
+}
+
+export type NestedEnumMarkKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.MarkKind | Prisma.EnumMarkKindFieldRefInput<$PrismaModel>
+  in?: $Enums.MarkKind[] | Prisma.ListEnumMarkKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.MarkKind[] | Prisma.ListEnumMarkKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumMarkKindWithAggregatesFilter<$PrismaModel> | $Enums.MarkKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumMarkKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumMarkKindFilter<$PrismaModel>
 }
 
 

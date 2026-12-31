@@ -464,6 +464,26 @@
 	line-height: 1.6;
 }
 
+/* Highlights while reading, on light and dark pages alike: see reader/Marks.svelte */
+:root {
+	--marker-yellow: #f2c230;
+	--marker-green: #63c174;
+	--marker-blue: #5aa9f0;
+	--marker-pink: #f07fae;
+}
+::highlight(read-yellow) {
+	background-color: rgb(242 194 48 / 42%);
+}
+::highlight(read-green) {
+	background-color: rgb(99 193 116 / 40%);
+}
+::highlight(read-blue) {
+	background-color: rgb(90 169 240 / 38%);
+}
+::highlight(read-pink) {
+	background-color: rgb(240 127 174 / 40%);
+}
+
 /* The guided tour: one thing lit, the rest of the page dimmed around it */
 .tour-light {
 	box-shadow: 0 0 0 200vmax oklch(0.15 0.02 262 / 55%);

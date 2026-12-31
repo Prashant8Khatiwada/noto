@@ -159,6 +159,16 @@ export type RoadNode = Prisma.RoadNodeModel
  */
 export type StepNote = Prisma.StepNoteModel
 /**
+ * Model ReadMark
+ * Marked while reading. `doc` says in what: see docKey in #lib/marks.ts
+ */
+export type ReadMark = Prisma.ReadMarkModel
+/**
+ * Model ReadTime
+ * How long someone read a text on a day.
+ */
+export type ReadTime = Prisma.ReadTimeModel
+/**
  * Model Walker
  * Someone on a road: its owner (once they invited somebody) and those who came along.
  */

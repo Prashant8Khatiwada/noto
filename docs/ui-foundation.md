@@ -242,6 +242,17 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
   app, with headings, bold and italics in shades of their own. A new one has to pass the
   contrast test beside it. Aa in the reader has the themes and the size, for everyone; the rest
   is under Settings → Reading, which leads back to the same line (`reader.away`).
+- **Highlights and bookmarks** (`reader/Marks.svelte`, `#lib/marks.ts`): choosing words brings four
+  colours, a click on coloured words changes or removes them, the bookmark in the head marks the
+  place in sight (B; H highlights). All of them are behind the highlighter in the head. They're
+  private, also on a road that's shared, and never change the text: a mark keeps its words and what
+  stood before them, and is found again after an edit. Give `read()` and `LongText` a `doc`
+  (`note:<id>`, `node:<id>`) wherever there is one; without it a text is known by how it begins.
+  A new way of deleting notes or steps calls `forgetGone`.
+- **Reading time** (`reader/ReadingTime.svelte`, `#lib/reading-clock.ts`) counts only with the reader
+  open, the tab in sight and somebody there. After five minutes without a sign it stops and asks
+  "Still reading?" (fifteen on another site's page, where nothing can be noticed); a silence nobody
+  explained counts as one minute. It can be turned off under Settings → Reading.
 - **Full screen** (the button beside the X, or F) fills the screen with what is read; Esc leaves it
   first and closes the reader second.
 - **The text has the focus** as soon as the reader opens, so the arrows, Space and Page Down scroll

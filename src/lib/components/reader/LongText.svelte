@@ -22,8 +22,10 @@
 		class?: string;
 		filesBase?: string;
 		plainTags?: boolean;
+		/** what it is, so its highlights stay with it: note:<id> or node:<id> */
+		doc?: string;
 	};
-	let { text, title, class: className, filesBase, plainTags }: Props = $props();
+	let { text, title, class: className, filesBase, plainTags, doc }: Props = $props();
 	const long = $derived(isLong(text));
 
 	const own = $derived(splitDocument(text));
@@ -37,7 +39,8 @@
 			text: title ? text : own.text,
 			filesBase,
 			plainTags,
-			at
+			at,
+			doc
 		});
 	}
 </script>

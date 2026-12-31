@@ -126,3 +126,11 @@ export const RoadNodeKind = {
 } as const
 
 export type RoadNodeKind = (typeof RoadNodeKind)[keyof typeof RoadNodeKind]
+
+
+export const MarkKind = {
+  HIGHLIGHT: 'HIGHLIGHT',
+  BOOKMARK: 'BOOKMARK'
+} as const
+
+export type MarkKind = (typeof MarkKind)[keyof typeof MarkKind]

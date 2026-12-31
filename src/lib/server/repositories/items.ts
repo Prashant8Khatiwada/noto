@@ -7,6 +7,7 @@ import {
 	takeOffRoad
 } from '#lib/server/repositories/roadmaps.js';
 import { record, type Entry } from '#lib/server/repositories/activity.js';
+import { forgetGone } from '#lib/server/repositories/marks.js';
 import { reviveThread } from '#lib/server/repositories/thread.js';
 import { emit } from '#lib/server/repositories/webhooks.js';
 import type { Json } from '#lib/server/webhook-delivery.js';
@@ -449,6 +450,7 @@ export async function deleteItem(userId: string, id: string) {
 		});
 		if (item.nodeId) await takeOffRoad(tx, userId, item.nodeId, false);
 		await tx.item.delete({ where: { id } });
+		await forgetGone(tx, userId);
 		return true;
 	});
 }

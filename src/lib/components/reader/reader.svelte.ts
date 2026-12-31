@@ -13,6 +13,8 @@ export type Reading =
 			plainTags?: boolean;
 			/** the heading to begin at (#lists) */
 			at?: string;
+			/** what it is, for its marks: note:<id> or node:<id>; else known by how it begins */
+			doc?: string;
 	  }
 	| { kind: 'site'; title: string; url: string }
 	| { kind: 'picture'; title: string; url: string };

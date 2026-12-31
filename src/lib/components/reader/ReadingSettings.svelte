@@ -49,7 +49,7 @@ print("the last:", squares[-1])
 		<div class="grid gap-8">
 			<section aria-labelledby="reading-theme">
 				<h2 id="reading-theme" class="mb-3 text-base leading-6 font-semibold">Theme</h2>
-				<Themes class="max-sm:grid-cols-2" />
+				<Themes />
 			</section>
 			<section aria-labelledby="reading-text" class="grid gap-5">
 				<h2 id="reading-text" class="text-base leading-6 font-semibold">Text</h2>
@@ -85,6 +85,12 @@ print("the last:", squares[-1])
 						bind:value={() => look.width, (v) => setLook({ width: v })}
 						options={options(WIDTHS)}
 					/>
+				</SettingRow>
+			</section>
+			<section aria-labelledby="reading-time" class="grid gap-5">
+				<h2 id="reading-time" class="text-base leading-6 font-semibold">Time</h2>
+				<SettingRow label="Count how long I read" for="reading-count">
+					<Switch id="reading-count" bind:checked={() => look.time, (v) => setLook({ time: v })} />
 				</SettingRow>
 			</section>
 		</div>
