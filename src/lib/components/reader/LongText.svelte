@@ -4,7 +4,14 @@
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import Markdown from '#lib/components/items/Markdown.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { beginning, isLong, minutesToRead, placesOf, splitDocument } from '#lib/docs.js';
+	import {
+		beginning,
+		isLong,
+		minutesToRead,
+		placesOf,
+		splitDocument,
+		withoutContents
+	} from '#lib/docs.js';
 	import { cn } from '#lib/utils.js';
 	import { read } from './reader.svelte.js';
 
@@ -38,7 +45,7 @@
 {#if long}
 	<div class={className} data-long-text>
 		<div class="max-h-72 overflow-hidden mask-b-from-60%">
-			<Markdown text={beginning(text)} {filesBase} {plainTags} {place} />
+			<Markdown text={beginning(withoutContents(text))} {filesBase} {plainTags} {place} />
 		</div>
 		<Button variant="outline" size="sm" class="mt-2 no-underline" onclick={() => open()}>
 			<BookOpen /> Read all of it

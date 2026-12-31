@@ -201,6 +201,10 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
   quiet "Make a plan of it" under the box; where a stop is named, it goes on that stop instead of becoming fifty stops.
 - **Among other things it never shows whole**: use `LongText` instead of `Markdown` wherever
   somebody's own text can be long. It shows the beginning and "Read all of it".
+- **Contents are ours** (`reader/Contents.svelte`), made from the headings, or from lines in
+  bold where there are none. The list its author wrote is left out while reading
+  (`withoutContents`), never from what's saved. Beside the text on a wide screen, behind a
+  button on a small one; long ones show what's under the part being read.
 - **Links inside `data-reading`** open in the reader; ⌘-click opens a new tab. A link with a
   line of its own also has `ReadOrVisit` under it: Read here, or Visit. If a site can't be
   framed (`/frame` asks for its headers; many, like MDN and GitHub, refuse), the reader shows
