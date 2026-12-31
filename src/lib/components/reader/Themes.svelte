@@ -9,7 +9,7 @@
 	const id = $props.id();
 </script>
 
-<fieldset class={cn('grid grid-cols-4 gap-2', className)}>
+<fieldset class={cn('grid grid-cols-3 gap-2', className)}>
 	<legend class="sr-only">Theme</legend>
 	{#each THEMES as t (t.id)}
 		<Choice
@@ -19,7 +19,6 @@
 			onchoose={() => setLook({ theme: t.id })}
 			class={cn(
 				'flex-col items-stretch gap-0 overflow-hidden p-0',
-				t.id === 'app' && 'col-span-2',
 				look.theme === t.id && 'ring-1 ring-primary'
 			)}
 		>

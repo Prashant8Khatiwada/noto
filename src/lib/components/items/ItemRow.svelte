@@ -301,6 +301,7 @@
 			<div class={cn('min-w-0 flex-1', editing && !isNote && 'hidden')} data-reading>
 				<LongText
 					text={item.body}
+					doc="note:{item.id}"
 					class={cn(
 						'text-[15px] leading-6',
 						item.status === 'DONE' &&
@@ -445,7 +446,7 @@
 					<ul class="mt-2 grid gap-2 border-l-2 pl-3" aria-label="Replies">
 						{#each replies as reply (reply.id)}
 							<li>
-								<LongText text={reply.body} class="leading-6" />
+								<LongText text={reply.body} doc="note:{reply.id}" class="leading-6" />
 								<time
 									class="text-xs text-muted-foreground"
 									datetime={reply.createdAt.toISOString()}

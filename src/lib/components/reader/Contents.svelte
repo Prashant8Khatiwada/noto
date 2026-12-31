@@ -1,6 +1,7 @@
 <script lang="ts">
 	// The contents of a long text, made from its headings. The list holds still while one reads:
-	// only the mark moves along it. In a long one, what's under a main heading is opened by hand.
+	// only the mark moves along it. Its letters, size and spacing are those chosen for the text.
+	// In a long one, what's under a main heading is opened by hand.
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import type { Heading } from '#lib/docs.js';
 	import { cn } from '#lib/utils.js';
@@ -41,12 +42,13 @@
 
 	let list = $state<HTMLElement>();
 	let width = $state(0);
+	let height = $state(0);
 	let mark = $state({ top: 0, height: 0 });
 	let seen = false;
 	// the mark slides to the one being read, which stays in sight; only this list is moved
 	$effect(() => {
 		void shown;
-		void width;
+		void [width, height];
 		const el = list?.querySelector<HTMLElement>(`[data-at="${marked}"]`)?.closest('li');
 		if (!list || !el) return;
 		mark = { top: el.offsetTop, height: el.offsetHeight };
@@ -62,9 +64,13 @@
 	});
 </script>
 
-<nav bind:this={list} class={cn('overflow-y-auto text-sm', className)} aria-label="Contents">
-	<p class="mb-3 text-[13px] text-muted-foreground">Contents</p>
-	<ul class="relative border-l" bind:clientWidth={width}>
+<nav
+	bind:this={list}
+	class={cn('reading-contents overflow-y-auto', className)}
+	aria-label="Contents"
+>
+	<p class="mb-3 text-[0.93em] text-muted-foreground">Contents</p>
+	<ul class="relative border-l" bind:clientWidth={width} bind:clientHeight={height}>
 		{#each shown as c (c.at)}
 			<li class="flex items-start">
 				<button
@@ -74,7 +80,7 @@
 					style:padding-left="{1 +
 						Math.max(0, levels.indexOf(c.level) - levels.indexOf(main)) * 0.875}rem"
 					class={cn(
-						'block min-w-0 flex-1 rounded-r-md py-1.5 pr-2 text-left leading-5 transition-colors duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
+						'block min-w-0 flex-1 rounded-r-md py-(--contents-gap) pr-2 text-left leading-[1.43] transition-colors duration-200 outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
 						marked === c.at
 							? 'text-primary'
 							: c.level <= main
@@ -89,12 +95,12 @@
 					{@const open = opened.includes(c.at)}
 					<button
 						type="button"
-						class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+						class="mt-0.5 grid size-[2em] shrink-0 place-items-center rounded-md text-muted-foreground transition-colors outline-none hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
 						aria-expanded={open}
 						aria-label="What’s under {c.title}"
 						onclick={() => toggle(c.at)}
 					>
-						<ChevronRight class={cn('size-3.5 transition-transform', open && 'rotate-90')} />
+						<ChevronRight class={cn('size-[1em] transition-transform', open && 'rotate-90')} />
 					</button>
 				{/if}
 			</li>

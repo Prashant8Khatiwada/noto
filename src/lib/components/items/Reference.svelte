@@ -3,7 +3,6 @@
 	// roadmap has, by stop (read from the road, and changed there). "side": a short list next to the
 	// timeline, groups open on click. "full": the Reference tab, everything in view.
 	import { resolve } from '$app/paths';
-	import BookOpen from '@lucide/svelte/icons/book-open';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import ImportIcon from '#lib/components/app/icons/ImportIcon.svelte';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -29,20 +28,11 @@
 		notes: Note[];
 		/** what's on its roadmap */
 		road?: StopResources[];
-		/** where the roadmap is shown, to go to a stop's page */
-		roadHref?: string;
 		threadId: string;
 		view?: 'side' | 'full';
 		class?: string;
 	};
-	let {
-		notes,
-		road = [],
-		roadHref = '',
-		threadId,
-		view = 'side',
-		class: className
-	}: Props = $props();
+	let { notes, road = [], threadId, view = 'side', class: className }: Props = $props();
 
 	const visible = $derived(notes.filter((n) => !isHidden(n.id)));
 	const groups = $derived(groupReference(visible));
@@ -117,19 +107,9 @@
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- other sites, and a resolved path -->
 				{#each road as s (s.id)}
 					<li class="text-sm">
-						{@render head(s.id, s.name, s.links.length + Number(s.page))}
+						{@render head(s.id, s.name, s.links.length)}
 						<Fold open={isOpen(s.id)}>
 							<ul class="pb-2">
-								{#if s.page}
-									<li>
-										<a
-											href="{roadHref}&stop={s.id}"
-											class="block truncate py-1.5 pr-4 pl-10 text-muted-foreground hover:text-foreground hover:underline"
-										>
-											Its page on the roadmap
-										</a>
-									</li>
-								{/if}
 								{#each s.links as l (l.href)}
 									<li>
 										<a
@@ -160,7 +140,7 @@
 				Every note in this project with a title or a <span class="font-mono">+tag</span>, however
 				you wrote it. Tag one <span class="font-mono">+template</span> and new notes here start with
 				its text.
-				{#if road.length}What’s on the roadmap is here too, and is changed there.{/if}
+				{#if road.length}Links on the roadmap are here too, and are changed there.{/if}
 			</p>
 			<div class="flex gap-2">
 				<Button variant="outline" href="{resolve('/(app)/import')}?project={threadId}">
@@ -222,20 +202,10 @@
 						<h3 class="mb-2 flex min-h-7 items-center gap-1 text-sm font-semibold">
 							{s.name}
 							<span class="ml-1 font-normal text-muted-foreground tabular-nums">
-								{s.links.length + Number(s.page)}
+								{s.links.length}
 							</span>
 						</h3>
 						<List label={s.name}>
-							{#if s.page}
-								<li>
-									<a
-										href="{roadHref}&stop={s.id}"
-										class="flex items-center gap-2 px-4 py-3 text-[15px] font-medium hover:bg-muted/30"
-									>
-										<BookOpen class="size-4 shrink-0 text-muted-foreground" /> Its page on the roadmap
-									</a>
-								</li>
-							{/if}
 							{#each s.links as l (l.href)}
 								<li>
 									<a

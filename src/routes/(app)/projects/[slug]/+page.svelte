@@ -252,7 +252,6 @@
 			<Reference
 				notes={data.reference}
 				road={resources}
-				roadHref="{projectPath}?view=roadmap"
 				threadId={project.id}
 				class="max-lg:hidden"
 			/>
@@ -377,13 +376,7 @@
 		Include replaced and reversed ones
 	</Button>
 {:else}
-	<Reference
-		notes={data.reference}
-		road={resources}
-		roadHref="{projectPath}?view=roadmap"
-		threadId={project.id}
-		view="full"
-	/>
+	<Reference notes={data.reference} road={resources} threadId={project.id} view="full" />
 {/if}
 
 <DecisionDialog bind:open={deciding} threadId={project.id} />

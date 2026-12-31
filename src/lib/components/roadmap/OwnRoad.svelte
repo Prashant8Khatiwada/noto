@@ -282,6 +282,7 @@
 								<LongText
 									text={current.note}
 									title={current.title}
+									doc="node:{current.id}"
 									class="mt-2 text-[15px] leading-7"
 								/>
 							{/if}
@@ -368,6 +369,7 @@
 											{#if topic.note}
 												<LongText
 													title={topic.title}
+													doc="node:{topic.id}"
 													text={topic.note}
 													class="text-sm leading-6 text-muted-foreground"
 												/>
@@ -385,6 +387,7 @@
 																{#if step.note}
 																	<LongText
 																		title={step.title}
+																		doc="node:{step.id}"
 																		text={step.note}
 																		class="text-sm text-muted-foreground"
 																	/>

@@ -1,0 +1,347 @@
+// Highlights, bookmarks and reading time in a real browser, with the clock turned by hand.
+//   pnpm exec node tests/smoke/reading-marks.mjs [screenshot-dir]
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+
+const B = process.env.BASE ?? 'http://localhost:5173';
+const out = process.argv[2] ?? 'test-results/reading-marks';
+mkdirSync(out, { recursive: true });
+const browser = await chromium.launch();
+/** @type {string[]} */
+const results = [];
+/** @param {string} name @param {boolean} cond */
+const check = (name, cond) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}`);
+/** @param {import('playwright').Page} p @param {string} path */
+const getJson = async (p, path) => {
+	/** @type {unknown} */
+	const got = await (await p.request.get(`${B}${path}`)).json();
+	return /** @type {{notes: {id: string}[], marks: {id: string}[], seconds: number}} */ (got);
+};
+const headers = { origin: B, 'x-sveltekit-action': 'true' };
+/** @param {string} who */
+async function signUp(who) {
+	const page = await (
+		await browser.newContext({ viewport: { width: 1360, height: 900 }, colorScheme: 'dark' })
+	).newPage();
+	page.setDefaultTimeout(12_000);
+	page.on('pageerror', (e) => results.push(`FAIL  page error: ${e.message}`));
+	await page.goto(`${B}/register`);
+	await page.fill('input[name=name]', 'Reader');
+	await page.fill('input[name=email]', `marks-${who}-${Date.now()}@example.com`);
+	await page.fill('input[name=password]', 'password123');
+	await page.click('button:has-text("Create account")');
+	await page.waitForURL('**/today');
+	await page.locator('[data-guided-tour]').waitFor();
+	await page.keyboard.press('Escape');
+	return page;
+}
+const filler = 'Lists keep things in order, and you can change them whenever you like. ';
+const text = [
+	'# All about lists',
+	'The first paragraph has a **remarkable** thought in it.',
+	...Array.from({ length: 24 }, (_, i) => `## Part ${i + 1}\n\n${filler.repeat(6)}`),
+	'The very last words stand here.'
+].join('\n\n');
+
+const [page, other] = await Promise.all([signUp('me'), signUp('other')]);
+try {
+	const saved = await page.request.post(`${B}/items?/capture`, {
+		headers,
+		form: { text, whole: '1' }
+	});
+	check('the text is there', saved.ok());
+	await page.goto(`${B}/today`);
+	await page.waitForLoadState('networkidle');
+	await page.clock.install();
+	const reader = page.locator('[data-reader]');
+	const open = async () => {
+		await page
+			.getByRole('button', { name: /Read all of it/ })
+			.first()
+			.click();
+		await reader.locator('.doc').waitFor();
+		// it grows into place, whatever the clock says
+		await page.waitForTimeout(500);
+		await page.clock.runFor(1200);
+	};
+	const scroller = reader.locator('.doc').locator('xpath=ancestor::*[@data-reading][1]');
+	/** Chooses words as a mouse would. @param {string} words */
+	const choose = async (words) => {
+		const box = await page.evaluate((w) => {
+			const root = document.querySelector('[data-reader] .doc');
+			const walk = document.createTreeWalker(/** @type {Node} */ (root), NodeFilter.SHOW_TEXT);
+			for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+				const i = (n.textContent ?? '').indexOf(w);
+				if (i < 0) continue;
+				const r = document.createRange();
+				r.setStart(n, i);
+				r.setEnd(n, i + w.length);
+				const b = r.getBoundingClientRect();
+				return { x: b.left, y: b.top + b.height / 2, end: b.right };
+			}
+			return null;
+		}, words);
+		if (!box) throw new Error(`No ${words}`);
+		await page.mouse.move(box.x + 1, box.y);
+		await page.mouse.down();
+		await page.mouse.move(box.end - 1, box.y, { steps: 5 });
+		await page.mouse.up();
+		await page.clock.runFor(400);
+		return box;
+	};
+	const painted = () =>
+		page.evaluate(() =>
+			['yellow', 'green', 'blue', 'pink']
+				.flatMap((c) => {
+					/** @type {string[]} */
+					const all = [];
+					for (const r of CSS.highlights.get(`read-${c}`) ?? [])
+						if (r instanceof Range) all.push(`${c}:${r.cloneContents().textContent}`);
+					return all;
+				})
+				.join('|')
+		);
+	await open();
+	const size = await reader
+		.locator('.reading-text')
+		.evaluate((e) => `${getComputedStyle(e).fontSize} ${getComputedStyle(e).maxWidth}`);
+	check(`without a theme it has its size and width too (${size})`, size === '17px 704px');
+	const bar = page.locator('[data-marks-bar]');
+	const box = await choose('first paragraph');
+	await bar.waitFor();
+	await page.screenshot({ path: `${out}/bar.png` });
+	const loaded = page.waitForResponse((r) => r.url().includes('/reading/marks'));
+	await bar.getByRole('button', { name: 'Green' }).click();
+	check('marks are saved', (await loaded).ok());
+	await page.clock.runFor(200);
+	check(
+		`chosen words get a colour (${await painted()})`,
+		(await painted()) === 'green:first paragraph'
+	);
+	check('and the bar goes', !(await bar.isVisible()));
+
+	await page.mouse.click(box.x + 20, box.y);
+	await bar.waitFor();
+	await page.screenshot({ path: `${out}/change.png` });
+	await bar.getByRole('button', { name: 'Pink' }).click();
+	await page.clock.runFor(200);
+	check('a click on them changes it', (await painted()) === 'pink:first paragraph');
+
+	await choose('remarkable');
+	await page.keyboard.press('h');
+	await page.clock.runFor(200);
+	check('H highlights too', (await painted()).includes('yellow:remarkable'));
+
+	// ---- a note on a highlight
+	await page.mouse.click(box.x + 20, box.y);
+	await bar.getByRole('button', { name: 'Write a note' }).click();
+	const area = bar.getByRole('textbox', { name: 'Your note' });
+	await area.pressSequentially('bhf: worth it');
+	await page.waitForTimeout(200);
+	await page.screenshot({ path: `${out}/note.png` });
+	check(
+		'all of the note is in sight',
+		await bar.evaluate((e) => {
+			const b = e.getBoundingClientRect();
+			const p = e.closest('[data-reading]')?.getBoundingClientRect();
+			return !!p && b.top >= p.top && b.bottom <= p.bottom;
+		})
+	);
+	check('letters go in the note, not to the reader', (await area.inputValue()) === 'bhf: worth it');
+	await page.keyboard.press('Escape');
+	await page.clock.runFor(300);
+	check(
+		'Esc closes the note, not the reader',
+		(await reader.isVisible()) && !(await bar.isVisible())
+	);
+	const sign = reader.locator('[data-noted]');
+	check('a sign stands beside the line', (await sign.count()) === 1);
+	await sign.click();
+	check('and shows it', await bar.getByText('bhf: worth it').isVisible());
+	await page.waitForTimeout(200);
+	await page.screenshot({ path: `${out}/noted.png` });
+	await page.keyboard.press('Escape');
+
+	await scroller.evaluate((e) => e.scrollTo(0, e.scrollHeight / 2));
+	await page.clock.runFor(300);
+	const mark = reader.getByRole('button', { name: 'Bookmark', exact: true });
+	await mark.click();
+	await page.clock.runFor(200);
+	check('a place is bookmarked', (await mark.getAttribute('aria-pressed')) === 'true');
+	check('it hangs in the margin', (await page.locator('[data-flag]').count()) === 1);
+	await page.screenshot({ path: `${out}/bookmark.png` });
+	await scroller.evaluate((e) => e.scrollTo(0, 0));
+	await page.waitForTimeout(150);
+	await page.clock.runFor(300);
+	check('elsewhere there is none', (await mark.getAttribute('aria-pressed')) === 'false');
+	await reader.getByRole('button', { name: 'Highlights and bookmarks' }).click();
+	const list = page.getByRole('list', { name: 'Your marks' });
+	check(
+		'a bookmark has the name of its heading',
+		/^Part \d+$/.test((await list.getByRole('listitem').last().innerText()).trim())
+	);
+	check('with the note', await list.getByText('bhf: worth it').isVisible());
+	check('all are listed', (await list.getByRole('listitem').count()) === 3);
+	await page.waitForTimeout(400);
+	await page.screenshot({ path: `${out}/list.png` });
+	await list.getByRole('listitem').last().getByRole('button').first().click();
+	await page.clock.runFor(1500);
+	await page.waitForTimeout(700);
+	await page.clock.runFor(300);
+	check('a click goes there', (await mark.getAttribute('aria-pressed')) === 'true');
+
+	// ---- time
+	const still = page.locator('[data-still]');
+	const said = () =>
+		reader
+			.locator('[data-spent]')
+			.innerText()
+			.then((t) => t.trim());
+	// the way to the bookmark is over: scrolling is a sign of someone
+	await page.waitForTimeout(1200);
+	await page.mouse.move(700, 500);
+	await page.clock.runFor(125_000);
+	check(`time is counted (${await said()})`, /^2 of 9 min/.test(await said()));
+	check('without asking yet', !(await still.isVisible()));
+	await page.clock.runFor(200_000);
+	check('after a while it asks', await still.isVisible());
+	await page.waitForTimeout(400);
+	await page.screenshot({ path: `${out}/still.png` });
+	const stood = await said();
+	await page.clock.runFor(600_000);
+	check(
+		`and stands still (${stood} / ${await said()})`,
+		/^5 of 9 min/.test(stood) && stood === (await said())
+	);
+	await still.getByRole('button', { name: 'Yes, go on' }).click();
+	await page.clock.runFor(70_000);
+	check(`"Yes" counts it (${await said()})`, /^6 of 9 min/.test(await said()));
+
+	// ---- another day
+	const stop = await page.evaluate(() => {
+		const flag = document.querySelector('[data-reader] [data-flag]')?.getBoundingClientRect();
+		const box = document.querySelector('[data-reader] [data-reading]')?.getBoundingClientRect();
+		return flag && box ? Math.round(flag.top - box.top) : NaN;
+	});
+	const posted = page.waitForResponse((r) => r.url().includes('/reading/time'));
+	await reader.getByRole('button', { name: 'Close' }).click();
+	check('time is saved', (await posted).ok());
+	await page.reload();
+	await page.waitForLoadState('networkidle');
+	await open();
+	await page.waitForFunction(() => (CSS.highlights.get('read-pink')?.size ?? 0) > 0);
+	await page.clock.runFor(1200);
+	check(
+		'the marks are still there',
+		(await painted()) === 'yellow:remarkable|pink:first paragraph'
+	);
+	const resumed = page.locator('[data-resumed]');
+	check('it opens where they stopped', await reader.locator('[data-flag]').first().isVisible());
+	const spot = await page.evaluate(() => {
+		const flag = document.querySelector('[data-reader] [data-flag]')?.getBoundingClientRect();
+		const box = document.querySelector('[data-reader] [data-reading]')?.getBoundingClientRect();
+		return flag && box ? Math.round(flag.top - box.top) : NaN;
+	});
+	check(`to the line (${stop} / ${spot})`, Math.abs(spot - stop) <= 3);
+	check('and says so', await resumed.isVisible());
+	await page.waitForTimeout(300);
+	await page.screenshot({ path: `${out}/resumed.png` });
+	await resumed.getByRole('button', { name: 'Start from the top' }).click();
+	await page.clock.runFor(1500);
+	check('or from the top', (await scroller.evaluate((e) => e.scrollTop)) === 0);
+	check('the note is still there', (await reader.locator('[data-noted]').count()) === 1);
+	check(`and the time (${await said()})`, /^6 of 9 min/.test(await said()));
+
+	// closed and opened again at once, a little each time
+	const total = async () => {
+		const { notes: all } = await getJson(page, '/reading');
+		return (await getJson(page, `/reading/marks?doc=note:${all[0].id}`)).seconds;
+	};
+	const had = await total();
+	const shown = [];
+	for (let i = 0; i < 4; i++) {
+		await reader.getByRole('button', { name: 'Close' }).click();
+		await open();
+		await page.clock.runFor(25_000);
+		shown.push(await said());
+	}
+	await reader.getByRole('button', { name: 'Close' }).click();
+	await page.waitForTimeout(500);
+	const more = (await total()) - had;
+	check(`every bit is added (${more} s; ${shown.join(', ')})`, more >= 100 && more < 125);
+	check(
+		'and none of it looks like a new start',
+		shown.every((t) => /^[678] of 9 min/.test(t))
+	);
+
+	// one that can't be saved goes with the next
+	await page.route('**/reading/time', (r) => r.abort());
+	await open();
+	await page.clock.runFor(20_000);
+	await reader.getByRole('button', { name: 'Close' }).click();
+	await page.waitForTimeout(300);
+	await page.unroute('**/reading/time');
+	await open();
+	await page.clock.runFor(5000);
+	await reader.getByRole('button', { name: 'Close' }).click();
+	await page.waitForTimeout(500);
+	const later = (await total()) - had - more;
+	check(`what could not be saved comes later (${later} s)`, later >= 25);
+
+	// the note is changed: the marks move along
+	const { notes } = await getJson(page, `/reading`);
+	const changed = await page.request.post(`${B}/items?/saveNote`, {
+		headers,
+		form: {
+			id: notes[0].id,
+			threadId: '',
+			title: 'All about lists',
+			tags: '',
+			text: `Something new comes first.\n\n${text.split('\n\n').slice(1).join('\n\n')}`
+		}
+	});
+	check('the text is changed', changed.ok());
+	await page.reload();
+	await page.waitForLoadState('networkidle');
+	await open();
+	await page.waitForFunction(() => (CSS.highlights.get('read-pink')?.size ?? 0) > 0);
+	check('and they moved along', (await painted()) === 'yellow:remarkable|pink:first paragraph');
+	await reader.getByRole('button', { name: 'Close' }).click();
+	await page.getByRole('button', { name: 'Sticky notes' }).click();
+	await page.getByRole('tab', { name: /Reading/ }).click();
+	await page.getByText(/\d of 9 min · 3 marks/).waitFor();
+	check('the list of reading says so', await page.getByText(/You read for \d min/).isVisible());
+	await page.clock.runFor(600);
+	await page.screenshot({ path: `${out}/board.png` });
+
+	// nobody else's
+	const doc = `note:${notes[0].id}`;
+	const theirs = await getJson(other, `/reading/marks?doc=${doc}`);
+	check('nobody else sees them', !theirs.marks.length && !theirs.seconds);
+	const mine = await getJson(page, `/reading/marks?doc=${doc}`);
+	await other.request.delete(`${B}/reading/marks`, {
+		headers: { origin: B },
+		data: { id: mine.marks[0].id }
+	});
+	const after = await getJson(page, `/reading/marks?doc=${doc}`);
+	check('or takes them off', after.marks.length === 3);
+
+	await page.getByRole('button', { name: 'Close sticky notes' }).click();
+	await page.setViewportSize({ width: 390, height: 844 });
+	await open();
+	check('phone: nothing sticks out', await reader.evaluate((e) => e.scrollWidth <= e.clientWidth));
+	await page.screenshot({ path: `${out}/phone.png` });
+
+	const gone = await page.request.post(`${B}/items?/delete`, {
+		headers,
+		form: { id: notes[0].id }
+	});
+	const left = await getJson(page, `/reading/marks?doc=${doc}`);
+	check('deleted with the note', gone.ok() && !left.marks.length);
+} catch (e) {
+	await page.screenshot({ path: `${out}/failed.png` });
+	results.push(`FAIL  ${/** @type {Error} */ (e).message.split('\n').slice(0, 6).join(' ')}`);
+}
+await browser.close();
+console.log(results.join('\n'));
+process.exit(results.some((r) => r.startsWith('FAIL')) ? 1 : 0);

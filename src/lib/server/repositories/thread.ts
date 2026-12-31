@@ -3,6 +3,7 @@ import { countRoad, readRoad } from '#lib/outline.js';
 import { db } from '#lib/server/db/client.js';
 import { isTaken } from '#lib/server/db/taken.js';
 import { record } from '#lib/server/repositories/activity.js';
+import { forgetGone } from '#lib/server/repositories/marks.js';
 import { emit } from '#lib/server/repositories/webhooks.js';
 import { dayToDate, type Day } from '#lib/utils/day.js';
 import { slugify } from '#lib/utils/slug.js';
@@ -335,6 +336,7 @@ export async function deleteThread(userId: string, id: string, keep: readonly Ke
 					data: { roadOnly: true, pinned: false, nextStep: null, status: 'ACTIVE' }
 				});
 			} else await tx.thread.delete({ where: { id } });
+			await forgetGone(tx, userId);
 			await record(tx, userId, {
 				what: thread.roadOnly ? 'roadmap' : 'project',
 				did: 'deleted',

@@ -323,7 +323,13 @@
 					<Button
 						variant="outline"
 						onclick={() =>
-							note && read({ kind: 'text', title: noteLabel(note.body), text: parts.text })}
+							note &&
+							read({
+								kind: 'text',
+								title: noteLabel(note.body),
+								text: parts.text,
+								doc: `note:${note.id}`
+							})}
 					>
 						<BookOpen /> Full page
 					</Button>

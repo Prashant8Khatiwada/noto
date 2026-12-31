@@ -36,7 +36,8 @@ async function whole(id: string): Promise<Note | null> {
 /** In the reader. */
 export async function openNote(id: string) {
 	const note = await whole(id);
-	if (note) read({ kind: 'text', title: note.title, text: note.text || note.title });
+	if (note)
+		read({ kind: 'text', title: note.title, text: note.text || note.title, doc: `note:${id}` });
 }
 /** As a note, where it can be changed. */
 export async function editNote(id: string) {

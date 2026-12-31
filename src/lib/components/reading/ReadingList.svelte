@@ -17,6 +17,9 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import type { ReadingRow } from '#lib/server/repositories/reading.js';
+	import { reader } from '#lib/components/reader/reader.svelte.js';
+	import { marks } from '#lib/components/reader/marks.svelte.js';
+	import { progress, spent } from '#lib/reading-clock.js';
 	import { editNote, openNote, stepForNote } from './reading.svelte.js';
 
 	type Props = {
@@ -27,15 +30,22 @@
 	};
 	let { find, fresh, count = $bindable() }: Props = $props();
 
-	let notes = $state.raw<ReadingRow[] | null>(null);
+	type Row = ReadingRow & { marks: number; seconds: number };
+	let notes = $state.raw<Row[] | null>(null);
+	let week = $state(0);
 	let failed = $state(false);
 	$effect(() => {
 		void fresh;
+		// closed the reader: it may have been read, or marked
+		void marks.saved;
+		if (reader.open) return;
 		const stop = new AbortController();
 		fetch(resolve('/(app)/reading'), { signal: stop.signal })
 			.then(async (res) => {
 				if (!res.ok || res.redirected) throw new Error('Not now');
-				notes = ((await res.json()) as { notes: ReadingRow[] }).notes;
+				const got = (await res.json()) as { notes: Row[]; week: number };
+				notes = got.notes;
+				week = got.week;
 				failed = false;
 			})
 			.catch(() => (failed = !stop.signal.aborted));
@@ -66,6 +76,9 @@
 <Button variant="outline" class="mb-5 w-full" onclick={() => (adding = true)}>
 	<Plus /> Add something to read
 </Button>
+{#if spent(week)}
+	<p class="mb-3 text-sm text-muted-foreground">You read for {spent(week)} in the last 7 days.</p>
+{/if}
 {#if shown.length}
 	<ul class="grid gap-3">
 		{#each shown as n (n.id)}
@@ -84,7 +97,13 @@
 							{n.title}
 						</button>
 						<p class="text-xs leading-5 text-muted-foreground">
-							{n.minutes} min{n.project ? ` · ${n.project}` : ''}
+							{[
+								progress(n.seconds, n.minutes),
+								n.marks && `${n.marks} ${n.marks === 1 ? 'mark' : 'marks'}`,
+								n.project
+							]
+								.filter(Boolean)
+								.join(' · ')}
 						</p>
 					</div>
 					<DropdownMenu.Root>

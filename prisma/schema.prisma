@@ -45,6 +45,9 @@ model User {
   journal         JournalPage[]
   streakDays      StreakDay[]
   quizResults     QuizResult[]
+  readMarks       ReadMark[]
+  readTimes       ReadTime[]
+  readPlaces      ReadPlace[]
 }
 
 model Session {
@@ -629,6 +632,54 @@ model StepNote {
 
   @@id([nodeId, itemId])
   @@index([itemId])
+}
+
+enum MarkKind {
+  HIGHLIGHT
+  BOOKMARK
+}
+
+/// Marked while reading. `doc` says in what: see docKey in #lib/marks.ts
+model ReadMark {
+  id        String   @id @db.Uuid
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  doc       String
+  title     String
+  kind      MarkKind
+  start     Int // in letters; the quote finds it again when the text was changed
+  quote     String
+  before    String   @default("")
+  color     String   @default("")
+  note      String   @default("")
+  createdAt DateTime @default(now())
+
+  @@index([userId, doc])
+}
+
+/// Where someone stopped in a text: a part of it by how it begins, and how far into that.
+model ReadPlace {
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  doc       String
+  start     Int
+  quote     String
+  into      Float
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, doc])
+}
+
+/// How long someone read a text on a day.
+model ReadTime {
+  userId  String   @db.Uuid
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  doc     String
+  day     DateTime @db.Date
+  title   String
+  seconds Int
+
+  @@id([userId, doc, day])
 }
 
 /// Someone on a road: its owner (once they invited somebody) and those who came along.

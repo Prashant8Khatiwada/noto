@@ -1,7 +1,7 @@
 <script lang="ts">
 	// The Reading page of the settings: every choice, beside a text that shows it at once.
 	// Whoever came from the reader goes back to the line they were at.
-	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import BookOpen from '@lucide/svelte/icons/book-open';
 	import Picker from '#lib/components/app/Picker.svelte';
 	import SettingRow from '#lib/components/app/SettingRow.svelte';
 	import Markdown from '#lib/components/items/Markdown.svelte';
@@ -39,17 +39,24 @@ print("the last:", squares[-1])
 <svelte:head><title>Reading · Settings · Sketchroad</title></svelte:head>
 
 <div class="mx-auto max-w-5xl pt-2 md:pt-4">
-	{#if reader.away}
-		<Button variant="outline" class="mt-2 max-w-full" onclick={() => history.back()} data-resume>
-			<ArrowLeft /> <span class="truncate">Back to “{reader.away.title}”</span>
-		</Button>
-	{/if}
-	<h1 class="mt-4 mb-8 text-[1.75rem] leading-9 font-semibold tracking-tight">Reading</h1>
+	<div class="mt-4 mb-8 flex min-h-9 items-center justify-between gap-4">
+		<h1 class="text-[1.75rem] leading-9 font-semibold tracking-tight">Reading</h1>
+		{#if reader.away}
+			<Button
+				variant="outline"
+				title="Back to “{reader.away.title}”"
+				onclick={() => history.back()}
+				data-resume
+			>
+				<BookOpen /> Back to reading
+			</Button>
+		{/if}
+	</div>
 	<div class="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
 		<div class="grid gap-8">
 			<section aria-labelledby="reading-theme">
 				<h2 id="reading-theme" class="mb-3 text-base leading-6 font-semibold">Theme</h2>
-				<Themes class="max-sm:grid-cols-2" />
+				<Themes />
 			</section>
 			<section aria-labelledby="reading-text" class="grid gap-5">
 				<h2 id="reading-text" class="text-base leading-6 font-semibold">Text</h2>
@@ -85,6 +92,12 @@ print("the last:", squares[-1])
 						bind:value={() => look.width, (v) => setLook({ width: v })}
 						options={options(WIDTHS)}
 					/>
+				</SettingRow>
+			</section>
+			<section aria-labelledby="reading-time" class="grid gap-5">
+				<h2 id="reading-time" class="text-base leading-6 font-semibold">Time</h2>
+				<SettingRow label="Count how long I read" for="reading-count">
+					<Switch id="reading-count" bind:checked={() => look.time, (v) => setLook({ time: v })} />
 				</SettingRow>
 			</section>
 		</div>

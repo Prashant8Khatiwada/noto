@@ -20,6 +20,7 @@ import { MAX_STOPS } from '#lib/schemas/roadmap.js';
 import { db } from '#lib/server/db/client.js';
 import type { Prisma } from '#lib/server/generated/prisma/client.js';
 import { record } from '#lib/server/repositories/activity.js';
+import { forgetGone } from '#lib/server/repositories/marks.js';
 import { isLocked } from '#lib/server/repositories/quiz.js';
 import {
 	createThread,
@@ -479,6 +480,7 @@ export async function deleteRoad(userId: string, id: string) {
 				threadId,
 				refId: id
 			});
+		await forgetGone(tx, userId);
 		return count > 0;
 	});
 }
@@ -626,6 +628,7 @@ export async function dropLine(userId: string, id: string, nodeId: string) {
 		const items = everyNode([node]).flatMap((n) => n.item?.id ?? []);
 		await tx.roadNode.delete({ where: { id: nodeId } });
 		await tx.item.deleteMany({ where: { userId, id: { in: items } } });
+		await forgetGone(tx, userId);
 		await settle(tx, userId, id);
 		// an editor that's still open on it notices
 		await tx.roadmap.update({ where: { id }, data: { updatedAt: new Date() } });

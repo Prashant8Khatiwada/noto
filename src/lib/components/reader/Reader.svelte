@@ -9,6 +9,9 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import ALargeSmall from '@lucide/svelte/icons/a-large-small';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import Clock from '@lucide/svelte/icons/clock';
+	import Bookmark from '@lucide/svelte/icons/bookmark';
+	import Highlighter from '@lucide/svelte/icons/highlighter';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import ListTree from '@lucide/svelte/icons/list-tree';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
@@ -23,7 +26,13 @@
 	import { minutesToRead, outlineOf, placesOf, withoutContents } from '#lib/docs.js';
 	import { frameUrl } from '#lib/framing.js';
 	import { cn } from '#lib/utils.js';
+	import { progress, spent } from '#lib/reading-clock.js';
+	import { hashed } from '#lib/marks.js';
 	import Contents from './Contents.svelte';
+	import Marks from './Marks.svelte';
+	import { marks, openMarks } from './marks.svelte.js';
+	import MarksList from './MarksList.svelte';
+	import ReadingTime from './ReadingTime.svelte';
 	import { textStyle, themeStyle } from '#lib/reading.js';
 	import { loadLook, look, setLook } from './look.svelte.js';
 	import { canShow, read, reader, textOf, type Place } from './reader.svelte.js';
@@ -57,6 +66,51 @@
 	const text = $derived(whole && { ...whole, text: withoutContents(whole.text) });
 	const contents = $derived(text ? outlineOf(text.text) : []);
 	const find = $derived(placesOf(text?.text ?? ''));
+	// ---- marks and time: only for who is signed in
+	const doc = $derived.by(() => {
+		if (!app.data.user || !reader.open || !now || now.kind === 'picture') return '';
+		if (now.kind === 'text')
+			return now.doc ?? `text:${hashed(`${now.title}\n${now.text.slice(0, 300)}`)}`;
+		return site === 'frame' || typeof site === 'object' ? `site:${hashed(now.url)}` : '';
+	});
+	const name = $derived((now?.title ?? '').slice(0, 300));
+	$effect(() => {
+		const of = doc;
+		return untrack(() => openMarks(of, name));
+	});
+	let marker = $state<{
+		bookmark: () => void;
+		highlight: () => boolean;
+		close: () => boolean;
+		show: (id: string) => void;
+	}>();
+	let marked = $state(false);
+	let order = $state<string[]>([]);
+	let listing = $state(false);
+	/** it began where they stopped last time */
+	let resumed = $state(false);
+	$effect(() => {
+		if (!resumed) return;
+		const gone = setTimeout(() => (resumed = false), 7000);
+		return () => clearTimeout(gone);
+	});
+	/** opened at a heading */
+	const asked = $derived(
+		now?.kind === 'text' ? !!now.at : now?.kind === 'site' ? !!new URL(now.url).hash : false
+	);
+	/** how long they read this, in seconds */
+	let seconds = $state(0);
+	const minutes = $derived(text ? minutesToRead(text.text) : 0);
+	const time = $derived(progress(doc && look.time ? seconds : 0, minutes));
+	const inWords = $derived(
+		[
+			minutes && `About ${minutes} min to read.`,
+			doc && look.time && spent(seconds) && `You’ve read for ${spent(seconds)}.`
+		]
+			.filter(Boolean)
+			.join(' ')
+	);
+
 	const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
 	let page = $state<HTMLElement>();
@@ -197,6 +251,13 @@
 	});
 	function onkeydown(e: KeyboardEvent) {
 		if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+		// writing a note
+		if (e.target instanceof HTMLTextAreaElement) return;
+		if (e.key === 'b' && marker) {
+			e.preventDefault();
+			return marker.bookmark();
+		}
+		if (e.key === 'h' && marker?.highlight()) return e.preventDefault();
 		if (e.key === 'f') {
 			e.preventDefault();
 			return setFull(!full);
@@ -292,7 +353,8 @@
 		data-reader
 		{onkeydown}
 		onEscapeKeydown={(e: KeyboardEvent) => {
-			// first out of full screen, then out of the reader
+			// first what's open over the text, then full screen, then the reader
+			if (marker?.close()) return e.preventDefault();
 			if (!full) return;
 			e.preventDefault();
 			setFull(false);
@@ -302,7 +364,7 @@
 			e.preventDefault();
 			toPage();
 		}}
-		style="{theme};{shape}"
+		style={[theme, shape].filter(Boolean).join(';')}
 		class={cn(
 			'h-[94dvh] gap-0 overflow-hidden p-0 pb-0 sm:h-[94dvh] sm:max-h-[94dvh] sm:max-w-[min(80rem,96vw)] sm:pb-0',
 			look.width === 'full' && 'sm:max-w-[96vw]',
@@ -324,12 +386,22 @@
 					</Button>
 				{/if}
 				<Dialog.Title class="min-w-0 truncate text-[15px] font-semibold">{now.title}</Dialog.Title>
-				<span class="shrink-0 text-sm text-muted-foreground max-sm:hidden">
-					{[now.kind === 'site' && host(now.url), text && `${minutesToRead(text.text)} min`]
-						.filter(Boolean)
-						.join(' · ')}
-				</span>
+				{#if now.kind === 'site'}
+					<span class="shrink-0 text-[13px] text-muted-foreground max-sm:hidden">
+						{host(now.url)}
+					</span>
+				{/if}
 				<span class="ml-auto flex shrink-0 items-center gap-1">
+					{#if time}
+						<span
+							class="mr-2 flex items-center gap-1.5 text-[13px] whitespace-nowrap text-muted-foreground tabular-nums max-sm:hidden"
+							title={inWords}
+							data-spent
+						>
+							<Clock class="size-3.5" aria-hidden="true" />
+							{time}
+						</span>
+					{/if}
 					{#if contents.length}
 						<Popover.Root bind:open={listed}>
 							<Popover.Trigger>
@@ -344,8 +416,53 @@
 									</Button>
 								{/snippet}
 							</Popover.Trigger>
-							<Popover.Content align="end" class="w-80 max-w-[calc(100vw-2rem)] p-0" style={theme}>
+							<Popover.Content
+								align="end"
+								class="w-80 max-w-[calc(100vw-2rem)] p-0"
+								style={[theme, shape].filter(Boolean).join(';')}
+							>
 								<Contents {contents} {here} {go} class="max-h-[60dvh] p-4" />
+							</Popover.Content>
+						</Popover.Root>
+					{/if}
+					{#if text && doc}
+						<Button
+							variant="ghost"
+							size="icon-sm"
+							class={cn('text-muted-foreground', marked && 'text-primary')}
+							aria-label="Bookmark"
+							aria-pressed={marked}
+							title={marked ? 'Take the bookmark off (B)' : 'Bookmark this place (B)'}
+							onclick={() => marker?.bookmark()}
+						>
+							<Bookmark class={cn(marked && 'fill-current')} />
+						</Button>
+						<Popover.Root bind:open={listing}>
+							<Popover.Trigger>
+								{#snippet child({ props })}
+									<Button
+										{...props}
+										variant="ghost"
+										size="sm"
+										class="px-2 text-muted-foreground"
+										aria-label="Highlights and bookmarks"
+										title="Highlights and bookmarks"
+									>
+										<Highlighter />
+										{#if marks.list.length}
+											<span class="text-xs tabular-nums">{marks.list.length}</span>
+										{/if}
+									</Button>
+								{/snippet}
+							</Popover.Trigger>
+							<Popover.Content align="end" class="w-88 max-w-[calc(100vw-2rem)] p-0" style={theme}>
+								<MarksList
+									{order}
+									show={(id: string) => {
+										listing = false;
+										marker?.show(id);
+									}}
+								/>
 							</Popover.Content>
 						</Popover.Root>
 					{/if}
@@ -434,7 +551,7 @@
 							{contents}
 							{here}
 							{go}
-							class="w-72 shrink-0 border-r py-7 pr-4 pl-6 max-lg:hidden"
+							class="w-[clamp(18rem,calc(var(--read-size)*17),24rem)] shrink-0 border-r py-7 pr-4 pl-6 max-lg:hidden"
 						/>
 					{/if}
 					<div
@@ -443,7 +560,7 @@
 						onscrollend={arrived}
 						data-reading
 						tabindex="-1"
-						class="min-w-0 flex-1 overflow-y-auto px-5 pt-8 pb-24 outline-none sm:px-10 sm:pt-10"
+						class="relative min-w-0 flex-1 overflow-y-auto px-5 pt-8 pb-24 outline-none sm:px-10 sm:pt-10"
 					>
 						<article class="reading-text mx-auto">
 							<h2 class="reading-title mb-[0.8em] font-semibold tracking-tight text-balance">
@@ -463,6 +580,19 @@
 								</p>
 							{/if}
 						</article>
+						{#if doc && page}
+							{#key `${doc} ${text.text.length}`}
+								<Marks
+									bind:this={marker}
+									{page}
+									of={doc}
+									goOn={!asked}
+									bind:marked
+									bind:order
+									bind:resumed
+								/>
+							{/key}
+						{/if}
 					</div>
 				</div>
 			{:else if now.kind === 'site' && site === 'frame'}
@@ -493,6 +623,37 @@
 					</div>
 				</div>
 			{:else}{@render opening()}{/if}
+			{#if resumed && text}
+				<div
+					data-resumed
+					role="status"
+					class="absolute inset-x-0 bottom-6 z-20 mx-auto flex w-fit max-w-[calc(100%-2rem)] animate-in items-center gap-3 rounded-xl border bg-popover py-1.5 pr-1.5 pl-4 text-sm text-popover-foreground shadow-lg fade-in slide-in-from-bottom-2"
+				>
+					You stopped here last time
+					<Button
+						variant="ghost"
+						size="sm"
+						class="text-primary"
+						onclick={() => {
+							resumed = false;
+							toPage();
+							page?.scrollTo({ top: 0 });
+						}}
+					>
+						Start from the top
+					</Button>
+				</div>
+			{/if}
+			{#if doc && look.time}
+				{#key doc}
+					<ReadingTime
+						{doc}
+						title={name}
+						framed={site === 'frame' && now.kind === 'site'}
+						bind:read={seconds}
+					/>
+				{/key}
+			{/if}
 		{/if}
 	</Dialog.Content>
 </Dialog.Root>

@@ -379,7 +379,12 @@
 						class="mt-2"
 						onclick={(e: MouseEvent) => {
 							e.stopPropagation();
-							read({ kind: 'text', title: noteLabel(body), text: splitNote(body).text });
+							read({
+								kind: 'text',
+								title: noteLabel(body),
+								text: splitNote(body).text,
+								doc: note ? `note:${note.id}` : undefined
+							});
 						}}
 					>
 						<BookOpen /> Read all of it
