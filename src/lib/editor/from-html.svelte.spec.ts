@@ -22,7 +22,7 @@ describe('what is copied from a web page', () => {
 				'Python knows a number of *compound* types, see [`list`](https://docs.python.org/3/x.html).',
 				'```python\n>>> squares = [1, 4]\n>>> squares\n[1, 4]\n```',
 				'- one\n  - inner\n- two',
-				'| Name | Means |\n| --- | --- |\n| `a\\|b` | either |'
+				'| Name | Means |\n|---|---|\n| `a\\|b` | either |'
 			].join('\n\n')
 		);
 		// and the writing box gives back what it was given
