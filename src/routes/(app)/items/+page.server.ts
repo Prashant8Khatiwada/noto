@@ -4,6 +4,7 @@ import { parseCapture, wholeNote, tagsOf } from '#lib/capture/parse.js';
 import { joinNote } from '#lib/reference.js';
 import {
 	addStepSchema,
+	attachSchema,
 	captureSchema,
 	closesSchema,
 	convertSchema,
@@ -31,6 +32,7 @@ import {
 	setOnRoad,
 	updateNote
 } from '#lib/server/repositories/items.js';
+import { attachNote } from '#lib/server/repositories/reading.js';
 import { userToday } from '#lib/server/user-day.js';
 import { setStatus } from '#lib/server/repositories/streak.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -114,7 +116,7 @@ export const actions = {
 		const user = requireUser(locals);
 		const parsed = await parse(saveNoteSchema, request);
 		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
-		const { id, threadId, ...parts } = parsed.data;
+		const { id, threadId, node, ...parts } = parsed.data;
 		const body = joinNote(parts);
 		if (id) {
 			if (!(await updateNote(user.id, id, body))) return fail(404, { itemError: 'Note not found' });
@@ -129,6 +131,18 @@ export const actions = {
 			threadId ?? undefined
 		);
 		if (!result.ok) return fail(400, { itemError: result.error });
+		if (node && !(await attachNote(user.id, result.ids[0], node, true)))
+			return fail(404, { itemError: 'The note is saved, but that step is gone' });
+	},
+
+	/** A note on a step of a road, to be read there; or off it again. */
+	attach: async ({ request, locals }) => {
+		const user = requireUser(locals);
+		const parsed = await parse(attachSchema, request);
+		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
+		const { id, node, on } = parsed.data;
+		if (!(await attachNote(user.id, id, node, on === '1')))
+			return fail(404, { itemError: 'That note or step is gone' });
 	},
 
 	/** On or off the project's roadmap. */

@@ -178,6 +178,11 @@ export type Roadmap = Prisma.RoadmapModel
  */
 export type RoadNode = Prisma.RoadNodeModel
 /**
+ * Model StepNote
+ * 
+ */
+export type StepNote = Prisma.StepNoteModel
+/**
  * Model Walker
  * Someone on a road: its owner (once they invited somebody) and those who came along.
  */

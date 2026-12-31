@@ -266,6 +266,8 @@ model Item {
   // unless something was done with it
   fromRoad Boolean   @default(false)
 
+  onSteps StepNote[] // a note, attached to lines of a road to be read there
+
   color String? // a sticky note's paper, one of STICKY_COLORS; null = yellow
 
   resolution         String?
@@ -605,9 +607,22 @@ model RoadNode {
   item      Item?
   walkTicks WalkTick[]
   journal   JournalPage[]
+  reading   StepNote[]
 
   @@index([roadmapId, position])
   @@index([parentId])
+}
+
+// a note to read for a line of a road; a note can be for several, or for none
+model StepNote {
+  nodeId    String   @db.Uuid
+  node      RoadNode @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  itemId    String   @db.Uuid
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([nodeId, itemId])
+  @@index([itemId])
 }
 
 /// Someone on a road: its owner (once they invited somebody) and those who came along.

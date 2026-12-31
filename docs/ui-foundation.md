@@ -245,6 +245,13 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
   first and closes the reader second.
 - **The text has the focus** as soon as the reader opens, so the arrows, Space and Page Down scroll
   it; a button in the reader that was clicked gives it back at the next arrow.
+- **A note can be for a step** (`StepNote`, `repositories/reading.ts`): attached to any lines of any
+  road, or to none, and still one note. From the step (the paperclip) one picks or writes a note, from
+  a note (its menu) the step: one dialog for both (`AttachDialog`). It shows under the step as one row
+  that opens the reader. What a step _says_ is on its page and seen by all who see the road; what's
+  attached is only its writer's, also when the road is walked together or published.
+- **Notes → Reading** lists what's long or attached (`ReadingList`), with only how it begins: whole
+  texts are loaded when opened, never with a list. A long sticky note shows its beginning.
 - **Links inside `data-reading`** open in the reader; ⌘-click opens a new tab. A link with a
   line of its own also has `ReadOrVisit` under it: Read here, or Visit. If a site can't be
   framed (`/frame` asks for its headers; many, like MDN and GitHub, refuse), the reader shows

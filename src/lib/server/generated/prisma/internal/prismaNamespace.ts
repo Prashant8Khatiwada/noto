@@ -424,6 +424,7 @@ export const ModelName = {
   Chat: 'Chat',
   Roadmap: 'Roadmap',
   RoadNode: 'RoadNode',
+  StepNote: 'StepNote',
   Walker: 'Walker',
   WalkTick: 'WalkTick',
   JournalPage: 'JournalPage',
@@ -448,7 +449,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "passwordReset" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "activity" | "errorLog" | "aiSetting" | "apiToken" | "webhook" | "publishedRoad" | "roadReport" | "chat" | "roadmap" | "roadNode" | "walker" | "walkTick" | "journalPage" | "streakDay" | "walkWave" | "oAuthClient" | "oAuthCode" | "connection" | "connectionToken"
+    modelProps: "user" | "session" | "passwordReset" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "activity" | "errorLog" | "aiSetting" | "apiToken" | "webhook" | "publishedRoad" | "roadReport" | "chat" | "roadmap" | "roadNode" | "stepNote" | "walker" | "walkTick" | "journalPage" | "streakDay" | "walkWave" | "oAuthClient" | "oAuthCode" | "connection" | "connectionToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2450,6 +2451,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    StepNote: {
+      payload: Prisma.$StepNotePayload<ExtArgs>
+      fields: Prisma.StepNoteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StepNoteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StepNotePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StepNoteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StepNotePayload>
+        }
+        findFirst: {
+          args: Prisma.StepNoteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StepNotePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StepNoteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StepNotePayload>
+        }
+        findMany: {
+          args: Prisma.StepNoteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StepNotePayload>[]
+        }
+        create: {
+          args: Prisma.StepNoteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StepNotePayload>
+        }
+        createMany: {
+          args: Prisma.StepNoteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StepNoteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StepNotePayload>[]
+        }
+        delete: {
+          args: Prisma.StepNoteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StepNotePayload>
+        }
+        update: {
+          args: Prisma.StepNoteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StepNotePayload>
+        }
+        deleteMany: {
+          args: Prisma.StepNoteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StepNoteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StepNoteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StepNotePayload>[]
+        }
+        upsert: {
+          args: Prisma.StepNoteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StepNotePayload>
+        }
+        aggregate: {
+          args: Prisma.StepNoteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStepNote>
+        }
+        groupBy: {
+          args: Prisma.StepNoteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StepNoteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StepNoteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StepNoteCountAggregateOutputType> | number
+        }
+      }
+    }
     Walker: {
       payload: Prisma.$WalkerPayload<ExtArgs>
       fields: Prisma.WalkerFieldRefs
@@ -3547,6 +3622,15 @@ export const RoadNodeScalarFieldEnum = {
 export type RoadNodeScalarFieldEnum = (typeof RoadNodeScalarFieldEnum)[keyof typeof RoadNodeScalarFieldEnum]
 
 
+export const StepNoteScalarFieldEnum = {
+  nodeId: 'nodeId',
+  itemId: 'itemId',
+  createdAt: 'createdAt'
+} as const
+
+export type StepNoteScalarFieldEnum = (typeof StepNoteScalarFieldEnum)[keyof typeof StepNoteScalarFieldEnum]
+
+
 export const WalkerScalarFieldEnum = {
   id: 'id',
   roadmapId: 'roadmapId',
@@ -4160,6 +4244,7 @@ export type GlobalOmitConfig = {
   chat?: Prisma.ChatOmit
   roadmap?: Prisma.RoadmapOmit
   roadNode?: Prisma.RoadNodeOmit
+  stepNote?: Prisma.StepNoteOmit
   walker?: Prisma.WalkerOmit
   walkTick?: Prisma.WalkTickOmit
   journalPage?: Prisma.JournalPageOmit

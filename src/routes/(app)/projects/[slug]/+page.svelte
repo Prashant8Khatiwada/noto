@@ -319,6 +319,7 @@
 				road={data.road}
 				people={data.people}
 				pages={data.pages}
+				reading={data.reading}
 				questions={data.open.filter((i) => i.type === 'LOOP')}
 				today={data.today}
 			/>

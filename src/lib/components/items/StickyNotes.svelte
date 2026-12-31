@@ -10,6 +10,7 @@
 	import { ui } from '#lib/components/app/ui-state.svelte.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { cn } from '#lib/utils.js';
+	import ReadingList from '#lib/components/reading/ReadingList.svelte';
 	import StickyCard from './StickyCard.svelte';
 	import {
 		BOARD,
@@ -38,6 +39,9 @@
 	const onBoard = $derived(notes.filter((n) => !onScreen.some((s) => s.id === n.id)));
 
 	let find = $state('');
+	/** what hangs on the board, or what there is to read */
+	let side = $state<'notes' | 'reading'>('notes');
+	let toRead = $state<number>();
 	const found = $derived(
 		onBoard.filter((n) => n.body.toLowerCase().includes(find.trim().toLowerCase()))
 	);
@@ -120,12 +124,34 @@
 		></div>
 
 		<header class="flex h-14 shrink-0 items-center gap-3 pr-3 pl-5">
-			<h2 class="font-semibold">Notes</h2>
-			<span class="text-sm text-muted-foreground tabular-nums">{notes.length}</span>
+			<div class="flex h-full gap-5" role="tablist" aria-label="Notes">
+				{#each [{ id: 'notes', label: 'Notes', n: notes.length }, { id: 'reading', label: 'Reading', n: toRead }] as const as t (t.id)}
+					<button
+						type="button"
+						role="tab"
+						aria-selected={side === t.id}
+						class={cn(
+							'flex items-center gap-2 border-b-2 text-[15px] transition-colors outline-none focus-visible:text-primary',
+							side === t.id
+								? 'border-primary font-semibold'
+								: 'border-transparent text-muted-foreground hover:text-foreground'
+						)}
+						onclick={() => {
+							side = t.id;
+							find = '';
+						}}
+					>
+						{t.label}
+						{#if t.n}
+							<span class="text-xs font-normal text-muted-foreground tabular-nums">{t.n}</span>
+						{/if}
+					</button>
+				{/each}
+			</div>
 			<div class="ml-auto flex items-center gap-1">
-				{#if onBoard.length > 5 || find}
+				{#if find || (side === 'notes' ? onBoard.length : (toRead ?? 0)) > 5}
 					<label
-						class="flex h-8 w-44 items-center gap-2 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors focus-within:bg-background hover:bg-background"
+						class="flex h-8 w-36 items-center gap-2 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors focus-within:bg-background hover:bg-background"
 					>
 						<Search class="size-4 shrink-0" />
 						<input
@@ -156,7 +182,11 @@
 		</header>
 
 		<div class="flex-1 [scrollbar-width:thin] overflow-x-hidden overflow-y-auto overscroll-contain">
-			<div class="px-5 pt-2 pb-12">
+			<div class={cn('px-5 pt-4 pb-12', side === 'notes' && 'hidden')}>
+				<!-- also there behind the notes, so its number is known -->
+				<ReadingList bind:count={toRead} {find} fresh={all} />
+			</div>
+			<div class={cn('px-5 pt-4 pb-12', side === 'reading' && 'hidden')}>
 				<StickyCard autofocus={!restored} oncancel={() => (ui.notes = false)} class="mb-6" />
 				<div bind:clientWidth={inner} class="flex items-start gap-4">
 					{#each columns as column, c (c)}

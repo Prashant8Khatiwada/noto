@@ -7,6 +7,7 @@
 	import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import Paperclip from '@lucide/svelte/icons/paperclip';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import X from '@lucide/svelte/icons/x';
@@ -16,6 +17,7 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { isLong } from '#lib/docs.js';
 	import { read } from '#lib/components/reader/reader.svelte.js';
+	import { stepForNote } from '#lib/components/reading/reading.svelte.js';
 	import { linkRuns, noteLabel, splitNote } from '#lib/reference.js';
 	import { timeAgo } from '#lib/utils/time.js';
 	import Markdown from './Markdown.svelte';
@@ -31,6 +33,8 @@
 		edit?: boolean;
 		/** a new note goes into this project */
 		threadId?: string | null;
+		/** a new note is for this line of a road */
+		node?: string;
 		/** a new note starts with this tag */
 		tag?: string;
 		/** a new note starts with this title and text */
@@ -48,6 +52,7 @@
 		note = null,
 		edit = false,
 		threadId = null,
+		node,
 		tag = '',
 		start,
 		chooseProject = false,
@@ -109,9 +114,14 @@
 			threadId: picked,
 			title,
 			tags: [...tagList, tagDraft].join(' '),
+			node: note ? '' : (node ?? ''),
 			text
 		};
-		const ok = await postItem('saveNote', fields, note ? 'Note saved' : 'Note added');
+		const ok = await postItem(
+			'saveNote',
+			fields,
+			note ? 'Note saved' : node ? 'Attached to the step' : 'Note added'
+		);
 		pending = false;
 		if (ok) open = false;
 	}
@@ -143,7 +153,7 @@
 	<Dialog.Content size="lg" class="gap-0 sm:min-h-[26rem]" {onkeydown}>
 		{#if editing}
 			<Dialog.Title class="mb-4 text-xs font-medium text-muted-foreground">
-				{note ? 'Edit note' : 'New reference note'}
+				{note ? 'Edit note' : node ? 'New note for this step' : 'New note'}
 			</Dialog.Title>
 			<form id="note-form" class="flex flex-1 flex-col" onsubmit={save}>
 				<input
@@ -275,7 +285,7 @@
 					>
 						<Trash2 /> Delete
 					</Button>
-				{:else if threadId}
+				{:else if threadId && !node}
 					<p class="mr-auto hidden text-xs text-muted-foreground sm:block">
 						Same as typing <span class="font-mono text-foreground/80"># Title +tag</span> in the writing
 						box
@@ -318,6 +328,16 @@
 						<BookOpen /> Full page
 					</Button>
 				{/if}
+				<Button
+					variant="outline"
+					onclick={() => {
+						if (!note) return;
+						open = false;
+						stepForNote(note.id, noteLabel(note.body));
+					}}
+				>
+					<Paperclip /> Attach to a step
+				</Button>
 				<Button
 					variant="outline"
 					onclick={() => {

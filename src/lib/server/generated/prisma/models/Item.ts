@@ -333,6 +333,7 @@ export type ItemWhereInput = {
   parent?: Prisma.XOR<Prisma.ItemNullableScalarRelationFilter, Prisma.ItemWhereInput> | null
   children?: Prisma.ItemListRelationFilter
   node?: Prisma.XOR<Prisma.RoadNodeNullableScalarRelationFilter, Prisma.RoadNodeWhereInput> | null
+  onSteps?: Prisma.StepNoteListRelationFilter
   closedByDecision?: Prisma.XOR<Prisma.DecisionNullableScalarRelationFilter, Prisma.DecisionWhereInput> | null
 }
 
@@ -361,6 +362,7 @@ export type ItemOrderByWithRelationInput = {
   parent?: Prisma.ItemOrderByWithRelationInput
   children?: Prisma.ItemOrderByRelationAggregateInput
   node?: Prisma.RoadNodeOrderByWithRelationInput
+  onSteps?: Prisma.StepNoteOrderByRelationAggregateInput
   closedByDecision?: Prisma.DecisionOrderByWithRelationInput
 }
 
@@ -392,6 +394,7 @@ export type ItemWhereUniqueInput = Prisma.AtLeast<{
   parent?: Prisma.XOR<Prisma.ItemNullableScalarRelationFilter, Prisma.ItemWhereInput> | null
   children?: Prisma.ItemListRelationFilter
   node?: Prisma.XOR<Prisma.RoadNodeNullableScalarRelationFilter, Prisma.RoadNodeWhereInput> | null
+  onSteps?: Prisma.StepNoteListRelationFilter
   closedByDecision?: Prisma.XOR<Prisma.DecisionNullableScalarRelationFilter, Prisma.DecisionWhereInput> | null
 }, "id" | "nodeId">
 
@@ -467,6 +470,7 @@ export type ItemCreateInput = {
   parent?: Prisma.ItemCreateNestedOneWithoutChildrenInput
   children?: Prisma.ItemCreateNestedManyWithoutParentInput
   node?: Prisma.RoadNodeCreateNestedOneWithoutItemInput
+  onSteps?: Prisma.StepNoteCreateNestedManyWithoutItemInput
   closedByDecision?: Prisma.DecisionCreateNestedOneWithoutClosedItemsInput
 }
 
@@ -491,6 +495,7 @@ export type ItemUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.ItemUncheckedCreateNestedManyWithoutParentInput
+  onSteps?: Prisma.StepNoteUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemUpdateInput = {
@@ -513,6 +518,7 @@ export type ItemUpdateInput = {
   parent?: Prisma.ItemUpdateOneWithoutChildrenNestedInput
   children?: Prisma.ItemUpdateManyWithoutParentNestedInput
   node?: Prisma.RoadNodeUpdateOneWithoutItemNestedInput
+  onSteps?: Prisma.StepNoteUpdateManyWithoutItemNestedInput
   closedByDecision?: Prisma.DecisionUpdateOneWithoutClosedItemsNestedInput
 }
 
@@ -537,6 +543,7 @@ export type ItemUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.ItemUncheckedUpdateManyWithoutParentNestedInput
+  onSteps?: Prisma.StepNoteUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemCreateManyInput = {
@@ -695,6 +702,11 @@ export type ItemMinOrderByAggregateInput = {
 export type ItemSumOrderByAggregateInput = {
   position?: Prisma.SortOrder
   stop?: Prisma.SortOrder
+}
+
+export type ItemScalarRelationFilter = {
+  is?: Prisma.ItemWhereInput
+  isNot?: Prisma.ItemWhereInput
 }
 
 export type ItemCreateNestedManyWithoutUserInput = {
@@ -938,6 +950,20 @@ export type ItemUncheckedUpdateOneWithoutNodeNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutNodeInput, Prisma.ItemUpdateWithoutNodeInput>, Prisma.ItemUncheckedUpdateWithoutNodeInput>
 }
 
+export type ItemCreateNestedOneWithoutOnStepsInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutOnStepsInput, Prisma.ItemUncheckedCreateWithoutOnStepsInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutOnStepsInput
+  connect?: Prisma.ItemWhereUniqueInput
+}
+
+export type ItemUpdateOneRequiredWithoutOnStepsNestedInput = {
+  create?: Prisma.XOR<Prisma.ItemCreateWithoutOnStepsInput, Prisma.ItemUncheckedCreateWithoutOnStepsInput>
+  connectOrCreate?: Prisma.ItemCreateOrConnectWithoutOnStepsInput
+  upsert?: Prisma.ItemUpsertWithoutOnStepsInput
+  connect?: Prisma.ItemWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ItemUpdateToOneWithWhereWithoutOnStepsInput, Prisma.ItemUpdateWithoutOnStepsInput>, Prisma.ItemUncheckedUpdateWithoutOnStepsInput>
+}
+
 export type ItemCreateWithoutUserInput = {
   id?: string
   position?: number
@@ -957,6 +983,7 @@ export type ItemCreateWithoutUserInput = {
   parent?: Prisma.ItemCreateNestedOneWithoutChildrenInput
   children?: Prisma.ItemCreateNestedManyWithoutParentInput
   node?: Prisma.RoadNodeCreateNestedOneWithoutItemInput
+  onSteps?: Prisma.StepNoteCreateNestedManyWithoutItemInput
   closedByDecision?: Prisma.DecisionCreateNestedOneWithoutClosedItemsInput
 }
 
@@ -980,6 +1007,7 @@ export type ItemUncheckedCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.ItemUncheckedCreateNestedManyWithoutParentInput
+  onSteps?: Prisma.StepNoteUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutUserInput = {
@@ -1052,6 +1080,7 @@ export type ItemCreateWithoutThreadInput = {
   parent?: Prisma.ItemCreateNestedOneWithoutChildrenInput
   children?: Prisma.ItemCreateNestedManyWithoutParentInput
   node?: Prisma.RoadNodeCreateNestedOneWithoutItemInput
+  onSteps?: Prisma.StepNoteCreateNestedManyWithoutItemInput
   closedByDecision?: Prisma.DecisionCreateNestedOneWithoutClosedItemsInput
 }
 
@@ -1075,6 +1104,7 @@ export type ItemUncheckedCreateWithoutThreadInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.ItemUncheckedCreateNestedManyWithoutParentInput
+  onSteps?: Prisma.StepNoteUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutThreadInput = {
@@ -1123,6 +1153,7 @@ export type ItemCreateWithoutClosedByDecisionInput = {
   parent?: Prisma.ItemCreateNestedOneWithoutChildrenInput
   children?: Prisma.ItemCreateNestedManyWithoutParentInput
   node?: Prisma.RoadNodeCreateNestedOneWithoutItemInput
+  onSteps?: Prisma.StepNoteCreateNestedManyWithoutItemInput
 }
 
 export type ItemUncheckedCreateWithoutClosedByDecisionInput = {
@@ -1145,6 +1176,7 @@ export type ItemUncheckedCreateWithoutClosedByDecisionInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.ItemUncheckedCreateNestedManyWithoutParentInput
+  onSteps?: Prisma.StepNoteUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutClosedByDecisionInput = {
@@ -1192,6 +1224,7 @@ export type ItemCreateWithoutChildrenInput = {
   thread?: Prisma.ThreadCreateNestedOneWithoutItemsInput
   parent?: Prisma.ItemCreateNestedOneWithoutChildrenInput
   node?: Prisma.RoadNodeCreateNestedOneWithoutItemInput
+  onSteps?: Prisma.StepNoteCreateNestedManyWithoutItemInput
   closedByDecision?: Prisma.DecisionCreateNestedOneWithoutClosedItemsInput
 }
 
@@ -1215,6 +1248,7 @@ export type ItemUncheckedCreateWithoutChildrenInput = {
   closedByDecisionId?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  onSteps?: Prisma.StepNoteUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutChildrenInput = {
@@ -1241,6 +1275,7 @@ export type ItemCreateWithoutParentInput = {
   thread?: Prisma.ThreadCreateNestedOneWithoutItemsInput
   children?: Prisma.ItemCreateNestedManyWithoutParentInput
   node?: Prisma.RoadNodeCreateNestedOneWithoutItemInput
+  onSteps?: Prisma.StepNoteCreateNestedManyWithoutItemInput
   closedByDecision?: Prisma.DecisionCreateNestedOneWithoutClosedItemsInput
 }
 
@@ -1264,6 +1299,7 @@ export type ItemUncheckedCreateWithoutParentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.ItemUncheckedCreateNestedManyWithoutParentInput
+  onSteps?: Prisma.StepNoteUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutParentInput = {
@@ -1306,6 +1342,7 @@ export type ItemUpdateWithoutChildrenInput = {
   thread?: Prisma.ThreadUpdateOneWithoutItemsNestedInput
   parent?: Prisma.ItemUpdateOneWithoutChildrenNestedInput
   node?: Prisma.RoadNodeUpdateOneWithoutItemNestedInput
+  onSteps?: Prisma.StepNoteUpdateManyWithoutItemNestedInput
   closedByDecision?: Prisma.DecisionUpdateOneWithoutClosedItemsNestedInput
 }
 
@@ -1329,6 +1366,7 @@ export type ItemUncheckedUpdateWithoutChildrenInput = {
   closedByDecisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  onSteps?: Prisma.StepNoteUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUpsertWithWhereUniqueWithoutParentInput = {
@@ -1366,6 +1404,7 @@ export type ItemCreateWithoutNodeInput = {
   thread?: Prisma.ThreadCreateNestedOneWithoutItemsInput
   parent?: Prisma.ItemCreateNestedOneWithoutChildrenInput
   children?: Prisma.ItemCreateNestedManyWithoutParentInput
+  onSteps?: Prisma.StepNoteCreateNestedManyWithoutItemInput
   closedByDecision?: Prisma.DecisionCreateNestedOneWithoutClosedItemsInput
 }
 
@@ -1389,6 +1428,7 @@ export type ItemUncheckedCreateWithoutNodeInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   children?: Prisma.ItemUncheckedCreateNestedManyWithoutParentInput
+  onSteps?: Prisma.StepNoteUncheckedCreateNestedManyWithoutItemInput
 }
 
 export type ItemCreateOrConnectWithoutNodeInput = {
@@ -1426,6 +1466,7 @@ export type ItemUpdateWithoutNodeInput = {
   thread?: Prisma.ThreadUpdateOneWithoutItemsNestedInput
   parent?: Prisma.ItemUpdateOneWithoutChildrenNestedInput
   children?: Prisma.ItemUpdateManyWithoutParentNestedInput
+  onSteps?: Prisma.StepNoteUpdateManyWithoutItemNestedInput
   closedByDecision?: Prisma.DecisionUpdateOneWithoutClosedItemsNestedInput
 }
 
@@ -1441,6 +1482,115 @@ export type ItemUncheckedUpdateWithoutNodeInput = {
   tags?: Prisma.ItemUpdatetagsInput | string[]
   day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  closedByDecisionId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  children?: Prisma.ItemUncheckedUpdateManyWithoutParentNestedInput
+  onSteps?: Prisma.StepNoteUncheckedUpdateManyWithoutItemNestedInput
+}
+
+export type ItemCreateWithoutOnStepsInput = {
+  id?: string
+  position?: number
+  type: $Enums.ItemType
+  status?: $Enums.ItemStatus | null
+  body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
+  day?: Date | string | null
+  stop?: number | null
+  fromRoad?: boolean
+  color?: string | null
+  resolution?: string | null
+  closedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutItemsInput
+  thread?: Prisma.ThreadCreateNestedOneWithoutItemsInput
+  parent?: Prisma.ItemCreateNestedOneWithoutChildrenInput
+  children?: Prisma.ItemCreateNestedManyWithoutParentInput
+  node?: Prisma.RoadNodeCreateNestedOneWithoutItemInput
+  closedByDecision?: Prisma.DecisionCreateNestedOneWithoutClosedItemsInput
+}
+
+export type ItemUncheckedCreateWithoutOnStepsInput = {
+  id?: string
+  userId: string
+  threadId?: string | null
+  parentId?: string | null
+  position?: number
+  type: $Enums.ItemType
+  status?: $Enums.ItemStatus | null
+  body: string
+  tags?: Prisma.ItemCreatetagsInput | string[]
+  day?: Date | string | null
+  stop?: number | null
+  nodeId?: string | null
+  fromRoad?: boolean
+  color?: string | null
+  resolution?: string | null
+  closedAt?: Date | string | null
+  closedByDecisionId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  children?: Prisma.ItemUncheckedCreateNestedManyWithoutParentInput
+}
+
+export type ItemCreateOrConnectWithoutOnStepsInput = {
+  where: Prisma.ItemWhereUniqueInput
+  create: Prisma.XOR<Prisma.ItemCreateWithoutOnStepsInput, Prisma.ItemUncheckedCreateWithoutOnStepsInput>
+}
+
+export type ItemUpsertWithoutOnStepsInput = {
+  update: Prisma.XOR<Prisma.ItemUpdateWithoutOnStepsInput, Prisma.ItemUncheckedUpdateWithoutOnStepsInput>
+  create: Prisma.XOR<Prisma.ItemCreateWithoutOnStepsInput, Prisma.ItemUncheckedCreateWithoutOnStepsInput>
+  where?: Prisma.ItemWhereInput
+}
+
+export type ItemUpdateToOneWithWhereWithoutOnStepsInput = {
+  where?: Prisma.ItemWhereInput
+  data: Prisma.XOR<Prisma.ItemUpdateWithoutOnStepsInput, Prisma.ItemUncheckedUpdateWithoutOnStepsInput>
+}
+
+export type ItemUpdateWithoutOnStepsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
+  status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
+  day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  closedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutItemsNestedInput
+  thread?: Prisma.ThreadUpdateOneWithoutItemsNestedInput
+  parent?: Prisma.ItemUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.ItemUpdateManyWithoutParentNestedInput
+  node?: Prisma.RoadNodeUpdateOneWithoutItemNestedInput
+  closedByDecision?: Prisma.DecisionUpdateOneWithoutClosedItemsNestedInput
+}
+
+export type ItemUncheckedUpdateWithoutOnStepsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  threadId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  type?: Prisma.EnumItemTypeFieldUpdateOperationsInput | $Enums.ItemType
+  status?: Prisma.NullableEnumItemStatusFieldUpdateOperationsInput | $Enums.ItemStatus | null
+  body?: Prisma.StringFieldUpdateOperationsInput | string
+  tags?: Prisma.ItemUpdatetagsInput | string[]
+  day?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  stop?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  nodeId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   fromRoad?: Prisma.BoolFieldUpdateOperationsInput | boolean
   color?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   resolution?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1491,6 +1641,7 @@ export type ItemUpdateWithoutUserInput = {
   parent?: Prisma.ItemUpdateOneWithoutChildrenNestedInput
   children?: Prisma.ItemUpdateManyWithoutParentNestedInput
   node?: Prisma.RoadNodeUpdateOneWithoutItemNestedInput
+  onSteps?: Prisma.StepNoteUpdateManyWithoutItemNestedInput
   closedByDecision?: Prisma.DecisionUpdateOneWithoutClosedItemsNestedInput
 }
 
@@ -1514,6 +1665,7 @@ export type ItemUncheckedUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.ItemUncheckedUpdateManyWithoutParentNestedInput
+  onSteps?: Prisma.StepNoteUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateManyWithoutUserInput = {
@@ -1577,6 +1729,7 @@ export type ItemUpdateWithoutThreadInput = {
   parent?: Prisma.ItemUpdateOneWithoutChildrenNestedInput
   children?: Prisma.ItemUpdateManyWithoutParentNestedInput
   node?: Prisma.RoadNodeUpdateOneWithoutItemNestedInput
+  onSteps?: Prisma.StepNoteUpdateManyWithoutItemNestedInput
   closedByDecision?: Prisma.DecisionUpdateOneWithoutClosedItemsNestedInput
 }
 
@@ -1600,6 +1753,7 @@ export type ItemUncheckedUpdateWithoutThreadInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.ItemUncheckedUpdateManyWithoutParentNestedInput
+  onSteps?: Prisma.StepNoteUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateManyWithoutThreadInput = {
@@ -1664,6 +1818,7 @@ export type ItemUpdateWithoutClosedByDecisionInput = {
   parent?: Prisma.ItemUpdateOneWithoutChildrenNestedInput
   children?: Prisma.ItemUpdateManyWithoutParentNestedInput
   node?: Prisma.RoadNodeUpdateOneWithoutItemNestedInput
+  onSteps?: Prisma.StepNoteUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateWithoutClosedByDecisionInput = {
@@ -1686,6 +1841,7 @@ export type ItemUncheckedUpdateWithoutClosedByDecisionInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.ItemUncheckedUpdateManyWithoutParentNestedInput
+  onSteps?: Prisma.StepNoteUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateManyWithoutClosedByDecisionInput = {
@@ -1749,6 +1905,7 @@ export type ItemUpdateWithoutParentInput = {
   thread?: Prisma.ThreadUpdateOneWithoutItemsNestedInput
   children?: Prisma.ItemUpdateManyWithoutParentNestedInput
   node?: Prisma.RoadNodeUpdateOneWithoutItemNestedInput
+  onSteps?: Prisma.StepNoteUpdateManyWithoutItemNestedInput
   closedByDecision?: Prisma.DecisionUpdateOneWithoutClosedItemsNestedInput
 }
 
@@ -1772,6 +1929,7 @@ export type ItemUncheckedUpdateWithoutParentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   children?: Prisma.ItemUncheckedUpdateManyWithoutParentNestedInput
+  onSteps?: Prisma.StepNoteUncheckedUpdateManyWithoutItemNestedInput
 }
 
 export type ItemUncheckedUpdateManyWithoutParentInput = {
@@ -1802,10 +1960,12 @@ export type ItemUncheckedUpdateManyWithoutParentInput = {
 
 export type ItemCountOutputType = {
   children: number
+  onSteps: number
 }
 
 export type ItemCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   children?: boolean | ItemCountOutputTypeCountChildrenArgs
+  onSteps?: boolean | ItemCountOutputTypeCountOnStepsArgs
 }
 
 /**
@@ -1823,6 +1983,13 @@ export type ItemCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
  */
 export type ItemCountOutputTypeCountChildrenArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.ItemWhereInput
+}
+
+/**
+ * ItemCountOutputType without action
+ */
+export type ItemCountOutputTypeCountOnStepsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.StepNoteWhereInput
 }
 
 
@@ -1851,6 +2018,7 @@ export type ItemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   parent?: boolean | Prisma.Item$parentArgs<ExtArgs>
   children?: boolean | Prisma.Item$childrenArgs<ExtArgs>
   node?: boolean | Prisma.Item$nodeArgs<ExtArgs>
+  onSteps?: boolean | Prisma.Item$onStepsArgs<ExtArgs>
   closedByDecision?: boolean | Prisma.Item$closedByDecisionArgs<ExtArgs>
   _count?: boolean | Prisma.ItemCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["item"]>
@@ -1938,6 +2106,7 @@ export type ItemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   parent?: boolean | Prisma.Item$parentArgs<ExtArgs>
   children?: boolean | Prisma.Item$childrenArgs<ExtArgs>
   node?: boolean | Prisma.Item$nodeArgs<ExtArgs>
+  onSteps?: boolean | Prisma.Item$onStepsArgs<ExtArgs>
   closedByDecision?: boolean | Prisma.Item$closedByDecisionArgs<ExtArgs>
   _count?: boolean | Prisma.ItemCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1964,6 +2133,7 @@ export type $ItemPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     parent: Prisma.$ItemPayload<ExtArgs> | null
     children: Prisma.$ItemPayload<ExtArgs>[]
     node: Prisma.$RoadNodePayload<ExtArgs> | null
+    onSteps: Prisma.$StepNotePayload<ExtArgs>[]
     closedByDecision: Prisma.$DecisionPayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -2385,6 +2555,7 @@ export interface Prisma__ItemClient<T, Null = never, ExtArgs extends runtime.Typ
   parent<T extends Prisma.Item$parentArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$parentArgs<ExtArgs>>): Prisma.Prisma__ItemClient<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   children<T extends Prisma.Item$childrenArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$childrenArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   node<T extends Prisma.Item$nodeArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$nodeArgs<ExtArgs>>): Prisma.Prisma__RoadNodeClient<runtime.Types.Result.GetResult<Prisma.$RoadNodePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  onSteps<T extends Prisma.Item$onStepsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$onStepsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StepNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   closedByDecision<T extends Prisma.Item$closedByDecisionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Item$closedByDecisionArgs<ExtArgs>>): Prisma.Prisma__DecisionClient<runtime.Types.Result.GetResult<Prisma.$DecisionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2913,6 +3084,30 @@ export type Item$nodeArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs 
    */
   include?: Prisma.RoadNodeInclude<ExtArgs> | null
   where?: Prisma.RoadNodeWhereInput
+}
+
+/**
+ * Item.onSteps
+ */
+export type Item$onStepsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the StepNote
+   */
+  select?: Prisma.StepNoteSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the StepNote
+   */
+  omit?: Prisma.StepNoteOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StepNoteInclude<ExtArgs> | null
+  where?: Prisma.StepNoteWhereInput
+  orderBy?: Prisma.StepNoteOrderByWithRelationInput | Prisma.StepNoteOrderByWithRelationInput[]
+  cursor?: Prisma.StepNoteWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.StepNoteScalarFieldEnum | Prisma.StepNoteScalarFieldEnum[]
 }
 
 /**
