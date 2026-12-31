@@ -23,6 +23,8 @@ export type Reading =
 export const reader = $state({
 	open: false,
 	stack: [] as Reading[],
+	/** the texts that are really read, not only looked at: "Start reading" was pressed */
+	reading: [] as string[],
 	/** gone to the settings from here, to come back to the same line */
 	away: null as { href: string; title: string; place: Place | null } | null
 });
@@ -31,7 +33,7 @@ export type Place = { part: number; into: number };
 
 export function read(what: Reading) {
 	reader.away = null;
-	if (!reader.open) reader.stack = [];
+	if (!reader.open) reader.stack = reader.reading = [];
 	reader.stack.push(what);
 	reader.open = true;
 }

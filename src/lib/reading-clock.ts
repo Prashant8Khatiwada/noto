@@ -88,6 +88,12 @@ export class ReadingClock {
 	goOn() {
 		this.held = false;
 	}
+	/** As new: what was counted so far was only looking around. */
+	drop() {
+		this.#sure = this.#maybe = this.#waited = 0;
+		this.#away = this.missed = null;
+		this.paused = this.held = false;
+	}
 	/** "I read so much of it", from 0 to 1: the seconds that adds. */
 	claim(part: number): number {
 		const m = this.missed;
@@ -127,6 +133,15 @@ export function progress(seconds: number, minutes = 0): string {
 	if (seconds < 1) return minutes ? `${minutes} min` : '';
 	if (min < minutes) return `${min || '<1'} of ${minutes} min`;
 	return `${spent(seconds) || '<1 min'} so far`;
+}
+
+/** A clock that runs: "4:05", "1:02:09". */
+export function ticking(seconds: number): string {
+	const s = Math.floor(seconds);
+	const two = (n: number) => String(n).padStart(2, '0');
+	const h = Math.floor(s / 3600);
+	const m = Math.floor(s / 60) % 60;
+	return h ? `${h}:${two(m)}:${two(s % 60)}` : `${m}:${two(s % 60)}`;
 }
 
 /** "12 min", "1 h 5 min"; nothing before the first minute. */
