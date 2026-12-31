@@ -254,9 +254,12 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
 - **It opens where one stopped** (`ReadPlace`), says so and offers the top. Not when a heading was
   asked for, and a text read to its end begins at the top again.
 - **Reading time** (`reader/ReadingTime.svelte`, `#lib/reading-clock.ts`) counts only with the reader
-  open, the tab in sight and somebody there. After five minutes without a sign it stops and asks
-  "Still reading?" (fifteen on another site's page, where nothing can be noticed); a silence nobody
-  explained counts as one minute. Every bit is added to what was read before, and it's said as one
+  open, the tab in sight and somebody there. A
+  silence counts for at most what's on the screen takes at their pace, and half as much again
+  (45 s to 3 min); after a longer one (2 to 4 min) it asks "Still reading?". An answer within 15
+  seconds counts all of the silence, a later one or none only that fair part. With another window in
+  front it stops until something is done here. A site's own page can't be looked into: it asks after
+  ten minutes. The number shown never goes back. Every bit is added to what was read before, and it's said as one
   thing with the length of the text: "4 of 51 min" (`progress`). It can be turned off under Settings → Reading.
 - **How long a text takes** is each reader's own (`#lib/pace.ts`, `minutesToRead` in
   `reader/pace.svelte.ts`): 220 words a minute at first, then what they really take, measured by the
