@@ -53,7 +53,8 @@ They look different because they do different things:
 A project has five views, as tabs (`?view=`) right under its header: Timeline,
 Roadmap, Open loops, Decisions and Reference, each full width. The column next to
 the timeline starts with the next step (a card to tick, `NextStep`; on phones it is
-above the writing box) and is then a short look
+above the writing box). With a road it's the road's own next line (`nextOnRoad`), never a
+copy of it: a tick there is a tick on the road. The rest of the column is a short look
 at the last three (three rows each, "See all" goes to the tab), so none of them
 pushes another out of sight; on phones only the tabs are there.
 

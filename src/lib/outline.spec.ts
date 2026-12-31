@@ -3,6 +3,8 @@ import {
 	blockEnd,
 	countRoad,
 	fit,
+	namesStop,
+	nextOnRoad,
 	parseOutline,
 	readRoad,
 	reword,
@@ -165,4 +167,32 @@ it('a renamed line renames its to-do and keeps the rest of it', () => {
 	expect(
 		reword('Read +ai\nmore', { ...was, label: '' }, { ...was, label: '', url: 'https://b.io' })
 	).toBe('Read +ai https://b.io\nmore');
+});
+
+describe('the next line on the road', () => {
+	const next = (rows: NodeRow[]) => {
+		const n = nextOnRoad(readRoad(rows));
+		return n && [n.stop.id, n.step.id];
+	};
+	it('is the first small thing still to do, not the whole stop', () => {
+		const rows = [row('a', null, null, true), row('b'), row('c', 'b', null, true), row('d', 'b')];
+		expect(next(rows)).toEqual(['b', 'd']);
+		expect(next([...rows, row('e', 'd')])).toEqual(['b', 'e']);
+	});
+	it('is the stop when only links are under it, and a choice as a whole', () => {
+		expect(next([row('a'), { ...row('b', 'a'), kind: 'LINK' }])).toEqual(['a', 'a']);
+		expect(next([row('a'), { ...row('b', 'a'), kind: 'CHOICE' }, row('c', 'b')])).toEqual([
+			'a',
+			'b'
+		]);
+	});
+	it('ends with the road', () => {
+		expect(next([row('a', null, null, true)])).toBeNull();
+	});
+	it('knows a stop by its name, with or without its label', () => {
+		const stages = readRoad([{ ...row('Python backend'), label: 'Month 1' }]);
+		expect(namesStop(stages, 'Python backend')).toBe(true);
+		expect(namesStop(stages, 'Month 1: Python backend')).toBe(true);
+		expect(namesStop(stages, 'Python')).toBe(false);
+	});
 });

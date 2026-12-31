@@ -667,6 +667,15 @@ export async function tickRoad(
 			where: { id: road.threadId },
 			data: { lastActivityAt: new Date() }
 		});
+		// a stop's name written down as the next step is done with the stop
+		const reached = road.stages.filter((s) => change.nodes.some((n) => n.id === s.id && n.done));
+		await tx.thread.updateMany({
+			where: {
+				id: road.threadId,
+				nextStep: { in: reached.flatMap((s) => [s.title, lineText(s)]) }
+			},
+			data: { nextStep: null }
+		});
 		await record(tx, userId, {
 			what: 'roadmap',
 			did: on ? 'ticked' : 'unticked',
