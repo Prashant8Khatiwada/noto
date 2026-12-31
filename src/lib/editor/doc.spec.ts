@@ -27,6 +27,11 @@ describe('editor text', () => {
 			expect(round(t)).toBe(t);
 	});
 
+	it('reads a table as one, and writes it back', () => {
+		const t = '| Way | Time |\n|:---|---:|\n| `a\\|b` |  |';
+		expect(textToDoc(t).content?.map((n) => n.type)).toEqual(['table']);
+		expect(round(t)).toBe(t);
+	});
 	it('keeps ticks', () => {
 		expect(round('- [x] a\n- [ ] b')).toBe('[x] a\n[ ] b');
 	});

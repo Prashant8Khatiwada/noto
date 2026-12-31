@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isSimple, parseInline, parseMarkdown, looksLikeMarkdown } from './markdown.js';
+import { isSimple, linesOf, parseInline, parseMarkdown, looksLikeMarkdown } from './markdown.js';
 
 describe('inline', () => {
 	it('reads bold, italic, code and links', () => {
@@ -146,5 +146,41 @@ describe('what AI chats and README files use', () => {
 		for (const c of ['*', '**a ', '[', '[a](', '`', '~~', '_a', '|', '\\', '<https://', '| a '])
 			parseMarkdown(c.repeat(20_000 / c.length));
 		expect(performance.now() - from).toBeLessThan(3000);
+	});
+});
+
+describe('text cut at the width of a terminal', () => {
+	it('is put together again, also in the middle of a word', () => {
+		const cut = [
+			'One call gives them FA eligibi',
+			'lity of all students.',
+			'',
+			'| Query | Notes |',
+			'|---|---|',
+			'| `id` | One plan each so no p',
+			'rogram filter is needed. |',
+			'| `status` | `nq` or not (see',
+			'below). |',
+			'',
+			'## Next'
+		];
+		expect(linesOf(cut.join('\n'))).toEqual([
+			'One call gives them FA eligibility of all students.',
+			'',
+			'| Query | Notes |',
+			'|---|---|',
+			'| `id` | One plan each so no program filter is needed. |',
+			'| `status` | `nq` or not (see below). |',
+			'',
+			'## Next'
+		]);
+	});
+	it('leaves other texts alone', () => {
+		for (const t of [
+			'| a | b\n|---|---\n| 1 | 2\nand more',
+			'```sh\nls\n| grep a\nb |\n```',
+			'A line\nand another one\nthe end'
+		])
+			expect(linesOf(t)).toEqual(t.split('\n'));
 	});
 });

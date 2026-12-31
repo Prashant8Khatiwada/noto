@@ -125,6 +125,71 @@ export const isTable = (line: string, under: string | undefined) =>
 	RULE.test(under) &&
 	cells(line).length === cells(under).length;
 
+/** The table that starts at this line, its cells still as text, and where it ends. */
+export function readTable(lines: string[], at: number) {
+	const align = cells(lines[at + 1]).map((c): Align =>
+		c.endsWith(':') ? (c.startsWith(':') ? 'center' : 'right') : c.startsWith(':') ? 'left' : null
+	);
+	const head = cells(lines[at]);
+	const rows: string[][] = [];
+	let i = at + 2;
+	for (; i < lines.length && lines[i].includes('|'); i++) {
+		const row = cells(lines[i]);
+		rows.push(head.map((_, c) => row[c] ?? ''));
+	}
+	return { align, head, rows, end: i - 1 };
+}
+
+const ROW = /^\s*\|.*\S/;
+const ROW_END = /\|\s*$/;
+const STARTS_BLOCK = /^\s*(?:[|>#]|[-*•+]\s|\d+[.)]\s|`{3}|~{3})/;
+/**
+ * The lines of a text. Copied out of a terminal, long ones come cut at its width, some in
+ * the middle of a word. A table row without its end gives that away; then they are put
+ * together again.
+ */
+export function linesOf(text: string): string[] {
+	const lines = text.replace(/\r\n?/g, '\n').split('\n');
+	const cut = new Set<number>(); // these go on in the next line
+	let fence: Fence | null = null;
+	let table = false;
+	for (let i = 0; i < lines.length; i++) {
+		const line = lines[i];
+		if (fence) {
+			if (fenceEnds(line, fence)) fence = null;
+			continue;
+		}
+		fence = fenceStart(line);
+		if (!fence && isTable(line, lines[i + 1])) {
+			table = true;
+			i++;
+			continue;
+		}
+		table &&= !fence && ROW.test(line);
+		if (!table || ROW_END.test(line)) continue;
+		let end = i + 1;
+		const goesOn = () => !!lines[end]?.trim() && !ROW.test(lines[end]);
+		while (goesOn() && !ROW_END.test(lines[end])) end++;
+		if (!goesOn()) continue; // a row may also just leave out its last |
+		for (; i < end; i++) cut.add(i);
+	}
+	if (!cut.size) return lines;
+
+	const width = Math.max(...lines.map((l) => l.length));
+	const atWidth = [...cut].some((i) => lines[i].length >= width - 1);
+	const out: string[] = [];
+	let glue: string | null = null;
+	lines.forEach((line, i) => {
+		if (glue === null) out.push(line);
+		else out[out.length - 1] += glue + line;
+		const next = lines[i + 1] ?? '';
+		const full = atWidth && line.length === width && !!next.trim() && !STARTS_BLOCK.test(next);
+		// shorter than the rest: a space at the end was lost
+		glue = cut.has(i) || full ? (line.length < width ? ' ' : '') : null;
+	});
+	return out;
+}
+
 // a checklist line may come without its dash: that's how the editor writes to-dos
 const UL = /^\s*(?:[-*•+]\s+|(?=\[[ xX]\]\s))(.*)$/;
 const OL = /^\s*(\d+)[.)]\s+(.*)$/;
@@ -136,7 +201,7 @@ const depth = (line: string) =>
 	Math.min(3, Math.floor(/^[ \t]*/.exec(line)![0].replaceAll('\t', '  ').length / 2));
 
 export function parseMarkdown(text: string): Block[] {
-	const lines = text.replace(/\r\n?/g, '\n').split('\n');
+	const lines = linesOf(text);
 	const blocks: Block[] = [];
 	const lastBlock = () => blocks.at(-1);
 	for (let i = 0; i < lines.length; i++) {
@@ -149,23 +214,10 @@ export function parseMarkdown(text: string): Block[] {
 			continue;
 		}
 		if (isTable(line, lines[i + 1])) {
-			const align = cells(lines[i + 1]).map((c): Align =>
-				c.endsWith(':')
-					? c.startsWith(':')
-						? 'center'
-						: 'right'
-					: c.startsWith(':')
-						? 'left'
-						: null
-			);
-			const rows: Inline[][][] = [];
-			const head = cells(line).map((c) => parseInline(c));
-			for (i += 2; i < lines.length && lines[i].includes('|'); i++) {
-				const row = cells(lines[i]);
-				rows.push(head.map((_, c) => parseInline(row[c] ?? '')));
-			}
-			i--;
-			blocks.push({ t: 'table', align, head, rows });
+			const { align, head, rows, end } = readTable(lines, i);
+			const inline = (row: string[]) => row.map((c) => parseInline(c));
+			blocks.push({ t: 'table', align, head: inline(head), rows: rows.map(inline) });
+			i = end;
 			continue;
 		}
 		if (!line.trim()) {

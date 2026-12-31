@@ -1,5 +1,5 @@
 // What the rich editor understands. Only what Sketchroad can save and show:
-// headings 1–3, lists, to-dos with steps, quotes, code, dividers, bold,
+// headings 1–3, lists, to-dos with steps, quotes, code, tables, dividers, bold,
 // italic, struck through, inline code, links and uploaded images.
 
 import { Extension, type AnyExtension } from '@tiptap/core';
@@ -7,6 +7,7 @@ import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import StarterKit from '@tiptap/starter-kit';
 import { TaskItem, TaskList } from '@tiptap/extension-list';
+import { TableKit } from '@tiptap/extension-table';
 import { Placeholder } from '@tiptap/extensions';
 import Image from '@tiptap/extension-image';
 import { TOKEN, tokenClass } from './tokens.js';
@@ -87,6 +88,7 @@ export function extensions(placeholder: () => string): AnyExtension[] {
 		}),
 		TaskList.configure({ HTMLAttributes: { class: 'task-list' } }),
 		TaskItem.configure({ nested: true, HTMLAttributes: { class: 'task-item' } }),
+		TableKit.configure({ table: { renderWrapper: true } }),
 		Picture.configure({ inline: true, allowBase64: false }),
 		Placeholder.configure({
 			showOnlyCurrent: true,

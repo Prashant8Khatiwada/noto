@@ -107,7 +107,8 @@
 			return;
 		}
 		const t = findTrigger(parent.textBetween(0, at.parentOffset, undefined, '\ufffc'));
-		trigger = t && (t.kind === 'command' || suggest) ? t : null;
+		// a cell holds one line: no headings or lists in it
+		trigger = t && (t.kind === 'command' ? !ed.isActive('table') : suggest) ? t : null;
 		active = 0;
 		if (!trigger) return;
 		from = at.start() + trigger.start;
@@ -199,6 +200,12 @@
 		if (e.key === 'Escape') {
 			if (oncancel) oncancel();
 			else ed.commands.blur();
+			return true;
+		}
+		// in a table: Enter goes to the next cell, as Tab does; Cmd+Enter still saves
+		if (ed.isActive('table') && !e.metaKey && !e.ctrlKey) {
+			if (e.key !== 'Enter') return false;
+			ed.commands.goToNextCell();
 			return true;
 		}
 		const sel = ed.state.selection;
@@ -318,6 +325,7 @@
 			if (isMarkdownFile(file)) {
 				const text = (await file.text()).trim();
 				uploading--;
+				if (onpastetext?.(text, text)) continue;
 				editor
 					?.chain()
 					.focus()
@@ -354,10 +362,13 @@
 	/** Markdown shows as what it means at once, instead of as # and ** until it's saved. */
 	function pasteMarkdown(text: string, sure = false) {
 		const ed = editor;
-		if (!ed || ed.isActive('codeBlock') || ed.isActive('code')) return false;
+		if (!ed || ed.isActive('codeBlock') || ed.isActive('code') || ed.isActive('table'))
+			return false;
 		if (!sure && !looksLikeMarkdown(text)) return false;
 		const content = textToDoc(text.trim()).content ?? [];
 		const one = content.length === 1 && content[0].type === 'paragraph';
+		// a line to go on writing on
+		if (content.at(-1)?.type === 'table') content.push({ type: 'paragraph' });
 		ed.commands.insertContent(one ? (content[0].content ?? []) : content);
 		return true;
 	}

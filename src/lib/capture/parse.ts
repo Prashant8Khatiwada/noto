@@ -150,7 +150,7 @@ const HEADING = /^(#{1,6})\s+\S/;
 // lines that go on a document after an empty line; a plain one could be the next note
 const GOES_ON =
 	/^\s*(?:#{1,6}\s+\S|[-*•+]\s+\S|\d+[.)]\s+\S|>|\||`{3,}|~{3,}|(?:-{3,}|\*{3,}|_{3,})\s*$)/;
-const LIST_LINE = /^\s*(?:[-*•+]\s+(?!\[\s?\])|\d+[.)]\s+|>\s?)/;
+const LIST_LINE = /^\s*(?:[-*•+]\s+(?!\[\s?\])|\d+[.)]\s+|>\s?|\|)/;
 
 /** Does a line after an empty one still belong to the note that began with a heading? */
 function continues(body: string, line: string, level: number): boolean {
@@ -171,7 +171,7 @@ function continues(body: string, line: string, level: number): boolean {
  *     Markdown too, so a pasted document stays one note, its checklists too; "[]", "?" or a plain line after a
  *     short note is the next thing
  *   - a ``` code block stays whole, and nothing inside it is read as #tags or @dates
- *   - list and quote lines ("- ", "1. ", "> ") right under a note join that note
+ *   - list, quote and table lines ("- ", "1. ", "> ", "| ") right under a note join that note
  */
 export function parseCapture(input: string, today: Day): ParsedItem[] {
 	const items: ParsedItem[] = [];

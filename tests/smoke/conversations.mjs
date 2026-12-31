@@ -112,9 +112,43 @@ check('unticked lines are left out', (await page.getByText('Drop me').count()) =
 check('the original is linked', await page.getByText('conversation.txt').first().isVisible());
 await shot('conversations-project');
 
-// ---- a chat pasted on Today is recognised and carried over
+// ---- Markdown pasted on Today, a table in it too, shows formatted and saves as one note
 await page.goto(`${B}/today`);
 await page.waitForLoadState('networkidle');
+{
+	const box = page.getByRole('textbox', { name: 'Capture a note, to-do or question' });
+	/** @param {string} md */
+	const paste = async (md) => {
+		await page.evaluate((t) => navigator.clipboard.writeText(t), md);
+		await box.click();
+		await page.keyboard.press('ControlOrMeta+v');
+	};
+	// as copied out of a terminal: long lines are cut, the rows of a table too
+	const table =
+		'# Grid `API`\n\nOne call gives them FA eligibi\nlity of all students.\n\n' +
+		'| Query | Notes |\n|---|---|\n| `id` | One plan each so no p\nrogram filter is needed. |\n| `status` | `nq` |';
+	/** @param {import('playwright').Locator} where */
+	const whole = async (where) =>
+		(await where.locator('table tr').count()) === 3 &&
+		(await where.locator('td').nth(1).innerText()) ===
+			'One plan each so no program filter is needed.';
+
+	await paste(table);
+	check('it shows in the box, formatted', await whole(box));
+	await box.locator('td').first().click();
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('End');
+	await page.keyboard.type(' Yes.');
+	check(
+		'a cell can be written in, and Enter goes to the next',
+		(await box.locator('td').nth(1).innerText()).endsWith('Yes.')
+	);
+	await page.keyboard.press('ControlOrMeta+Enter');
+	await page.locator('main li table').waitFor();
+	check('and saves as a table', (await page.locator('main li table tr').count()) === 3);
+}
+
+// ---- a chat pasted on Today is recognised and carried over
 await page.evaluate(() =>
 	navigator.clipboard.writeText('You said:\nhelp\nChatGPT said:\n' + 'Start small. '.repeat(40))
 );

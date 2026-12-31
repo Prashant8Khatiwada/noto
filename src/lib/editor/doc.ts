@@ -4,7 +4,15 @@
 // editor's document and that text. Pure, so they run in tests.
 
 import type { JSONContent } from '@tiptap/core';
-import { fenceStart, parseInline, readFence, type Inline } from '#lib/markdown.js';
+import {
+	fenceStart,
+	isTable,
+	linesOf,
+	parseInline,
+	readFence,
+	readTable,
+	type Inline
+} from '#lib/markdown.js';
 
 type Mark = { type: string; attrs?: Record<string, unknown> };
 
@@ -52,6 +60,23 @@ function itemLines(item: JSONContent, prefix: string, nested: (n: JSONContent) =
 	return lines;
 }
 
+const RULES: Record<string, string> = { left: ':---', center: ':---:', right: '---:' };
+function tableLines(table: JSONContent): string[] {
+	const rows = (table.content ?? []).map((r) => r.content ?? []);
+	const cols = Array.from({ length: Math.max(...rows.map((r) => r.length)) }, (_, i) => i);
+	const line = (row: JSONContent[]) =>
+		`| ${cols
+			.map((c) =>
+				(row[c]?.content ?? [])
+					.flatMap((n) => block(n))
+					.join(' ')
+					.replaceAll('|', '\\|')
+			)
+			.join(' | ')} |`;
+	const rule = cols.map((c) => RULES[String(rows[0][c]?.attrs?.align)] ?? '---');
+	return [line(rows[0]), `|${rule.join('|')}|`, ...rows.slice(1).map(line)];
+}
+
 function block(n: JSONContent, inTask = false): string[] {
 	switch (n.type) {
 		case 'paragraph':
@@ -67,6 +92,8 @@ function block(n: JSONContent, inTask = false): string[] {
 			);
 			return [mark + lang, ...code.split('\n'), mark];
 		}
+		case 'table':
+			return tableLines(n);
 		case 'horizontalRule':
 			return ['---'];
 		case 'blockquote':
@@ -174,7 +201,7 @@ function nest(list: JSONContent, line: string) {
 
 /** Sketchroad's line text as an editor document. */
 export function textToDoc(input: string): JSONContent {
-	const lines = input.replace(/\r\n?/g, '\n').split('\n');
+	const lines = linesOf(input);
 	const out: JSONContent[] = [];
 	const last = () => out.at(-1);
 	for (let i = 0; i < lines.length; i++) {
@@ -189,6 +216,17 @@ export function textToDoc(input: string): JSONContent {
 				type: 'codeBlock',
 				attrs: { language: fence.lang || null },
 				...(code && { content: [text(code)] })
+			});
+		} else if (isTable(line, lines[i + 1])) {
+			const { align, head, rows, end } = readTable(lines, i);
+			i = end;
+			const row = (type: string, texts: string[]): JSONContent => ({
+				type: 'tableRow',
+				content: texts.map((t, c) => ({ type, attrs: { align: align[c] }, content: [para(t)] }))
+			});
+			out.push({
+				type: 'table',
+				content: [row('tableHeader', head), ...rows.map((r) => row('tableCell', r))]
 			});
 		} else if (INDENTED.test(line) && prev?.type === 'taskList') {
 			// a step of the to-do above
