@@ -190,132 +190,115 @@
 	</section>
 {/if}
 
-<div class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem]">
-	<div class="grid min-w-0 content-start gap-10">
-		{#if data.revisitDecisions.length > 0}
-			<Section title="Decisions to revisit" count={data.revisitDecisions.length}>
-				<List>
-					{#each data.revisitDecisions as d (d.id)}
-						<li class="flex items-start gap-3 px-4 py-3 text-sm">
-							<span class="grid h-6 w-4.5 shrink-0 place-items-center text-warning">
-								<Scale class="size-4" />
-							</span>
-							<div class="min-w-0 flex-1">
-								<a
-									href={resolve('/(app)/decisions/[id]', { id: d.id })}
-									class="text-[15px] leading-6 font-medium hover:underline"
-								>
-									{d.title}
-								</a>
-								<p class="mt-0.5 text-xs text-muted-foreground">
-									Does it still hold?
-									{#if d.revisitAt}· due {formatDay(d.revisitAt)}{/if}
-									{#if d.thread}· {d.thread.title}{/if}
-								</p>
-							</div>
-						</li>
-					{/each}
-				</List>
-			</Section>
-		{/if}
+{#snippet ahead(Icon: typeof Milestone, what: string, where: string, href: string)}
+	<li>
+		<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved by the caller -->
+		<a {href} class="flex items-start gap-3 px-4 py-3 transition hover:bg-muted/30">
+			<span class="grid h-6 w-4.5 shrink-0 place-items-center text-muted-foreground">
+				<Icon class="size-4" aria-hidden="true" />
+			</span>
+			<span class="min-w-0 flex-1">
+				<span class="block text-[15px] leading-6">{what}</span>
+				<span class="mt-0.5 block text-xs text-muted-foreground">{where}</span>
+			</span>
+			<ChevronRight class="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+		</a>
+		<!-- eslint-enable svelte/no-navigation-without-resolve -->
+	</li>
+{/snippet}
 
-		{#if data.carried.length > 0}
-			<Section title="Still open from earlier days" count={data.carried.length}>
-				<List>
-					{#each data.carried as item (item.id)}<ItemRow {item} today={data.today} />{/each}
-				</List>
-			</Section>
-		{/if}
-
-		{#if data.upNext.length > 0}
-			<!-- from the roadmaps: plan once (or paste the plan), and Today knows what's next -->
-			<Section title="Next on your roadmap" count={data.upNext.length}>
-				{#snippet action()}
-					<Button
-						variant="ghost"
-						size="sm"
-						class="text-muted-foreground"
-						href={resolve('/(app)/roadmap')}
-					>
-						<Milestone /> See the road
-					</Button>
-				{/snippet}
-				<List>
-					{#each data.upNext as item (item.id)}<ItemRow {item} today={data.today} />{/each}
-				</List>
-			</Section>
-		{/if}
-
-		{#if data.together.length}
-			<Section title="Walking along">
-				<List>
-					{#each data.together as w (w.id)}
-						<li>
+<div class="grid min-w-0 gap-10">
+	{#if data.revisitDecisions.length > 0}
+		<Section title="Decisions to revisit" count={data.revisitDecisions.length}>
+			<List>
+				{#each data.revisitDecisions as d (d.id)}
+					<li class="flex items-start gap-3 px-4 py-3 text-sm">
+						<span class="grid h-6 w-4.5 shrink-0 place-items-center text-warning">
+							<Scale class="size-4" />
+						</span>
+						<div class="min-w-0 flex-1">
 							<a
-								href={resolve('/(app)/roadmap/walk/[id]', { id: w.id })}
-								class="flex items-start gap-3 px-4 py-3 transition hover:bg-muted/30"
+								href={resolve('/(app)/decisions/[id]', { id: d.id })}
+								class="text-[15px] leading-6 font-medium hover:underline"
 							>
-								<Milestone class="mt-1 size-4 shrink-0 text-muted-foreground" />
-								<span class="min-w-0">
-									<span class="block text-[15px] leading-6">{w.next}</span>
-									<span class="block text-xs text-muted-foreground">{w.title}, with {w.by}</span>
-								</span>
+								{d.title}
 							</a>
-						</li>
-					{/each}
-				</List>
-			</Section>
-		{/if}
-
-		<Section
-			title={isToday ? 'Today' : 'On this day'}
-			count={data.items.length ? data.items.length : undefined}
-		>
-			{#if data.items.length}
-				<List>
-					{#each data.items as item (item.id)}<ItemRow {item} today={data.today} />{/each}
-				</List>
-			{:else}
-				<Message
-					title={offset > 0
-						? 'Nothing planned yet'
-						: offset < 0
-							? 'Nothing was written on this day'
-							: 'Nothing written yet today'}
-					description={offset > 0
-						? 'Anything you write above goes on this day.'
-						: offset < 0
-							? undefined
-							: 'Start with what you’re about to do, or something you just found out.'}
-				/>
-			{/if}
+							<p class="mt-0.5 text-xs text-muted-foreground">
+								Does it still hold?
+								{#if d.revisitAt}· due {formatDay(d.revisitAt)}{/if}
+								{#if d.thread}· {d.thread.title}{/if}
+							</p>
+						</div>
+					</li>
+				{/each}
+			</List>
 		</Section>
-	</div>
-
-	{#if isToday}
-		<aside class="content-start">
-			<Section title="Next steps" count={data.nextSteps.length || undefined}>
-				{#if data.nextSteps.length}
-					<List>
-						{#each data.nextSteps as t (t.id)}
-							<li>
-								<a
-									href={resolve('/(app)/projects/[slug]', { slug: t.slug })}
-									class="block px-4 py-3 text-sm transition hover:bg-muted/30"
-								>
-									<span class="block truncate text-xs text-muted-foreground">{t.title}</span>
-									<span class="mt-0.5 flex items-start gap-1.5">
-										<CornerDownRight class="mt-0.5 size-3.5 shrink-0 text-primary" />
-										{t.nextStep}
-									</span>
-								</a>
-							</li>
-						{/each}
-					</List>
-				{:else}
-					<Message size="sm" title="Set one on any project page." />
-				{/if}
-			</Section>
-		</aside>
 	{/if}
+
+	{#if data.carried.length > 0}
+		<Section title="Still open from earlier days" count={data.carried.length}>
+			<List>
+				{#each data.carried as item (item.id)}<ItemRow {item} today={data.today} />{/each}
+			</List>
+		</Section>
+	{/if}
+
+	{#if data.upNext.length || data.together.length || data.nextSteps.length}
+		<!-- one line for each road and project: from a road its next stop, else its next step -->
+		<Section
+			title="Next up"
+			count={data.upNext.length + data.together.length + data.nextSteps.length}
+		>
+			{#snippet action()}
+				{#if data.upNext.length || data.together.length}
+					<Button variant="outline" size="sm" href={resolve('/(app)/roadmap')}>
+						<Milestone /> See your roads
+					</Button>
+				{/if}
+			{/snippet}
+			<List>
+				{#each data.upNext as item (item.id)}<ItemRow {item} today={data.today} />{/each}
+				{#each data.together as w (w.id)}
+					{@render ahead(
+						Milestone,
+						w.next,
+						`${w.title}, with ${w.by}`,
+						resolve('/(app)/roadmap/walk/[id]', { id: w.id })
+					)}
+				{/each}
+				{#each data.nextSteps as t (t.id)}
+					{@render ahead(
+						CornerDownRight,
+						t.nextStep ?? '',
+						t.title,
+						resolve('/(app)/projects/[slug]', { slug: t.slug })
+					)}
+				{/each}
+			</List>
+		</Section>
+	{/if}
+
+	<Section
+		title={isToday ? 'Today' : 'On this day'}
+		count={data.items.length ? data.items.length : undefined}
+	>
+		{#if data.items.length}
+			<List>
+				{#each data.items as item (item.id)}<ItemRow {item} today={data.today} />{/each}
+			</List>
+		{:else}
+			<Message
+				title={offset > 0
+					? 'Nothing planned yet'
+					: offset < 0
+						? 'Nothing was written on this day'
+						: 'Nothing written yet today'}
+				description={offset > 0
+					? 'Anything you write above goes on this day.'
+					: offset < 0
+						? undefined
+						: 'Start with what you’re about to do, or something you just found out.'}
+			/>
+		{/if}
+	</Section>
 </div>

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
 	import Layers from '@lucide/svelte/icons/layers';
@@ -8,7 +9,7 @@
 	import Scale from '@lucide/svelte/icons/scale';
 	import StickyNote from '@lucide/svelte/icons/sticky-note';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
-	import { saidOf, WHAT, type What } from '#lib/activity.js';
+	import { BY, grouped, saidOf, summed, WHAT, type What } from '#lib/activity.js';
 	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
 	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import List from '#lib/components/app/List.svelte';
@@ -17,17 +18,22 @@
 	import Section from '#lib/components/app/Section.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { terms } from '#lib/terms.js';
+	import { cn } from '#lib/utils.js';
 	import { dayLabel, daysBetween, longDayLabel } from '#lib/utils/day.js';
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+	type Entry = PageProps['data']['days'][number]['entries'][number];
 
 	const path = resolve('/(app)/activity');
 	const { what, threadId } = $derived(data.filters);
-	const to = (f: { what?: string; project?: string; after?: string }) => {
-		const q = Object.entries({ what, project: threadId, ...f }).flatMap(([k, v]) =>
-			v ? [`${k}=${v}`] : []
-		);
+	const to = (f: { what?: string; project?: string; after?: string; by?: string }) => {
+		const q = Object.entries({
+			what,
+			project: threadId,
+			by: data.by === data.usual ? '' : data.by,
+			...f
+		}).flatMap(([k, v]) => (v ? [`${k}=${v}`] : []));
 		return q.length ? `${path}?${q.join('&')}` : path;
 	};
 	const icons = {
@@ -66,58 +72,111 @@
 				{
 					label: 'Every project',
 					word: 'every project',
-					href: to({ project: '' }),
+					href: to({ project: '', by: '' }),
 					active: !threadId
 				},
 				...data.places.map((p) => ({
 					label: p.title,
 					hint: p.gone ? 'Deleted' : undefined,
-					href: to({ project: p.id }),
+					href: to({ project: p.id, by: '' }),
 					active: threadId === p.id
 				}))
 			]}
+		/>, sorted by
+		<FilterWord
+			label="Sorted by"
+			options={[
+				data.usual,
+				...(['project', 'kind', 'time'] as const).filter((b) => b !== data.usual)
+			]
+				.filter((b) => !(threadId && b === 'project'))
+				.map((b) => ({
+					label: { project: 'Project', kind: 'Kind', time: 'Time' }[b],
+					word: BY[b],
+					href: to({ by: b === data.usual ? '' : b }),
+					active: data.by === b
+				}))}
 		/>.
 	{/snippet}
 </PageHeader>
 
+{#snippet row(e: Entry, inside: boolean)}
+	{@const Icon = e.did === 'deleted' ? Trash2 : (icons[e.what as What] ?? Layers)}
+	<li class={cn('flex items-start gap-3 px-4 py-3', inside && 'sm:pl-11')}>
+		<Icon class="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+		<div class="min-w-0 flex-1 text-[15px] leading-6 wrap-anywhere">
+			<span class="text-muted-foreground">{saidOf(e.what, e.did)}</span>
+			{#if e.href}
+				<!-- eslint-disable svelte/no-navigation-without-resolve -- the app's own addresses -->
+				<a
+					href={e.href}
+					class="rounded-sm outline-none hover:text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
+				>
+					{e.title}
+				</a>
+				<!-- eslint-enable svelte/no-navigation-without-resolve -->
+			{:else}
+				<span>{e.title}</span>
+			{/if}
+			{#if e.detail}
+				<p class="line-clamp-2 text-sm text-muted-foreground">{e.detail}</p>
+			{/if}
+			{#if e.times > 1}
+				<p class="text-xs text-muted-foreground">On and off, {e.times} times</p>
+			{/if}
+			{#if e.place && e.place !== e.title && !threadId && !(inside && data.by === 'project')}
+				<p class="text-xs text-muted-foreground">{e.place}</p>
+			{/if}
+		</div>
+		<time
+			datetime={e.createdAt.toISOString()}
+			class="mt-0.5 shrink-0 text-xs leading-6 text-muted-foreground tabular-nums"
+		>
+			{e.time}
+		</time>
+	</li>
+{/snippet}
+
 {#if data.days.length}
-	<div class="grid max-w-3xl gap-10">
-		{#each data.days as { day, entries } (day)}
+	<div class="grid gap-10">
+		{#each data.days as { day, entries }, i (day)}
 			<Section title={heading(day)}>
 				<List>
-					{#each entries as e (e.id)}
-						{@const Icon = e.did === 'deleted' ? Trash2 : (icons[e.what as What] ?? Layers)}
-						<li class="flex items-start gap-3 px-4 py-3">
-							<Icon class="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-							<div class="min-w-0 flex-1 text-[15px] leading-6 wrap-anywhere">
-								<span class="text-muted-foreground">{saidOf(e.what, e.did)}</span>
-								{#if e.href}
-									<!-- eslint-disable svelte/no-navigation-without-resolve -- the app's own addresses -->
-									<a
-										href={e.href}
-										class="rounded-sm outline-none hover:text-primary hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-									>
-										{e.title}
-									</a>
-									<!-- eslint-enable svelte/no-navigation-without-resolve -->
-								{:else}
-									<span>{e.title}</span>
-								{/if}
-								{#if e.detail}
-									<p class="line-clamp-2 text-sm text-muted-foreground">{e.detail}</p>
-								{/if}
-								{#if e.place && e.place !== e.title && !threadId}
-									<p class="text-xs text-muted-foreground">{e.place}</p>
-								{/if}
-							</div>
-							<time
-								datetime={e.createdAt.toISOString()}
-								class="mt-0.5 shrink-0 text-xs leading-6 text-muted-foreground tabular-nums"
-							>
-								{e.time}
-							</time>
-						</li>
-					{/each}
+					{#if data.by === 'time'}
+						{#each entries as e (e.id)}{@render row(e, false)}{/each}
+					{:else}
+						{#each grouped(entries, data.by) as g (g.name)}
+							{#if g.entries.length === 1}
+								{@render row(g.entries[0], false)}
+							{:else}
+								<li>
+									<!-- the latest day is open, of the others one line says enough -->
+									<details class="group" open={i === 0}>
+										<summary
+											class="flex cursor-pointer list-none items-center gap-3 px-4 py-3 transition-colors outline-none hover:bg-muted/30 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset [&::-webkit-details-marker]:hidden"
+										>
+											<ChevronRight
+												class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
+												aria-hidden="true"
+											/>
+											<span class="min-w-0 flex-1">
+												<span class="block text-[15px] leading-6 font-medium wrap-anywhere">
+													{g.name}
+												</span>
+												<span class="block text-xs text-muted-foreground">{summed(g.entries)}</span>
+											</span>
+											<span class="shrink-0 text-xs text-muted-foreground tabular-nums">
+												{g.entries[0].time}
+											</span>
+										</summary>
+										<ul class="divide-y border-t">
+											{#each g.entries as e (e.id)}{@render row(e, true)}{/each}
+										</ul>
+									</details>
+								</li>
+							{/if}
+						{/each}
+					{/if}
 				</List>
 			</Section>
 		{/each}

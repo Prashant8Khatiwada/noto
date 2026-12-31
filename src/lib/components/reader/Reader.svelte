@@ -12,6 +12,8 @@
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import ListTree from '@lucide/svelte/icons/list-tree';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import Maximize2 from '@lucide/svelte/icons/maximize-2';
+	import Minimize2 from '@lucide/svelte/icons/minimize-2';
 	import X from '@lucide/svelte/icons/x';
 	import Markdown from '#lib/components/items/Markdown.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -58,6 +60,7 @@
 	const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
 	let page = $state<HTMLElement>();
+	let framed = $state<HTMLIFrameElement>();
 	let here = $state(-1);
 	let loaded = $state(false);
 	/** how much of it has been read, from 0 to 1 */
@@ -113,13 +116,27 @@
 	onMount(loadLook);
 	const shape = $derived(textStyle(look));
 	const theme = $derived(themeStyle(look.theme, look.colours));
+
+	// ---- nothing but the text: the reader fills the window, and the window the screen. The
+	// whole page goes full screen, not the reader, or its menus would be left behind it.
+	let full = $state(false);
+	function setFull(on: boolean) {
+		full = on;
+		const root = document.documentElement;
+		// where that isn't possible (an iPhone) it still fills the window
+		if (on) void root.requestFullscreen?.().catch(() => {});
+		else if (document.fullscreenElement === root) void document.exitFullscreen().catch(() => {});
+	}
+	$effect(() => {
+		if (!reader.open && untrack(() => full)) setFull(false);
+	});
 	let before: Place | null = null;
 	$effect.pre(() => {
-		void shape;
+		void [shape, full];
 		before = untrack(placeNow);
 	});
 	$effect(() => {
-		void shape;
+		void [shape, full];
 		if (before) untrack(() => goBackTo(before!));
 	});
 
@@ -166,9 +183,35 @@
 		clearTimeout(going);
 		// not every browser says when it's there
 		going = setTimeout(arrived, 1500);
+		toPage();
 		document.getElementById(`doc-${at}`)?.scrollIntoView({
 			behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 		});
+	}
+
+	// ---- the arrows, Page Up and Down, Home, End and Space scroll what is read: it has the
+	// focus from the start, and gets it back from the buttons around it
+	const toPage = () => page?.focus({ preventScroll: true });
+	$effect(() => {
+		if (page && text) untrack(toPage);
+	});
+	function onkeydown(e: KeyboardEvent) {
+		if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+		if (e.key === 'f') {
+			e.preventDefault();
+			return setFull(!full);
+		}
+		if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+		if (page) {
+			if (e.target instanceof Node && page.contains(e.target)) return; // the browser does it
+			e.preventDefault();
+			toPage();
+			page.scrollBy({ top: e.key === 'ArrowDown' ? 60 : -60 });
+		} else if (framed) {
+			// another site's page scrolls by itself, once it has the focus
+			e.preventDefault();
+			framed.focus();
+		}
 	}
 
 	/** A link to a heading of this same text. */
@@ -214,6 +257,8 @@
 </script>
 
 <svelte:window onclickcapture={onclick} {onpointerover} />
+<!-- left with Esc or by the browser itself -->
+<svelte:document onfullscreenchange={() => document.fullscreenElement || (full = false)} />
 
 {#snippet newTab(url: string, main = false)}
 	<!-- eslint-disable svelte/no-navigation-without-resolve -- another site -->
@@ -245,10 +290,24 @@
 		showCloseButton={false}
 		aria-describedby={undefined}
 		data-reader
+		{onkeydown}
+		onEscapeKeydown={(e: KeyboardEvent) => {
+			// first out of full screen, then out of the reader
+			if (!full) return;
+			e.preventDefault();
+			setFull(false);
+		}}
+		onOpenAutoFocus={(e: Event) => {
+			if (!page) return;
+			e.preventDefault();
+			toPage();
+		}}
 		style="{theme};{shape}"
 		class={cn(
 			'h-[94dvh] gap-0 overflow-hidden p-0 pb-0 sm:h-[94dvh] sm:max-h-[94dvh] sm:max-w-[min(80rem,96vw)] sm:pb-0',
-			look.width === 'full' && 'sm:max-w-[96vw]'
+			look.width === 'full' && 'sm:max-w-[96vw]',
+			full &&
+				'h-dvh max-h-dvh rounded-none ring-0 sm:h-dvh sm:max-h-dvh sm:max-w-none sm:rounded-none'
 		)}
 	>
 		{#if now}
@@ -333,6 +392,16 @@
 						</Popover.Root>
 					{/if}
 					{#if now.kind !== 'text'}{@render newTab(now.url)}{/if}
+					<Button
+						variant="ghost"
+						size="icon-sm"
+						class="text-muted-foreground"
+						aria-label={full ? 'Leave full screen' : 'Full screen'}
+						title={full ? 'Leave full screen (F or Esc)' : 'Full screen (F)'}
+						onclick={() => setFull(!full)}
+					>
+						{#if full}<Minimize2 />{:else}<Maximize2 />{/if}
+					</Button>
 					<Dialog.Close>
 						{#snippet child({ props })}
 							<Button {...props} variant="ghost" size="icon-sm" aria-label="Close" title="Close">
@@ -373,6 +442,7 @@
 						{onscroll}
 						onscrollend={arrived}
 						data-reading
+						tabindex="-1"
 						class="min-w-0 flex-1 overflow-y-auto px-5 pt-8 pb-24 outline-none sm:px-10 sm:pt-10"
 					>
 						<article class="reading-text mx-auto">
@@ -402,6 +472,7 @@
 					{/if}
 					<!-- it may run its own scripts, but can't take this page anywhere -->
 					<iframe
+						bind:this={framed}
 						src={frameUrl(now.url)}
 						title={now.title}
 						class="size-full border-0"

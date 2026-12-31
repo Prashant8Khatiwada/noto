@@ -10,6 +10,7 @@
 		t: resolve('/(app)/today'),
 		r: resolve('/(app)/roadmap'),
 		e: resolve('/(app)/discover'),
+		j: resolve('/(app)/journal'),
 		o: resolve('/(app)/open-loops'),
 		p: resolve('/(app)/projects'),
 		d: resolve('/(app)/decisions'),
@@ -22,12 +23,13 @@
 
 	const list: [string, string][] = [
 		['⌘ K', 'Search, go anywhere, run anything'],
+		['/', 'The same'],
 		['⌘ J', 'Sticky notes, open or closed'],
 		['C', 'Write something (the box on the page)'],
-		['/', 'Search everything'],
 		['G then T', 'Today'],
 		['G then R', 'Roadmap'],
 		['G then E', 'Explore'],
+		['G then J', 'Journal'],
 		['G then O', 'Open loops'],
 		['G then P', 'Projects'],
 		['G then D', 'Decisions'],
@@ -82,7 +84,7 @@
 			}
 		} else if (e.key === '/') {
 			e.preventDefault();
-			void goto(resolve('/(app)/knowledge'));
+			ui.palette = true;
 		} else if (e.key === '?') {
 			e.preventDefault();
 			ui.shortcuts = true;

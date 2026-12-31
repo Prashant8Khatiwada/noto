@@ -64,9 +64,9 @@ r=$(get "$A" "/roadmap/$R"); [[ $r == 200* ]] && shows 'The Trip' && shows 'Seco
 SLUG=$(q "select slug from \"Thread\" where id='$P'")
 r=$(get "$A" "/projects/$SLUG"); shows 'Roadmap' && ok "the project has the tab" || bad "tab" "$r"
 post "$A" /projects "title=Plain" "kind=PROJECT" >/dev/null
-get "$A" /today >/dev/null; shows 'Next on your roadmap' && ok "Today shows the next stop" || bad "today" ""
+get "$A" /today >/dev/null; shows 'Next up' && ok "Today shows the next stop" || bad "today" ""
 q "update \"Thread\" set status='PAUSED' where id='$P'" >/dev/null; get "$A" /today >/dev/null
-shows 'Next on your roadmap' && bad "paused" "" || ok "but not of a paused project"
+shows 'Next up' && bad "paused" "" || ok "but not of a paused project"
 q "update \"Thread\" set status='ACTIVE' where id='$P'" >/dev/null
 
 echo "== next step"

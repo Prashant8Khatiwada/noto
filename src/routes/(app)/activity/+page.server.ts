@@ -1,6 +1,6 @@
 import { fail } from '@sveltejs/kit';
 import { z } from 'zod';
-import { isWhat } from '#lib/activity.js';
+import { condensed, isBy, isWhat, type By } from '#lib/activity.js';
 import { requireUser } from '#lib/server/guard.js';
 import { activityPlaces, clearActivity, listActivity } from '#lib/server/repositories/activity.js';
 import { userTimeZone } from '#lib/server/user-day.js';
@@ -13,6 +13,10 @@ export const load: PageServerLoad = async ({ parent, url, cookies }) => {
 	const what = url.searchParams.get('what');
 	const filters = { what: isWhat(what) ? what : undefined, threadId: id('project') };
 	const after = id('after');
+	const asked = url.searchParams.get('by');
+	// within one project, by kind says more
+	const usual: By = filters.threadId ? 'kind' : 'project';
+	const by = isBy(asked) ? asked : usual;
 	const [{ entries, older }, places] = await Promise.all([
 		listActivity(user.id, { ...filters, after }),
 		activityPlaces(user.id)
@@ -26,7 +30,15 @@ export const load: PageServerLoad = async ({ parent, url, cookies }) => {
 		if (days.at(-1)?.day === day) days.at(-1)?.entries.push(row);
 		else days.push({ day, entries: [row] });
 	}
-	return { days, older, places, filters, paged: !!after };
+	return {
+		days: days.map((d) => ({ ...d, entries: condensed(d.entries) })),
+		older,
+		places,
+		filters,
+		by,
+		usual,
+		paged: !!after
+	};
 };
 
 /** The cookie can say anything. */

@@ -39,7 +39,7 @@ echo "== other days"
 get "$A" "/today?day=$EARLIER" >/dev/null
 has 'Old open to-do' && has 'Old done to-do' && has 'Old note' && ok "a past day shows everything written for it" || bad "past day" ""
 ! shows 'First thing today' && ok "past day doesn't show today's lines" || bad "past day leak" ""
-! has 'Still open from earlier days' && ! has 'Next steps' && ok "no carry-over or next steps on other days" || bad "other day extras" ""
+! has 'Still open from earlier days' && ! has 'Next up' && ok "no carry-over or next steps on other days" || bad "other day extras" ""
 has '3 days ago' && ok "relative label" || bad "relative" "$(text | grep -oE '[0-9]+ days ago' | head -1)"
 has "?day=$(day -4)" && has "?day=$(day -2)" && ok "previous/next day links" || bad "nav links" ""
 get "$A" "/today?day=$FUTURE" >/dev/null

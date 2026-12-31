@@ -109,6 +109,8 @@ export type Reached = {
 	places: number;
 	/** with it the whole road is done */
 	finished: boolean;
+	/** what they wrote about it when they got there before */
+	page: string | null;
 };
 
 export const MOST = 5000;

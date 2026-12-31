@@ -84,8 +84,8 @@ no gradients. The unsteady hand (`shaky`) is always unsteady in the same way.
 
 The `/roadmap` page lists them all, each with its buttons in sight (`RoadRow`: phones have no
 hover); pointing at one only livens it up: the way so far is drawn again. Each is one small line (`RoadLine`); one per
-project. Any `FilterWord` with eight or more options can be searched. Today shows the next stop
-of each roadmap.
+project. Any `FilterWord` with eight or more options can be searched. Today has one list,
+"Next up": of each road its next stop, of a project without one its next step.
 
 ### Drawing one
 
@@ -130,9 +130,15 @@ its owner can load it: what is shared is the file.
 
 A stop that's done can be written about (`/journal/new?stop=…`, `JournalWriter`): one question at
 a time (`SLOTS` in `#lib/journal.ts`, others at every stop), and beside it the page the answers
-become (`JournalSheet`). All can be skipped or swapped. "Write freely" at the top gives a blank page instead
-(`FreePage`: the usual writing box with its formatting as buttons), with what was answered on it;
-it's one answer more (`FREE`), so points, pictures and export treat both alike. Until it's saved it's kept in the browser.
+become (`JournalSheet`), or an empty page (`FreePage`: the usual writing box with its formatting as
+buttons). Which one is asked first, with both explained, never as a switch in the header. The text of
+an empty page is one answer more (`FREE`), so points, pictures and export treat both alike. Until
+it's saved it's kept in the browser.
+
+- **Changing a page happens where it's read**: same columns, the title in its place, whichever way
+  it was written. Questions are only for beginning.
+- **One page a stop.** Reopened, a stop keeps its page and points; reached again, the popup offers to
+  add to the page instead of writing another.
 
 - **It looks like the rest**: `/journal` has the cards of Projects, by road; a page is laid out
   like a decision, with its own title at the top. Handwriting is only on the picture.
@@ -235,6 +241,10 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
   app, with headings, bold and italics in shades of their own. A new one has to pass the
   contrast test beside it. Aa in the reader has the themes and the size, for everyone; the rest
   is under Settings → Reading, which leads back to the same line (`reader.away`).
+- **Full screen** (the button beside the X, or F) fills the screen with what is read; Esc leaves it
+  first and closes the reader second.
+- **The text has the focus** as soon as the reader opens, so the arrows, Space and Page Down scroll
+  it; a button in the reader that was clicked gives it back at the next arrow.
 - **Links inside `data-reading`** open in the reader; ⌘-click opens a new tab. A link with a
   line of its own also has `ReadOrVisit` under it: Read here, or Visit. If a site can't be
   framed (`/frame` asks for its headers; many, like MDN and GitHub, refuse), the reader shows
@@ -253,7 +263,8 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
 Two different things:
 
 - **The tours** (`/tour`, `GuidedTour`, listed in `TourList`, steps in `tour-steps.ts`) walk
-  through the app itself: one for each small part, one to four steps, a sentence or two each.
+  through the app itself: one for each place in the menu, with its name and icon there, one to four
+  steps, a sentence or two each.
   The first starts by itself once, for a new account on Today; /tour in the address, the
   search or the box on Today lists them all, and `/today?tour=<id>` starts one. A new part of
   the app gets a tour of its own, not one more step in another.
@@ -269,7 +280,8 @@ one line that leads there.
 ## Activity
 
 `/activity` lists what someone did, newest first, by day. The words are in `#lib/activity.ts`;
-a new kind of entry gets its words there. Whatever changes something calls `record()`
+a new kind of entry gets its words there. Within a day they're under their project (or kind, or by
+time: the last word of the sentence), the latest day open; ticking on and off is one line. Whatever changes something calls `record()`
 (`repositories/activity.ts`) where the change is made, in the same transaction, so pages, the API
 and connected assistants are all covered. Entries keep the names as they were and no database
 relation, so they outlive what they're about. One entry for a pasted list, and for a text that
@@ -355,6 +367,10 @@ Colours: `#lib/sticky.ts` and `.paper` / `.sheet` in `layout.css`. Positions and
 - Timelines read oldest first; `?order=desc` puts the newest first.
 
 ## Buttons
+
+A section's action that leads to another page is `outline` `sm` with an icon, so it's seen to be a
+button; one that changes something in the section is `ghost`. Deleting is in the "⋯" menu, on the
+page and on its card, never a line of its own under the text.
 
 | Use                                     | Variant       | Size             |
 | --------------------------------------- | ------------- | ---------------- |

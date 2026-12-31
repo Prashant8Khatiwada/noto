@@ -14,6 +14,10 @@ const results = [];
 const errors = [];
 /** @param {string} name @param {boolean} cond */
 const check = (name, cond) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}`);
+/** Which way to write it. @param {import('playwright').Page} p @param {RegExp} name */
+const way = (p, name) => p.getByRole('button', { name }).click();
+const ASK = /^Answer a few questions/;
+const EMPTY = /^Start with an empty page/;
 /** @param {string} who */
 const signUp = async (who) => {
 	const ctx = await browser.newContext({
@@ -80,6 +84,9 @@ try {
 	await page.waitForLoadState('networkidle');
 
 	const writing = page.url();
+	await page.waitForTimeout(400);
+	await page.screenshot({ path: `${out}/ways.png` });
+	await way(page, ASK);
 	const box = page.locator('#answer');
 	const sheet = page.locator('[data-journal-sheet]');
 	const next = page.getByRole('button', { name: 'Next' });
@@ -193,6 +200,7 @@ try {
 	await other.getByRole('dialog').getByRole('link', { name: 'Write about it' }).click();
 	await other.waitForURL(/\/journal\/new/);
 	await other.waitForLoadState('networkidle');
+	await way(other, ASK);
 	await other.locator('#answer').fill('This is what the one walking along wrote.');
 	await other.getByRole('button', { name: 'The photo' }).click();
 	await other.getByRole('button', { name: 'Save the page' }).click();
@@ -208,6 +216,7 @@ try {
 	await page.getByRole('dialog').getByRole('link', { name: 'Write about it' }).click();
 	await page.waitForURL(/\/journal\/new/);
 	await page.waitForLoadState('networkidle');
+	await way(page, ASK);
 	await box.fill('good good good good good good good good good good good good good good good');
 	await page.getByRole('button', { name: 'The photo' }).click();
 	await page.getByRole('button', { name: 'Save the page' }).click();
@@ -224,14 +233,18 @@ try {
 	await page.getByRole('dialog').getByRole('link', { name: 'Write about it' }).click();
 	await page.waitForURL(/\/journal\/new/);
 	await page.waitForLoadState('networkidle');
+	await way(page, ASK);
 	await box.fill('It began with a shopping list.');
-	await page.getByRole('button', { name: 'Write freely' }).click();
+	await page.getByRole('button', { name: 'Back' }).click();
+	await way(page, EMPTY);
 	const free = page.getByRole('textbox', { name: 'Your page' });
 	await free.getByText('It began with a shopping list.').waitFor();
 	check('answers go along to the free page', true);
-	await page.getByRole('button', { name: 'Ask me questions' }).click();
+	await page.getByRole('button', { name: 'Back' }).click();
+	await way(page, ASK);
 	check('and are still answers', (await box.inputValue()).startsWith('It began'));
-	await page.getByRole('button', { name: 'Write freely' }).click();
+	await page.getByRole('button', { name: 'Back' }).click();
+	await way(page, EMPTY);
 	const tools = page.getByRole('toolbar', { name: 'Formatting' });
 	/** @param {string} name */
 	const tool = (name) => tools.getByRole('button', { name, exact: true }).click();
@@ -263,7 +276,7 @@ try {
 	await free.getByRole('img', { name: 'list.png' }).waitFor();
 	check(
 		'once changed there is no way to lose it',
-		!(await page.getByRole('button', { name: 'Ask me questions' }).count())
+		!(await page.getByRole('button', { name: 'Back' }).count())
 	);
 	await page.getByRole('textbox', { name: 'Title' }).fill('Milk, bread, Python');
 	await page.waitForTimeout(300);
@@ -292,6 +305,61 @@ try {
 	await page.waitForLoadState('networkidle');
 	check('and is changed the same way', await free.getByText('What a list is').isVisible());
 
+	// one written with questions is changed where it's read, and loses nothing
+	await page.goto(url);
+	await page.waitForLoadState('networkidle');
+	const at = async () => {
+		const card = page.locator('[data-journal-sheet], form[aria-label="Your page"] > div');
+		const b = await card.first().boundingBox();
+		return `${Math.round(b?.x ?? 0)} ${Math.round(b?.y ?? 0)} ${Math.round(b?.width ?? 0)}`;
+	};
+	const read = await at();
+	await page.getByRole('link', { name: 'Edit' }).click();
+	await page.waitForURL(/\/edit$/);
+	await free.getByText('How it went').waitFor();
+	const edit = await at();
+	check(`editing stays where it was read (${read} / ${edit})`, read === edit);
+	check(
+		'under its own title',
+		(await page.getByRole('textbox', { name: 'Title' }).inputValue()) === 'The day it said hello'
+	);
+	await page.waitForTimeout(400);
+	await page.screenshot({ path: `${out}/edit.png` });
+	await free.getByText('Start before you feel ready').click();
+	await page.keyboard.press('End');
+	await page.keyboard.press('Enter');
+	await page.keyboard.type('And a line more.');
+	await page.getByRole('button', { name: 'Save changes' }).click();
+	await page.waitForURL(url);
+	await page.waitForLoadState('networkidle');
+	check(
+		'all of it is still there, with its points',
+		(await sheet.getByText('And a line more.').isVisible()) &&
+			(await sheet.getByText('How it went').isVisible()) &&
+			(await sheet.getByRole('img').count()) === 1 &&
+			(await page.getByText('10 points', { exact: true }).isVisible())
+	);
+
+	await page.screenshot({ path: `${out}/edited.png`, fullPage: true });
+
+	// opened again and finished again: the same page, and no second one
+	await page.goto(road);
+	await page.waitForLoadState('networkidle');
+	await page
+		.getByRole('button', { name: /Install Python/ })
+		.first()
+		.click();
+	await side.getByRole('checkbox', { name: 'Install Python' }).click();
+	await side.getByRole('link', { name: 'Read your page' }).waitFor();
+	check('a stop opened again keeps its page', (await page.request.get(url)).ok());
+	await side.getByRole('checkbox', { name: 'Install Python', checked: false }).click();
+	await page.getByRole('dialog').getByText('still in your journal').waitFor();
+	await page.waitForTimeout(1200);
+	await page.screenshot({ path: `${out}/again.png` });
+	await page.getByRole('dialog').getByRole('link', { name: 'Add to it' }).click();
+	await page.waitForURL(`${url}/edit`);
+	check('reached again it offers to add to it', true);
+
 	await page.goto(`${B}/journal`);
 	await page.waitForLoadState('networkidle');
 	check('the journal lists them, by road', await page.getByText('3 pages').isVisible());
@@ -315,7 +383,8 @@ try {
 	await page.setViewportSize({ width: 1360, height: 900 });
 	await page.goto(url);
 	await page.waitForLoadState('networkidle');
-	await page.getByRole('button', { name: 'Delete this page' }).click();
+	await page.getByRole('button', { name: 'More for The day it said hello' }).click();
+	await page.getByRole('menuitem', { name: 'Delete' }).click();
 	await page
 		.getByRole('alertdialog')
 		.or(page.getByRole('dialog'))
@@ -323,6 +392,13 @@ try {
 		.click();
 	await page.waitForURL(`${B}/journal`);
 	check('a deleted page is gone', (await page.request.get(url)).status() === 404);
+	await page.locator('body').click({ position: { x: 700, y: 880 } });
+	await page.keyboard.press('/');
+	await page
+		.getByPlaceholder(/Search/)
+		.first()
+		.waitFor();
+	check('/ opens the search, and stays here', page.url() === `${B}/journal`);
 } catch (e) {
 	for (const [i, p] of browser
 		.contexts()

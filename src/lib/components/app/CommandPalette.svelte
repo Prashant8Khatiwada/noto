@@ -90,6 +90,7 @@
 		{
 			label: terms.journal.label,
 			icon: NotebookPen,
+			keys: 'G J',
 			also: 'write story share picture post points',
 			run: to(resolve('/(app)/journal'))
 		},

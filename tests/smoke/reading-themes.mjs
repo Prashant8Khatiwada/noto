@@ -111,6 +111,45 @@ try {
 		.click();
 	await reader.waitFor();
 	await shot('app');
+	const top = () => reader.locator('[data-reading]').evaluate((el) => el.scrollTop);
+	/** @param {string} key @param {number} times */
+	const press = async (key, times) => {
+		for (let i = 0; i < times; i++) await page.keyboard.press(key);
+		await page.waitForTimeout(400);
+		return top();
+	};
+	const down = await press('ArrowDown', 5);
+	check('the arrow down scrolls from the start', down > 60);
+	check('and the arrow up goes back', (await press('ArrowUp', 5)) < down);
+	await reader.getByRole('button', { name: 'How it looks' }).focus();
+	const beside = await top();
+	check('also after a button beside it was used', (await press('ArrowDown', 3)) > beside);
+	await press('Home', 1);
+	const fills = () =>
+		reader.evaluate((el) => {
+			const b = el.getBoundingClientRect();
+			return b.x === 0 && b.y === 0 && b.width === innerWidth && b.height === innerHeight;
+		});
+	await reader.getByRole('button', { name: 'Full screen' }).click();
+	await page.waitForTimeout(500);
+	check('full screen fills all of it', await fills());
+	check(
+		'and is the browser’s own',
+		await page.evaluate(() => document.fullscreenElement === document.documentElement)
+	);
+	await shot('fullscreen');
+	await reader.getByRole('button', { name: 'How it looks' }).click();
+	check('its menus work there', await page.locator('[data-reading-look]').isVisible());
+	await page.keyboard.press('Escape');
+	await page.locator('[data-reading-look]').waitFor({ state: 'detached' });
+	if (await fills()) await page.keyboard.press('Escape');
+	await page.waitForTimeout(500);
+	check('Esc leaves full screen, not the reader', !(await fills()) && (await reader.isVisible()));
+	await page.keyboard.press('f');
+	await page.waitForTimeout(400);
+	check('F does the same', await fills());
+	await page.keyboard.press('f');
+	await page.waitForTimeout(400);
 	await reader.getByRole('button', { name: 'How it looks' }).click();
 	const panel = page.locator('[data-reading-look]');
 	await panel.waitFor();

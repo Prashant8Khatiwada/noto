@@ -2,8 +2,8 @@ import { articleOf, POINTS, proven, sayings, type Answer } from '#lib/journal.js
 import type { RoadNode } from '#lib/outline.js';
 import { db } from '#lib/server/db/client.js';
 import { record } from '#lib/server/repositories/activity.js';
-import { ownRoad } from '#lib/server/repositories/roadmaps.js';
-import { walk } from '#lib/server/repositories/walking.js';
+import { ownRoad, ownRoads } from '#lib/server/repositories/roadmaps.js';
+import { walk, walks } from '#lib/server/repositories/walking.js';
 
 // The journal: a page for a stop someone reached, on their own road or on one they walk along.
 // Only who wrote it ever sees it: the owner of a road isn't told what others wrote about it.
@@ -81,6 +81,25 @@ export async function journal(userId: string) {
 			};
 		})
 	};
+}
+
+/** On each road the last stop they reached, if nothing is written about it yet. */
+export async function unwritten(userId: string, most = 3) {
+	const [own, along, written] = await Promise.all([
+		ownRoads(userId),
+		walks(userId),
+		db.journalPage.findMany({
+			where: { userId, nodeId: { not: null } },
+			select: { nodeId: true }
+		})
+	]);
+	const have = new Set(written.map((p) => p.nodeId));
+	return [...own, ...along]
+		.flatMap(({ title, stages }) => {
+			const last = stages.findLast((s) => s.done);
+			return last && !have.has(last.id) ? [{ id: last.id, stop: last.title, road: title }] : [];
+		})
+		.slice(0, most);
 }
 
 /** Which stops of a road have a page. */

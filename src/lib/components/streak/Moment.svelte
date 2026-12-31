@@ -71,17 +71,25 @@
 				</p>
 			{/if}
 			<Dialog.Description class="mt-3 text-[15px] leading-6 text-muted-foreground">
-				Say how it went and earn {POINTS} points.
+				{#if at.page}
+					Your page about it is still in your journal.
+				{:else}
+					Say how it went and earn {POINTS} points.
+				{/if}
 			</Dialog.Description>
 			<div class="mt-6 grid gap-2">
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved, with the stop -->
 				<Button
 					size="lg"
-					href="{resolve('/(app)/journal/new')}?stop={at.id}"
+					href={at.page
+						? resolve('/(app)/journal/[id]/edit', { id: at.page })
+						: `${resolve('/(app)/journal/new')}?stop=${at.id}`}
 					onclick={() => (moment.open = false)}
 				>
-					<NotebookPen /> Write about it
-					<span class="tabular-nums opacity-80">+{POINTS}</span>
+					<NotebookPen />
+					{#if at.page}Add to it{:else}
+						Write about it <span class="tabular-nums opacity-80">+{POINTS}</span>
+					{/if}
 				</Button>
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
 				<Button
@@ -90,7 +98,7 @@
 					class="text-muted-foreground"
 					onclick={() => (moment.open = false)}
 				>
-					{at.finished ? 'Finish' : 'Move on'} without points
+					{at.finished ? 'Finish' : 'Move on'}{at.page ? '' : ' without points'}
 				</Button>
 			</div>
 		{/if}

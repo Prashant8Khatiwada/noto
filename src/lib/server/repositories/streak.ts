@@ -73,7 +73,7 @@ async function stopOver(userId: string, nodeId: string) {
 
 /**
  * Ticks a line with `run` (true when it worked). A tick makes the day count; the stop is
- * given back when this was the last thing to do there and nothing is written about it yet.
+ * given back when this was the last thing to do there.
  */
 export async function ticking(
 	userId: string,
@@ -85,9 +85,9 @@ export async function ticking(
 	await moveOn(userId, line.day);
 	if (!before || before.done) return null;
 	const now = await stopOver(userId, line.id);
-	if (!now?.done || now.page) return null;
-	const { id, stop, road, place, places, finished } = now;
-	return { id, stop, road, place, places, finished };
+	if (!now?.done) return null;
+	const { id, stop, road, place, places, finished, page } = now;
+	return { id, stop, road, place, places, finished, page };
 }
 
 /** Finishes, drops or reopens a to-do or question; one on a road is a step on it. */
