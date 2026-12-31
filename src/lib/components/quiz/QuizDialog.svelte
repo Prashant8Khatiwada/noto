@@ -7,7 +7,7 @@
 	import { toast } from 'svelte-sonner';
 	import Check from '@lucide/svelte/icons/check';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
-	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
+	import JournalIcon from '#lib/components/app/icons/JournalIcon.svelte';
 	import Star from '@lucide/svelte/icons/star';
 	import X from '@lucide/svelte/icons/x';
 	import { invalidateAll } from '$app/navigation';
@@ -256,7 +256,7 @@
 						href="{resolve('/(app)/journal/new')}?stop={quiz.id}"
 						onclick={() => (taking.open = false)}
 					>
-						<NotebookPen /> Write about it too
+						<JournalIcon /> Write about it too
 						<span class="text-muted-foreground tabular-nums">+{POINTS}</span>
 					</Button>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->

@@ -17,8 +17,8 @@
 	import CalendarOff from '@lucide/svelte/icons/calendar-off';
 	import MessageSquareText from '@lucide/svelte/icons/message-square-text';
 	import Reply from '@lucide/svelte/icons/reply';
-	import Milestone from '@lucide/svelte/icons/milestone';
-	import Scale from '@lucide/svelte/icons/scale';
+	import RoadmapIcon from '#lib/components/app/icons/RoadmapIcon.svelte';
+	import DecisionIcon from '#lib/components/app/icons/DecisionIcon.svelte';
 	import Circle from '@lucide/svelte/icons/circle';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
@@ -265,7 +265,7 @@
 							href={resolve('/(app)/decisions/[id]', { id: item.closedByDecision.id })}
 							class="inline-flex items-center gap-1 text-success hover:underline"
 						>
-							<Scale class="size-3" /> settled by: {item.closedByDecision.title}
+							<DecisionIcon class="size-3" /> settled by: {item.closedByDecision.title}
 						</a>
 					{/if}
 				</div>
@@ -462,7 +462,7 @@
 					{/if}
 					{#if isNote || open}
 						<DropdownMenu.Item onSelect={() => (deciding = true)}>
-							<Scale />
+							<DecisionIcon />
 							{item.type === 'LOOP' ? 'Answer with a decision' : 'Promote to decision'}
 						</DropdownMenu.Item>
 					{/if}
@@ -494,7 +494,7 @@
 											item.nodeId === null ? 'On the roadmap' : 'Off the roadmap'
 										)}
 								>
-									<Milestone />
+									<RoadmapIcon />
 									{item.nodeId === null ? 'Put on the roadmap' : 'Take off the roadmap'}
 								</DropdownMenu.Item>
 							{/if}

@@ -3,7 +3,7 @@
 	// What's done is gone over in ink. The road begins at the first stop. Short strokes
 	// across the line after a stop are its steps, inked one by one as they're ticked.
 	import { onMount, untrack, type Snippet } from 'svelte';
-	import Milestone from '@lucide/svelte/icons/milestone';
+	import RoadmapIcon from '#lib/components/app/icons/RoadmapIcon.svelte';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Tally from '@lucide/svelte/icons/tally-1';
 	import { cubicInOut, cubicOut } from 'svelte/easing';
@@ -514,7 +514,7 @@
 								</span>
 							</DropdownMenu.Item>
 							<DropdownMenu.Item onSelect={() => edit.insert(g.after + 1)}>
-								<Milestone />
+								<RoadmapIcon />
 								<span class="min-w-0">
 									<span class="block">A stop</span>
 									<span class="block truncate text-xs text-muted-foreground">

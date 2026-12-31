@@ -131,16 +131,17 @@ its owner can load it: what is shared is the file.
 A stop that's done can be written about (`/journal/new?stop=…`, `JournalWriter`): one question at
 a time (`SLOTS` in `#lib/journal.ts`, others at every stop), and beside it the page the answers
 become (`JournalSheet`), or an empty page (`FreePage`: the usual writing box with its formatting as
-buttons). Which one is asked first, with both explained, never as a switch in the header. The text of
-an empty page is one answer more (`FREE`), so points, pictures and export treat both alike. Until
+buttons). Which one is asked first, with both explained; after that both stay in reach at the top
+right, also when a page is changed later. The text of an empty page is one answer more (`FREE`), so points, pictures and export treat both alike. Until
 it's saved it's kept in the browser.
 
 - **Changing a page happens where it's read**: same columns, the title in its place, whichever way
-  it was written. Questions are only for beginning.
+  it was written. "Answer questions" is there too: an untouched page made of answers has them under
+  their questions again; below anything written freely, new answers are added and nothing is lost.
 - **One page a stop.** Reopened, a stop keeps its page and points; reached again, the popup offers to
   add to the page instead of writing another.
 
-- **It looks like the rest**: `/journal` has the cards of Projects, by road; a page is laid out
+- **It looks like the rest**: `/journal` is a `List`, by road, with a small photo at the right; a page is laid out
   like a decision, with its own title at the top. Handwriting is only on the picture.
 - **Points are for what is told, never for a tick** (`proven`): 10 a stop, the same for everyone,
   with or without AI. A tick is free and nothing is ever locked. No ranking.
@@ -400,6 +401,8 @@ Buttons that stand beside each other look alike: all outlined but the main one, 
 page header and Cancel too. A bare `ghost` next to an outlined button reads as plain text.
 
 Icons go before the label at `size-4` (the button styles handle it).
+Every place in the menu has a sign of its own (`app/icons`, drawn with `Drawn`: a 1.75 line, one part
+filled a little). Use the same one wherever that place, or what it holds, is meant; Lucide for the rest.
 Labels are verbs: "Save", "Record a decision", not "OK" or "Submit".
 
 ## Text and colour
@@ -427,6 +430,7 @@ Use the shared controls, never the browser's own:
 | Free text with suggestions                     | `ComboField`                           |
 | One of a few options worth seeing side by side | `Choice` (`app/Choice.svelte`)         |
 | Extra detail behind one line                   | `Disclosure` (`app/Disclosure.svelte`) |
+| What opens under a line                        | `Fold` (`app/Fold.svelte`)             |
 | Tick something in a list                       | `Checkbox` (`ui/checkbox`)             |
 | Turn a setting on or off                       | `Switch` (`ui/switch`)                 |
 | Narrow a list                                  | `FilterWord`                           |

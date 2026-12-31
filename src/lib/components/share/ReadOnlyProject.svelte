@@ -2,9 +2,9 @@
 	// A project as people it's shared with see it: everything readable, nothing to change.
 	import type { Snippet } from 'svelte';
 	import Check from '@lucide/svelte/icons/check';
-	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
+	import LoopsIcon from '#lib/components/app/icons/LoopsIcon.svelte';
 	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
-	import Scale from '@lucide/svelte/icons/scale';
+	import DecisionIcon from '#lib/components/app/icons/DecisionIcon.svelte';
 	import X from '@lucide/svelte/icons/x';
 	import List from '#lib/components/app/List.svelte';
 	import Section from '#lib/components/app/Section.svelte';
@@ -56,9 +56,7 @@
 						/>{/if}
 				</span>
 			{:else if item.type === 'LOOP'}
-				<CircleDashed
-					class={cn('size-4', item.status === 'OPEN' ? 'text-warning' : 'text-success')}
-				/>
+				<LoopsIcon class={cn('size-4', item.status === 'OPEN' ? 'text-warning' : 'text-success')} />
 			{:else}
 				<span class="size-1.5 rounded-full bg-muted-foreground/50"></span>
 			{/if}
@@ -142,7 +140,7 @@
 				<List>
 					{#each decisions as d (d.id)}
 						<li class="flex gap-3 px-4 py-3 text-sm">
-							<Scale class="mt-0.5 size-4 shrink-0 text-success" />
+							<DecisionIcon class="mt-0.5 size-4 shrink-0 text-success" />
 							<span class="min-w-0">
 								<span class="block font-medium">{d.title}</span>
 								<span class="line-clamp-3 text-muted-foreground">Why: {d.reasoning}</span>

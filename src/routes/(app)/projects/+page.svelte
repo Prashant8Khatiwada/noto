@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
+	import LoopsIcon from '#lib/components/app/icons/LoopsIcon.svelte';
 	import NotebookText from '@lucide/svelte/icons/notebook-text';
 	import Pin from '@lucide/svelte/icons/pin';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -182,7 +182,7 @@
 					<Progress done={t.todoDone} total={t.todoTotal} class="mb-4" />
 					<div class="flex items-center gap-6 text-sm text-muted-foreground">
 						<span class="flex items-center gap-2" title="Open to-dos and questions">
-							<CircleDashed class="size-4 opacity-70" />
+							<LoopsIcon class="size-4 opacity-70" />
 							{t.openCount} open
 						</span>
 						<span class="flex items-center gap-2" title="Notes">

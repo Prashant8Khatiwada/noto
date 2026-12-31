@@ -1,8 +1,8 @@
 <script lang="ts">
 	import Search from '@lucide/svelte/icons/search';
-	import Scale from '@lucide/svelte/icons/scale';
-	import Milestone from '@lucide/svelte/icons/milestone';
-	import Layers from '@lucide/svelte/icons/layers';
+	import DecisionIcon from '#lib/components/app/icons/DecisionIcon.svelte';
+	import RoadmapIcon from '#lib/components/app/icons/RoadmapIcon.svelte';
+	import ProjectsIcon from '#lib/components/app/icons/ProjectsIcon.svelte';
 	import { resolve } from '$app/paths';
 	import Highlight from '#lib/components/app/Highlight.svelte';
 	import List from '#lib/components/app/List.svelte';
@@ -281,7 +281,7 @@
 								href={resolve('/(app)/projects/[slug]', { slug: p.slug })}
 								class="flex items-start gap-3 px-4 py-3 text-sm transition hover:bg-muted/30"
 							>
-								<Layers class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+								<ProjectsIcon class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
 								<span class="min-w-0">
 									<span class="font-medium">
 										<Highlight text={p.title} q={data.filters.q ?? ''} />
@@ -313,7 +313,7 @@
 								href="{resolve('/(app)/roadmap/[id]', { id: p.roadmap.id })}?stop={p.id}"
 								class="flex items-start gap-3 px-4 py-3 text-sm transition hover:bg-muted/30"
 							>
-								<Milestone class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+								<RoadmapIcon class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
 								<span class="min-w-0">
 									<span class="font-medium">
 										<Highlight text={p.title} q={data.filters.q ?? ''} />
@@ -350,7 +350,7 @@
 								href={resolve('/(app)/decisions/[id]', { id: d.id })}
 								class="flex items-start gap-3 px-4 py-3 text-sm transition hover:bg-muted/30"
 							>
-								<Scale class="mt-0.5 size-4 shrink-0 text-success" />
+								<DecisionIcon class="mt-0.5 size-4 shrink-0 text-success" />
 								<span class="min-w-0 flex-1">
 									<span class="flex flex-wrap items-center gap-2">
 										<span class="font-medium">

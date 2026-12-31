@@ -2,16 +2,27 @@
 	// Extra detail behind one line, at the foot of a settings section.
 	import type { Snippet } from 'svelte';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
+	import { cn } from '#lib/utils.js';
+	import Fold from './Fold.svelte';
 
 	let { title, children }: { title: string; children: Snippet } = $props();
+	let open = $state(false);
 </script>
 
-<details class="group text-sm">
-	<summary
-		class="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden"
+<div class="text-sm">
+	<button
+		type="button"
+		aria-expanded={open}
+		class="flex w-fit items-center gap-1.5 rounded text-left font-medium outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+		onclick={() => (open = !open)}
 	>
-		<ChevronRight class="size-4 text-muted-foreground transition-transform group-open:rotate-90" />
+		<ChevronRight
+			class={cn(
+				'size-4 text-muted-foreground transition-transform duration-250',
+				open && 'rotate-90'
+			)}
+		/>
 		{title}
-	</summary>
-	<div class="mt-3 grid gap-3 text-muted-foreground">{@render children()}</div>
-</details>
+	</button>
+	<Fold {open} class="grid gap-3 pt-3 text-muted-foreground">{@render children()}</Fold>
+</div>

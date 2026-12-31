@@ -1,22 +1,27 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import { resolve } from '$app/paths';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import CircleCheck from '@lucide/svelte/icons/circle-check';
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
-	import Layers from '@lucide/svelte/icons/layers';
-	import Milestone from '@lucide/svelte/icons/milestone';
-	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
-	import Scale from '@lucide/svelte/icons/scale';
+	import ProjectsIcon from '#lib/components/app/icons/ProjectsIcon.svelte';
+	import RoadmapIcon from '#lib/components/app/icons/RoadmapIcon.svelte';
+	import JournalIcon from '#lib/components/app/icons/JournalIcon.svelte';
+	import DecisionIcon from '#lib/components/app/icons/DecisionIcon.svelte';
+	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import StickyNote from '@lucide/svelte/icons/sticky-note';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
+	import { toast } from 'svelte-sonner';
 	import { BY, grouped, saidOf, summed, WHAT, type What } from '#lib/activity.js';
-	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
+	import { confirm } from '#lib/components/app/confirm.svelte.js';
+	import Fold from '#lib/components/app/Fold.svelte';
 	import FilterWord from '#lib/components/app/FilterWord.svelte';
 	import List from '#lib/components/app/List.svelte';
 	import Message from '#lib/components/app/Message.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import { terms } from '#lib/terms.js';
 	import { cn } from '#lib/utils.js';
 	import { dayLabel, daysBetween, longDayLabel } from '#lib/utils/day.js';
@@ -37,14 +42,27 @@
 		return q.length ? `${path}?${q.join('&')}` : path;
 	};
 	const icons = {
-		project: Layers,
-		roadmap: Milestone,
+		project: ProjectsIcon,
+		roadmap: RoadmapIcon,
 		todo: CircleCheck,
 		question: CircleQuestionMark,
 		note: StickyNote,
-		decision: Scale,
-		journal: NotebookPen
+		decision: DecisionIcon,
+		journal: JournalIcon
 	} satisfies Record<What, unknown>;
+	/** opened or closed by hand; else the latest day is open, of the others one line says enough */
+	const opened = $state<Record<string, boolean>>({});
+
+	let clearing = $state<HTMLFormElement>();
+	async function clear() {
+		const yes = await confirm({
+			title: 'Clear the whole log?',
+			description: 'Only the log goes. Your projects, roadmaps and everything you wrote stay.',
+			confirmLabel: 'Clear it',
+			destructive: true
+		});
+		if (yes) clearing?.requestSubmit();
+	}
 	const heading = (day: string) =>
 		daysBetween(day, data.today) < 2
 			? dayLabel(day, data.today)
@@ -98,10 +116,43 @@
 				}))}
 		/>.
 	{/snippet}
+	{#snippet actions()}
+		{#if data.days.length || what || threadId}
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger>
+					{#snippet child({ props })}
+						<Button {...props} variant="outline" size="icon" aria-label="More for the log">
+							<Ellipsis />
+						</Button>
+					{/snippet}
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content align="end" class="w-48">
+					<DropdownMenu.Item variant="destructive" onSelect={clear}>
+						<Trash2 /> Clear the log…
+					</DropdownMenu.Item>
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
+		{/if}
+	{/snippet}
 </PageHeader>
 
+<form
+	bind:this={clearing}
+	method="POST"
+	action="?/clear"
+	hidden
+	use:enhance={() =>
+		async ({ result, update }) => {
+			await update();
+			if (result.type === 'success') toast.success('Log cleared');
+			else if (result.type !== 'redirect') toast.error('That did not work. Try again.');
+		}}
+>
+	<input type="hidden" name="confirm" value="1" />
+</form>
+
 {#snippet row(e: Entry, inside: boolean)}
-	{@const Icon = e.did === 'deleted' ? Trash2 : (icons[e.what as What] ?? Layers)}
+	{@const Icon = e.did === 'deleted' ? Trash2 : (icons[e.what as What] ?? ProjectsIcon)}
 	<li class={cn('flex items-start gap-3 px-4 py-3', inside && 'sm:pl-11')}>
 		<Icon class="mt-1 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
 		<div class="min-w-0 flex-1 text-[15px] leading-6 wrap-anywhere">
@@ -149,30 +200,37 @@
 							{#if g.entries.length === 1}
 								{@render row(g.entries[0], false)}
 							{:else}
+								{@const id = `${day} ${g.name}`}
+								{@const open = opened[id] ?? i === 0}
 								<li>
-									<!-- the latest day is open, of the others one line says enough -->
-									<details class="group" open={i === 0}>
-										<summary
-											class="flex cursor-pointer list-none items-center gap-3 px-4 py-3 transition-colors outline-none hover:bg-muted/30 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset [&::-webkit-details-marker]:hidden"
-										>
-											<ChevronRight
-												class="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-90"
-												aria-hidden="true"
-											/>
-											<span class="min-w-0 flex-1">
-												<span class="block text-[15px] leading-6 font-medium wrap-anywhere">
-													{g.name}
-												</span>
-												<span class="block text-xs text-muted-foreground">{summed(g.entries)}</span>
+									<button
+										type="button"
+										aria-expanded={open}
+										class="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors outline-none hover:bg-muted/30 focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:ring-inset"
+										onclick={() => (opened[id] = !open)}
+									>
+										<ChevronRight
+											class={cn(
+												'size-4 shrink-0 text-muted-foreground transition-transform duration-250',
+												open && 'rotate-90'
+											)}
+											aria-hidden="true"
+										/>
+										<span class="min-w-0 flex-1">
+											<span class="block text-[15px] leading-6 font-medium wrap-anywhere">
+												{g.name}
 											</span>
-											<span class="shrink-0 text-xs text-muted-foreground tabular-nums">
-												{g.entries[0].time}
-											</span>
-										</summary>
+											<span class="block text-xs text-muted-foreground">{summed(g.entries)}</span>
+										</span>
+										<span class="shrink-0 text-xs text-muted-foreground tabular-nums">
+											{g.entries[0].time}
+										</span>
+									</button>
+									<Fold {open}>
 										<ul class="divide-y border-t">
 											{#each g.entries as e (e.id)}{@render row(e, true)}{/each}
 										</ul>
-									</details>
+									</Fold>
 								</li>
 							{/if}
 						{/each}
@@ -180,25 +238,13 @@
 				</List>
 			</Section>
 		{/each}
-		<div class="flex flex-wrap items-center justify-between gap-2">
-			<div class="flex gap-2">
-				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved above -->
-				{#if data.paged}<Button variant="outline" href={to({})}>Back to the latest</Button>{/if}
-				{#if data.older}
-					<Button variant="outline" href={to({ after: data.older })}>Show older</Button>
-				{/if}
-				<!-- eslint-enable svelte/no-navigation-without-resolve -->
-			</div>
-			{#if !data.paged && !what && !threadId}
-				<ConfirmAction
-					action="?/clear"
-					label="Clear the log…"
-					question="Clear the whole log?"
-					description="Only the log goes. Your projects, roadmaps and everything you wrote stay."
-					confirmLabel="Clear it"
-					success="Log cleared"
-				/>
+		<div class="flex flex-wrap gap-2">
+			<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved above -->
+			{#if data.paged}<Button variant="outline" href={to({})}>Back to the latest</Button>{/if}
+			{#if data.older}
+				<Button variant="outline" href={to({ after: data.older })}>Show older</Button>
 			{/if}
+			<!-- eslint-enable svelte/no-navigation-without-resolve -->
 		</div>
 	</div>
 {:else if what || threadId}

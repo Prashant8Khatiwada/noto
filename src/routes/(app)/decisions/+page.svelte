@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Plus from '@lucide/svelte/icons/plus';
-	import Scale from '@lucide/svelte/icons/scale';
+	import DecisionIcon from '#lib/components/app/icons/DecisionIcon.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Message from '#lib/components/app/Message.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
@@ -62,7 +62,7 @@
 					href={resolve('/(app)/decisions/[id]', { id: d.id })}
 					class="flex items-start gap-3 px-4 py-3 text-sm transition hover:bg-muted/30"
 				>
-					<Scale
+					<DecisionIcon
 						class={cn(
 							'mt-1 size-4 shrink-0',
 							d.status === 'ACTIVE' ? 'text-success' : 'text-muted-foreground'

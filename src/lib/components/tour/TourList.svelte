@@ -3,35 +3,35 @@
 	// name and picture it has there.
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Check from '@lucide/svelte/icons/check';
-	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
-	import Compass from '@lucide/svelte/icons/compass';
-	import Layers from '@lucide/svelte/icons/layers';
-	import Library from '@lucide/svelte/icons/library';
-	import MessagesSquare from '@lucide/svelte/icons/messages-square';
-	import Milestone from '@lucide/svelte/icons/milestone';
-	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
+	import LoopsIcon from '#lib/components/app/icons/LoopsIcon.svelte';
+	import ExploreIcon from '#lib/components/app/icons/ExploreIcon.svelte';
+	import ProjectsIcon from '#lib/components/app/icons/ProjectsIcon.svelte';
+	import KnowledgeIcon from '#lib/components/app/icons/KnowledgeIcon.svelte';
+	import ImportIcon from '#lib/components/app/icons/ImportIcon.svelte';
+	import RoadmapIcon from '#lib/components/app/icons/RoadmapIcon.svelte';
+	import JournalIcon from '#lib/components/app/icons/JournalIcon.svelte';
 	import Play from '@lucide/svelte/icons/play';
-	import Scale from '@lucide/svelte/icons/scale';
-	import Settings from '@lucide/svelte/icons/settings';
+	import DecisionIcon from '#lib/components/app/icons/DecisionIcon.svelte';
+	import SettingsIcon from '#lib/components/app/icons/SettingsIcon.svelte';
 	import StickyNote from '@lucide/svelte/icons/sticky-note';
-	import Sun from '@lucide/svelte/icons/sun';
+	import TodayIcon from '#lib/components/app/icons/TodayIcon.svelte';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { TOURS } from '#lib/tour-steps.js';
 	import { guided, startTour } from './guided.svelte.js';
 
-	const icons: Record<string, typeof Sun> = {
-		write: Sun,
-		chat: MessagesSquare,
-		draw: Milestone,
-		walk: Milestone,
-		journal: NotebookPen,
-		loops: CircleDashed,
-		projects: Layers,
-		decisions: Scale,
-		find: Library,
+	const icons: Record<string, typeof TodayIcon> = {
+		write: TodayIcon,
+		chat: ImportIcon,
+		draw: RoadmapIcon,
+		walk: RoadmapIcon,
+		journal: JournalIcon,
+		loops: LoopsIcon,
+		projects: ProjectsIcon,
+		decisions: DecisionIcon,
+		find: KnowledgeIcon,
 		notes: StickyNote,
-		explore: Compass,
-		settings: Settings
+		explore: ExploreIcon,
+		settings: SettingsIcon
 	};
 	const [first, ...parts] = TOURS;
 	const seen = (id: string) => guided.seen.includes(id);
@@ -73,7 +73,7 @@
 				aria-label="Parts of the app"
 			>
 				{#each parts as t (t.id)}
-					{@const Icon = icons[t.id] ?? Sun}
+					{@const Icon = icons[t.id] ?? TodayIcon}
 					<li>
 						<button
 							type="button"

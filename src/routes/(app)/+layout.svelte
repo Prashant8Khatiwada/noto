@@ -1,23 +1,23 @@
 <script lang="ts">
-	import Users from '@lucide/svelte/icons/users';
+	import SharedIcon from '#lib/components/app/icons/SharedIcon.svelte';
 	import Notifier from '#lib/components/app/Notifier.svelte';
 	import Pin from '@lucide/svelte/icons/pin';
 	import { afterNavigate } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import Sun from '@lucide/svelte/icons/sun';
-	import History from '@lucide/svelte/icons/history';
-	import Compass from '@lucide/svelte/icons/compass';
-	import Milestone from '@lucide/svelte/icons/milestone';
-	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
-	import Layers from '@lucide/svelte/icons/layers';
-	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
-	import Scale from '@lucide/svelte/icons/scale';
-	import Library from '@lucide/svelte/icons/library';
-	import MessagesSquare from '@lucide/svelte/icons/messages-square';
-	import CircleHelp from '@lucide/svelte/icons/circle-help';
+	import TodayIcon from '#lib/components/app/icons/TodayIcon.svelte';
+	import ActivityIcon from '#lib/components/app/icons/ActivityIcon.svelte';
+	import ExploreIcon from '#lib/components/app/icons/ExploreIcon.svelte';
+	import RoadmapIcon from '#lib/components/app/icons/RoadmapIcon.svelte';
+	import JournalIcon from '#lib/components/app/icons/JournalIcon.svelte';
+	import ProjectsIcon from '#lib/components/app/icons/ProjectsIcon.svelte';
+	import LoopsIcon from '#lib/components/app/icons/LoopsIcon.svelte';
+	import DecisionIcon from '#lib/components/app/icons/DecisionIcon.svelte';
+	import KnowledgeIcon from '#lib/components/app/icons/KnowledgeIcon.svelte';
+	import ImportIcon from '#lib/components/app/icons/ImportIcon.svelte';
+	import HelpIcon from '#lib/components/app/icons/HelpIcon.svelte';
 	import StickyNote from '@lucide/svelte/icons/sticky-note';
-	import Settings from '@lucide/svelte/icons/settings';
+	import SettingsIcon from '#lib/components/app/icons/SettingsIcon.svelte';
 	import LogOut from '@lucide/svelte/icons/log-out';
 	import Menu from '@lucide/svelte/icons/menu';
 	import Search from '@lucide/svelte/icons/search';
@@ -47,54 +47,54 @@
 	let { data, children }: LayoutProps = $props();
 
 	const nav = $derived([
-		{ route: '/(app)/today', match: '/today', label: terms.today.label, icon: Sun, count: 0 },
+		{ route: '/(app)/today', match: '/today', label: terms.today.label, icon: TodayIcon, count: 0 },
 		{
 			route: '/(app)/import',
 			match: '/import',
 			label: terms.importChat.label,
-			icon: MessagesSquare,
+			icon: ImportIcon,
 			count: 0
 		},
 		{
 			route: '/(app)/roadmap',
 			match: '/roadmap',
 			label: terms.roadmap.label,
-			icon: Milestone,
+			icon: RoadmapIcon,
 			count: 0
 		},
 		{
 			route: '/(app)/journal',
 			match: '/journal',
 			label: terms.journal.label,
-			icon: NotebookPen,
+			icon: JournalIcon,
 			count: 0
 		},
 		{
 			route: '/(app)/open-loops',
 			match: '/open-loops',
 			label: terms.loops.label,
-			icon: CircleDashed,
+			icon: LoopsIcon,
 			count: data.counts.open
 		},
 		{
 			route: '/(app)/projects',
 			match: '/projects',
 			label: terms.projects.label,
-			icon: Layers,
+			icon: ProjectsIcon,
 			count: 0
 		},
 		{
 			route: '/(app)/decisions',
 			match: '/decisions',
 			label: terms.decisions.label,
-			icon: Scale,
+			icon: DecisionIcon,
 			count: data.counts.decisionsDue
 		},
 		{
 			route: '/(app)/knowledge',
 			match: '/knowledge',
 			label: terms.knowledge.label,
-			icon: Library,
+			icon: KnowledgeIcon,
 			count: 0
 		},
 		// only once something has been shared with you
@@ -104,12 +104,38 @@
 						route: '/(app)/shared',
 						match: '/shared',
 						label: 'Shared with me',
-						icon: Users,
+						icon: SharedIcon,
 						count: 0
 					} as const
 				]
 			: [])
 	] as const);
+
+	// what others made, and help: apart from one's own things above
+	const more = [
+		{
+			route: '/(app)/discover',
+			match: '/discover',
+			label: terms.explore.label,
+			icon: ExploreIcon,
+			count: 0
+		},
+		{
+			route: '/(app)/activity',
+			match: '/activity',
+			label: terms.activity.label,
+			icon: ActivityIcon,
+			count: 0
+		},
+		{ route: '/(app)/guide', match: '/guide', label: 'How to use it', icon: HelpIcon, count: 0 },
+		{
+			route: '/(app)/settings',
+			match: ['/settings', '/account', '/developers', '/connections'],
+			label: 'Settings',
+			icon: SettingsIcon,
+			count: 0
+		}
+	] as const;
 
 	const pinned = $derived(data.projects.filter((p) => p.pinned).slice(0, 8));
 
@@ -156,36 +182,45 @@
 	</Button>
 {/snippet}
 
+{#snippet place(item: (typeof nav)[number] | (typeof more)[number])}
+	{@const active = [item.match].flat().some((m) => page.url.pathname.startsWith(m))}
+	<a
+		href={resolve(item.route)}
+		aria-current={active ? 'page' : undefined}
+		data-note-drop={item.route === '/(app)/open-loops' ? 'todo' : undefined}
+		class={cn(
+			item.route === '/(app)/open-loops' &&
+				drop.over?.dataset.noteDrop === 'todo' &&
+				'ring-2 ring-primary',
+			'group flex items-center gap-3 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
+			active
+				? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-sm ring-1 ring-sidebar-border'
+				: 'text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground'
+		)}
+	>
+		<item.icon
+			class={cn(
+				'size-5 transition-colors',
+				active ? 'text-primary' : 'text-muted-foreground group-hover:text-sidebar-accent-foreground'
+			)}
+		/>
+		<span class="flex-1">{item.label}</span>
+		{#if item.count}
+			<span
+				class="min-w-5 rounded-full bg-primary/10 px-1.5 text-center text-[11px] font-semibold text-primary tabular-nums"
+			>
+				{item.count}
+			</span>
+		{/if}
+	</a>
+{/snippet}
+
 {#snippet sidebar()}
 	<div class="px-2">{@render logo()}</div>
 
 	<nav class="mt-6 grid gap-0.5" aria-label="Main">
 		{#each nav as item (item.route)}
-			{@const active = page.url.pathname.startsWith(item.match)}
-			<a
-				href={resolve(item.route)}
-				aria-current={active ? 'page' : undefined}
-				data-note-drop={item.route === '/(app)/open-loops' ? 'todo' : undefined}
-				class={cn(
-					item.route === '/(app)/open-loops' &&
-						drop.over?.dataset.noteDrop === 'todo' &&
-						'ring-2 ring-primary',
-					'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors',
-					active
-						? 'bg-sidebar-accent text-sidebar-accent-foreground shadow-sm ring-1 ring-sidebar-border'
-						: 'text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground'
-				)}
-			>
-				<item.icon class={cn('size-4', active ? 'text-primary' : 'text-muted-foreground')} />
-				<span class="flex-1">{item.label}</span>
-				{#if item.count > 0}
-					<span
-						class="min-w-5 rounded-full bg-primary/10 px-1.5 text-center text-[11px] font-semibold text-primary tabular-nums"
-					>
-						{item.count}
-					</span>
-				{/if}
-			</a>
+			{@render place(item)}
 		{/each}
 	</nav>
 
@@ -207,13 +242,13 @@
 					data-note-drop-name={p.title}
 					class={cn(
 						drop.over?.dataset.noteDrop === p.id && 'ring-2 ring-primary',
-						'flex min-w-0 items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-sm transition-colors',
+						'flex min-w-0 items-center gap-3 rounded-lg px-2.5 py-1.5 text-sm transition-colors',
 						active
 							? 'bg-sidebar-accent font-medium text-sidebar-accent-foreground'
 							: 'text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground'
 					)}
 				>
-					<Pin class="size-3.5 shrink-0 text-muted-foreground" />
+					<Pin class="mx-0.5 size-4 shrink-0 text-muted-foreground" />
 					<span class="truncate">{p.title}</span>
 				</a>
 			{/each}
@@ -221,52 +256,9 @@
 	{/if}
 
 	<div class="mt-auto flex min-w-0 flex-col gap-1 pt-4">
-		<!-- what others made, and help: apart from one's own things above -->
-		<Button
-			variant="ghost"
-			href={resolve('/(app)/discover')}
-			aria-current={page.url.pathname.startsWith('/discover') ? 'page' : undefined}
-			class={cn(
-				'justify-start text-muted-foreground',
-				page.url.pathname.startsWith('/discover') && 'bg-sidebar-accent text-foreground'
-			)}
-		>
-			<Compass />
-			{terms.explore.label}
-		</Button>
-		<Button
-			variant="ghost"
-			href={resolve('/(app)/activity')}
-			aria-current={page.url.pathname.startsWith('/activity') ? 'page' : undefined}
-			class={cn(
-				'justify-start text-muted-foreground',
-				page.url.pathname.startsWith('/activity') && 'bg-sidebar-accent text-foreground'
-			)}
-		>
-			<History />
-			{terms.activity.label}
-		</Button>
-		<Button
-			variant="ghost"
-			href={resolve('/(app)/guide')}
-			class={cn(
-				'justify-start text-muted-foreground',
-				page.url.pathname.startsWith('/guide') && 'bg-sidebar-accent text-foreground'
-			)}
-		>
-			<CircleHelp /> How to use it
-		</Button>
-		<Button
-			variant="ghost"
-			href={resolve('/(app)/settings')}
-			class={cn(
-				'justify-start text-muted-foreground',
-				['/settings', '/account', '/developers', '/connections'].includes(page.url.pathname) &&
-					'bg-sidebar-accent text-foreground'
-			)}
-		>
-			<Settings /> Settings
-		</Button>
+		<nav class="mb-2 grid gap-0.5" aria-label="More">
+			{#each more as item (item.route)}{@render place(item)}{/each}
+		</nav>
 
 		<div class="flex min-w-0 items-center gap-1 border-t border-sidebar-border pt-3">
 			<!-- who you are, not a menu: everything to set is under Settings, right above -->

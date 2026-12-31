@@ -4,7 +4,7 @@
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import History from '@lucide/svelte/icons/history';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
-	import Scale from '@lucide/svelte/icons/scale';
+	import DecisionIcon from '#lib/components/app/icons/DecisionIcon.svelte';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import X from '@lucide/svelte/icons/x';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -67,7 +67,7 @@
 			Where was I?
 		</Button>
 		<Button variant="outline" class="justify-start" disabled={loading !== null} onclick={spot}>
-			{#if loading === 'spot'}<LoaderCircle class="animate-spin" />{:else}<Scale />{/if}
+			{#if loading === 'spot'}<LoaderCircle class="animate-spin" />{:else}<DecisionIcon />{/if}
 			Spot decisions in my notes
 		</Button>
 	</div>
@@ -111,7 +111,7 @@
 									dialogOpen = true;
 								}}
 							>
-								<Scale /> Record it
+								<DecisionIcon /> Record it
 							</Button>
 						{:else}
 							<Button size="sm" variant="outline" onclick={() => makeQuestion(s)}>

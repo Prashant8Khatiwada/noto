@@ -1,8 +1,8 @@
 <script lang="ts">
 	// Every page someone wrote about a stop, by road: the story of how they got there.
 	import { resolve } from '$app/paths';
-	import Milestone from '@lucide/svelte/icons/milestone';
-	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
+	import RoadmapIcon from '#lib/components/app/icons/RoadmapIcon.svelte';
+	import JournalIcon from '#lib/components/app/icons/JournalIcon.svelte';
 	import List from '#lib/components/app/List.svelte';
 	import Message from '#lib/components/app/Message.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
@@ -44,7 +44,7 @@
 						href="{resolve('/(app)/journal/new')}?stop={s.id}"
 						aria-label="Write about {s.stop}"
 					>
-						<NotebookPen /> Write about it
+						<JournalIcon /> Write about it
 						<span class="text-muted-foreground tabular-nums">+{POINTS}</span>
 					</Button>
 					<!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -62,58 +62,56 @@
 					{#if pages[0].path}
 						<!-- eslint-disable svelte/no-navigation-without-resolve -- the app's own addresses -->
 						<Button variant="outline" size="sm" href={pages[0].path}>
-							<Milestone /> Open the road
+							<RoadmapIcon /> Open the road
 						</Button>
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					{/if}
 				{/snippet}
-				<!-- the same cards as projects -->
-				<ul class="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
+				<List label="Pages about {pages[0].road}">
 					{#each pages as p (p.id)}
 						<li
-							class="relative flex flex-col rounded-2xl border border-border/70 bg-card p-6 transition hover:border-primary/40 hover:shadow-sm sm:p-7"
+							class="relative flex items-start gap-4 px-4 py-4 transition-colors hover:bg-muted/30 sm:gap-6 sm:px-5"
 						>
-							<div class="flex items-start gap-5">
-								<div class="min-w-0 flex-1">
-									<a
-										href={resolve('/(app)/journal/[id]', { id: p.id })}
-										class="block text-lg leading-7 font-semibold tracking-tight text-pretty after:absolute after:inset-0 after:rounded-2xl"
-									>
-										{p.title}
-									</a>
-									<p class="mt-1.5 text-sm text-muted-foreground">
-										{p.stop === p.title ? '' : `${p.stop} · `}{dayLabel(p.day, data.today)}
+							<div class="min-w-0 flex-1">
+								<a
+									href={resolve('/(app)/journal/[id]', { id: p.id })}
+									class="block text-[15px] leading-6 font-medium text-pretty outline-none after:absolute after:inset-0 focus-visible:after:ring-3 focus-visible:after:ring-ring/50 focus-visible:after:ring-inset"
+								>
+									{p.title}
+								</a>
+								{#if p.begins}
+									<p class="mt-0.5 line-clamp-2 max-w-3xl text-sm leading-6 text-muted-foreground">
+										{p.begins}
 									</p>
-								</div>
-								{#if p.photoId}
-									<img
-										src={resolve('/(app)/files/[id]', { id: p.photoId })}
-										alt=""
-										loading="lazy"
-										class="size-16 shrink-0 rounded-lg border object-cover"
-									/>
 								{/if}
-								<PageMenu
-									id={p.id}
-									title={p.title}
-									path={p.path}
-									size="icon-sm"
-									class="relative z-10 -mt-0.5 -mr-2 -ml-3 text-muted-foreground"
-								/>
+								<p class="mt-1.5 text-xs text-muted-foreground tabular-nums">
+									{[
+										p.stop === p.title ? '' : p.stop,
+										dayLabel(p.day, data.today),
+										p.points ? `${p.points} points` : ''
+									]
+										.filter(Boolean)
+										.join(' · ')}
+								</p>
 							</div>
-							{#if p.begins}
-								<p class="mt-5 line-clamp-3 text-[15px] leading-7 text-muted-foreground">
-									{p.begins}
-								</p>
+							{#if p.photoId}
+								<img
+									src={resolve('/(app)/files/[id]', { id: p.photoId })}
+									alt=""
+									loading="lazy"
+									class="size-16 shrink-0 rounded-lg border object-cover sm:h-18 sm:w-24"
+								/>
 							{/if}
-							{#if p.points}
-								<p class="mt-auto pt-6 text-sm text-muted-foreground tabular-nums">
-									{p.points} points
-								</p>
-							{/if}
+							<PageMenu
+								id={p.id}
+								title={p.title}
+								path={p.path}
+								size="icon-sm"
+								class="relative z-10 -mt-1 -mr-1.5 -ml-2 text-muted-foreground"
+							/>
 						</li>
 					{/each}
-				</ul>
+				</List>
 			</Section>
 		{/each}
 	</div>
@@ -122,6 +120,6 @@
 		title="Your journal starts at your first stop"
 		description="When you finish a stop on a road, write about it, or answer a few questions. It becomes a page here, to keep or to share."
 	>
-		<Button href={resolve('/(app)/roadmap')}><Milestone /> Go to your roads</Button>
+		<Button href={resolve('/(app)/roadmap')}><RoadmapIcon /> Go to your roads</Button>
 	</Message>
 {/if}

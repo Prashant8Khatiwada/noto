@@ -4,7 +4,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
-	import Scale from '@lucide/svelte/icons/scale';
+	import DecisionIcon from '#lib/components/app/icons/DecisionIcon.svelte';
 	import ArrowRight from '@lucide/svelte/icons/arrow-right';
 	import Reached from '#lib/components/home/Reached.svelte';
 	import TryRoad from '#lib/components/home/TryRoad.svelte';
@@ -182,7 +182,7 @@ Month 4: Find the first job</pre>
 						</div>
 					</div>
 					<div class="flex gap-3.5 border-t pt-5">
-						<Scale class="mt-1 size-4.5 shrink-0 text-success" />
+						<DecisionIcon class="mt-1 size-4.5 shrink-0 text-success" />
 						<div>
 							<p class="leading-7">Rent near the office, not near the park</p>
 							<p class="mt-1 leading-7 text-muted-foreground">

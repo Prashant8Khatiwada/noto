@@ -8,7 +8,7 @@
 	import EyeOff from '@lucide/svelte/icons/eye-off';
 	import Flag from '@lucide/svelte/icons/flag';
 	import Link from '@lucide/svelte/icons/link';
-	import Milestone from '@lucide/svelte/icons/milestone';
+	import RoadmapIcon from '#lib/components/app/icons/RoadmapIcon.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Share2 from '@lucide/svelte/icons/share-2';
 	import { deserialize, enhance } from '$app/forms';
@@ -104,7 +104,7 @@
 			</DropdownMenu.Item>
 		{:else if road.copy}
 			<DropdownMenu.Item onSelect={to(resolve('/(app)/roadmap/[id]', { id: road.copy }))}>
-				<Milestone /> Open your copy
+				<RoadmapIcon /> Open your copy
 			</DropdownMenu.Item>
 		{:else}
 			<DropdownMenu.Item

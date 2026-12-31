@@ -2,7 +2,7 @@
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import Eraser from '@lucide/svelte/icons/eraser';
 	import History from '@lucide/svelte/icons/history';
-	import Layers from '@lucide/svelte/icons/layers';
+	import ProjectsIcon from '#lib/components/app/icons/ProjectsIcon.svelte';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { enhance } from '$app/forms';
 	import { goto } from '$app/navigation';
@@ -58,13 +58,13 @@
 	<DropdownMenu.Content align="end" class="w-60">
 		{#if alone}
 			<DropdownMenu.Item onSelect={() => reviving?.requestSubmit()}>
-				<Layers /> Make it a project again
+				<ProjectsIcon /> Make it a project again
 			</DropdownMenu.Item>
 		{:else}
 			<DropdownMenu.Item
 				onSelect={() => goto(resolve('/(app)/projects/[slug]', { slug: road.thread.slug }))}
 			>
-				<Layers /> Open the project
+				<ProjectsIcon /> Open the project
 			</DropdownMenu.Item>
 		{/if}
 		<CopySub

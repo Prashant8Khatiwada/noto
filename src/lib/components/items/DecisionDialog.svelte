@@ -8,7 +8,7 @@
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import Circle from '@lucide/svelte/icons/circle';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
-	import Scale from '@lucide/svelte/icons/scale';
+	import DecisionIcon from '#lib/components/app/icons/DecisionIcon.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
@@ -16,6 +16,7 @@
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import Picker from '#lib/components/app/Picker.svelte';
 	import DateField from '#lib/components/app/DateField.svelte';
+	import Fold from '#lib/components/app/Fold.svelte';
 	import Field from '#lib/components/app/Field.svelte';
 	import { cn } from '#lib/utils.js';
 	import { postItem } from './post.js';
@@ -111,7 +112,7 @@
 	<Dialog.Content size={openItems.length ? 'xl' : 'lg'}>
 		<Dialog.Header>
 			<Dialog.Title class="flex items-center gap-2">
-				<Scale class="size-4" /> Record a decision
+				<DecisionIcon class="size-4" /> Record a decision
 			</Dialog.Title>
 			<Dialog.Description>Kept in your decision log, with your reasons.</Dialog.Description>
 		</Dialog.Header>
@@ -197,11 +198,12 @@
 						aria-expanded={more}
 						onclick={() => (more = !more)}
 					>
-						<ChevronRight class="size-4 transition {more ? 'rotate-90' : ''}" />
+						<ChevronRight
+							class="size-4 transition-transform duration-250 {more ? 'rotate-90' : ''}"
+						/>
 						More: title, rejected options, revisit date
 					</button>
-					<!-- hidden, not removed, so typed values survive collapsing -->
-					<div class="mt-4 grid gap-5 sm:grid-cols-2" hidden={!more}>
+					<Fold open={more} class="grid gap-5 pt-4 sm:grid-cols-2">
 						<Field
 							label="Short title"
 							hint="optional; taken from the decision if empty"
@@ -226,7 +228,7 @@
 						>
 							<DateField name="revisitAt" bind:value={revisit} />
 						</Field>
-					</div>
+					</Fold>
 				</div>
 			</Dialog.Body>
 

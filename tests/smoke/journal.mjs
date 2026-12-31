@@ -304,6 +304,24 @@ try {
 	await page.goto(`${freeUrl}/edit`);
 	await page.waitForLoadState('networkidle');
 	check('and is changed the same way', await free.getByText('What a list is').isVisible());
+	// and questions can still add to it
+	const asking = page.getByRole('radio', { name: 'Answer questions' });
+	const freely = page.getByRole('radio', { name: 'Write freely' });
+	const goes = page.getByText('Goes below what you’ve written');
+	check('editing has both ways', (await freely.isChecked()) && !(await asking.isChecked()));
+	await asking.check({ force: true });
+	await goes.waitFor();
+	await page.locator('#answer').fill('Added by a question.');
+	await page.screenshot({ path: `${out}/edit-questions.png` });
+	await page.getByRole('button', { name: 'Save changes' }).click();
+	await page.waitForURL(freeUrl);
+	await page.waitForLoadState('networkidle');
+	const whole = await page.locator('[data-journal-sheet]').innerText();
+	check(
+		'an answer goes below what was written',
+		whole.includes('What a list is') &&
+			whole.indexOf('Added by a question.') > whole.indexOf('What a list is')
+	);
 
 	// one written with questions is changed where it's read, and loses nothing
 	await page.goto(url);
@@ -325,6 +343,12 @@ try {
 	);
 	await page.waitForTimeout(400);
 	await page.screenshot({ path: `${out}/edit.png` });
+	await asking.check({ force: true });
+	const given = await page.locator('#answer').inputValue();
+	check('its answers are still under their questions', given.length > 5 && !(await goes.count()));
+	await page.screenshot({ path: `${out}/edit-answers.png` });
+	await freely.check({ force: true });
+	check('and back it is the same text', await free.getByText('How it went').isVisible());
 	await free.getByText('Start before you feel ready').click();
 	await page.keyboard.press('End');
 	await page.keyboard.press('Enter');

@@ -4,7 +4,7 @@
 	import { goto, invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
-	import Milestone from '@lucide/svelte/icons/milestone';
+	import RoadmapIcon from '#lib/components/app/icons/RoadmapIcon.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
 	import { toast } from 'svelte-sonner';
@@ -71,7 +71,9 @@
 		</DropdownMenu.Item>
 		{#if path}
 			<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- the app's own address -->
-			<DropdownMenu.Item onSelect={() => goto(path)}><Milestone /> Open the road</DropdownMenu.Item>
+			<DropdownMenu.Item onSelect={() => goto(path)}>
+				<RoadmapIcon /> Open the road
+			</DropdownMenu.Item>
 		{/if}
 		<DropdownMenu.Separator />
 		<DropdownMenu.Item variant="destructive" onSelect={remove}>

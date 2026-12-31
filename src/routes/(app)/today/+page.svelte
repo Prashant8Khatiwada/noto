@@ -5,9 +5,9 @@
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
-	import Milestone from '@lucide/svelte/icons/milestone';
+	import RoadmapIcon from '#lib/components/app/icons/RoadmapIcon.svelte';
 	import Plus from '@lucide/svelte/icons/plus';
-	import Scale from '@lucide/svelte/icons/scale';
+	import DecisionIcon from '#lib/components/app/icons/DecisionIcon.svelte';
 	import Sparkles from '@lucide/svelte/icons/sparkles';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import Message from '#lib/components/app/Message.svelte';
@@ -190,7 +190,7 @@
 	</section>
 {/if}
 
-{#snippet ahead(Icon: typeof Milestone, what: string, where: string, href: string)}
+{#snippet ahead(Icon: typeof RoadmapIcon, what: string, where: string, href: string)}
 	<li>
 		<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved by the caller -->
 		<a {href} class="flex items-start gap-3 px-4 py-3 transition hover:bg-muted/30">
@@ -214,7 +214,7 @@
 				{#each data.revisitDecisions as d (d.id)}
 					<li class="flex items-start gap-3 px-4 py-3 text-sm">
 						<span class="grid h-6 w-4.5 shrink-0 place-items-center text-warning">
-							<Scale class="size-4" />
+							<DecisionIcon class="size-4" />
 						</span>
 						<div class="min-w-0 flex-1">
 							<a
@@ -252,7 +252,7 @@
 			{#snippet action()}
 				{#if data.upNext.length || data.together.length}
 					<Button variant="outline" size="sm" href={resolve('/(app)/roadmap')}>
-						<Milestone /> See your roads
+						<RoadmapIcon /> See your roads
 					</Button>
 				{/if}
 			{/snippet}
@@ -260,7 +260,7 @@
 				{#each data.upNext as item (item.id)}<ItemRow {item} today={data.today} />{/each}
 				{#each data.together as w (w.id)}
 					{@render ahead(
-						Milestone,
+						RoadmapIcon,
 						w.next,
 						`${w.title}, with ${w.by}`,
 						resolve('/(app)/roadmap/walk/[id]', { id: w.id })

@@ -12,10 +12,10 @@
 	import FileText from '@lucide/svelte/icons/file-text';
 	import GraduationCap from '@lucide/svelte/icons/graduation-cap';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
-	import Layers from '@lucide/svelte/icons/layers';
+	import ProjectsIcon from '#lib/components/app/icons/ProjectsIcon.svelte';
 	import Link from '@lucide/svelte/icons/link';
 	import ListChecks from '@lucide/svelte/icons/list-checks';
-	import Milestone from '@lucide/svelte/icons/milestone';
+	import RoadmapIcon from '#lib/components/app/icons/RoadmapIcon.svelte';
 	import PenLine from '@lucide/svelte/icons/pen-line';
 	import X from '@lucide/svelte/icons/x';
 	import RoadMap from '#lib/components/roadmap/RoadMap.svelte';
@@ -66,9 +66,9 @@
 	// without a key: the prompt is copied and we're waiting for the answer
 	let waiting = $state(false);
 
-	const icons: Record<ConversationActionId, typeof Milestone> = {
-		roadmap: Milestone,
-		project: Layers,
+	const icons: Record<ConversationActionId, typeof RoadmapIcon> = {
+		roadmap: RoadmapIcon,
+		project: ProjectsIcon,
 		summary: FileText,
 		tasks: ListChecks,
 		questions: CircleHelp,

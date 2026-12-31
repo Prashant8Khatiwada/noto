@@ -3,7 +3,7 @@
 	// it for points or to go on without.
 	import Flame from '@lucide/svelte/icons/flame';
 	import ListChecks from '@lucide/svelte/icons/list-checks';
-	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
+	import JournalIcon from '#lib/components/app/icons/JournalIcon.svelte';
 	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
@@ -106,7 +106,7 @@
 						: `${resolve('/(app)/journal/new')}?stop=${at.id}`}
 					onclick={() => (moment.open = false)}
 				>
-					<NotebookPen />
+					<JournalIcon />
 					{#if at.page}Add to it{:else}
 						Write about it <span class="tabular-nums opacity-80">+{POINTS}</span>
 					{/if}
