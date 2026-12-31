@@ -3,6 +3,7 @@
 	// beside it, other sites' pages without leaving this one, and pictures. Links inside
 	// anything marked data-reading open here; with ⌘, in a new tab. A site that can't be
 	// shown in a frame is read as text.
+	import { tick } from 'svelte';
 	import { afterNavigate } from '$app/navigation';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
@@ -11,7 +12,7 @@
 	import Markdown from '#lib/components/items/Markdown.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { contentsOf, minutesToRead } from '#lib/docs.js';
+	import { contentsOf, minutesToRead, placesOf } from '#lib/docs.js';
 	import { frameUrl } from '#lib/framing.js';
 	import { cn } from '#lib/utils.js';
 	import { canShow, read, reader, textOf } from './reader.svelte.js';
@@ -40,6 +41,7 @@
 		now?.kind === 'text' ? now : now?.kind === 'site' && typeof site === 'object' ? site : null
 	);
 	const contents = $derived(text ? contentsOf(text.text) : []);
+	const find = $derived(placesOf(text?.text ?? ''));
 	const top = $derived(Math.min(...contents.map((c) => c.level)));
 	const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
@@ -52,6 +54,13 @@
 		loaded = false;
 		here = contents[0]?.at ?? -1;
 		page?.scrollTo({ top: 0 });
+		// a link to a place in it begins there
+		const to = now?.kind === 'text' ? now.at : now?.kind === 'site' ? new URL(now.url).hash : '';
+		const at = to && text ? find(to) : undefined;
+		if (at === undefined) return;
+		let live = true;
+		void tick().then(() => live && document.getElementById(`doc-${at}`)?.scrollIntoView());
+		return () => (live = false);
 	});
 	/** The heading being read: the last one above the middle of the page. */
 	function onscroll() {
@@ -68,6 +77,12 @@
 		document.getElementById(`doc-${at}`)?.scrollIntoView({
 			behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 		});
+
+	/** A link to a heading of this same text. */
+	const place = (href: string) => {
+		const at = find(href);
+		return at === undefined ? undefined : () => go(at);
+	};
 
 	// ---- links that open here
 	function linkOf(e: Event): HTMLAnchorElement | null {
@@ -209,6 +224,7 @@
 								filesBase={text.filesBase}
 								plainTags={text.plainTags}
 								doc
+								{place}
 								class="text-base leading-7"
 							/>
 							{#if now.kind === 'site'}

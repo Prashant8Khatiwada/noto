@@ -25,7 +25,7 @@ export type Block =
 // an address may have one pair of brackets in it: …/wiki/Tree_(data_structure)
 const URL = String.raw`(?:[^\s()<>"]|\([^\s()]*\))+`;
 // images only from our own /files/ (uploaded by the user), others become links;
-// links to http(s) or /files/
+// links to http(s), /files/ or a heading of the same text (#lists)
 // (__init__ is a name in Python, not a bold "init")
 const INLINE = new RegExp(
 	[
@@ -33,7 +33,7 @@ const INLINE = new RegExp(
 		String.raw`!\[(?<alt>[^\]\n]*)\]\((?<src>\/files\/[0-9a-f-]{36})\)`,
 		String.raw`!\[(?<far>[^\]\n]*)\]\((?<farSrc>https?:\/\/${URL})(?:\s+"[^"\n]*")?\)`,
 		'(?<code>`` ?[^\\n]+? ?``(?!`)|`[^`\\n]+`)',
-		String.raw`\[(?<label>(?:[^[\]\n]|\[[^\]\n]*\])+)\]\((?<href>(?:https?:\/\/|\/files\/)${URL})(?:\s+"[^"\n]*")?\)`,
+		String.raw`\[(?<label>(?:[^[\]\n]|\[[^\]\n]*\])+)\]\((?<href>(?:https?:\/\/|\/files\/)${URL}|#[^\s()<>"]+)(?:\s+"[^"\n]*")?\)`,
 		String.raw`<(?<auto>https?:\/\/[^\s<>]+)>`,
 		String.raw`\*\*\*(?<both>[^*\n]+)\*\*\*`,
 		String.raw`\*\*(?<bold>(?=\S)(?:[^*\n]|\*(?!\*))+)\*\*`,

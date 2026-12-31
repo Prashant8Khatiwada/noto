@@ -11,7 +11,8 @@
 		class: className,
 		filesBase = '/files/',
 		plainTags = false,
-		doc = false
+		doc = false,
+		place
 	}: {
 		text: string;
 		class?: string;
@@ -21,6 +22,8 @@
 		plainTags?: boolean;
 		/** as a page of documentation: larger headings, which can be jumped to (#doc-3) */
 		doc?: boolean;
+		/** the way to a heading of this text (#lists); without one, a link to it is only words */
+		place?: (href: string) => (() => void) | undefined;
 	} = $props();
 	const file = (url: string) => (url.startsWith('/files/') ? filesBase + url.slice(7) : url);
 	const blocks = $derived(parseMarkdown(text));
@@ -43,7 +46,17 @@
 				{@render inline(n.c)}
 			</strong>{:else if n.t === 'i'}<em>{@render inline(n.c)}</em>{:else if n.t === 's'}<s>
 				{@render inline(n.c)}
-			</s>{:else if n.t === 'link'}<a
+			</s>{:else if n.t === 'link' && n.href.startsWith('#')}{@const go = place?.(n.href)}{#if go}<a
+					href={n.href}
+					class="text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary"
+					onclick={(e) => {
+						e.preventDefault();
+						e.stopPropagation();
+						go();
+					}}
+				>
+					{@render inline(n.c)}
+				</a>{:else}{@render inline(n.c)}{/if}{:else if n.t === 'link'}<a
 				href={file(n.href)}
 				target="_blank"
 				rel="noopener noreferrer nofollow"

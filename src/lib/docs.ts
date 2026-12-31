@@ -1,9 +1,17 @@
 // Long texts: documentation pasted on a stop or in a note. Lists and cards show how they
 // begin; the reader shows all of it, with its contents beside it.
-import { fenceEnds, fenceStart, parseMarkdown, type Fence, type Inline } from './markdown.js';
+import {
+	fenceEnds,
+	fenceStart,
+	parseInline,
+	parseMarkdown,
+	type Fence,
+	type Inline
+} from './markdown.js';
 
-/** The longest text one page or note holds: about 60 printed pages. */
-export const MAX_DOC = 100_000;
+/** The longest text one page or note holds: about 300 printed pages. */
+export const MAX_DOC = 500_000;
+export const TOO_LONG = `One note holds up to ${MAX_DOC.toLocaleString('en')} characters. Split this into two.`;
 
 /** Longer than this, a text is not shown whole among other things. */
 export const LONG = 1800;
@@ -42,6 +50,41 @@ export function contentsOf(text: string): { at: number; level: number; title: st
 	return parseMarkdown(text).flatMap((b, at) =>
 		b.t === 'h' ? [{ at, level: b.level, title: words(b.c) }] : []
 	);
+}
+
+/** What a heading is called in a link to it, the way GitHub does: "The `for` loop" is the-for-loop. */
+export const slugOf = (heading: string) =>
+	words(parseInline(heading))
+		.trim()
+		.toLowerCase()
+		.replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '')
+		.replace(/\s/g, '-');
+
+/** Names them one after the other: a second "Example" is example-1. */
+export function slugger() {
+	const seen = new Map<string, number>();
+	return (heading: string) => {
+		const slug = slugOf(heading);
+		const n = seen.get(slug) ?? 0;
+		seen.set(slug, n + 1);
+		return n ? `${slug}-${n}` : slug;
+	};
+}
+
+/** Where the links inside a text lead: from what a heading is called to its block. */
+export function placesOf(text: string): (href: string) => number | undefined {
+	const name = slugger();
+	const places = new Map<string, number>();
+	for (const c of contentsOf(text)) places.set(name(c.title), c.at);
+	return (href) => {
+		let to = href.replace(/^#/, '');
+		try {
+			to = decodeURIComponent(to);
+		} catch {
+			// a loose % in it: as it is
+		}
+		return places.get(to.toLowerCase()) ?? places.get(slugOf(to));
+	};
 }
 
 /**

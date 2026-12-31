@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { placesOf, splitDocument } from '#lib/docs.js';
 import { docToText, textToDoc } from './doc.js';
 import { articleFrom, markdownFromHtml } from './from-html.js';
 
@@ -44,6 +45,16 @@ describe('what is copied from a web page', () => {
 		expect(markdownFromHtml('<pre># A file</pre>', '# A file')).toBeNull();
 		expect(markdownFromHtml('<p data-pm-slice="0 0 []">a</p><p>b</p>')).toBeNull();
 	});
+	it('keeps copied links to its own headings inside', () => {
+		const at = 'https://docs.example.com/py';
+		const md = markdownFromHtml(
+			`<h1>Python</h1><ul><li><a href="${at}#s1">Lists</a></li><li><a href="${at}#s2">More</a></li><li><a href="https://b.example/#s1">Other</a></li></ul>
+			<section id="s1"><h2><a href="${at}#s1">Lists</a></h2><p>a</p></section><h2 id="s2">Lists</h2><p>b</p>`
+		)!;
+		expect(md).toContain('- [Lists](#lists)\n- [More](#lists-1)\n- [Other](https://b.example/#s1)');
+		expect(md).toContain('## Lists\n\na');
+		expect(docToText(textToDoc(md))).toBe(md);
+	});
 	it('drops addresses that are not web pages', () => {
 		expect(markdownFromHtml('<p><a href="javascript:x()">a</a></p><p>b</p>')).toBe('a\n\nb');
 	});
@@ -62,6 +73,23 @@ describe('articleFrom', () => {
 		expect(md).toContain('![A list](https://docs.example.com/a.png)');
 		expect(md).toContain('![Badge](https://docs.example.com/b.png)');
 		expect(md).not.toMatch(/Menu|notice|Back|next|Help/);
+	});
+	it('leads from its contents to its headings', () => {
+		const md = articleFrom(
+			`<main><h1 id="t">Guide</h1><ul><li><a href="#one">Setting up</a></li><li><a href="/guide/#two">Using it</a></li><li><a href="#user">Readme</a></li><li><a href="#by-script">By script</a></li><li><a href="#in">Inside</a></li><li><a href="#gone">Gone</a></li></ul>
+			<span id="one"></span><h2>1. Set up</h2><p>${words}</p><section id="two"><h2>Use <code>it</code><a href="#two">#</a></h2><p id="in">${words}</p></section>
+			<div><h2>Read me</h2><a id="user-content-user" class="anchor" href="#user"></a></div><h2>By script</h2><p>${words}</p></main>`,
+			'https://a.example/guide'
+		)!;
+		expect(md).toContain('[Setting up](#1-set-up)');
+		expect(md).toContain('[Using it](#use-it)');
+		expect(md).toContain('[Readme](#read-me)');
+		expect(md).toContain('[By script](#by-script)');
+		expect(md).toContain('[Inside](#use-it)');
+		expect(md).toContain('- Gone');
+		const { text } = splitDocument(md);
+		const find = placesOf(text);
+		for (const [, href] of text.matchAll(/\]\((#[^)]+)\)/g)) expect(find(href)).toBeDefined();
 	});
 	it('says so when there is nothing to read', () => {
 		expect(articleFrom('<div id="root"></div>', 'https://a.example')).toBeNull();

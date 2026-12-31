@@ -7,6 +7,7 @@ import {
 	looksLikeDocument,
 	MAX_DOC,
 	minutesToRead,
+	placesOf,
 	splitDocument
 } from './docs.js';
 import { parseMarkdown } from './markdown.js';
@@ -36,6 +37,15 @@ describe('long texts', () => {
 			{ at: 0, level: 1, title: 'A b' },
 			{ at: 2, level: 3, title: 'C' }
 		]);
+	});
+	it('finds the heading a link leads to', () => {
+		const find = placesOf('## The `for` loop\n\ntext\n\n## Example\n\n## Example\n\n## Über uns');
+		expect(find('#the-for-loop')).toBe(0);
+		expect(find('#Example')).toBe(2);
+		expect(find('#example-1')).toBe(3);
+		expect(find('#%C3%BCber-uns')).toBe(4);
+		expect(find('#nowhere')).toBeUndefined();
+		expect(find('#100%')).toBeUndefined();
 	});
 	it('tells how long it takes', () => {
 		expect(minutesToRead('a')).toBe(1);

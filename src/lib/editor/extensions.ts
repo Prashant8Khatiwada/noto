@@ -82,7 +82,7 @@ export function extensions(placeholder: () => string): AnyExtension[] {
 				autolink: true,
 				linkOnPaste: true,
 				protocols: [],
-				isAllowedUri: (url) => /^(https?:\/\/|\/files\/)/i.test(url)
+				isAllowedUri: (url) => /^(https?:\/\/|\/files\/|#\S)/i.test(url)
 			}
 		}),
 		TaskList.configure({ HTMLAttributes: { class: 'task-list' } }),
