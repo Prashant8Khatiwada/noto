@@ -6,7 +6,8 @@ import {
 	isLong,
 	looksLikeDocument,
 	MAX_DOC,
-	minutesToRead,
+	countWords,
+	minutesFor,
 	outlineOf,
 	placesOf,
 	splitDocument,
@@ -73,8 +74,10 @@ describe('long texts', () => {
 		expect(outlineOf('**One**\n\ntext')).toEqual([]);
 	});
 	it('tells how long it takes', () => {
-		expect(minutesToRead('a')).toBe(1);
-		expect(minutesToRead('a '.repeat(2200))).toBe(10);
+		expect(minutesFor(countWords('a'), 220)).toBe(1);
+		expect(minutesFor(countWords('a '.repeat(2200)), 220)).toBe(10);
+		expect(minutesFor(2200, 110)).toBe(20);
+		expect(countWords('| a | b2 |\n| --- | --- |\n\n## सूची - ok')).toBe(4);
 	});
 	it('tells a document from a plan', () => {
 		expect(looksLikeDocument(page)).toBe(true);

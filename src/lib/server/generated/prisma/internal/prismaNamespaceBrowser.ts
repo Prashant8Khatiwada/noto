@@ -80,6 +80,7 @@ export const ModelName = {
   RoadNode: 'RoadNode',
   StepNote: 'StepNote',
   ReadMark: 'ReadMark',
+  ReadPace: 'ReadPace',
   ReadPlace: 'ReadPlace',
   ReadTime: 'ReadTime',
   Walker: 'Walker',
@@ -528,6 +529,15 @@ export const ReadMarkScalarFieldEnum = {
 } as const
 
 export type ReadMarkScalarFieldEnum = (typeof ReadMarkScalarFieldEnum)[keyof typeof ReadMarkScalarFieldEnum]
+
+
+export const ReadPaceScalarFieldEnum = {
+  userId: 'userId',
+  words: 'words',
+  seconds: 'seconds'
+} as const
+
+export type ReadPaceScalarFieldEnum = (typeof ReadPaceScalarFieldEnum)[keyof typeof ReadPaceScalarFieldEnum]
 
 
 export const ReadPlaceScalarFieldEnum = {

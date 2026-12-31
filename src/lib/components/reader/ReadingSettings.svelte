@@ -10,9 +10,13 @@
 	import { FONTS, SPACES, textStyle, themeStyle, WIDTHS } from '#lib/reading.js';
 	import { look, setLook } from './look.svelte.js';
 	import { reader } from './reader.svelte.js';
+	import { toast } from 'svelte-sonner';
+	import { forgetPace, paceNow } from './pace.svelte.js';
 	import TextSize from './TextSize.svelte';
 	import Themes from './Themes.svelte';
 
+	const pace = $derived(paceNow());
+	const startOver = () => forgetPace().catch(() => toast.error('That did not work. Try again.'));
 	const options = (list: readonly { value: string; label: string }[]) =>
 		list.map(({ value, label }) => ({ value, label }));
 	const SAMPLE = `# A walk through lists
@@ -98,6 +102,16 @@ print("the last:", squares[-1])
 				<h2 id="reading-time" class="text-base leading-6 font-semibold">Time</h2>
 				<SettingRow label="Count how long I read" for="reading-count">
 					<Switch id="reading-count" bind:checked={() => look.time, (v) => setLook({ time: v })} />
+				</SettingRow>
+				<SettingRow
+					label="Your pace"
+					hint={pace.known
+						? `About ${pace.wpm} words a minute. It follows how you read.`
+						: `${pace.wpm} words a minute, until you’ve read a little here.`}
+				>
+					{#if pace.known}
+						<Button variant="outline" size="sm" onclick={startOver}>Start over</Button>
+					{/if}
 				</SettingRow>
 			</section>
 		</div>

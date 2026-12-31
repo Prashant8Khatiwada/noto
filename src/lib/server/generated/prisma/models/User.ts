@@ -230,6 +230,7 @@ export type UserWhereInput = {
   readMarks?: Prisma.ReadMarkListRelationFilter
   readTimes?: Prisma.ReadTimeListRelationFilter
   readPlaces?: Prisma.ReadPlaceListRelationFilter
+  readPace?: Prisma.XOR<Prisma.ReadPaceNullableScalarRelationFilter, Prisma.ReadPaceWhereInput> | null
 }
 
 export type UserOrderByWithRelationInput = {
@@ -272,6 +273,7 @@ export type UserOrderByWithRelationInput = {
   readMarks?: Prisma.ReadMarkOrderByRelationAggregateInput
   readTimes?: Prisma.ReadTimeOrderByRelationAggregateInput
   readPlaces?: Prisma.ReadPlaceOrderByRelationAggregateInput
+  readPace?: Prisma.ReadPaceOrderByWithRelationInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -317,6 +319,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   readMarks?: Prisma.ReadMarkListRelationFilter
   readTimes?: Prisma.ReadTimeListRelationFilter
   readPlaces?: Prisma.ReadPlaceListRelationFilter
+  readPace?: Prisma.XOR<Prisma.ReadPaceNullableScalarRelationFilter, Prisma.ReadPaceWhereInput> | null
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -385,6 +388,7 @@ export type UserCreateInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -427,6 +431,7 @@ export type UserUncheckedCreateInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserUpdateInput = {
@@ -469,6 +474,7 @@ export type UserUpdateInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -511,6 +517,7 @@ export type UserUncheckedUpdateInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -930,6 +937,20 @@ export type UserUpdateOneRequiredWithoutReadMarksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReadMarksInput, Prisma.UserUpdateWithoutReadMarksInput>, Prisma.UserUncheckedUpdateWithoutReadMarksInput>
 }
 
+export type UserCreateNestedOneWithoutReadPaceInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReadPaceInput, Prisma.UserUncheckedCreateWithoutReadPaceInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReadPaceInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutReadPaceNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutReadPaceInput, Prisma.UserUncheckedCreateWithoutReadPaceInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutReadPaceInput
+  upsert?: Prisma.UserUpsertWithoutReadPaceInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutReadPaceInput, Prisma.UserUpdateWithoutReadPaceInput>, Prisma.UserUncheckedUpdateWithoutReadPaceInput>
+}
+
 export type UserCreateNestedOneWithoutReadPlacesInput = {
   create?: Prisma.XOR<Prisma.UserCreateWithoutReadPlacesInput, Prisma.UserUncheckedCreateWithoutReadPlacesInput>
   connectOrCreate?: Prisma.UserCreateOrConnectWithoutReadPlacesInput
@@ -1081,6 +1102,7 @@ export type UserCreateWithoutSessionsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1122,6 +1144,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1179,6 +1202,7 @@ export type UserUpdateWithoutSessionsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1220,6 +1244,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPasswordResetsInput = {
@@ -1261,6 +1286,7 @@ export type UserCreateWithoutPasswordResetsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPasswordResetsInput = {
@@ -1302,6 +1328,7 @@ export type UserUncheckedCreateWithoutPasswordResetsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPasswordResetsInput = {
@@ -1359,6 +1386,7 @@ export type UserUpdateWithoutPasswordResetsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPasswordResetsInput = {
@@ -1400,6 +1428,7 @@ export type UserUncheckedUpdateWithoutPasswordResetsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutThreadsInput = {
@@ -1441,6 +1470,7 @@ export type UserCreateWithoutThreadsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutThreadsInput = {
@@ -1482,6 +1512,7 @@ export type UserUncheckedCreateWithoutThreadsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutThreadsInput = {
@@ -1539,6 +1570,7 @@ export type UserUpdateWithoutThreadsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutThreadsInput = {
@@ -1580,6 +1612,7 @@ export type UserUncheckedUpdateWithoutThreadsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutEntriesInput = {
@@ -1621,6 +1654,7 @@ export type UserCreateWithoutEntriesInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutEntriesInput = {
@@ -1662,6 +1696,7 @@ export type UserUncheckedCreateWithoutEntriesInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutEntriesInput = {
@@ -1719,6 +1754,7 @@ export type UserUpdateWithoutEntriesInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEntriesInput = {
@@ -1760,6 +1796,7 @@ export type UserUncheckedUpdateWithoutEntriesInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOpenLoopsInput = {
@@ -1801,6 +1838,7 @@ export type UserCreateWithoutOpenLoopsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOpenLoopsInput = {
@@ -1842,6 +1880,7 @@ export type UserUncheckedCreateWithoutOpenLoopsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOpenLoopsInput = {
@@ -1899,6 +1938,7 @@ export type UserUpdateWithoutOpenLoopsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOpenLoopsInput = {
@@ -1940,6 +1980,7 @@ export type UserUncheckedUpdateWithoutOpenLoopsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutDecisionsInput = {
@@ -1981,6 +2022,7 @@ export type UserCreateWithoutDecisionsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutDecisionsInput = {
@@ -2022,6 +2064,7 @@ export type UserUncheckedCreateWithoutDecisionsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutDecisionsInput = {
@@ -2079,6 +2122,7 @@ export type UserUpdateWithoutDecisionsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDecisionsInput = {
@@ -2120,6 +2164,7 @@ export type UserUncheckedUpdateWithoutDecisionsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutItemsInput = {
@@ -2161,6 +2206,7 @@ export type UserCreateWithoutItemsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutItemsInput = {
@@ -2202,6 +2248,7 @@ export type UserUncheckedCreateWithoutItemsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutItemsInput = {
@@ -2259,6 +2306,7 @@ export type UserUpdateWithoutItemsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutItemsInput = {
@@ -2300,6 +2348,7 @@ export type UserUncheckedUpdateWithoutItemsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutThreadEventsInput = {
@@ -2341,6 +2390,7 @@ export type UserCreateWithoutThreadEventsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutThreadEventsInput = {
@@ -2382,6 +2432,7 @@ export type UserUncheckedCreateWithoutThreadEventsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutThreadEventsInput = {
@@ -2439,6 +2490,7 @@ export type UserUpdateWithoutThreadEventsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutThreadEventsInput = {
@@ -2480,6 +2532,7 @@ export type UserUncheckedUpdateWithoutThreadEventsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAttachmentsInput = {
@@ -2521,6 +2574,7 @@ export type UserCreateWithoutAttachmentsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAttachmentsInput = {
@@ -2562,6 +2616,7 @@ export type UserUncheckedCreateWithoutAttachmentsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAttachmentsInput = {
@@ -2619,6 +2674,7 @@ export type UserUpdateWithoutAttachmentsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAttachmentsInput = {
@@ -2660,6 +2716,7 @@ export type UserUncheckedUpdateWithoutAttachmentsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutSavedSearchesInput = {
@@ -2701,6 +2758,7 @@ export type UserCreateWithoutSavedSearchesInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutSavedSearchesInput = {
@@ -2742,6 +2800,7 @@ export type UserUncheckedCreateWithoutSavedSearchesInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutSavedSearchesInput = {
@@ -2799,6 +2858,7 @@ export type UserUpdateWithoutSavedSearchesInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSavedSearchesInput = {
@@ -2840,6 +2900,7 @@ export type UserUncheckedUpdateWithoutSavedSearchesInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReminderSettingInput = {
@@ -2881,6 +2942,7 @@ export type UserCreateWithoutReminderSettingInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReminderSettingInput = {
@@ -2922,6 +2984,7 @@ export type UserUncheckedCreateWithoutReminderSettingInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReminderSettingInput = {
@@ -2979,6 +3042,7 @@ export type UserUpdateWithoutReminderSettingInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReminderSettingInput = {
@@ -3020,6 +3084,7 @@ export type UserUncheckedUpdateWithoutReminderSettingInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutShareLinksInput = {
@@ -3061,6 +3126,7 @@ export type UserCreateWithoutShareLinksInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutShareLinksInput = {
@@ -3102,6 +3168,7 @@ export type UserUncheckedCreateWithoutShareLinksInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutShareLinksInput = {
@@ -3159,6 +3226,7 @@ export type UserUpdateWithoutShareLinksInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutShareLinksInput = {
@@ -3200,6 +3268,7 @@ export type UserUncheckedUpdateWithoutShareLinksInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutMembershipsInput = {
@@ -3241,6 +3310,7 @@ export type UserCreateWithoutMembershipsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -3282,6 +3352,7 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -3328,6 +3399,7 @@ export type UserCreateWithoutInvitationsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutInvitationsInput = {
@@ -3369,6 +3441,7 @@ export type UserUncheckedCreateWithoutInvitationsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutInvitationsInput = {
@@ -3426,6 +3499,7 @@ export type UserUpdateWithoutMembershipsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -3467,6 +3541,7 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserUpsertWithoutInvitationsInput = {
@@ -3519,6 +3594,7 @@ export type UserUpdateWithoutInvitationsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvitationsInput = {
@@ -3560,6 +3636,7 @@ export type UserUncheckedUpdateWithoutInvitationsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutCommentsInput = {
@@ -3601,6 +3678,7 @@ export type UserCreateWithoutCommentsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutCommentsInput = {
@@ -3642,6 +3720,7 @@ export type UserUncheckedCreateWithoutCommentsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutCommentsInput = {
@@ -3699,6 +3778,7 @@ export type UserUpdateWithoutCommentsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCommentsInput = {
@@ -3740,6 +3820,7 @@ export type UserUncheckedUpdateWithoutCommentsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutActivitiesInput = {
@@ -3781,6 +3862,7 @@ export type UserCreateWithoutActivitiesInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutActivitiesInput = {
@@ -3822,6 +3904,7 @@ export type UserUncheckedCreateWithoutActivitiesInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutActivitiesInput = {
@@ -3879,6 +3962,7 @@ export type UserUpdateWithoutActivitiesInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutActivitiesInput = {
@@ -3920,6 +4004,7 @@ export type UserUncheckedUpdateWithoutActivitiesInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutAiSettingInput = {
@@ -3961,6 +4046,7 @@ export type UserCreateWithoutAiSettingInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutAiSettingInput = {
@@ -4002,6 +4088,7 @@ export type UserUncheckedCreateWithoutAiSettingInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutAiSettingInput = {
@@ -4059,6 +4146,7 @@ export type UserUpdateWithoutAiSettingInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAiSettingInput = {
@@ -4100,6 +4188,7 @@ export type UserUncheckedUpdateWithoutAiSettingInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutApiTokensInput = {
@@ -4141,6 +4230,7 @@ export type UserCreateWithoutApiTokensInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutApiTokensInput = {
@@ -4182,6 +4272,7 @@ export type UserUncheckedCreateWithoutApiTokensInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutApiTokensInput = {
@@ -4239,6 +4330,7 @@ export type UserUpdateWithoutApiTokensInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutApiTokensInput = {
@@ -4280,6 +4372,7 @@ export type UserUncheckedUpdateWithoutApiTokensInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWebhooksInput = {
@@ -4321,6 +4414,7 @@ export type UserCreateWithoutWebhooksInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWebhooksInput = {
@@ -4362,6 +4456,7 @@ export type UserUncheckedCreateWithoutWebhooksInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWebhooksInput = {
@@ -4419,6 +4514,7 @@ export type UserUpdateWithoutWebhooksInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWebhooksInput = {
@@ -4460,6 +4556,7 @@ export type UserUncheckedUpdateWithoutWebhooksInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutPublishedRoadsInput = {
@@ -4501,6 +4598,7 @@ export type UserCreateWithoutPublishedRoadsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutPublishedRoadsInput = {
@@ -4542,6 +4640,7 @@ export type UserUncheckedCreateWithoutPublishedRoadsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutPublishedRoadsInput = {
@@ -4599,6 +4698,7 @@ export type UserUpdateWithoutPublishedRoadsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPublishedRoadsInput = {
@@ -4640,6 +4740,7 @@ export type UserUncheckedUpdateWithoutPublishedRoadsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRoadReportsInput = {
@@ -4681,6 +4782,7 @@ export type UserCreateWithoutRoadReportsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRoadReportsInput = {
@@ -4722,6 +4824,7 @@ export type UserUncheckedCreateWithoutRoadReportsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRoadReportsInput = {
@@ -4779,6 +4882,7 @@ export type UserUpdateWithoutRoadReportsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRoadReportsInput = {
@@ -4820,6 +4924,7 @@ export type UserUncheckedUpdateWithoutRoadReportsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutChatsInput = {
@@ -4861,6 +4966,7 @@ export type UserCreateWithoutChatsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutChatsInput = {
@@ -4902,6 +5008,7 @@ export type UserUncheckedCreateWithoutChatsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutChatsInput = {
@@ -4959,6 +5066,7 @@ export type UserUpdateWithoutChatsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutChatsInput = {
@@ -5000,6 +5108,7 @@ export type UserUncheckedUpdateWithoutChatsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutRoadmapsInput = {
@@ -5041,6 +5150,7 @@ export type UserCreateWithoutRoadmapsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutRoadmapsInput = {
@@ -5082,6 +5192,7 @@ export type UserUncheckedCreateWithoutRoadmapsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutRoadmapsInput = {
@@ -5139,6 +5250,7 @@ export type UserUpdateWithoutRoadmapsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutRoadmapsInput = {
@@ -5180,6 +5292,7 @@ export type UserUncheckedUpdateWithoutRoadmapsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReadMarksInput = {
@@ -5221,6 +5334,7 @@ export type UserCreateWithoutReadMarksInput = {
   quizResults?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReadMarksInput = {
@@ -5262,6 +5376,7 @@ export type UserUncheckedCreateWithoutReadMarksInput = {
   quizResults?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReadMarksInput = {
@@ -5319,6 +5434,7 @@ export type UserUpdateWithoutReadMarksInput = {
   quizResults?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReadMarksInput = {
@@ -5358,6 +5474,191 @@ export type UserUncheckedUpdateWithoutReadMarksInput = {
   journal?: Prisma.JournalPageUncheckedUpdateManyWithoutUserNestedInput
   streakDays?: Prisma.StreakDayUncheckedUpdateManyWithoutUserNestedInput
   quizResults?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
+  readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
+  readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
+}
+
+export type UserCreateWithoutReadPaceInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name?: string | null
+  official?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  threads?: Prisma.ThreadCreateNestedManyWithoutUserInput
+  entries?: Prisma.EntryCreateNestedManyWithoutUserInput
+  openLoops?: Prisma.OpenLoopCreateNestedManyWithoutUserInput
+  decisions?: Prisma.DecisionCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemCreateNestedManyWithoutUserInput
+  threadEvents?: Prisma.ThreadEventCreateNestedManyWithoutUserInput
+  aiSetting?: Prisma.AiSettingCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchCreateNestedManyWithoutUserInput
+  reminderSetting?: Prisma.ReminderSettingCreateNestedOneWithoutUserInput
+  shareLinks?: Prisma.ShareLinkCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ProjectMemberCreateNestedManyWithoutUserInput
+  invitations?: Prisma.ProjectMemberCreateNestedManyWithoutInvitedByInput
+  comments?: Prisma.CommentCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookCreateNestedManyWithoutUserInput
+  publishedRoads?: Prisma.PublishedRoadCreateNestedManyWithoutUserInput
+  chats?: Prisma.ChatCreateNestedManyWithoutUserInput
+  roadmaps?: Prisma.RoadmapCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportCreateNestedManyWithoutUserInput
+  walks?: Prisma.WalkerCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetCreateNestedManyWithoutUserInput
+  oauthCodes?: Prisma.OAuthCodeCreateNestedManyWithoutUserInput
+  connections?: Prisma.ConnectionCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityCreateNestedManyWithoutUserInput
+  journal?: Prisma.JournalPageCreateNestedManyWithoutUserInput
+  streakDays?: Prisma.StreakDayCreateNestedManyWithoutUserInput
+  quizResults?: Prisma.QuizResultCreateNestedManyWithoutUserInput
+  readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
+  readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
+  readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutReadPaceInput = {
+  id?: string
+  email: string
+  passwordHash: string
+  name?: string | null
+  official?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  threads?: Prisma.ThreadUncheckedCreateNestedManyWithoutUserInput
+  entries?: Prisma.EntryUncheckedCreateNestedManyWithoutUserInput
+  openLoops?: Prisma.OpenLoopUncheckedCreateNestedManyWithoutUserInput
+  decisions?: Prisma.DecisionUncheckedCreateNestedManyWithoutUserInput
+  items?: Prisma.ItemUncheckedCreateNestedManyWithoutUserInput
+  threadEvents?: Prisma.ThreadEventUncheckedCreateNestedManyWithoutUserInput
+  aiSetting?: Prisma.AiSettingUncheckedCreateNestedOneWithoutUserInput
+  attachments?: Prisma.AttachmentUncheckedCreateNestedManyWithoutUserInput
+  savedSearches?: Prisma.SavedSearchUncheckedCreateNestedManyWithoutUserInput
+  reminderSetting?: Prisma.ReminderSettingUncheckedCreateNestedOneWithoutUserInput
+  shareLinks?: Prisma.ShareLinkUncheckedCreateNestedManyWithoutUserInput
+  memberships?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutUserInput
+  invitations?: Prisma.ProjectMemberUncheckedCreateNestedManyWithoutInvitedByInput
+  comments?: Prisma.CommentUncheckedCreateNestedManyWithoutUserInput
+  apiTokens?: Prisma.ApiTokenUncheckedCreateNestedManyWithoutUserInput
+  webhooks?: Prisma.WebhookUncheckedCreateNestedManyWithoutUserInput
+  publishedRoads?: Prisma.PublishedRoadUncheckedCreateNestedManyWithoutUserInput
+  chats?: Prisma.ChatUncheckedCreateNestedManyWithoutUserInput
+  roadmaps?: Prisma.RoadmapUncheckedCreateNestedManyWithoutUserInput
+  roadReports?: Prisma.RoadReportUncheckedCreateNestedManyWithoutUserInput
+  walks?: Prisma.WalkerUncheckedCreateNestedManyWithoutUserInput
+  passwordResets?: Prisma.PasswordResetUncheckedCreateNestedManyWithoutUserInput
+  oauthCodes?: Prisma.OAuthCodeUncheckedCreateNestedManyWithoutUserInput
+  connections?: Prisma.ConnectionUncheckedCreateNestedManyWithoutUserInput
+  activities?: Prisma.ActivityUncheckedCreateNestedManyWithoutUserInput
+  journal?: Prisma.JournalPageUncheckedCreateNestedManyWithoutUserInput
+  streakDays?: Prisma.StreakDayUncheckedCreateNestedManyWithoutUserInput
+  quizResults?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
+  readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
+  readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
+  readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutReadPaceInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutReadPaceInput, Prisma.UserUncheckedCreateWithoutReadPaceInput>
+}
+
+export type UserUpsertWithoutReadPaceInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutReadPaceInput, Prisma.UserUncheckedUpdateWithoutReadPaceInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutReadPaceInput, Prisma.UserUncheckedCreateWithoutReadPaceInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutReadPaceInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutReadPaceInput, Prisma.UserUncheckedUpdateWithoutReadPaceInput>
+}
+
+export type UserUpdateWithoutReadPaceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  official?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  threads?: Prisma.ThreadUpdateManyWithoutUserNestedInput
+  entries?: Prisma.EntryUpdateManyWithoutUserNestedInput
+  openLoops?: Prisma.OpenLoopUpdateManyWithoutUserNestedInput
+  decisions?: Prisma.DecisionUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUpdateManyWithoutUserNestedInput
+  threadEvents?: Prisma.ThreadEventUpdateManyWithoutUserNestedInput
+  aiSetting?: Prisma.AiSettingUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUpdateManyWithoutUserNestedInput
+  reminderSetting?: Prisma.ReminderSettingUpdateOneWithoutUserNestedInput
+  shareLinks?: Prisma.ShareLinkUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ProjectMemberUpdateManyWithoutUserNestedInput
+  invitations?: Prisma.ProjectMemberUpdateManyWithoutInvitedByNestedInput
+  comments?: Prisma.CommentUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUpdateManyWithoutUserNestedInput
+  publishedRoads?: Prisma.PublishedRoadUpdateManyWithoutUserNestedInput
+  chats?: Prisma.ChatUpdateManyWithoutUserNestedInput
+  roadmaps?: Prisma.RoadmapUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUpdateManyWithoutUserNestedInput
+  walks?: Prisma.WalkerUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUpdateManyWithoutUserNestedInput
+  oauthCodes?: Prisma.OAuthCodeUpdateManyWithoutUserNestedInput
+  connections?: Prisma.ConnectionUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUpdateManyWithoutUserNestedInput
+  journal?: Prisma.JournalPageUpdateManyWithoutUserNestedInput
+  streakDays?: Prisma.StreakDayUpdateManyWithoutUserNestedInput
+  quizResults?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
+  readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
+  readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
+  readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutReadPaceInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  official?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  threads?: Prisma.ThreadUncheckedUpdateManyWithoutUserNestedInput
+  entries?: Prisma.EntryUncheckedUpdateManyWithoutUserNestedInput
+  openLoops?: Prisma.OpenLoopUncheckedUpdateManyWithoutUserNestedInput
+  decisions?: Prisma.DecisionUncheckedUpdateManyWithoutUserNestedInput
+  items?: Prisma.ItemUncheckedUpdateManyWithoutUserNestedInput
+  threadEvents?: Prisma.ThreadEventUncheckedUpdateManyWithoutUserNestedInput
+  aiSetting?: Prisma.AiSettingUncheckedUpdateOneWithoutUserNestedInput
+  attachments?: Prisma.AttachmentUncheckedUpdateManyWithoutUserNestedInput
+  savedSearches?: Prisma.SavedSearchUncheckedUpdateManyWithoutUserNestedInput
+  reminderSetting?: Prisma.ReminderSettingUncheckedUpdateOneWithoutUserNestedInput
+  shareLinks?: Prisma.ShareLinkUncheckedUpdateManyWithoutUserNestedInput
+  memberships?: Prisma.ProjectMemberUncheckedUpdateManyWithoutUserNestedInput
+  invitations?: Prisma.ProjectMemberUncheckedUpdateManyWithoutInvitedByNestedInput
+  comments?: Prisma.CommentUncheckedUpdateManyWithoutUserNestedInput
+  apiTokens?: Prisma.ApiTokenUncheckedUpdateManyWithoutUserNestedInput
+  webhooks?: Prisma.WebhookUncheckedUpdateManyWithoutUserNestedInput
+  publishedRoads?: Prisma.PublishedRoadUncheckedUpdateManyWithoutUserNestedInput
+  chats?: Prisma.ChatUncheckedUpdateManyWithoutUserNestedInput
+  roadmaps?: Prisma.RoadmapUncheckedUpdateManyWithoutUserNestedInput
+  roadReports?: Prisma.RoadReportUncheckedUpdateManyWithoutUserNestedInput
+  walks?: Prisma.WalkerUncheckedUpdateManyWithoutUserNestedInput
+  passwordResets?: Prisma.PasswordResetUncheckedUpdateManyWithoutUserNestedInput
+  oauthCodes?: Prisma.OAuthCodeUncheckedUpdateManyWithoutUserNestedInput
+  connections?: Prisma.ConnectionUncheckedUpdateManyWithoutUserNestedInput
+  activities?: Prisma.ActivityUncheckedUpdateManyWithoutUserNestedInput
+  journal?: Prisma.JournalPageUncheckedUpdateManyWithoutUserNestedInput
+  streakDays?: Prisma.StreakDayUncheckedUpdateManyWithoutUserNestedInput
+  quizResults?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
+  readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
 }
@@ -5401,6 +5702,7 @@ export type UserCreateWithoutReadPlacesInput = {
   quizResults?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReadPlacesInput = {
@@ -5442,6 +5744,7 @@ export type UserUncheckedCreateWithoutReadPlacesInput = {
   quizResults?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReadPlacesInput = {
@@ -5499,6 +5802,7 @@ export type UserUpdateWithoutReadPlacesInput = {
   quizResults?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReadPlacesInput = {
@@ -5540,6 +5844,7 @@ export type UserUncheckedUpdateWithoutReadPlacesInput = {
   quizResults?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutReadTimesInput = {
@@ -5581,6 +5886,7 @@ export type UserCreateWithoutReadTimesInput = {
   quizResults?: Prisma.QuizResultCreateNestedManyWithoutUserInput
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutReadTimesInput = {
@@ -5622,6 +5928,7 @@ export type UserUncheckedCreateWithoutReadTimesInput = {
   quizResults?: Prisma.QuizResultUncheckedCreateNestedManyWithoutUserInput
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutReadTimesInput = {
@@ -5679,6 +5986,7 @@ export type UserUpdateWithoutReadTimesInput = {
   quizResults?: Prisma.QuizResultUpdateManyWithoutUserNestedInput
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutReadTimesInput = {
@@ -5720,6 +6028,7 @@ export type UserUncheckedUpdateWithoutReadTimesInput = {
   quizResults?: Prisma.QuizResultUncheckedUpdateManyWithoutUserNestedInput
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutWalksInput = {
@@ -5761,6 +6070,7 @@ export type UserCreateWithoutWalksInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutWalksInput = {
@@ -5802,6 +6112,7 @@ export type UserUncheckedCreateWithoutWalksInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutWalksInput = {
@@ -5859,6 +6170,7 @@ export type UserUpdateWithoutWalksInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutWalksInput = {
@@ -5900,6 +6212,7 @@ export type UserUncheckedUpdateWithoutWalksInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutJournalInput = {
@@ -5941,6 +6254,7 @@ export type UserCreateWithoutJournalInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutJournalInput = {
@@ -5982,6 +6296,7 @@ export type UserUncheckedCreateWithoutJournalInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutJournalInput = {
@@ -6039,6 +6354,7 @@ export type UserUpdateWithoutJournalInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutJournalInput = {
@@ -6080,6 +6396,7 @@ export type UserUncheckedUpdateWithoutJournalInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutQuizResultsInput = {
@@ -6121,6 +6438,7 @@ export type UserCreateWithoutQuizResultsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutQuizResultsInput = {
@@ -6162,6 +6480,7 @@ export type UserUncheckedCreateWithoutQuizResultsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutQuizResultsInput = {
@@ -6219,6 +6538,7 @@ export type UserUpdateWithoutQuizResultsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutQuizResultsInput = {
@@ -6260,6 +6580,7 @@ export type UserUncheckedUpdateWithoutQuizResultsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutStreakDaysInput = {
@@ -6301,6 +6622,7 @@ export type UserCreateWithoutStreakDaysInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutStreakDaysInput = {
@@ -6342,6 +6664,7 @@ export type UserUncheckedCreateWithoutStreakDaysInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutStreakDaysInput = {
@@ -6399,6 +6722,7 @@ export type UserUpdateWithoutStreakDaysInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutStreakDaysInput = {
@@ -6440,6 +6764,7 @@ export type UserUncheckedUpdateWithoutStreakDaysInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutOauthCodesInput = {
@@ -6481,6 +6806,7 @@ export type UserCreateWithoutOauthCodesInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutOauthCodesInput = {
@@ -6522,6 +6848,7 @@ export type UserUncheckedCreateWithoutOauthCodesInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutOauthCodesInput = {
@@ -6579,6 +6906,7 @@ export type UserUpdateWithoutOauthCodesInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutOauthCodesInput = {
@@ -6620,6 +6948,7 @@ export type UserUncheckedUpdateWithoutOauthCodesInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 export type UserCreateWithoutConnectionsInput = {
@@ -6661,6 +6990,7 @@ export type UserCreateWithoutConnectionsInput = {
   readMarks?: Prisma.ReadMarkCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceCreateNestedOneWithoutUserInput
 }
 
 export type UserUncheckedCreateWithoutConnectionsInput = {
@@ -6702,6 +7032,7 @@ export type UserUncheckedCreateWithoutConnectionsInput = {
   readMarks?: Prisma.ReadMarkUncheckedCreateNestedManyWithoutUserInput
   readTimes?: Prisma.ReadTimeUncheckedCreateNestedManyWithoutUserInput
   readPlaces?: Prisma.ReadPlaceUncheckedCreateNestedManyWithoutUserInput
+  readPace?: Prisma.ReadPaceUncheckedCreateNestedOneWithoutUserInput
 }
 
 export type UserCreateOrConnectWithoutConnectionsInput = {
@@ -6759,6 +7090,7 @@ export type UserUpdateWithoutConnectionsInput = {
   readMarks?: Prisma.ReadMarkUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUpdateOneWithoutUserNestedInput
 }
 
 export type UserUncheckedUpdateWithoutConnectionsInput = {
@@ -6800,6 +7132,7 @@ export type UserUncheckedUpdateWithoutConnectionsInput = {
   readMarks?: Prisma.ReadMarkUncheckedUpdateManyWithoutUserNestedInput
   readTimes?: Prisma.ReadTimeUncheckedUpdateManyWithoutUserNestedInput
   readPlaces?: Prisma.ReadPlaceUncheckedUpdateManyWithoutUserNestedInput
+  readPace?: Prisma.ReadPaceUncheckedUpdateOneWithoutUserNestedInput
 }
 
 
@@ -7134,6 +7467,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   readMarks?: boolean | Prisma.User$readMarksArgs<ExtArgs>
   readTimes?: boolean | Prisma.User$readTimesArgs<ExtArgs>
   readPlaces?: boolean | Prisma.User$readPlacesArgs<ExtArgs>
+  readPace?: boolean | Prisma.User$readPaceArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -7201,6 +7535,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   readMarks?: boolean | Prisma.User$readMarksArgs<ExtArgs>
   readTimes?: boolean | Prisma.User$readTimesArgs<ExtArgs>
   readPlaces?: boolean | Prisma.User$readPlacesArgs<ExtArgs>
+  readPace?: boolean | Prisma.User$readPaceArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -7241,6 +7576,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     readMarks: Prisma.$ReadMarkPayload<ExtArgs>[]
     readTimes: Prisma.$ReadTimePayload<ExtArgs>[]
     readPlaces: Prisma.$ReadPlacePayload<ExtArgs>[]
+    readPace: Prisma.$ReadPacePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -7676,6 +8012,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   readMarks<T extends Prisma.User$readMarksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$readMarksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReadMarkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   readTimes<T extends Prisma.User$readTimesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$readTimesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReadTimePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   readPlaces<T extends Prisma.User$readPlacesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$readPlacesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ReadPlacePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  readPace<T extends Prisma.User$readPaceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$readPaceArgs<ExtArgs>>): Prisma.Prisma__ReadPaceClient<runtime.Types.Result.GetResult<Prisma.$ReadPacePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -8860,6 +9197,25 @@ export type User$readPlacesArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.ReadPlaceScalarFieldEnum | Prisma.ReadPlaceScalarFieldEnum[]
+}
+
+/**
+ * User.readPace
+ */
+export type User$readPaceArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ReadPace
+   */
+  select?: Prisma.ReadPaceSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ReadPace
+   */
+  omit?: Prisma.ReadPaceOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ReadPaceInclude<ExtArgs> | null
+  where?: Prisma.ReadPaceWhereInput
 }
 
 /**

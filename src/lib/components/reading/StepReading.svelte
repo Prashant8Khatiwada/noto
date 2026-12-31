@@ -1,5 +1,7 @@
 <script lang="ts">
 	// The notes attached to a stop or a step: a click opens one in the reader.
+	import { minutesFor } from '#lib/docs.js';
+	import { paceNow } from '#lib/components/reader/pace.svelte.js';
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import X from '@lucide/svelte/icons/x';
 	import { isHidden } from '#lib/components/items/undo.svelte.js';
@@ -28,7 +30,7 @@
 					<BookOpen class="size-4 shrink-0 text-primary" aria-hidden="true" />
 					<span class="min-w-0 flex-1 truncate font-medium">{n.title}</span>
 					<span class="shrink-0 pr-1 text-xs text-muted-foreground tabular-nums">
-						{n.minutes} min
+						{minutesFor(n.words, paceNow().wpm)} min
 					</span>
 				</button>
 				<Button

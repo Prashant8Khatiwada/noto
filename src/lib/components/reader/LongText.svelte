@@ -4,14 +4,8 @@
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import Markdown from '#lib/components/items/Markdown.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import {
-		beginning,
-		isLong,
-		minutesToRead,
-		placesOf,
-		splitDocument,
-		withoutContents
-	} from '#lib/docs.js';
+	import { beginning, isLong, placesOf, splitDocument, withoutContents } from '#lib/docs.js';
+	import { minutesToRead } from '#lib/components/reader/pace.svelte.js';
 	import { cn } from '#lib/utils.js';
 	import { read } from './reader.svelte.js';
 

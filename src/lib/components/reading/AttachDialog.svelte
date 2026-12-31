@@ -1,6 +1,8 @@
 <script lang="ts">
 	// Puts a note on a step: from the step one picks a note (or writes one), from a note the step.
 	// The same list both ways; what's attached already is ticked, and a click takes it off.
+	import { minutesFor } from '#lib/docs.js';
+	import { paceNow } from '#lib/components/reader/pace.svelte.js';
 	import { resolve } from '$app/paths';
 	import Check from '@lucide/svelte/icons/check';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
@@ -70,7 +72,7 @@
 						id: n.id,
 						title: n.title,
 						hint: [
-							`${n.minutes} min`,
+							`${minutesFor(n.words, paceNow().wpm)} min`,
 							n.project,
 							n.steps.length && `on ${n.steps.map((s) => s.title).join(', ')}`
 						]

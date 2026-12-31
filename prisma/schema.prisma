@@ -48,6 +48,7 @@ model User {
   readMarks       ReadMark[]
   readTimes       ReadTime[]
   readPlaces      ReadPlace[]
+  readPace        ReadPace?
 }
 
 model Session {
@@ -655,6 +656,14 @@ model ReadMark {
   createdAt DateTime @default(now())
 
   @@index([userId, doc])
+}
+
+/// How fast someone reads: words and seconds of what they read lately. See #lib/pace.ts
+model ReadPace {
+  userId  String @id @db.Uuid
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  words   Float
+  seconds Float
 }
 
 /// Where someone stopped in a text: a part of it by how it begins, and how far into that.
