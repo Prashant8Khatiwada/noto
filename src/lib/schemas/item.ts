@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { MAX_DOC } from '#lib/docs.js';
+import { MAX_DOC, TOO_LONG } from '#lib/docs.js';
 import { readTags } from '#lib/reference.js';
 import { STICKY_COLORS } from '#lib/sticky.js';
 import { isDay } from '#lib/utils/day.js';
@@ -11,11 +11,7 @@ export const ITEM_STATUSES = ['OPEN', 'DONE', 'DROPPED'] as const;
 const id = z.uuid('Missing item');
 
 export const captureSchema = z.object({
-	text: z
-		.string()
-		.trim()
-		.min(1, 'Write something first')
-		.max(MAX_DOC, 'That is too long for one note'),
+	text: z.string().trim().min(1, 'Write something first').max(MAX_DOC, TOO_LONG),
 	// the project the bar was opened in, used when the text has no #tag
 	threadId: z.union([z.literal('').transform(() => undefined), z.uuid()]).optional(),
 	// '1' = a long text that was pasted: one note, not one for each line
@@ -72,7 +68,7 @@ export const saveNoteSchema = z
 		id: z.union([z.literal(''), z.uuid()]),
 		threadId: z.union([z.literal('').transform(() => null), z.uuid()]),
 		title: z.string().trim().max(200),
-		text: z.string().trim().max(MAX_DOC, 'That is too long for one note'),
+		text: z.string().trim().max(MAX_DOC, TOO_LONG),
 		tags: z
 			.string()
 			.max(400)

@@ -12,6 +12,7 @@
 	import Hash from '@lucide/svelte/icons/hash';
 	import { looksLikeMarkdown } from '#lib/markdown.js';
 	import { findTrigger, matchCommands, type Trigger } from '#lib/capture/editor.js';
+	import { MAX_DOC } from '#lib/docs.js';
 	import { markdownFromHtml } from '#lib/editor/from-html.js';
 	import { docToText, inlineNodes, textToDoc } from '#lib/editor/doc.js';
 	import { extensions } from '#lib/editor/extensions.js';
@@ -361,7 +362,7 @@
 		return true;
 	}
 	/** A Markdown file is text to go on with, not something to attach. */
-	const isMarkdownFile = (f: File) => /\.(md|markdown)$/i.test(f.name) && f.size < 100_000;
+	const isMarkdownFile = (f: File) => /\.(md|markdown)$/i.test(f.name) && f.size <= MAX_DOC;
 	function takeFiles(e: ClipboardEvent | DragEvent) {
 		const files = filesOf(e);
 		if (!files.length) return false;

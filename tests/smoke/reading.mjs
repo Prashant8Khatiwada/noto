@@ -500,7 +500,77 @@ async function road() {
 	await page.context().close();
 }
 
-const all = { tour, phone, reading, pictures, road };
+/** Contents written in a page lead to their headings, and a very long text is one note. */
+async function contents() {
+	const page = await signUp('contents');
+	await page.locator('[data-guided-tour]').waitFor();
+	await page.keyboard.press('Escape');
+	const reader = page.locator('[data-reader]');
+	const box = page.getByRole('main').getByRole('textbox', { name: /^Capture/ });
+	/** @param {string} name */
+	const atTop = (name) =>
+		page.waitForFunction((name) => {
+			const pane = document.querySelector('[data-reader] [data-reading]');
+			const h = [...(pane?.querySelectorAll('h3, h4, h5') ?? [])].find((x) =>
+				x.textContent?.includes(name)
+			);
+			if (!pane || !h || !pane.scrollTop) return false;
+			const y = h.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+			return y > -5 && y < pane.clientHeight / 2;
+		}, name);
+
+	// pasted, with whole addresses as a browser copies them
+	const at = 'https://docs.example.com/page';
+	const toc = `<ul>${[1, 2, 3, 4, 5, 6].map((n) => `<li><a href="${at}#p${n}">Go to ${n}</a></li>`).join('')}</ul>`;
+	const parts = [1, 2, 3, 4, 5, 6].map((n) => part(n).replace('<h2>', `<h2 id="p${n}">`));
+	await paste(box, `<h1>With contents</h1>${toc}${parts.join('')}`, plain);
+	await page.keyboard.press('Enter');
+	const note = page.locator('main [data-long-text]').first();
+	await note.getByRole('link', { name: 'Go to 4' }).click();
+	await atTop('Part 4');
+	check('contents in a note open the reader at their heading', true);
+	await reader.locator('article').getByRole('link', { name: 'Go to 3' }).click();
+	await atTop('Part 3');
+	check('contents in the reader lead to their heading', page.url().startsWith(B));
+	await page.keyboard.press('Escape');
+	await reader.waitFor({ state: 'detached' });
+
+	// a page of another site, read as text
+	await box.click();
+	await page.keyboard.type('See https://github.com/sindresorhus/awesome ');
+	await page.keyboard.press('Enter');
+	await page
+		.locator('main li')
+		.getByRole('link', { name: /sindresorhus/ })
+		.click();
+	const link = reader.locator('article').getByRole('link', { name: 'Databases', exact: true });
+	await link.first().click();
+	await atTop('Databases');
+	check('contents of a site read as text lead to their heading', true);
+	await page.screenshot({ path: `${out}/reader-contents.png` });
+	await page.keyboard.press('Escape');
+	await reader.waitFor({ state: 'detached' });
+
+	// more than the 100,000 characters that were once the most
+	const long = `# Very long\n\n${`${prose.repeat(3)}\n\n`.repeat(520)}`;
+	const start = Date.now();
+	await paste(box, '', long);
+	await page.locator('main button[aria-label="Save"]').click();
+	await page.locator('main [data-long-text]').filter({ hasText: 'Very long' }).waitFor();
+	check(`a text of ${long.length} characters is one note (${Date.now() - start} ms)`, true);
+	const refused = await page.evaluate(async () => {
+		const body = new FormData();
+		body.set('text', 'a'.repeat(500_001));
+		body.set('whole', '1');
+		const headers = { 'x-sveltekit-action': 'true', accept: 'application/json' };
+		const res = await fetch('/items?/capture', { method: 'POST', body, headers });
+		return res.text();
+	});
+	check('a longer one says how much fits', refused.includes('holds up to 500,000 characters'));
+	await page.context().close();
+}
+
+const all = { tour, phone, reading, pictures, road, contents };
 await Promise.all(
 	Object.entries(all).map(([name, run]) =>
 		run().catch((/** @type {Error} */ e) =>

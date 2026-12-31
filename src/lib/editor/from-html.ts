@@ -1,6 +1,8 @@
 // What's copied from a web page, as Markdown: headings, lists, tables, links and code stay
 // what they were. Read with DOMParser, which runs no scripts and loads nothing.
 
+import { slugger, slugOf } from '#lib/docs.js';
+
 const SKIP =
 	'script,style,noscript,template,button,svg,nav,iframe,input,select,textarea,.headerlink,.anchor,[hidden]';
 const BLOCK =
@@ -44,7 +46,7 @@ function inline(n: Node): string {
 			if (/!\[[^\]]*\]\(/.test(text)) return text; // a picture that leads somewhere: the picture
 			const label = text.trim().replace(/[[\]\n]/g, '');
 			// an address with a space or a loose bracket in it wouldn't be read back
-			if (!label || !/^https?:\/\/[^\s<>"]+$/i.test(href)) return text;
+			if (!label || !/^(https?:\/\/[^\s<>"]+|#[^\s()<>"]+)$/i.test(href)) return text;
 			const safe = href.replace(/\(/g, '%28').replace(/\)/g, '%29');
 			return text.replace(text.trim(), () => `[${label}](${safe})`);
 		}
@@ -60,6 +62,75 @@ function inline(n: Node): string {
 	}
 }
 const line = (n: Node) => inline(n).replace(/\s+/g, ' ').trim();
+
+const headingText = (h: Element) =>
+	line(h)
+		.replace(/\s*[¶#]$/, '')
+		.replace(/^\*\*(.*)\*\*$/, '$1');
+
+/**
+ * Finds the heading a link inside the page leads to, as a link to it in the text (#lists).
+ * A text has no other places to go to, so anything else leads to the heading it's under.
+ */
+function headingsOf(root: Element) {
+	const all = [...root.querySelectorAll('h1,h2,h3,h4,h5,h6')].filter(
+		(h) => !h.closest(`${SKIP},li,table`) && headingText(h)
+	);
+	const name = slugger();
+	// the first h1 becomes the title, which is no longer in the text
+	const title = all[0]?.tagName === 'H1' ? all[0] : null;
+	const slugs = new Map(all.map((h) => [h, h === title ? '' : name(headingText(h))]));
+
+	function headingAt(id: string) {
+		const at = root.querySelector(`[id="${CSS.escape(id)}"], a[name="${CSS.escape(id)}"]`);
+		if (!at) return undefined;
+		const own = all.find((h) => h.contains(at) || at.contains(h));
+		if (own) return own;
+		// an empty mark is put right before its heading
+		const next = at.nextElementSibling;
+		if (!at.textContent.trim() && next && slugs.has(next)) return next;
+		return all.findLast((h) => h.compareDocumentPosition(at) & Node.DOCUMENT_POSITION_FOLLOWING);
+	}
+	return (hash: string) => {
+		let id = hash.replace(/^#/, '');
+		try {
+			id = decodeURIComponent(id);
+		} catch {
+			// a loose % in it: as it is
+		}
+		if (!id) return '';
+		// GitHub puts a word before its ids; other sites only add them with their scripts
+		const h =
+			headingAt(id) ??
+			headingAt(`user-content-${id}`) ??
+			all.find((x) => slugs.get(x) === slugOf(id));
+		const slug = h && slugs.get(h);
+		return slug ? `#${slug}` : '';
+	};
+}
+/** Makes a link lead to its heading, or takes its address away when there's nowhere to go. */
+function leadTo(a: Element, to: string) {
+	// a heading that links to itself, and the ¶ or # beside one, are no way anywhere
+	if (to && !a.closest('h1,h2,h3,h4,h5,h6') && /[\p{L}\p{N}]/u.test(a.textContent))
+		a.setAttribute('href', to);
+	else a.removeAttribute('href');
+}
+const withoutHash = (url: string) => url.replace(/#.*$/, '').replace(/\/$/, '');
+
+/** Copied links have their whole address: those to the page they were copied from stay in it. */
+function keepInside(body: Element) {
+	const find = headingsOf(body);
+	const inside = [...body.querySelectorAll('a[href*="#"]')].flatMap((a) => {
+		const href = a.getAttribute('href')!;
+		const to = find(href.slice(href.indexOf('#')));
+		return to || href.startsWith('#') ? [{ a, to, page: withoutHash(href) }] : [];
+	});
+	// which page that was isn't said: it's the one most of them lead to
+	const times = new Map<string, number>();
+	for (const { page } of inside) if (page) times.set(page, (times.get(page) ?? 0) + 1);
+	const own = [...times].sort((x, y) => y[1] - x[1]).at(0)?.[0];
+	for (const { a, to, page } of inside) if (!page || page === own) leadTo(a, to);
+}
 
 /** The language a site names in its classes: language-js, lang-js, highlight-python3… */
 function language(pre: Element) {
@@ -165,9 +236,7 @@ function blocks(root: Node): string[] {
 		end();
 		const heading = /^H([1-6])$/.exec(n.tagName);
 		if (heading) {
-			const text = line(n)
-				.replace(/\s*[¶#]$/, '')
-				.replace(/^\*\*(.*)\*\*$/, '$1');
+			const text = headingText(n);
 			if (text) out.push(`${'#'.repeat(Number(heading[1]))} ${text}`);
 		} else if (n.tagName === 'PRE') out.push(code(n));
 		else if (n.tagName === 'TABLE') out.push(table(n as HTMLTableElement));
@@ -200,6 +269,7 @@ export function markdownFromHtml(html: string, plain = ''): string | null {
 	// a file shown as it is: its text is what was meant
 	if (has('pre') === 1 && body.querySelector('pre')!.textContent.trim() === plain.trim())
 		return null;
+	keepInside(body);
 	return blocks(body).join('\n\n') || null;
 }
 
@@ -229,7 +299,8 @@ export function articleFrom(html: string, url: string): string | null {
 		const links = [...el.querySelectorAll('a')].reduce((n, a) => n + size(a), 0);
 		if (links > size(el) / 2) el.remove();
 	}
-	const here = url.replace(/#.*$/, '');
+	const here = withoutHash(url);
+	const find = headingsOf(root);
 	for (const [what, at] of [
 		['a[href]', 'href'],
 		['img[src]', 'src']
@@ -237,8 +308,8 @@ export function articleFrom(html: string, url: string): string | null {
 		for (const el of root.querySelectorAll(what)) {
 			const raw = el.getAttribute(at)!;
 			const full = URL.canParse(raw, url) ? new URL(raw, url).href : '';
-			// a link to a place on this same page has nowhere to go here
-			if (!full || full.replace(/#.*$/, '') === here) el.removeAttribute(at);
+			if (at === 'href' && full && withoutHash(full) === here) leadTo(el, find(new URL(full).hash));
+			else if (!full) el.removeAttribute(at);
 			else el.setAttribute(at, full);
 		}
 	const parts = blocks(root);

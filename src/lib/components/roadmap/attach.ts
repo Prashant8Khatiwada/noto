@@ -1,4 +1,5 @@
 // What's pasted on a name on the road, but is no name: a picture or a file, or a text to read.
+import { toast } from 'svelte-sonner';
 import { filesOf, uploadAsMarkdown } from '#lib/components/items/upload.js';
 import { isReading, MAX_DOC, splitDocument } from '#lib/docs.js';
 import { isChat } from '#lib/conversations.js';
@@ -6,7 +7,9 @@ import { markdownFromHtml } from '#lib/editor/from-html.js';
 
 type Page = { title: string; note: string };
 const add = (to: Page, text: string) => {
-	to.note = [to.note.trim(), text].filter(Boolean).join('\n\n').slice(0, MAX_DOC);
+	const all = [to.note.trim(), text].filter(Boolean).join('\n\n');
+	if (all.length > MAX_DOC) toast.warning('That is very long: only the beginning was kept.');
+	to.note = all.slice(0, MAX_DOC);
 };
 
 /** Puts files on the page of a stop or step. */

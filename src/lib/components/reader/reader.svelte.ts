@@ -5,7 +5,15 @@ import { articleFrom } from '#lib/editor/from-html.js';
 import { frameUrl } from '#lib/framing.js';
 
 export type Reading =
-	| { kind: 'text'; title: string; text: string; filesBase?: string; plainTags?: boolean }
+	| {
+			kind: 'text';
+			title: string;
+			text: string;
+			filesBase?: string;
+			plainTags?: boolean;
+			/** the heading to begin at (#lists) */
+			at?: string;
+	  }
 	| { kind: 'site'; title: string; url: string }
 	| { kind: 'picture'; title: string; url: string };
 
