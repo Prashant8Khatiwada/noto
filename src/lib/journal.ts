@@ -111,6 +111,8 @@ export type Reached = {
 	finished: boolean;
 	/** what they wrote about it when they got there before */
 	page: string | null;
+	/** its quiz, while it isn't answered */
+	quiz: { count: number; must: boolean } | null;
 };
 
 export const MOST = 5000;

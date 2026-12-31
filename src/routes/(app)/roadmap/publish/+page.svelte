@@ -9,6 +9,7 @@
 	import Download from '@lucide/svelte/icons/download';
 	import Eye from '@lucide/svelte/icons/eye';
 	import EyeOff from '@lucide/svelte/icons/eye-off';
+	import ListChecks from '@lucide/svelte/icons/list-checks';
 	import Plus from '@lucide/svelte/icons/plus';
 	import X from '@lucide/svelte/icons/x';
 	import { toast } from 'svelte-sonner';
@@ -32,6 +33,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { choicesSchema, makePage, type RoadPage } from '#lib/published.js';
+	import { questions } from '#lib/quiz.js';
 	import { noteLabel } from '#lib/reference.js';
 	import type { Stop } from '#lib/roadmap.js';
 	import { dayLabel } from '#lib/utils/day.js';
@@ -55,6 +57,7 @@
 				// the road itself is what gets published, so its stops start on the page
 				return {
 					id: s.id,
+					quiz: was?.quiz ?? true,
 					on: was?.on ?? true,
 					steps: was?.steps ?? true,
 					note: was?.note ?? s.note
@@ -316,6 +319,17 @@
 										{#if c.steps}<EyeOff /> Hide its steps{:else}<Eye /> Show its {parts(i)}
 											{parts(i) === 1 ? 'step' : 'steps'}{/if}
 									</Button>
+								{/if}
+								{#if m.stops[i].quiz}
+									<div class="mt-3 flex items-center gap-2 text-muted-foreground">
+										<ListChecks class="size-4 shrink-0" aria-hidden="true" />
+										<span class={c.quiz ? '' : 'line-through'}>
+											A quiz with {questions(m.stops[i].quiz.questions.length)}
+										</span>
+										<Button variant="ghost" size="sm" onclick={() => (c.quiz = !c.quiz)}>
+											{#if c.quiz}<EyeOff /> Leave it out{:else}<Eye /> Put it on{/if}
+										</Button>
+									</div>
 								{/if}
 								{#if s.links.length}
 									<ul class="mt-2 flex flex-wrap gap-x-6 gap-y-1">

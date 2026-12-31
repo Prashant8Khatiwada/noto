@@ -17,6 +17,7 @@ import { projectRoad, tickRoad } from '#lib/server/repositories/roadmaps.js';
 import { dayOf as todayOf, moveOn } from '#lib/server/repositories/streak.js';
 import type { RoadNode } from '#lib/outline.js';
 import { dateToDay, isDay } from '#lib/utils/day.js';
+import { LOCKED } from '#lib/quiz.js';
 
 // What ChatGPT, Claude and other assistants can do here, over /mcp. The chat has already
 // done the thinking, so there is no AI call: a tool takes the finished plan and saves it the
@@ -374,6 +375,8 @@ export const tools: Record<string, Tool> = {
 			if (result === 'ok' && done && row.node) await moveOn(userId, await todayOf(userId));
 			if (result === 'unanswered' || result === 'question')
 				throw new ToolError('A question is finished with its answer: send it as answer.');
+			if (result === 'locked')
+				throw new ToolError(`${LOCKED} They answer it themselves, on the roadmap in Sketchroad.`);
 			if (result === 'missing') throw new ToolError('It isn’t there any more.');
 			return { id, text: row.body.slice(0, 1000), done };
 		}

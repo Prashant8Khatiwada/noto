@@ -42,6 +42,12 @@
 		One road, everyone at their own pace. You tick off what you did, and see how far the others are.{#if data.others > 0}
 			{data.others === 1 ? 'One more person is' : `${data.others} more people are`} on it already.{/if}
 	</p>
+	{#if data.musts}
+		<p class="mt-3 max-w-2xl text-lg leading-8 text-muted-foreground">
+			{data.musts === 1 ? 'One stop has a quiz' : `${data.musts} stops have a quiz`} that must be answered
+			to go on.
+		</p>
+	{/if}
 	<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved, with where to go after -->
 	<div class="mt-8 flex flex-wrap items-center gap-2">
 		{#if data.signedIn}

@@ -8,6 +8,13 @@ import {
 	type ConversationActionId
 } from '#lib/conversations.js';
 import { isDay, type Day } from '#lib/utils/day.js';
+import {
+	questionsIn,
+	quizAnswerSchema,
+	quizMaterial,
+	quizRules,
+	type QuizWish
+} from '#lib/quiz.js';
 import { everyNode, type RoadNode } from '#lib/outline.js';
 import type { OwnRoadmap } from '#lib/server/repositories/roadmaps.js';
 import type { TimelineDay } from '#lib/server/repositories/timeline.js';
@@ -150,6 +157,17 @@ export async function smallerSteps(
 	);
 	const steps = res.steps.map((s) => s.replace(/\s+/g, ' ').trim().slice(0, 200));
 	return [...new Set(steps)].filter((s) => s && !have.has(s.toLowerCase())).slice(0, 3);
+}
+
+// ------------------------------------------------------- the quiz of a stop
+
+export async function writeQuiz(cfg: AiConfig, wish: QuizWish) {
+	const res = await generateJson(cfg, {
+		schema: quizAnswerSchema,
+		system: [quizRules(wish), DATA_RULE].join('\n'),
+		prompt: `<data>\n${quizMaterial(wish)}\n</data>`
+	});
+	return questionsIn(res);
 }
 
 // --------------------------------------------------------------- where was I?

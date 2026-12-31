@@ -46,6 +46,7 @@ export type RoadNodeMinAggregateOutputType = {
   icon: string | null
   note: string | null
   done: boolean | null
+  quizMust: boolean | null
 }
 
 export type RoadNodeMaxAggregateOutputType = {
@@ -60,6 +61,7 @@ export type RoadNodeMaxAggregateOutputType = {
   icon: string | null
   note: string | null
   done: boolean | null
+  quizMust: boolean | null
 }
 
 export type RoadNodeCountAggregateOutputType = {
@@ -74,6 +76,8 @@ export type RoadNodeCountAggregateOutputType = {
   icon: number
   note: number
   done: number
+  quiz: number
+  quizMust: number
   _all: number
 }
 
@@ -98,6 +102,7 @@ export type RoadNodeMinAggregateInputType = {
   icon?: true
   note?: true
   done?: true
+  quizMust?: true
 }
 
 export type RoadNodeMaxAggregateInputType = {
@@ -112,6 +117,7 @@ export type RoadNodeMaxAggregateInputType = {
   icon?: true
   note?: true
   done?: true
+  quizMust?: true
 }
 
 export type RoadNodeCountAggregateInputType = {
@@ -126,6 +132,8 @@ export type RoadNodeCountAggregateInputType = {
   icon?: true
   note?: true
   done?: true
+  quiz?: true
+  quizMust?: true
   _all?: true
 }
 
@@ -227,6 +235,8 @@ export type RoadNodeGroupByOutputType = {
   icon: string
   note: string
   done: boolean
+  quiz: runtime.JsonValue
+  quizMust: boolean
   _count: RoadNodeCountAggregateOutputType | null
   _avg: RoadNodeAvgAggregateOutputType | null
   _sum: RoadNodeSumAggregateOutputType | null
@@ -264,6 +274,8 @@ export type RoadNodeWhereInput = {
   icon?: Prisma.StringFilter<"RoadNode"> | string
   note?: Prisma.StringFilter<"RoadNode"> | string
   done?: Prisma.BoolFilter<"RoadNode"> | boolean
+  quiz?: Prisma.JsonFilter<"RoadNode">
+  quizMust?: Prisma.BoolFilter<"RoadNode"> | boolean
   roadmap?: Prisma.XOR<Prisma.RoadmapScalarRelationFilter, Prisma.RoadmapWhereInput>
   parent?: Prisma.XOR<Prisma.RoadNodeNullableScalarRelationFilter, Prisma.RoadNodeWhereInput> | null
   children?: Prisma.RoadNodeListRelationFilter
@@ -271,6 +283,7 @@ export type RoadNodeWhereInput = {
   walkTicks?: Prisma.WalkTickListRelationFilter
   journal?: Prisma.JournalPageListRelationFilter
   reading?: Prisma.StepNoteListRelationFilter
+  quizResults?: Prisma.QuizResultListRelationFilter
 }
 
 export type RoadNodeOrderByWithRelationInput = {
@@ -285,6 +298,8 @@ export type RoadNodeOrderByWithRelationInput = {
   icon?: Prisma.SortOrder
   note?: Prisma.SortOrder
   done?: Prisma.SortOrder
+  quiz?: Prisma.SortOrder
+  quizMust?: Prisma.SortOrder
   roadmap?: Prisma.RoadmapOrderByWithRelationInput
   parent?: Prisma.RoadNodeOrderByWithRelationInput
   children?: Prisma.RoadNodeOrderByRelationAggregateInput
@@ -292,6 +307,7 @@ export type RoadNodeOrderByWithRelationInput = {
   walkTicks?: Prisma.WalkTickOrderByRelationAggregateInput
   journal?: Prisma.JournalPageOrderByRelationAggregateInput
   reading?: Prisma.StepNoteOrderByRelationAggregateInput
+  quizResults?: Prisma.QuizResultOrderByRelationAggregateInput
 }
 
 export type RoadNodeWhereUniqueInput = Prisma.AtLeast<{
@@ -309,6 +325,8 @@ export type RoadNodeWhereUniqueInput = Prisma.AtLeast<{
   icon?: Prisma.StringFilter<"RoadNode"> | string
   note?: Prisma.StringFilter<"RoadNode"> | string
   done?: Prisma.BoolFilter<"RoadNode"> | boolean
+  quiz?: Prisma.JsonFilter<"RoadNode">
+  quizMust?: Prisma.BoolFilter<"RoadNode"> | boolean
   roadmap?: Prisma.XOR<Prisma.RoadmapScalarRelationFilter, Prisma.RoadmapWhereInput>
   parent?: Prisma.XOR<Prisma.RoadNodeNullableScalarRelationFilter, Prisma.RoadNodeWhereInput> | null
   children?: Prisma.RoadNodeListRelationFilter
@@ -316,6 +334,7 @@ export type RoadNodeWhereUniqueInput = Prisma.AtLeast<{
   walkTicks?: Prisma.WalkTickListRelationFilter
   journal?: Prisma.JournalPageListRelationFilter
   reading?: Prisma.StepNoteListRelationFilter
+  quizResults?: Prisma.QuizResultListRelationFilter
 }, "id">
 
 export type RoadNodeOrderByWithAggregationInput = {
@@ -330,6 +349,8 @@ export type RoadNodeOrderByWithAggregationInput = {
   icon?: Prisma.SortOrder
   note?: Prisma.SortOrder
   done?: Prisma.SortOrder
+  quiz?: Prisma.SortOrder
+  quizMust?: Prisma.SortOrder
   _count?: Prisma.RoadNodeCountOrderByAggregateInput
   _avg?: Prisma.RoadNodeAvgOrderByAggregateInput
   _max?: Prisma.RoadNodeMaxOrderByAggregateInput
@@ -352,6 +373,8 @@ export type RoadNodeScalarWhereWithAggregatesInput = {
   icon?: Prisma.StringWithAggregatesFilter<"RoadNode"> | string
   note?: Prisma.StringWithAggregatesFilter<"RoadNode"> | string
   done?: Prisma.BoolWithAggregatesFilter<"RoadNode"> | boolean
+  quiz?: Prisma.JsonWithAggregatesFilter<"RoadNode">
+  quizMust?: Prisma.BoolWithAggregatesFilter<"RoadNode"> | boolean
 }
 
 export type RoadNodeCreateInput = {
@@ -364,6 +387,8 @@ export type RoadNodeCreateInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   roadmap: Prisma.RoadmapCreateNestedOneWithoutNodesInput
   parent?: Prisma.RoadNodeCreateNestedOneWithoutChildrenInput
   children?: Prisma.RoadNodeCreateNestedManyWithoutParentInput
@@ -371,6 +396,7 @@ export type RoadNodeCreateInput = {
   walkTicks?: Prisma.WalkTickCreateNestedManyWithoutNodeInput
   journal?: Prisma.JournalPageCreateNestedManyWithoutNodeInput
   reading?: Prisma.StepNoteCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeUncheckedCreateInput = {
@@ -385,11 +411,14 @@ export type RoadNodeUncheckedCreateInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   children?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutParentInput
   item?: Prisma.ItemUncheckedCreateNestedOneWithoutNodeInput
   walkTicks?: Prisma.WalkTickUncheckedCreateNestedManyWithoutNodeInput
   journal?: Prisma.JournalPageUncheckedCreateNestedManyWithoutNodeInput
   reading?: Prisma.StepNoteUncheckedCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultUncheckedCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeUpdateInput = {
@@ -402,6 +431,8 @@ export type RoadNodeUpdateInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutNodesNestedInput
   parent?: Prisma.RoadNodeUpdateOneWithoutChildrenNestedInput
   children?: Prisma.RoadNodeUpdateManyWithoutParentNestedInput
@@ -409,6 +440,7 @@ export type RoadNodeUpdateInput = {
   walkTicks?: Prisma.WalkTickUpdateManyWithoutNodeNestedInput
   journal?: Prisma.JournalPageUpdateManyWithoutNodeNestedInput
   reading?: Prisma.StepNoteUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUpdateManyWithoutNodeNestedInput
 }
 
 export type RoadNodeUncheckedUpdateInput = {
@@ -423,11 +455,14 @@ export type RoadNodeUncheckedUpdateInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   children?: Prisma.RoadNodeUncheckedUpdateManyWithoutParentNestedInput
   item?: Prisma.ItemUncheckedUpdateOneWithoutNodeNestedInput
   walkTicks?: Prisma.WalkTickUncheckedUpdateManyWithoutNodeNestedInput
   journal?: Prisma.JournalPageUncheckedUpdateManyWithoutNodeNestedInput
   reading?: Prisma.StepNoteUncheckedUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUncheckedUpdateManyWithoutNodeNestedInput
 }
 
 export type RoadNodeCreateManyInput = {
@@ -442,6 +477,8 @@ export type RoadNodeCreateManyInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
 }
 
 export type RoadNodeUpdateManyMutationInput = {
@@ -454,6 +491,8 @@ export type RoadNodeUpdateManyMutationInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type RoadNodeUncheckedUpdateManyInput = {
@@ -468,6 +507,8 @@ export type RoadNodeUncheckedUpdateManyInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type RoadNodeNullableScalarRelationFilter = {
@@ -497,6 +538,8 @@ export type RoadNodeCountOrderByAggregateInput = {
   icon?: Prisma.SortOrder
   note?: Prisma.SortOrder
   done?: Prisma.SortOrder
+  quiz?: Prisma.SortOrder
+  quizMust?: Prisma.SortOrder
 }
 
 export type RoadNodeAvgOrderByAggregateInput = {
@@ -515,6 +558,7 @@ export type RoadNodeMaxOrderByAggregateInput = {
   icon?: Prisma.SortOrder
   note?: Prisma.SortOrder
   done?: Prisma.SortOrder
+  quizMust?: Prisma.SortOrder
 }
 
 export type RoadNodeMinOrderByAggregateInput = {
@@ -529,6 +573,7 @@ export type RoadNodeMinOrderByAggregateInput = {
   icon?: Prisma.SortOrder
   note?: Prisma.SortOrder
   done?: Prisma.SortOrder
+  quizMust?: Prisma.SortOrder
 }
 
 export type RoadNodeSumOrderByAggregateInput = {
@@ -704,6 +749,22 @@ export type RoadNodeUpdateOneWithoutJournalNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.RoadNodeUpdateToOneWithWhereWithoutJournalInput, Prisma.RoadNodeUpdateWithoutJournalInput>, Prisma.RoadNodeUncheckedUpdateWithoutJournalInput>
 }
 
+export type RoadNodeCreateNestedOneWithoutQuizResultsInput = {
+  create?: Prisma.XOR<Prisma.RoadNodeCreateWithoutQuizResultsInput, Prisma.RoadNodeUncheckedCreateWithoutQuizResultsInput>
+  connectOrCreate?: Prisma.RoadNodeCreateOrConnectWithoutQuizResultsInput
+  connect?: Prisma.RoadNodeWhereUniqueInput
+}
+
+export type RoadNodeUpdateOneWithoutQuizResultsNestedInput = {
+  create?: Prisma.XOR<Prisma.RoadNodeCreateWithoutQuizResultsInput, Prisma.RoadNodeUncheckedCreateWithoutQuizResultsInput>
+  connectOrCreate?: Prisma.RoadNodeCreateOrConnectWithoutQuizResultsInput
+  upsert?: Prisma.RoadNodeUpsertWithoutQuizResultsInput
+  disconnect?: Prisma.RoadNodeWhereInput | boolean
+  delete?: Prisma.RoadNodeWhereInput | boolean
+  connect?: Prisma.RoadNodeWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RoadNodeUpdateToOneWithWhereWithoutQuizResultsInput, Prisma.RoadNodeUpdateWithoutQuizResultsInput>, Prisma.RoadNodeUncheckedUpdateWithoutQuizResultsInput>
+}
+
 export type RoadNodeCreateWithoutItemInput = {
   id?: string
   position: number
@@ -714,12 +775,15 @@ export type RoadNodeCreateWithoutItemInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   roadmap: Prisma.RoadmapCreateNestedOneWithoutNodesInput
   parent?: Prisma.RoadNodeCreateNestedOneWithoutChildrenInput
   children?: Prisma.RoadNodeCreateNestedManyWithoutParentInput
   walkTicks?: Prisma.WalkTickCreateNestedManyWithoutNodeInput
   journal?: Prisma.JournalPageCreateNestedManyWithoutNodeInput
   reading?: Prisma.StepNoteCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeUncheckedCreateWithoutItemInput = {
@@ -734,10 +798,13 @@ export type RoadNodeUncheckedCreateWithoutItemInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   children?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutParentInput
   walkTicks?: Prisma.WalkTickUncheckedCreateNestedManyWithoutNodeInput
   journal?: Prisma.JournalPageUncheckedCreateNestedManyWithoutNodeInput
   reading?: Prisma.StepNoteUncheckedCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultUncheckedCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeCreateOrConnectWithoutItemInput = {
@@ -766,12 +833,15 @@ export type RoadNodeUpdateWithoutItemInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutNodesNestedInput
   parent?: Prisma.RoadNodeUpdateOneWithoutChildrenNestedInput
   children?: Prisma.RoadNodeUpdateManyWithoutParentNestedInput
   walkTicks?: Prisma.WalkTickUpdateManyWithoutNodeNestedInput
   journal?: Prisma.JournalPageUpdateManyWithoutNodeNestedInput
   reading?: Prisma.StepNoteUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUpdateManyWithoutNodeNestedInput
 }
 
 export type RoadNodeUncheckedUpdateWithoutItemInput = {
@@ -786,10 +856,13 @@ export type RoadNodeUncheckedUpdateWithoutItemInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   children?: Prisma.RoadNodeUncheckedUpdateManyWithoutParentNestedInput
   walkTicks?: Prisma.WalkTickUncheckedUpdateManyWithoutNodeNestedInput
   journal?: Prisma.JournalPageUncheckedUpdateManyWithoutNodeNestedInput
   reading?: Prisma.StepNoteUncheckedUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUncheckedUpdateManyWithoutNodeNestedInput
 }
 
 export type RoadNodeCreateWithoutRoadmapInput = {
@@ -802,12 +875,15 @@ export type RoadNodeCreateWithoutRoadmapInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   parent?: Prisma.RoadNodeCreateNestedOneWithoutChildrenInput
   children?: Prisma.RoadNodeCreateNestedManyWithoutParentInput
   item?: Prisma.ItemCreateNestedOneWithoutNodeInput
   walkTicks?: Prisma.WalkTickCreateNestedManyWithoutNodeInput
   journal?: Prisma.JournalPageCreateNestedManyWithoutNodeInput
   reading?: Prisma.StepNoteCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeUncheckedCreateWithoutRoadmapInput = {
@@ -821,11 +897,14 @@ export type RoadNodeUncheckedCreateWithoutRoadmapInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   children?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutParentInput
   item?: Prisma.ItemUncheckedCreateNestedOneWithoutNodeInput
   walkTicks?: Prisma.WalkTickUncheckedCreateNestedManyWithoutNodeInput
   journal?: Prisma.JournalPageUncheckedCreateNestedManyWithoutNodeInput
   reading?: Prisma.StepNoteUncheckedCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultUncheckedCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeCreateOrConnectWithoutRoadmapInput = {
@@ -869,6 +948,8 @@ export type RoadNodeScalarWhereInput = {
   icon?: Prisma.StringFilter<"RoadNode"> | string
   note?: Prisma.StringFilter<"RoadNode"> | string
   done?: Prisma.BoolFilter<"RoadNode"> | boolean
+  quiz?: Prisma.JsonFilter<"RoadNode">
+  quizMust?: Prisma.BoolFilter<"RoadNode"> | boolean
 }
 
 export type RoadNodeCreateWithoutChildrenInput = {
@@ -881,12 +962,15 @@ export type RoadNodeCreateWithoutChildrenInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   roadmap: Prisma.RoadmapCreateNestedOneWithoutNodesInput
   parent?: Prisma.RoadNodeCreateNestedOneWithoutChildrenInput
   item?: Prisma.ItemCreateNestedOneWithoutNodeInput
   walkTicks?: Prisma.WalkTickCreateNestedManyWithoutNodeInput
   journal?: Prisma.JournalPageCreateNestedManyWithoutNodeInput
   reading?: Prisma.StepNoteCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeUncheckedCreateWithoutChildrenInput = {
@@ -901,10 +985,13 @@ export type RoadNodeUncheckedCreateWithoutChildrenInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   item?: Prisma.ItemUncheckedCreateNestedOneWithoutNodeInput
   walkTicks?: Prisma.WalkTickUncheckedCreateNestedManyWithoutNodeInput
   journal?: Prisma.JournalPageUncheckedCreateNestedManyWithoutNodeInput
   reading?: Prisma.StepNoteUncheckedCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultUncheckedCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeCreateOrConnectWithoutChildrenInput = {
@@ -922,12 +1009,15 @@ export type RoadNodeCreateWithoutParentInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   roadmap: Prisma.RoadmapCreateNestedOneWithoutNodesInput
   children?: Prisma.RoadNodeCreateNestedManyWithoutParentInput
   item?: Prisma.ItemCreateNestedOneWithoutNodeInput
   walkTicks?: Prisma.WalkTickCreateNestedManyWithoutNodeInput
   journal?: Prisma.JournalPageCreateNestedManyWithoutNodeInput
   reading?: Prisma.StepNoteCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeUncheckedCreateWithoutParentInput = {
@@ -941,11 +1031,14 @@ export type RoadNodeUncheckedCreateWithoutParentInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   children?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutParentInput
   item?: Prisma.ItemUncheckedCreateNestedOneWithoutNodeInput
   walkTicks?: Prisma.WalkTickUncheckedCreateNestedManyWithoutNodeInput
   journal?: Prisma.JournalPageUncheckedCreateNestedManyWithoutNodeInput
   reading?: Prisma.StepNoteUncheckedCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultUncheckedCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeCreateOrConnectWithoutParentInput = {
@@ -979,12 +1072,15 @@ export type RoadNodeUpdateWithoutChildrenInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutNodesNestedInput
   parent?: Prisma.RoadNodeUpdateOneWithoutChildrenNestedInput
   item?: Prisma.ItemUpdateOneWithoutNodeNestedInput
   walkTicks?: Prisma.WalkTickUpdateManyWithoutNodeNestedInput
   journal?: Prisma.JournalPageUpdateManyWithoutNodeNestedInput
   reading?: Prisma.StepNoteUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUpdateManyWithoutNodeNestedInput
 }
 
 export type RoadNodeUncheckedUpdateWithoutChildrenInput = {
@@ -999,10 +1095,13 @@ export type RoadNodeUncheckedUpdateWithoutChildrenInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   item?: Prisma.ItemUncheckedUpdateOneWithoutNodeNestedInput
   walkTicks?: Prisma.WalkTickUncheckedUpdateManyWithoutNodeNestedInput
   journal?: Prisma.JournalPageUncheckedUpdateManyWithoutNodeNestedInput
   reading?: Prisma.StepNoteUncheckedUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUncheckedUpdateManyWithoutNodeNestedInput
 }
 
 export type RoadNodeUpsertWithWhereUniqueWithoutParentInput = {
@@ -1031,12 +1130,15 @@ export type RoadNodeCreateWithoutReadingInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   roadmap: Prisma.RoadmapCreateNestedOneWithoutNodesInput
   parent?: Prisma.RoadNodeCreateNestedOneWithoutChildrenInput
   children?: Prisma.RoadNodeCreateNestedManyWithoutParentInput
   item?: Prisma.ItemCreateNestedOneWithoutNodeInput
   walkTicks?: Prisma.WalkTickCreateNestedManyWithoutNodeInput
   journal?: Prisma.JournalPageCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeUncheckedCreateWithoutReadingInput = {
@@ -1051,10 +1153,13 @@ export type RoadNodeUncheckedCreateWithoutReadingInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   children?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutParentInput
   item?: Prisma.ItemUncheckedCreateNestedOneWithoutNodeInput
   walkTicks?: Prisma.WalkTickUncheckedCreateNestedManyWithoutNodeInput
   journal?: Prisma.JournalPageUncheckedCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultUncheckedCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeCreateOrConnectWithoutReadingInput = {
@@ -1083,12 +1188,15 @@ export type RoadNodeUpdateWithoutReadingInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutNodesNestedInput
   parent?: Prisma.RoadNodeUpdateOneWithoutChildrenNestedInput
   children?: Prisma.RoadNodeUpdateManyWithoutParentNestedInput
   item?: Prisma.ItemUpdateOneWithoutNodeNestedInput
   walkTicks?: Prisma.WalkTickUpdateManyWithoutNodeNestedInput
   journal?: Prisma.JournalPageUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUpdateManyWithoutNodeNestedInput
 }
 
 export type RoadNodeUncheckedUpdateWithoutReadingInput = {
@@ -1103,10 +1211,13 @@ export type RoadNodeUncheckedUpdateWithoutReadingInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   children?: Prisma.RoadNodeUncheckedUpdateManyWithoutParentNestedInput
   item?: Prisma.ItemUncheckedUpdateOneWithoutNodeNestedInput
   walkTicks?: Prisma.WalkTickUncheckedUpdateManyWithoutNodeNestedInput
   journal?: Prisma.JournalPageUncheckedUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUncheckedUpdateManyWithoutNodeNestedInput
 }
 
 export type RoadNodeCreateWithoutWalkTicksInput = {
@@ -1119,12 +1230,15 @@ export type RoadNodeCreateWithoutWalkTicksInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   roadmap: Prisma.RoadmapCreateNestedOneWithoutNodesInput
   parent?: Prisma.RoadNodeCreateNestedOneWithoutChildrenInput
   children?: Prisma.RoadNodeCreateNestedManyWithoutParentInput
   item?: Prisma.ItemCreateNestedOneWithoutNodeInput
   journal?: Prisma.JournalPageCreateNestedManyWithoutNodeInput
   reading?: Prisma.StepNoteCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeUncheckedCreateWithoutWalkTicksInput = {
@@ -1139,10 +1253,13 @@ export type RoadNodeUncheckedCreateWithoutWalkTicksInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   children?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutParentInput
   item?: Prisma.ItemUncheckedCreateNestedOneWithoutNodeInput
   journal?: Prisma.JournalPageUncheckedCreateNestedManyWithoutNodeInput
   reading?: Prisma.StepNoteUncheckedCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultUncheckedCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeCreateOrConnectWithoutWalkTicksInput = {
@@ -1171,12 +1288,15 @@ export type RoadNodeUpdateWithoutWalkTicksInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutNodesNestedInput
   parent?: Prisma.RoadNodeUpdateOneWithoutChildrenNestedInput
   children?: Prisma.RoadNodeUpdateManyWithoutParentNestedInput
   item?: Prisma.ItemUpdateOneWithoutNodeNestedInput
   journal?: Prisma.JournalPageUpdateManyWithoutNodeNestedInput
   reading?: Prisma.StepNoteUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUpdateManyWithoutNodeNestedInput
 }
 
 export type RoadNodeUncheckedUpdateWithoutWalkTicksInput = {
@@ -1191,10 +1311,13 @@ export type RoadNodeUncheckedUpdateWithoutWalkTicksInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   children?: Prisma.RoadNodeUncheckedUpdateManyWithoutParentNestedInput
   item?: Prisma.ItemUncheckedUpdateOneWithoutNodeNestedInput
   journal?: Prisma.JournalPageUncheckedUpdateManyWithoutNodeNestedInput
   reading?: Prisma.StepNoteUncheckedUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUncheckedUpdateManyWithoutNodeNestedInput
 }
 
 export type RoadNodeCreateWithoutJournalInput = {
@@ -1207,12 +1330,15 @@ export type RoadNodeCreateWithoutJournalInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   roadmap: Prisma.RoadmapCreateNestedOneWithoutNodesInput
   parent?: Prisma.RoadNodeCreateNestedOneWithoutChildrenInput
   children?: Prisma.RoadNodeCreateNestedManyWithoutParentInput
   item?: Prisma.ItemCreateNestedOneWithoutNodeInput
   walkTicks?: Prisma.WalkTickCreateNestedManyWithoutNodeInput
   reading?: Prisma.StepNoteCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeUncheckedCreateWithoutJournalInput = {
@@ -1227,10 +1353,13 @@ export type RoadNodeUncheckedCreateWithoutJournalInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
   children?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutParentInput
   item?: Prisma.ItemUncheckedCreateNestedOneWithoutNodeInput
   walkTicks?: Prisma.WalkTickUncheckedCreateNestedManyWithoutNodeInput
   reading?: Prisma.StepNoteUncheckedCreateNestedManyWithoutNodeInput
+  quizResults?: Prisma.QuizResultUncheckedCreateNestedManyWithoutNodeInput
 }
 
 export type RoadNodeCreateOrConnectWithoutJournalInput = {
@@ -1259,12 +1388,15 @@ export type RoadNodeUpdateWithoutJournalInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutNodesNestedInput
   parent?: Prisma.RoadNodeUpdateOneWithoutChildrenNestedInput
   children?: Prisma.RoadNodeUpdateManyWithoutParentNestedInput
   item?: Prisma.ItemUpdateOneWithoutNodeNestedInput
   walkTicks?: Prisma.WalkTickUpdateManyWithoutNodeNestedInput
   reading?: Prisma.StepNoteUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUpdateManyWithoutNodeNestedInput
 }
 
 export type RoadNodeUncheckedUpdateWithoutJournalInput = {
@@ -1279,9 +1411,112 @@ export type RoadNodeUncheckedUpdateWithoutJournalInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   children?: Prisma.RoadNodeUncheckedUpdateManyWithoutParentNestedInput
   item?: Prisma.ItemUncheckedUpdateOneWithoutNodeNestedInput
   walkTicks?: Prisma.WalkTickUncheckedUpdateManyWithoutNodeNestedInput
+  reading?: Prisma.StepNoteUncheckedUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUncheckedUpdateManyWithoutNodeNestedInput
+}
+
+export type RoadNodeCreateWithoutQuizResultsInput = {
+  id?: string
+  position: number
+  kind?: $Enums.RoadNodeKind
+  title: string
+  url?: string
+  label?: string
+  icon?: string
+  note?: string
+  done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
+  roadmap: Prisma.RoadmapCreateNestedOneWithoutNodesInput
+  parent?: Prisma.RoadNodeCreateNestedOneWithoutChildrenInput
+  children?: Prisma.RoadNodeCreateNestedManyWithoutParentInput
+  item?: Prisma.ItemCreateNestedOneWithoutNodeInput
+  walkTicks?: Prisma.WalkTickCreateNestedManyWithoutNodeInput
+  journal?: Prisma.JournalPageCreateNestedManyWithoutNodeInput
+  reading?: Prisma.StepNoteCreateNestedManyWithoutNodeInput
+}
+
+export type RoadNodeUncheckedCreateWithoutQuizResultsInput = {
+  id?: string
+  roadmapId: string
+  parentId?: string | null
+  position: number
+  kind?: $Enums.RoadNodeKind
+  title: string
+  url?: string
+  label?: string
+  icon?: string
+  note?: string
+  done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
+  children?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutParentInput
+  item?: Prisma.ItemUncheckedCreateNestedOneWithoutNodeInput
+  walkTicks?: Prisma.WalkTickUncheckedCreateNestedManyWithoutNodeInput
+  journal?: Prisma.JournalPageUncheckedCreateNestedManyWithoutNodeInput
+  reading?: Prisma.StepNoteUncheckedCreateNestedManyWithoutNodeInput
+}
+
+export type RoadNodeCreateOrConnectWithoutQuizResultsInput = {
+  where: Prisma.RoadNodeWhereUniqueInput
+  create: Prisma.XOR<Prisma.RoadNodeCreateWithoutQuizResultsInput, Prisma.RoadNodeUncheckedCreateWithoutQuizResultsInput>
+}
+
+export type RoadNodeUpsertWithoutQuizResultsInput = {
+  update: Prisma.XOR<Prisma.RoadNodeUpdateWithoutQuizResultsInput, Prisma.RoadNodeUncheckedUpdateWithoutQuizResultsInput>
+  create: Prisma.XOR<Prisma.RoadNodeCreateWithoutQuizResultsInput, Prisma.RoadNodeUncheckedCreateWithoutQuizResultsInput>
+  where?: Prisma.RoadNodeWhereInput
+}
+
+export type RoadNodeUpdateToOneWithWhereWithoutQuizResultsInput = {
+  where?: Prisma.RoadNodeWhereInput
+  data: Prisma.XOR<Prisma.RoadNodeUpdateWithoutQuizResultsInput, Prisma.RoadNodeUncheckedUpdateWithoutQuizResultsInput>
+}
+
+export type RoadNodeUpdateWithoutQuizResultsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  note?: Prisma.StringFieldUpdateOperationsInput | string
+  done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutNodesNestedInput
+  parent?: Prisma.RoadNodeUpdateOneWithoutChildrenNestedInput
+  children?: Prisma.RoadNodeUpdateManyWithoutParentNestedInput
+  item?: Prisma.ItemUpdateOneWithoutNodeNestedInput
+  walkTicks?: Prisma.WalkTickUpdateManyWithoutNodeNestedInput
+  journal?: Prisma.JournalPageUpdateManyWithoutNodeNestedInput
+  reading?: Prisma.StepNoteUpdateManyWithoutNodeNestedInput
+}
+
+export type RoadNodeUncheckedUpdateWithoutQuizResultsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  roadmapId?: Prisma.StringFieldUpdateOperationsInput | string
+  parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  position?: Prisma.IntFieldUpdateOperationsInput | number
+  kind?: Prisma.EnumRoadNodeKindFieldUpdateOperationsInput | $Enums.RoadNodeKind
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  url?: Prisma.StringFieldUpdateOperationsInput | string
+  label?: Prisma.StringFieldUpdateOperationsInput | string
+  icon?: Prisma.StringFieldUpdateOperationsInput | string
+  note?: Prisma.StringFieldUpdateOperationsInput | string
+  done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  children?: Prisma.RoadNodeUncheckedUpdateManyWithoutParentNestedInput
+  item?: Prisma.ItemUncheckedUpdateOneWithoutNodeNestedInput
+  walkTicks?: Prisma.WalkTickUncheckedUpdateManyWithoutNodeNestedInput
+  journal?: Prisma.JournalPageUncheckedUpdateManyWithoutNodeNestedInput
   reading?: Prisma.StepNoteUncheckedUpdateManyWithoutNodeNestedInput
 }
 
@@ -1296,6 +1531,8 @@ export type RoadNodeCreateManyRoadmapInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
 }
 
 export type RoadNodeUpdateWithoutRoadmapInput = {
@@ -1308,12 +1545,15 @@ export type RoadNodeUpdateWithoutRoadmapInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   parent?: Prisma.RoadNodeUpdateOneWithoutChildrenNestedInput
   children?: Prisma.RoadNodeUpdateManyWithoutParentNestedInput
   item?: Prisma.ItemUpdateOneWithoutNodeNestedInput
   walkTicks?: Prisma.WalkTickUpdateManyWithoutNodeNestedInput
   journal?: Prisma.JournalPageUpdateManyWithoutNodeNestedInput
   reading?: Prisma.StepNoteUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUpdateManyWithoutNodeNestedInput
 }
 
 export type RoadNodeUncheckedUpdateWithoutRoadmapInput = {
@@ -1327,11 +1567,14 @@ export type RoadNodeUncheckedUpdateWithoutRoadmapInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   children?: Prisma.RoadNodeUncheckedUpdateManyWithoutParentNestedInput
   item?: Prisma.ItemUncheckedUpdateOneWithoutNodeNestedInput
   walkTicks?: Prisma.WalkTickUncheckedUpdateManyWithoutNodeNestedInput
   journal?: Prisma.JournalPageUncheckedUpdateManyWithoutNodeNestedInput
   reading?: Prisma.StepNoteUncheckedUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUncheckedUpdateManyWithoutNodeNestedInput
 }
 
 export type RoadNodeUncheckedUpdateManyWithoutRoadmapInput = {
@@ -1345,6 +1588,8 @@ export type RoadNodeUncheckedUpdateManyWithoutRoadmapInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 export type RoadNodeCreateManyParentInput = {
@@ -1358,6 +1603,8 @@ export type RoadNodeCreateManyParentInput = {
   icon?: string
   note?: string
   done?: boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: boolean
 }
 
 export type RoadNodeUpdateWithoutParentInput = {
@@ -1370,12 +1617,15 @@ export type RoadNodeUpdateWithoutParentInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   roadmap?: Prisma.RoadmapUpdateOneRequiredWithoutNodesNestedInput
   children?: Prisma.RoadNodeUpdateManyWithoutParentNestedInput
   item?: Prisma.ItemUpdateOneWithoutNodeNestedInput
   walkTicks?: Prisma.WalkTickUpdateManyWithoutNodeNestedInput
   journal?: Prisma.JournalPageUpdateManyWithoutNodeNestedInput
   reading?: Prisma.StepNoteUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUpdateManyWithoutNodeNestedInput
 }
 
 export type RoadNodeUncheckedUpdateWithoutParentInput = {
@@ -1389,11 +1639,14 @@ export type RoadNodeUncheckedUpdateWithoutParentInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
   children?: Prisma.RoadNodeUncheckedUpdateManyWithoutParentNestedInput
   item?: Prisma.ItemUncheckedUpdateOneWithoutNodeNestedInput
   walkTicks?: Prisma.WalkTickUncheckedUpdateManyWithoutNodeNestedInput
   journal?: Prisma.JournalPageUncheckedUpdateManyWithoutNodeNestedInput
   reading?: Prisma.StepNoteUncheckedUpdateManyWithoutNodeNestedInput
+  quizResults?: Prisma.QuizResultUncheckedUpdateManyWithoutNodeNestedInput
 }
 
 export type RoadNodeUncheckedUpdateManyWithoutParentInput = {
@@ -1407,6 +1660,8 @@ export type RoadNodeUncheckedUpdateManyWithoutParentInput = {
   icon?: Prisma.StringFieldUpdateOperationsInput | string
   note?: Prisma.StringFieldUpdateOperationsInput | string
   done?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  quiz?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  quizMust?: Prisma.BoolFieldUpdateOperationsInput | boolean
 }
 
 
@@ -1419,6 +1674,7 @@ export type RoadNodeCountOutputType = {
   walkTicks: number
   journal: number
   reading: number
+  quizResults: number
 }
 
 export type RoadNodeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1426,6 +1682,7 @@ export type RoadNodeCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   walkTicks?: boolean | RoadNodeCountOutputTypeCountWalkTicksArgs
   journal?: boolean | RoadNodeCountOutputTypeCountJournalArgs
   reading?: boolean | RoadNodeCountOutputTypeCountReadingArgs
+  quizResults?: boolean | RoadNodeCountOutputTypeCountQuizResultsArgs
 }
 
 /**
@@ -1466,6 +1723,13 @@ export type RoadNodeCountOutputTypeCountReadingArgs<ExtArgs extends runtime.Type
   where?: Prisma.StepNoteWhereInput
 }
 
+/**
+ * RoadNodeCountOutputType without action
+ */
+export type RoadNodeCountOutputTypeCountQuizResultsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.QuizResultWhereInput
+}
+
 
 export type RoadNodeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1479,6 +1743,8 @@ export type RoadNodeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   icon?: boolean
   note?: boolean
   done?: boolean
+  quiz?: boolean
+  quizMust?: boolean
   roadmap?: boolean | Prisma.RoadmapDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.RoadNode$parentArgs<ExtArgs>
   children?: boolean | Prisma.RoadNode$childrenArgs<ExtArgs>
@@ -1486,6 +1752,7 @@ export type RoadNodeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   walkTicks?: boolean | Prisma.RoadNode$walkTicksArgs<ExtArgs>
   journal?: boolean | Prisma.RoadNode$journalArgs<ExtArgs>
   reading?: boolean | Prisma.RoadNode$readingArgs<ExtArgs>
+  quizResults?: boolean | Prisma.RoadNode$quizResultsArgs<ExtArgs>
   _count?: boolean | Prisma.RoadNodeCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["roadNode"]>
 
@@ -1501,6 +1768,8 @@ export type RoadNodeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   icon?: boolean
   note?: boolean
   done?: boolean
+  quiz?: boolean
+  quizMust?: boolean
   roadmap?: boolean | Prisma.RoadmapDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.RoadNode$parentArgs<ExtArgs>
 }, ExtArgs["result"]["roadNode"]>
@@ -1517,6 +1786,8 @@ export type RoadNodeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   icon?: boolean
   note?: boolean
   done?: boolean
+  quiz?: boolean
+  quizMust?: boolean
   roadmap?: boolean | Prisma.RoadmapDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.RoadNode$parentArgs<ExtArgs>
 }, ExtArgs["result"]["roadNode"]>
@@ -1533,9 +1804,11 @@ export type RoadNodeSelectScalar = {
   icon?: boolean
   note?: boolean
   done?: boolean
+  quiz?: boolean
+  quizMust?: boolean
 }
 
-export type RoadNodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roadmapId" | "parentId" | "position" | "kind" | "title" | "url" | "label" | "icon" | "note" | "done", ExtArgs["result"]["roadNode"]>
+export type RoadNodeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "roadmapId" | "parentId" | "position" | "kind" | "title" | "url" | "label" | "icon" | "note" | "done" | "quiz" | "quizMust", ExtArgs["result"]["roadNode"]>
 export type RoadNodeInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   roadmap?: boolean | Prisma.RoadmapDefaultArgs<ExtArgs>
   parent?: boolean | Prisma.RoadNode$parentArgs<ExtArgs>
@@ -1544,6 +1817,7 @@ export type RoadNodeInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   walkTicks?: boolean | Prisma.RoadNode$walkTicksArgs<ExtArgs>
   journal?: boolean | Prisma.RoadNode$journalArgs<ExtArgs>
   reading?: boolean | Prisma.RoadNode$readingArgs<ExtArgs>
+  quizResults?: boolean | Prisma.RoadNode$quizResultsArgs<ExtArgs>
   _count?: boolean | Prisma.RoadNodeCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RoadNodeIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1565,6 +1839,7 @@ export type $RoadNodePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     walkTicks: Prisma.$WalkTickPayload<ExtArgs>[]
     journal: Prisma.$JournalPagePayload<ExtArgs>[]
     reading: Prisma.$StepNotePayload<ExtArgs>[]
+    quizResults: Prisma.$QuizResultPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1578,6 +1853,8 @@ export type $RoadNodePayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     icon: string
     note: string
     done: boolean
+    quiz: runtime.JsonValue
+    quizMust: boolean
   }, ExtArgs["result"]["roadNode"]>
   composites: {}
 }
@@ -1979,6 +2256,7 @@ export interface Prisma__RoadNodeClient<T, Null = never, ExtArgs extends runtime
   walkTicks<T extends Prisma.RoadNode$walkTicksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoadNode$walkTicksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalkTickPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   journal<T extends Prisma.RoadNode$journalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoadNode$journalArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JournalPagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reading<T extends Prisma.RoadNode$readingArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoadNode$readingArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StepNotePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  quizResults<T extends Prisma.RoadNode$quizResultsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.RoadNode$quizResultsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$QuizResultPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2019,6 +2297,8 @@ export interface RoadNodeFieldRefs {
   readonly icon: Prisma.FieldRef<"RoadNode", 'String'>
   readonly note: Prisma.FieldRef<"RoadNode", 'String'>
   readonly done: Prisma.FieldRef<"RoadNode", 'Boolean'>
+  readonly quiz: Prisma.FieldRef<"RoadNode", 'Json'>
+  readonly quizMust: Prisma.FieldRef<"RoadNode", 'Boolean'>
 }
     
 
@@ -2551,6 +2831,30 @@ export type RoadNode$readingArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.StepNoteScalarFieldEnum | Prisma.StepNoteScalarFieldEnum[]
+}
+
+/**
+ * RoadNode.quizResults
+ */
+export type RoadNode$quizResultsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the QuizResult
+   */
+  select?: Prisma.QuizResultSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the QuizResult
+   */
+  omit?: Prisma.QuizResultOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.QuizResultInclude<ExtArgs> | null
+  where?: Prisma.QuizResultWhereInput
+  orderBy?: Prisma.QuizResultOrderByWithRelationInput | Prisma.QuizResultOrderByWithRelationInput[]
+  cursor?: Prisma.QuizResultWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuizResultScalarFieldEnum | Prisma.QuizResultScalarFieldEnum[]
 }
 
 /**

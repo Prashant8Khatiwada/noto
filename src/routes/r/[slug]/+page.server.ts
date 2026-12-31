@@ -1,6 +1,6 @@
 import { error, fail } from '@sveltejs/kit';
 import { z } from 'zod';
-import { REPORT_REASONS } from '#lib/published.js';
+import { forReaders, REPORT_REASONS } from '#lib/published.js';
 import { requireUser } from '#lib/server/guard.js';
 import { DAY, hit } from '#lib/server/rate-limit.js';
 import { reportRoad } from '#lib/server/repositories/explore.js';
@@ -19,6 +19,7 @@ export const load: PageServerLoad = async ({ params, setHeaders, locals }) => {
 		: { project: null, copy: null };
 	return {
 		...road,
+		page: forReaders(road.page),
 		...reader,
 		slug: params.slug,
 		signedIn: !!locals.user,

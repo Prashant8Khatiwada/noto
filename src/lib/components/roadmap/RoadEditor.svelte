@@ -11,6 +11,7 @@
 	import Redo2 from '@lucide/svelte/icons/redo-2';
 	import Undo2 from '@lucide/svelte/icons/undo-2';
 	import { resolve } from '$app/paths';
+	import { page } from '$app/state';
 	import { categoryOptions } from '#lib/categories.js';
 	import Picker from '#lib/components/app/Picker.svelte';
 	import Form from '#lib/components/app/Form.svelte';
@@ -36,6 +37,8 @@
 	import { pasteOnPage } from './attach.js';
 	import { cn } from '#lib/utils.js';
 	import type { Day } from '#lib/utils/day.js';
+	import MakeQuiz from '#lib/components/quiz/MakeQuiz.svelte';
+	import { quizSchema, tidyQuiz, type Question } from '#lib/quiz.js';
 	import RoadMap from './RoadMap.svelte';
 	import StopSheet from './StopSheet.svelte';
 	import WalkStop from './WalkStop.svelte';
@@ -61,6 +64,8 @@
 		};
 		/** to-dos that aren't on a road yet */
 		waiting?: { project: TodoRow[]; loose: TodoRow[] };
+		/** what's asked at its stops */
+		quizzes?: Record<string, { must: boolean; questions: Question[] }>;
 		error?: string;
 	};
 	let {
@@ -72,12 +77,13 @@
 		called = '',
 		project,
 		waiting,
+		quizzes,
 		error
 	}: Props = $props();
 
 	// the page makes a new editor for another roadmap, so what it starts with is enough
 	// svelte-ignore state_referenced_locally
-	const first = road ? toDraft(road.stages) : start;
+	const first = road ? toDraft(road.stages, quizzes) : start;
 	let stops = $state<DraftStop[]>(first.length ? first : [newStop()]);
 	// svelte-ignore state_referenced_locally
 	let title = $state(road?.title ?? project?.title ?? called);
@@ -276,11 +282,30 @@
 		walkAt = null;
 	}
 
+	// ---- the quiz of a stop, written by an AI
+	let making = $state(false);
+
 	// ---- saving
 	let named = $state<HTMLInputElement>();
 	let nameless = $state(false);
 	let saving = $state<HTMLElement>();
+	// if it isn't saved, the page goes to this address: with what it was opened with, or it
+	// would be another page, and the drawing gone
+	const action = $derived(
+		[...page.url.searchParams]
+			.filter(([k]) => !k.startsWith('/'))
+			.reduce((to, [k, v]) => `${to}&${k}=${encodeURIComponent(v)}`, '?/save')
+	);
 	function beforeSave(e: MouseEvent) {
+		for (const s of stops) {
+			const wrong = quizSchema.safeParse(tidyQuiz(s.quiz)).error?.issues[0].message;
+			if (!wrong) continue;
+			e.preventDefault();
+			walkAt = null;
+			open(s.key);
+			toast.error(wrong);
+			return;
+		}
 		if (title.trim()) return;
 		e.preventDefault();
 		nameless = true;
@@ -410,7 +435,7 @@
 
 <!-- as high as the window, so the bar is always in the same place -->
 <Form
-	action="?/save"
+	{action}
 	class="-mb-10 flex min-h-[calc(100dvh-7.5rem)] flex-col"
 	onsubmit={() => (guard.leaving = true)}
 >
@@ -511,6 +536,7 @@
 						onmove={(by: 1 | -1) => move(openAt, openAt + by)}
 						onremove={() => remove(openAt)}
 						bind:part
+						onmake={() => (making = true)}
 					/>
 				{/key}
 			{:else}
@@ -640,3 +666,5 @@
 		{/if}
 	</div>
 </Form>
+
+<MakeQuiz bind:open={making} bind:stops at={openAt} road={title} />

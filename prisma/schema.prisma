@@ -44,6 +44,7 @@ model User {
   activities      Activity[]
   journal         JournalPage[]
   streakDays      StreakDay[]
+  quizResults     QuizResult[]
 }
 
 model Session {
@@ -559,21 +560,22 @@ model Chat {
 // A project's roadmap. Its name and description are the project's, and every stop,
 // step and question on it is a to-do or question there (Item.nodeId).
 model Roadmap {
-  id          String     @id @default(uuid()) @db.Uuid
-  userId      String     @db.Uuid
-  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  threadId    String     @unique @db.Uuid
-  thread      Thread     @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  title       String     @default("") // legacy: see the project's
+  id          String        @id @default(uuid()) @db.Uuid
+  userId      String        @db.Uuid
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  threadId    String        @unique @db.Uuid
+  thread      Thread        @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  title       String        @default("") // legacy: see the project's
   description String? // legacy: see the project's
   fromSlug    String? // a copy of a published roadmap: its address
   fromAuthor  String? // and the public name on it
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt // changes when it's edited, not when a line is ticked
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt // changes when it's edited, not when a line is ticked
   nodes       RoadNode[]
-  walkToken   String?    @unique // the link to walk along; null = nobody new
+  walkToken   String?       @unique // the link to walk along; null = nobody new
   walkers     Walker[]
   journal     JournalPage[]
+  quizResults QuizResult[]
 
   @@index([userId, updatedAt])
   @@index([fromSlug])
@@ -590,24 +592,28 @@ enum RoadNodeKind {
 
 /// A line of a roadmap: a stop, what's in it, or a part of that.
 model RoadNode {
-  id        String       @id @default(uuid()) @db.Uuid
-  roadmapId String       @db.Uuid
-  roadmap   Roadmap      @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
-  parentId  String?      @db.Uuid
-  parent    RoadNode?    @relation("Below", fields: [parentId], references: [id], onDelete: Cascade)
-  children  RoadNode[]   @relation("Below")
+  id        String        @id @default(uuid()) @db.Uuid
+  roadmapId String        @db.Uuid
+  roadmap   Roadmap       @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  parentId  String?       @db.Uuid
+  parent    RoadNode?     @relation("Below", fields: [parentId], references: [id], onDelete: Cascade)
+  children  RoadNode[]    @relation("Below")
   position  Int // in the whole roadmap, top to bottom
-  kind      RoadNodeKind @default(STEP)
+  kind      RoadNodeKind  @default(STEP)
   title     String
-  url       String       @default("")
-  label     String       @default("") // on a stop, written above it: "Day 1", "Now"
-  icon      String       @default("") // on a stop, instead of its number: see road-icons.ts
-  note      String       @default("")
-  done      Boolean      @default(false) // see readRoad() in #lib/outline.ts
+  url       String        @default("")
+  label     String        @default("") // on a stop, written above it: "Day 1", "Now"
+  icon      String        @default("") // on a stop, instead of its number: see road-icons.ts
+  note      String        @default("")
+  done      Boolean       @default(false) // see readRoad() in #lib/outline.ts
   item      Item?
   walkTicks WalkTick[]
   journal   JournalPage[]
   reading   StepNote[]
+
+  quiz        Json         @default("[]") // on a stop: a list of Question (#lib/quiz.ts)
+  quizMust    Boolean      @default(false) // what comes after waits until it's answered
+  quizResults QuizResult[]
 
   @@index([roadmapId, position])
   @@index([parentId])
@@ -675,6 +681,25 @@ model JournalPage {
 
   @@unique([userId, nodeId])
   @@index([userId, createdAt])
+  @@index([roadmapId])
+  @@index([nodeId])
+}
+
+/// What someone did with the quiz of a stop. It outlives the road, for its points.
+model QuizResult {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roadmapId String?   @db.Uuid
+  roadmap   Roadmap?  @relation(fields: [roadmapId], references: [id], onDelete: SetNull)
+  nodeId    String?   @db.Uuid
+  node      RoadNode? @relation(fields: [nodeId], references: [id], onDelete: SetNull)
+  answers   Json      @default("{}") // Progress (#lib/quiz.ts)
+  points    Int       @default(0)
+  passedAt  DateTime? // all of it was got; it stays so when the questions change
+  createdAt DateTime  @default(now())
+
+  @@unique([userId, nodeId])
   @@index([roadmapId])
   @@index([nodeId])
 }

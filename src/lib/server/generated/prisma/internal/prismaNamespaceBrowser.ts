@@ -82,6 +82,7 @@ export const ModelName = {
   Walker: 'Walker',
   WalkTick: 'WalkTick',
   JournalPage: 'JournalPage',
+  QuizResult: 'QuizResult',
   StreakDay: 'StreakDay',
   WalkWave: 'WalkWave',
   OAuthClient: 'OAuthClient',
@@ -492,7 +493,9 @@ export const RoadNodeScalarFieldEnum = {
   label: 'label',
   icon: 'icon',
   note: 'note',
-  done: 'done'
+  done: 'done',
+  quiz: 'quiz',
+  quizMust: 'quizMust'
 } as const
 
 export type RoadNodeScalarFieldEnum = (typeof RoadNodeScalarFieldEnum)[keyof typeof RoadNodeScalarFieldEnum]
@@ -543,6 +546,20 @@ export const JournalPageScalarFieldEnum = {
 } as const
 
 export type JournalPageScalarFieldEnum = (typeof JournalPageScalarFieldEnum)[keyof typeof JournalPageScalarFieldEnum]
+
+
+export const QuizResultScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  roadmapId: 'roadmapId',
+  nodeId: 'nodeId',
+  answers: 'answers',
+  points: 'points',
+  passedAt: 'passedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type QuizResultScalarFieldEnum = (typeof QuizResultScalarFieldEnum)[keyof typeof QuizResultScalarFieldEnum]
 
 
 export const StreakDayScalarFieldEnum = {

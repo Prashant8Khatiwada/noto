@@ -2,6 +2,8 @@
 	// A published roadmap: the road on top, then the same road down the page with
 	// everything on it. Readers tick as they go, and the road is inked behind them.
 	import type { Snippet } from 'svelte';
+	import ListChecks from '@lucide/svelte/icons/list-checks';
+	import { questions } from '#lib/quiz.js';
 	import { resolve } from '$app/paths';
 	import { categoryLabel, readCategory } from '#lib/categories.js';
 	import Markdown from '#lib/components/items/Markdown.svelte';
@@ -9,7 +11,7 @@
 	import LongText from '#lib/components/reader/LongText.svelte';
 	import RoadMap from '#lib/components/roadmap/RoadMap.svelte';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
-	import { isOption, readerKeys, tickable, type RoadPage } from '#lib/published.js';
+	import { isOption, readerKeys, tickable, type ReadPage } from '#lib/published.js';
 	import type { Stop } from '#lib/roadmap.js';
 	import { cn } from '#lib/utils.js';
 	import { dayLabel, type Day } from '#lib/utils/day.js';
@@ -19,7 +21,7 @@
 	import type { ReaderTicks } from './ticks.svelte.js';
 
 	type Props = {
-		page: RoadPage;
+		page: ReadPage;
 		/** published by Sketchroad's own account */
 		official?: boolean;
 		filesBase?: string;
@@ -45,6 +47,8 @@
 			closed: null
 		}))
 	);
+	const quizzes = $derived(page.stops.flatMap((s) => s.asks ?? []));
+	const musts = $derived(quizzes.filter((q) => q.must).length);
 	const now = $derived(stops.findIndex((s) => !s.done));
 	const all = $derived(keys.flatMap(tickable));
 	const count = $derived({
@@ -80,6 +84,14 @@
 				plainTags
 				class="mt-6 gap-4 text-lg leading-8 text-pretty text-muted-foreground"
 			/>
+		{/if}
+		{#if quizzes.length}
+			<p class="mt-6 flex items-center gap-2 text-muted-foreground">
+				<ListChecks class="size-4 shrink-0" aria-hidden="true" />
+				{quizzes.length === 1 ? 'One stop has a quiz' : `${quizzes.length} stops have a quiz`}{musts
+					? `. ${musts === quizzes.length ? (musts === 1 ? 'It' : 'They') : musts} must be answered to go on, once it’s your own road.`
+					: ', which can be skipped.'}
+			</p>
 		{/if}
 	</header>
 
@@ -185,6 +197,14 @@
 									</li>
 								{/each}
 							</ul>
+						{/if}
+						{#if s.asks}
+							<p class="mt-5 flex items-center gap-2 text-base text-muted-foreground">
+								<ListChecks class="size-4 shrink-0" aria-hidden="true" />
+								A quiz with {questions(s.asks.count)}{s.asks.must
+									? ', to pass before going on'
+									: ''}
+							</p>
 						{/if}
 					</SpineStop>
 				{/each}

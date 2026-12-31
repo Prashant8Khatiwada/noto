@@ -15,7 +15,7 @@
 		<span>{road.by}’s road</span>
 		<span aria-hidden="true">·</span>
 		<span class="tabular-nums">you did {road.done} of {road.total}</span>
-		{@const points = data.pages.reduce((n, p) => n + p.points, 0)}
+		{@const points = [...data.pages, ...data.quizzes].reduce((n, p) => n + p.points, 0)}
 		{#if points}
 			<span aria-hidden="true">·</span>
 			<a
@@ -34,6 +34,7 @@
 		people={road.people}
 		pages={data.pages}
 		reading={data.reading}
+		quizzes={data.quizzes}
 		{path}
 	>
 		{#snippet below()}<WalkTogether {path} people={road.people} />{/snippet}

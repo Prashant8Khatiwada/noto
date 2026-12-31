@@ -320,6 +320,7 @@
 				people={data.people}
 				pages={data.pages}
 				reading={data.reading}
+				quizzes={data.quizzes}
 				questions={data.open.filter((i) => i.type === 'LOOP')}
 				today={data.today}
 			/>

@@ -2,11 +2,14 @@
 	// A stop is reached: the road is drawn up to it, and then there's a choice, to write about
 	// it for points or to go on without.
 	import Flame from '@lucide/svelte/icons/flame';
+	import ListChecks from '@lucide/svelte/icons/list-checks';
 	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { POINTS } from '#lib/journal.js';
+	import { takeQuiz } from '#lib/components/quiz/taking.svelte.js';
+	import { questions, QUIZ_POINTS } from '#lib/quiz.js';
 	import type { Standing } from '#lib/streak.js';
 	import { moment } from './moment.svelte.js';
 
@@ -71,16 +74,33 @@
 				</p>
 			{/if}
 			<Dialog.Description class="mt-3 text-[15px] leading-6 text-muted-foreground">
-				{#if at.page}
+				{#if at.quiz}
+					{at.quiz.must && !at.finished
+						? 'The next stop opens once you’ve answered its quiz.'
+						: 'See what stayed with you.'}
+				{:else if at.page}
 					Your page about it is still in your journal.
 				{:else}
 					Say how it went and earn {POINTS} points.
 				{/if}
 			</Dialog.Description>
 			<div class="mt-6 grid gap-2">
+				{#if at.quiz}
+					<Button
+						size="lg"
+						onclick={() => {
+							moment.open = false;
+							takeQuiz(at.id);
+						}}
+					>
+						<ListChecks /> Answer {questions(at.quiz.count)}
+						<span class="tabular-nums opacity-80">+{QUIZ_POINTS}</span>
+					</Button>
+				{/if}
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved, with the stop -->
 				<Button
 					size="lg"
+					variant={at.quiz ? 'outline' : 'default'}
 					href={at.page
 						? resolve('/(app)/journal/[id]/edit', { id: at.page })
 						: `${resolve('/(app)/journal/new')}?stop=${at.id}`}
@@ -98,7 +118,9 @@
 					class="text-muted-foreground"
 					onclick={() => (moment.open = false)}
 				>
-					{at.finished ? 'Finish' : 'Move on'}{at.page ? '' : ' without points'}
+					{#if at.quiz?.must && !at.finished}Later{:else}
+						{at.finished ? 'Finish' : 'Move on'}{at.page && !at.quiz ? '' : ' without points'}
+					{/if}
 				</Button>
 			</div>
 		{/if}

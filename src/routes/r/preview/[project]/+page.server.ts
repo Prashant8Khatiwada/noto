@@ -1,5 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
+import { forReaders } from '#lib/published.js';
 import { requireUser } from '#lib/server/guard.js';
 import { draftPage, publishDraft } from '#lib/server/repositories/published.js';
 import { todayIn } from '#lib/utils/day.js';
@@ -13,7 +14,7 @@ export const load: PageServerLoad = async ({ params, locals, setHeaders }) => {
 		: null;
 	if (!draft) error(404, 'Nothing to preview here');
 	setHeaders({ 'x-robots-tag': 'noindex, nofollow', 'cache-control': 'private, no-store' });
-	return { ...draft, project: params.project, today: todayIn('UTC') };
+	return { ...draft, page: forReaders(draft.page), project: params.project, today: todayIn('UTC') };
 };
 
 export const actions = {

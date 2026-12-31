@@ -199,6 +199,11 @@ export type WalkTick = Prisma.WalkTickModel
  */
 export type JournalPage = Prisma.JournalPageModel
 /**
+ * Model QuizResult
+ * What someone did with the quiz of a stop. It outlives the road, for its points.
+ */
+export type QuizResult = Prisma.QuizResultModel
+/**
  * Model StreakDay
  * A day someone moved on a road (ticked a step, wrote a page), or restored their streak on,
  * in their own time zone.

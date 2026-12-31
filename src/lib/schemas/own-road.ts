@@ -3,6 +3,7 @@ import { categorySchema } from '#lib/categories.js';
 import { MAX_DOC } from '#lib/docs.js';
 import { MAX_LEVEL, MAX_LINES } from '#lib/outline.js';
 import { isRoadIcon } from '#lib/road-icons.js';
+import { quizSchema } from '#lib/quiz.js';
 import { MAX_STOPS } from '#lib/schemas/roadmap.js';
 
 /** A roadmap as written in the editor. Lines that exist already have an id. */
@@ -26,16 +27,27 @@ export const ownRoadSchema = z.object({
 				kind: z.enum(['STEP', 'LINK', 'QUESTION', 'CHOICE']).default('STEP'),
 				title: z.string().trim().min(1).max(200, 'One of the lines is too long'),
 				url: z
-					.union([z.literal(''), z.url({ protocol: /^https?$/ }).max(2000)], {
-						error: 'One of the links isn’t a web address'
-					})
+					.union(
+						[
+							z.literal(''),
+							z
+								.url({ protocol: /^https?$/, error: 'One of the links isn’t a web address' })
+								.max(2000)
+						],
+						{
+							error: 'One of the links isn’t a web address'
+						}
+					)
 					.default(''),
 				note: z.string().trim().max(MAX_DOC, 'One of the texts is too long'),
 				label: z.string().trim().max(40, 'What’s written above a stop is too long').default(''),
 				icon: z
 					.string()
 					.refine((v) => !v || isRoadIcon(v), { message: 'Unknown icon' })
-					.default('')
+					.default(''),
+				/** of a stop; left out, it stays as it is */
+				quiz: quizSchema.optional(),
+				quizMust: z.boolean().optional()
 			})
 		)
 		.min(1, 'Write at least one line')

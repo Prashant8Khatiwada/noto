@@ -4,6 +4,7 @@ import { db } from '#lib/server/db/client.js';
 import { record } from '#lib/server/repositories/activity.js';
 import { ownRoad, ownRoads } from '#lib/server/repositories/roadmaps.js';
 import { walk, walks } from '#lib/server/repositories/walking.js';
+import { readQuiz } from '#lib/quiz.js';
 
 // The journal: a page for a stop someone reached, on their own road or on one they walk along.
 // Only who wrote it ever sees it: the owner of a road isn't told what others wrote about it.
@@ -122,7 +123,10 @@ export async function stopFor(userId: string, nodeId: string) {
 		select: {
 			roadmapId: true,
 			roadmap: { select: { userId: true, threadId: true } },
-			journal: { where: { userId }, select: { id: true } }
+			journal: { where: { userId }, select: { id: true } },
+			quiz: true,
+			quizMust: true,
+			quizResults: { where: { userId, passedAt: { not: null } }, select: { id: true } }
 		}
 	});
 	if (!node) return null;
@@ -133,6 +137,7 @@ export async function stopFor(userId: string, nodeId: string) {
 	);
 	const at = road?.stages.findIndex((s) => s.id === nodeId) ?? -1;
 	if (!road || at < 0) return null;
+	const count = node.quizResults.length ? 0 : readQuiz(node.quiz).length;
 	return {
 		roadmapId: node.roadmapId,
 		/** only of one's own: the project of somebody else is not theirs to see */
@@ -145,7 +150,9 @@ export async function stopFor(userId: string, nodeId: string) {
 		done: road.stages[at].done,
 		/** the whole road */
 		finished: road.stages.every((s) => s.done),
-		page: node.journal[0]?.id ?? null
+		page: node.journal[0]?.id ?? null,
+		/** its quiz, while it isn't answered */
+		quiz: count ? { count, must: node.quizMust } : null
 	};
 }
 

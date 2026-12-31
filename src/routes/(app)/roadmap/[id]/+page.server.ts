@@ -2,6 +2,8 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { requireUser } from '#lib/server/guard.js';
 import { ticking } from '#lib/server/repositories/streak.js';
+import { quizzesOn } from '#lib/server/repositories/quiz.js';
+import { LOCKED } from '#lib/quiz.js';
 import { readingOn } from '#lib/server/repositories/reading.js';
 import { userToday } from '#lib/server/user-day.js';
 import { pagesOn } from '#lib/server/repositories/journal.js';
@@ -17,12 +19,13 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 	const { user } = await parent();
 	const road = z.uuid().safeParse(params.id).success ? await ownRoad(user.id, params.id) : null;
 	if (!road) error(404, 'Roadmap not found');
-	const [open, state, together, pages, reading] = await Promise.all([
+	const [open, state, together, pages, reading, quizzes] = await Promise.all([
 		projectOpenItems(user.id, road.threadId),
 		publishState(user.id, road.threadId),
 		company(user.id, road.id),
 		pagesOn(user.id, road.id),
-		readingOn(user.id, road.id)
+		readingOn(user.id, road.id),
+		quizzesOn(user.id, road.id)
 	]);
 	return {
 		road,
@@ -30,7 +33,8 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 		published: !!state.slug,
 		together,
 		pages,
-		reading
+		reading,
+		quizzes
 	};
 };
 
@@ -56,6 +60,7 @@ export const actions = {
 		});
 		if (result === 'question')
 			return fail(400, { roadError: 'This is an open question. Answer it under Open loops.' });
+		if (result === 'locked') return fail(409, { roadError: LOCKED });
 		if (result === 'missing')
 			return fail(404, { roadError: 'That line is gone. Reload the page.' });
 		return { reached };

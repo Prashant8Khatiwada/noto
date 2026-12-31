@@ -1,6 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
-import { readTicks } from '#lib/published.js';
+import { forReaders, readTicks } from '#lib/published.js';
 import { requireUser } from '#lib/server/guard.js';
 import { HOUR, hit, waitMessage } from '#lib/server/rate-limit.js';
 import { copyRoad, publicRoad, readerOf } from '#lib/server/repositories/published.js';
@@ -16,7 +16,7 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 	const road = slug ? await publicRoad(slug) : null;
 	if (!road) error(404, 'This roadmap is not public');
 	const { copy } = await readerOf(slug, user.id);
-	return { slug, copy, page: road.page };
+	return { slug, copy, page: forReaders(road.page) };
 };
 
 const addSchema = z.object({
