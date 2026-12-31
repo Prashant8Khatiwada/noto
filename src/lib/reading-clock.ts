@@ -1,14 +1,14 @@
 // How long someone really reads. A page can stay open while nobody is there, or while they talk to
 // somebody, so a silence counts for no longer than what's on the screen takes them to read. After
-// a longer one it stops and asks; an answer at once says they were there all along.
+// a longer one it pauses, and goes on with the next sign of them.
 
-/** Who answers within so many seconds was reading; later they had only just come back. */
-export const AT_ONCE = 15;
+/** Who is back within so many seconds was reading; later they had only just returned. */
+export const AT_ONCE = 30;
 
 export type Patience = {
 	/** of a silence nobody explained, so many seconds count */
 	fair: number;
-	/** without a sign for so long, it asks */
+	/** without a sign for so long, it pauses */
 	ask: number;
 	/** a page where nothing can be noticed: a silence that ends by itself counts whole */
 	blind?: boolean;
@@ -21,35 +21,90 @@ export const patienceFor = (screen: number): Patience => ({
 });
 export const BLIND: Patience = { fair: 180, ask: 600, blind: true };
 
+/** Time that wasn't counted, of all that went by: they can say how much of it they read. */
+export type Missed = { why: 'quiet' | 'away'; all: number; counted: number };
+/** Shorter isn't worth a question, and after longer nobody was reading. */
+const worthAsking = (m: Missed) => m.all - m.counted >= 120 && m.all <= 60 * 60;
+
 export class ReadingClock {
 	#sure = 0;
 	#maybe = 0;
 	#waited = 0;
-	asking = false;
+	/** nothing moved for too long: it goes on with the next sign */
+	paused = false;
+	/** stopped by hand: only they go on */
+	held = false;
+	/** they are somewhere else, for so many seconds; null = here */
+	#away: number | null = null;
+	missed: Missed | null = null;
 	constructor(public patience: Patience = patienceFor(60)) {}
 
-	/** Time went by with the page in sight. */
+	/** Time went by. */
 	pass(seconds: number) {
-		if (this.asking) {
-			this.#waited += seconds;
+		if (this.held) return;
+		if (this.#away !== null) this.#away += seconds;
+		else if (this.paused) this.#waited += seconds;
+		else {
+			this.#maybe += seconds;
+			if (this.#maybe >= this.patience.ask) this.paused = true;
+		}
+	}
+	/** They scrolled, clicked or typed here, or came back. */
+	sign() {
+		if (this.held) return;
+		if (this.#away !== null) {
+			const all = this.#away;
+			this.#away = null;
+			// a look at something else is part of reading
+			const counted = all <= AT_ONCE ? all : 0;
+			this.#sure += counted;
+			this.#miss({ why: 'away', all, counted });
 			return;
 		}
-		this.#maybe += seconds;
-		if (this.#maybe >= this.patience.ask) this.asking = true;
+		const all = this.#maybe + this.#waited;
+		const there = this.paused ? this.#waited <= AT_ONCE : this.patience.blind;
+		const counted = this.#settle(there ? Infinity : this.patience.fair);
+		if (!there) this.#miss({ why: 'quiet', all, counted });
 	}
-	/** They scrolled, clicked or typed, or said "Yes". */
-	sign() {
-		const there = this.asking ? this.#waited <= AT_ONCE : this.patience.blind;
-		this.#settle(there ? Infinity : this.patience.fair);
-	}
-	/** The page is closed or out of sight, or they do something else beside it. */
+	/** Out of sight, or another window is in front. */
 	leave() {
-		this.#settle(this.patience.blind && !this.asking ? Infinity : this.patience.fair);
+		if (this.held || this.#away !== null) return;
+		this.#settle(this.patience.blind && !this.paused ? Infinity : this.patience.fair);
+		this.#away = 0;
+	}
+	get away() {
+		return this.#away !== null;
+	}
+	/** The end. */
+	close() {
+		if (this.#away === null) this.leave();
+	}
+	/** Stop, until they go on. */
+	hold() {
+		this.sign();
+		this.missed = null;
+		this.held = true;
+	}
+	goOn() {
+		this.held = false;
+	}
+	/** "I read so much of it", from 0 to 1: the seconds that adds. */
+	claim(part: number): number {
+		const m = this.missed;
+		this.missed = null;
+		const more = m ? Math.max(0, m.all * part - m.counted) : 0;
+		this.#sure += more;
+		return more;
+	}
+	#miss(m: Missed) {
+		if (worthAsking(m)) this.missed = m;
 	}
 	#settle(most: number) {
-		this.#sure += Math.min(this.#maybe, most);
+		const counted = Math.min(this.#maybe, most);
+		this.#sure += counted;
 		this.#maybe = this.#waited = 0;
-		this.asking = false;
+		this.paused = false;
+		return counted;
 	}
 	/** Whole seconds that are sure, to be saved; they start over. */
 	take(): number {

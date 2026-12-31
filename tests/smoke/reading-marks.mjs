@@ -191,7 +191,7 @@ try {
 	check('a click goes there', (await mark.getAttribute('aria-pressed')) === 'true');
 
 	// ---- time
-	const still = page.locator('[data-still]');
+	const still = page.locator('[data-pause]');
 	const said = () =>
 		reader
 			.locator('[data-spent]')
@@ -228,38 +228,77 @@ try {
 	const talk = await counted(() => page.clock.runFor(115_000));
 	check(`of a talk only what the screen takes (${talk} s)`, talk < 110);
 
+	const secondsNow = async () => {
+		await page.clock.runFor(31_000);
+		await page.waitForTimeout(250);
+		return (await getJson(page, where)).seconds;
+	};
+	const touch = async () => {
+		await page.mouse.wheel(0, 1);
+		await page.waitForTimeout(100);
+	};
 	await page.clock.runFor(250_000);
-	check('after a while it asks', await still.isVisible());
+	check('after a while it pauses', await still.getByText('Paused').isVisible());
 	await page.waitForTimeout(400);
 	await page.screenshot({ path: `${out}/still.png` });
 	const stood = await said();
-	await page.clock.runFor(600_000);
+	await page.clock.runFor(400_000);
 	check(`and stands still (${stood} / ${await said()})`, stood === (await said()));
-	const yes = still.getByRole('button', { name: 'Yes, go on' });
-	await yes.click();
+	await touch();
+	const ask = still.getByText(/You were quiet for \d+ min/);
+	check('back later, it asks how much was read', await ask.isVisible());
+	await page.waitForTimeout(400);
+	await page.screenshot({ path: `${out}/missed.png` });
+	await still.getByRole('button', { name: 'None' }).click();
 	await page.clock.runFor(1500);
-	check('a late "Yes" adds nothing', (await said()) === stood);
-	await counted(async () => {});
-	const { seconds: then } = await getJson(page, where);
-	// somebody who answers at once was there
-	while (!(await still.isVisible())) await page.clock.runFor(5000);
-	await yes.click();
-	await page.clock.runFor(31_000);
-	await page.waitForTimeout(200);
-	const quick = (await getJson(page, where)).seconds - then;
-	check(`a quick one counts all of it (${quick} s)`, quick >= 120 && quick <= 300);
+	check('none adds nothing', (await said()) === stood && !(await still.isVisible()));
 
-	// another window beside it
-	await page.mouse.wheel(0, 1);
-	await page.waitForTimeout(100);
-	await page.clock.runFor(1500);
-	await page.evaluate(() => (document.hasFocus = () => false));
-	await page.clock.runFor(3000);
+	const then = await secondsNow();
+	while (!(await still.isVisible())) await page.clock.runFor(5000);
+	await touch();
+	check('back at once, it asks nothing', !(await ask.isVisible()));
+	const quick = (await secondsNow()) - then;
+	check(`and all of it counts (${quick} s)`, quick >= 120 && quick <= 300);
+
+	// another window in front
+	const front = async (/** @type {boolean} */ on) => {
+		await page.evaluate((has) => (document.hasFocus = () => has), on);
+		await page.clock.runFor(1500);
+	};
+	await touch();
+	const early = await secondsNow();
+	await touch();
+	await front(false);
+	await page.clock.runFor(20_000);
+	await front(true);
+	await touch();
+	const glance = (await secondsNow()) - early;
+	check(`a look elsewhere counts (${glance} s)`, glance >= 50);
+	await touch();
+	await front(false);
 	const beside = await said();
-	await page.clock.runFor(110_000);
-	check('not while another window is in front', beside === (await said()));
-	await page.evaluate(() => (document.hasFocus = () => true));
-	await page.clock.runFor(2000);
+	await page.clock.runFor(240_000);
+	check('longer it stands still', beside === (await said()));
+	await front(true);
+	check('and asks', await still.getByText(/You were away for 4 min/).isVisible());
+	await touch();
+	await secondsNow();
+	check('unanswered, the question goes', !(await still.isVisible()));
+
+	// stopped by hand
+	await touch();
+	await reader.getByRole('button', { name: 'Pause reading' }).click();
+	await page.clock.runFor(1500);
+	const at = await said();
+	check(`the clock is a button that stops it (${at})`, /^Paused at \d+/.test(at));
+	await page.waitForTimeout(300);
+	await page.screenshot({ path: `${out}/held.png` });
+	await touch();
+	await page.clock.runFor(300_000);
+	check('scrolling does not start it', at === (await said()) && !(await still.isVisible()));
+	await page.keyboard.press('p');
+	await page.clock.runFor(1500);
+	check('P goes on', !(await said()).startsWith('Paused'));
 	await scroller.evaluate((e) => {
 		const flag = /** @type {HTMLElement} */ (e.querySelector('[data-flag]'));
 		e.scrollTo(0, flag.offsetTop - 100);

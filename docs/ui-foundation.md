@@ -256,10 +256,12 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
 - **Reading time** (`reader/ReadingTime.svelte`, `#lib/reading-clock.ts`) counts only with the reader
   open, the tab in sight and somebody there. A
   silence counts for at most what's on the screen takes at their pace, and half as much again
-  (45 s to 3 min); after a longer one (2 to 4 min) it asks "Still reading?". An answer within 15
-  seconds counts all of the silence, a later one or none only that fair part. With another window in
-  front it stops until something is done here. A site's own page can't be looked into: it asks after
-  ten minutes. The number shown never goes back. Every bit is added to what was read before, and it's said as one
+  (45 s to 3 min); after a longer one (2 to 4 min) it pauses by itself and goes on with the next
+  scroll, click or key. Never a question that has to be answered, and nothing is ever locked. Back
+  within 30 seconds, all of it counts, also a look at another window or tab; later only the fair
+  part, and of time elsewhere nothing, but after two minutes or more they can say how much they read
+  (all, half, none), and are believed. The clock in the head is a button that stops it by hand (P).
+  A site's own page can't be looked into: it pauses after ten minutes. The number shown never goes back. Every bit is added to what was read before, and it's said as one
   thing with the length of the text: "4 of 51 min" (`progress`). It can be turned off under Settings → Reading.
 - **How long a text takes** is each reader's own (`#lib/pace.ts`, `minutesToRead` in
   `reader/pace.svelte.ts`): 220 words a minute at first, then what they really take, measured by the
