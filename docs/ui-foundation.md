@@ -258,6 +258,11 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
   "Still reading?" (fifteen on another site's page, where nothing can be noticed); a silence nobody
   explained counts as one minute. Every bit is added to what was read before, and it's said as one
   thing with the length of the text: "4 of 51 min" (`progress`). It can be turned off under Settings → Reading.
+- **How long a text takes** is each reader's own (`#lib/pace.ts`, `minutesToRead` in
+  `reader/pace.svelte.ts`): 220 words a minute at first, then what they really take, measured by the
+  words that go by at the top of the page. Jumps, skimming and breaks are left out, the last three
+  hours of reading count, and a text that's open keeps the time it was opened with. Lists get a
+  number of words from the server, never minutes. Settings → Reading shows it and can start it over.
 - **Full screen** (the button beside the X, or F) fills the screen with what is read; Esc leaves it
   first and closes the reader second.
 - **The text has the focus** as soon as the reader opens, so the arrows, Space and Page Down scroll

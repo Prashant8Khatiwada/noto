@@ -39,8 +39,10 @@ export function beginning(text: string): string {
 	return out.join('\n').trim();
 }
 
-export const minutesFor = (words: number) => Math.max(1, Math.round(words / 220));
-export const minutesToRead = (text: string) => minutesFor(text.match(/\S+/g)?.length ?? 0);
+/** Bars of a table, dashes and other signs aren't words. The same is counted in readingList. */
+export const countWords = (text: string) =>
+	text.split(/\s+/).reduce((n, w) => n + Number(/[\p{L}\p{N}]/u.test(w)), 0);
+export const minutesFor = (words: number, wpm: number) => Math.max(1, Math.round(words / wpm));
 
 const words = (nodes: Inline[]): string =>
 	nodes.map((n) => ('c' in n ? words(n.c) : n.t === 'img' ? n.alt : n.v)).join('');

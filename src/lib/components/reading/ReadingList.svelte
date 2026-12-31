@@ -1,6 +1,8 @@
 <script lang="ts">
 	// Under Notes: everything long enough to sit down for, and what's attached to a step. Only how
 	// each begins; a click opens it in the reader.
+	import { minutesFor } from '#lib/docs.js';
+	import { paceNow } from '#lib/components/reader/pace.svelte.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import BookOpen from '@lucide/svelte/icons/book-open';
@@ -98,7 +100,7 @@
 						</button>
 						<p class="text-xs leading-5 text-muted-foreground">
 							{[
-								progress(n.seconds, n.minutes),
+								progress(n.seconds, minutesFor(n.words, paceNow().wpm)),
 								n.marks && `${n.marks} ${n.marks === 1 ? 'mark' : 'marks'}`,
 								n.project
 							]

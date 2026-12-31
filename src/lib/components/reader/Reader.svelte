@@ -23,10 +23,12 @@
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import * as Popover from '#lib/components/ui/popover/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { minutesToRead, outlineOf, placesOf, withoutContents } from '#lib/docs.js';
+	import { countWords, minutesFor, outlineOf, placesOf, withoutContents } from '#lib/docs.js';
 	import { frameUrl } from '#lib/framing.js';
 	import { cn } from '#lib/utils.js';
 	import { progress, spent } from '#lib/reading-clock.js';
+	import { PaceMeter } from '#lib/pace.js';
+	import { learnPace, paceNow } from './pace.svelte.js';
 	import { hashed } from '#lib/marks.js';
 	import Contents from './Contents.svelte';
 	import Marks from './Marks.svelte';
@@ -83,6 +85,7 @@
 		highlight: () => boolean;
 		close: () => boolean;
 		show: (id: string) => void;
+		passed: () => { top: number; screen: number } | null;
 	}>();
 	let marked = $state(false);
 	let order = $state<string[]>([]);
@@ -100,11 +103,32 @@
 	);
 	/** how long they read this, in seconds */
 	let seconds = $state(0);
-	const minutes = $derived(text ? minutesToRead(text.text) : 0);
+	const words = $derived(text ? countWords(text.text) : 0);
+	/** the pace known when it was opened: how long it takes doesn't change while one reads */
+	const pace = $derived.by(() => {
+		void [now, reader.open];
+		return untrack(paceNow);
+	});
+	const minutes = $derived(words && minutesFor(words, pace.wpm));
+	// what is read here teaches how long the next one will take
+	$effect(() => {
+		if (!doc || !words || !look.time) return;
+		const meter = new PaceMeter();
+		const all = words;
+		return untrack(() => {
+			const look = setInterval(() => {
+				const at = document.hidden ? null : marker?.passed();
+				if (!at || !marks.loaded) return;
+				const read = meter.step(at.top * all, at.screen * all, seconds);
+				if (read) learnPace(read);
+			}, 1000);
+			return () => clearInterval(look);
+		});
+	});
 	const time = $derived(progress(doc && look.time ? seconds : 0, minutes));
 	const inWords = $derived(
 		[
-			minutes && `About ${minutes} min to read.`,
+			minutes && `About ${minutes} min to read${pace.known ? ' at your pace' : ''}.`,
 			doc && look.time && spent(seconds) && `You’ve read for ${spent(seconds)}.`
 		]
 			.filter(Boolean)

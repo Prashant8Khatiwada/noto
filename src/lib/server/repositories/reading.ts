@@ -1,5 +1,5 @@
 import { splitNote, noteLabel, notePreview } from '#lib/reference.js';
-import { LONG, minutesFor } from '#lib/docs.js';
+import { LONG } from '#lib/docs.js';
 import { everyNode } from '#lib/outline.js';
 import { db } from '#lib/server/db/client.js';
 import { Prisma } from '#lib/server/generated/prisma/client.js';
@@ -19,7 +19,7 @@ const mine = (userId: string): Prisma.RoadmapWhereInput => ({
 /** What is attached to the lines of a road. */
 export async function readingOn(userId: string, roadmapId: string) {
 	const rows = await db.$queryRaw<{ nodeId: string; id: string; begins: string; words: number }[]>`
-		SELECT s."nodeId", i.id, left(i.body, ${BEGINS}) AS begins, regexp_count(i.body, '\\S+') AS words
+		SELECT s."nodeId", i.id, left(i.body, ${BEGINS}) AS begins, regexp_count(i.body, '\\S*[[:alnum:]]\\S*') AS words
 		FROM "StepNote" s
 		JOIN "Item" i ON i.id = s."itemId"
 		JOIN "RoadNode" n ON n.id = s."nodeId"
@@ -29,7 +29,7 @@ export async function readingOn(userId: string, roadmapId: string) {
 		nodeId: r.nodeId,
 		id: r.id,
 		title: noteLabel(r.begins),
-		minutes: minutesFor(r.words)
+		words: r.words
 	}));
 }
 export type StepReading = Awaited<ReturnType<typeof readingOn>>[number];
@@ -43,7 +43,7 @@ export async function readingList(userId: string, f: { q?: string; only?: 'readi
 	const rows = await db.$queryRaw<
 		{ id: string; begins: string; words: number; project: string | null }[]
 	>`
-		SELECT i.id, left(i.body, ${BEGINS}) AS begins, regexp_count(i.body, '\\S+') AS words, t.title AS project
+		SELECT i.id, left(i.body, ${BEGINS}) AS begins, regexp_count(i.body, '\\S*[[:alnum:]]\\S*') AS words, t.title AS project
 		FROM "Item" i LEFT JOIN "Thread" t ON t.id = i."threadId" AND NOT t."roadOnly"
 		WHERE i."userId" = ${userId}::uuid AND i.type = 'NOTE' AND i."parentId" IS NULL
 			${f.q ? Prisma.sql`AND i.body ILIKE ${like}` : Prisma.empty}
@@ -73,7 +73,7 @@ export async function readingList(userId: string, f: { q?: string; only?: 'readi
 		id: r.id,
 		title: noteLabel(r.begins),
 		begins: notePreview(r.begins).slice(0, 220),
-		minutes: minutesFor(r.words),
+		words: r.words,
 		project: r.project,
 		steps: on
 			.filter((s) => s.itemId === r.id)

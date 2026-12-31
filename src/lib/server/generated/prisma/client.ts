@@ -188,6 +188,11 @@ export type StepNote = Prisma.StepNoteModel
  */
 export type ReadMark = Prisma.ReadMarkModel
 /**
+ * Model ReadPace
+ * How fast someone reads: words and seconds of what they read lately. See #lib/pace.ts
+ */
+export type ReadPace = Prisma.ReadPaceModel
+/**
  * Model ReadPlace
  * Where someone stopped in a text: a part of it by how it begins, and how far into that.
  */

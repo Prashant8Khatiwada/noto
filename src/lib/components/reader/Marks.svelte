@@ -403,6 +403,31 @@
 		done();
 		return true;
 	}
+	/** How much of the text is above the page, and how much on it, from 0 to 1. */
+	export function passed() {
+		const all = doc()?.children;
+		if (!ready || !page.clientHeight || !all?.length || !text) return null;
+		const box = page.getBoundingClientRect();
+		// letters above a line: whole parts, and some of the one it goes through
+		const above = (y: number) => {
+			let from = 0;
+			let to = all.length - 1;
+			while (from < to) {
+				const mid = (from + to) >> 1;
+				if (all[mid].getBoundingClientRect().bottom > y) to = mid;
+				else from = mid + 1;
+			}
+			const el = all[from];
+			const b = el.getBoundingClientRect();
+			const start = nodes.find((n) => el.contains(n.node))?.start;
+			if (start === undefined) return null;
+			const into = Math.max(0, Math.min(1, (y - b.top) / (b.height || 1)));
+			return (start + into * (el.textContent?.length ?? 0)) / text.length;
+		};
+		const top = above(box.top);
+		const end = above(box.bottom);
+		return top === null || end === null ? null : { top, screen: Math.max(0, end - top) };
+	}
 	/** Esc closes the bar first. */
 	export function close() {
 		if (!bar) return false;

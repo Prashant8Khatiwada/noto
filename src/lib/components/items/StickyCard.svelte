@@ -16,11 +16,12 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
 	import { nextColor, noteColor, STICKY_COLORS, type StickyColor } from '#lib/sticky.js';
+	import { minutesToRead } from '#lib/components/reader/pace.svelte.js';
 	import { cn } from '#lib/utils.js';
 	import { timeAgo } from '#lib/utils/time.js';
 	import NoteBody from './NoteBody.svelte';
 	import { toast } from 'svelte-sonner';
-	import { beginning, isLong, minutesToRead } from '#lib/docs.js';
+	import { beginning, isLong } from '#lib/docs.js';
 	import { read } from '#lib/components/reader/reader.svelte.js';
 	import { stepForNote } from '#lib/components/reading/reading.svelte.js';
 	import { noteLabel, splitNote } from '#lib/reference.js';

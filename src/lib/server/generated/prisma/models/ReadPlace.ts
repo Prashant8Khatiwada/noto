@@ -437,14 +437,6 @@ export type ReadPlaceUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.ReadPlaceScalarWhereInput | Prisma.ReadPlaceScalarWhereInput[]
 }
 
-export type FloatFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
-}
-
 export type ReadPlaceCreateWithoutUserInput = {
   doc: string
   start: number
