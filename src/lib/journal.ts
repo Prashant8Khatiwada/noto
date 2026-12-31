@@ -1,4 +1,4 @@
-// The journal: a few questions about a stop, whose answers read as a page someone wrote.
+// The journal: a page about a stop, written freely or made of the answers to a few questions.
 // What proves that a stop was really walked is decided here too, the same for everyone.
 import { z } from 'zod';
 
@@ -80,8 +80,13 @@ export const SLOTS: Slot[] = [
 		]
 	}
 ];
+/** Not a question: a page written as one likes, with headings, lists and pictures in it. */
+export const FREE = 'free';
+/** The name of a page written freely. */
+export const TITLE = 'name-chapter';
 const slotOf = (id: string) => SLOTS.findIndex((s) => s.asks.some((a) => a.id === id));
-export const askOf = (id: string) => SLOTS[slotOf(id)]?.asks.find((a) => a.id === id);
+export const askOf = (id: string) =>
+	id === FREE ? { id, ask: '', heading: '' } : SLOTS[slotOf(id)]?.asks.find((a) => a.id === id);
 
 /** One question for each place; others for the next stop, so that a road isn't a form. */
 export const asksFor = (stop: number): Ask[] =>
@@ -92,17 +97,30 @@ export function otherAsk(id: string): Ask {
 	return asks[(asks.findIndex((a) => a.id === id) + 1) % asks.length];
 }
 
+const placeOf = (id: string): Place | undefined =>
+	id === FREE ? 'part' : SLOTS[slotOf(id)]?.place;
+
 export const MOST = 5000;
+/** Of a page written freely. */
+export const MOST_FREE = 50_000;
 export const answersSchema = z
 	.array(
-		z.object({
-			ask: z.string().refine((id) => slotOf(id) >= 0, 'Unknown question'),
-			text: z.string().trim().max(MOST, 'One of the answers is too long')
-		})
+		z
+			.object({
+				ask: z.string().refine((id) => !!placeOf(id), 'Unknown question'),
+				text: z.string().trim().max(MOST_FREE, 'That is too long for one page')
+			})
+			.refine((a) => a.ask === FREE || a.text.length <= MOST, 'One of the answers is too long')
 	)
 	.max(SLOTS.length)
 	.transform((all) => all.filter((a) => a.text))
-	.refine((all) => new Set(all.map((a) => slotOf(a.ask))).size === all.length, 'Invalid input');
+	.refine((all) => new Set(all.map((a) => slotOf(a.ask))).size === all.length, 'Invalid input')
+	// a page is one or the other
+	.refine(
+		(all) => !isFree(all) || all.every((a) => a.ask === FREE || placeOf(a.ask) === 'title'),
+		'Invalid input'
+	);
+export const isFree = (all: { ask: string }[]) => all.some((a) => a.ask === FREE);
 export type Answer = z.infer<typeof answersSchema>[number];
 
 export type Article = {
@@ -115,7 +133,7 @@ export function articleOf(answers: Answer[], stop: string): Article {
 	const sorted = answers
 		.filter((a) => a.text.trim() && askOf(a.ask))
 		.toSorted((a, b) => slotOf(a.ask) - slotOf(b.ask));
-	const at = (place: Place) => sorted.filter((a) => SLOTS[slotOf(a.ask)].place === place);
+	const at = (place: Place) => sorted.filter((a) => placeOf(a.ask) === place);
 	return {
 		title: oneLine(at('title')[0]?.text ?? '') || stop,
 		parts: at('part').map((a) => ({
@@ -126,6 +144,19 @@ export function articleOf(answers: Answer[], stop: string): Article {
 		quote: oneLine(at('quote')[0]?.text ?? '')
 	};
 }
+
+/** The answers as a text to go on with freely. */
+export const asText = (a: Article, photo = '') =>
+	[
+		photo && `![From the way](/files/${photo})`,
+		...a.parts.map((p) => (p.heading ? `## ${p.heading}\n${p.text}` : p.text)),
+		a.quote && `> ${a.quote}`
+	]
+		.filter(Boolean)
+		.join('\n');
+/** The first picture in a text: it stands for the page in the list and when it's shared. */
+export const pictureIn = (text: string) =>
+	/!\[[^\]\n]*\]\(\/files\/([0-9a-f-]{36})\)/.exec(text)?.[1] ?? '';
 
 /** The page as text, to put under a picture. */
 export const wordsOf = (a: Article) =>
@@ -142,14 +173,50 @@ export const plain = (s: string) =>
 	s
 		.replace(/!\[[^\]\n]*\]\([^)\n]*\)/g, '')
 		.replace(/\[([^\]\n]*)\]\([^)\n]*\)/g, '$1')
+		.replace(/^\s{0,3}(?:#{1,6}|>)\s+/gm, '')
 		.replace(/[*`]+/g, '')
 		.trim();
+
+/** The paragraphs of a text, without headings, tables, code and pictures. */
+function paragraphs(text: string) {
+	const out: { quote: boolean; text: string }[] = [];
+	let code = false;
+	for (const line of text.split('\n')) {
+		if (/^\s*```/.test(line)) code = !code;
+		else if (!code && !/^\s*(#{1,6}\s|\||---+\s*$)/.test(line)) {
+			const said = plain(line.replace(/^\s*(?:[-*]|\d+\.)\s+(?:\[[ x]?\]\s+)?/i, ''));
+			if (said) out.push({ quote: /^\s*>/.test(line), text: said });
+		}
+	}
+	return out;
+}
+/** Enough to choose from for a picture. */
+const CHOICES = 8;
+function freeSayings(text: string) {
+	const all = paragraphs(text);
+	const quote = all.find((p) => p.quote);
+	return [
+		...(quote ? [{ id: 'quote', label: 'My quote', text: quote.text }] : []),
+		...all
+			.filter((p) => !p.quote)
+			.slice(0, CHOICES)
+			.map((p, i) => ({
+				id: `free-${i}`,
+				label: p.text.length > 26 ? `${p.text.slice(0, 24).trim()}…` : p.text,
+				text: p.text
+			}))
+	];
+}
 
 /** What of a page can stand on a picture by itself, the best first. */
 export function sayings(a: Article): { id: string; label: string; text: string }[] {
 	return [
 		...(a.quote ? [{ id: 'quote', label: 'My advice', text: a.quote }] : []),
-		...a.parts.map((p) => ({ id: p.ask, label: p.heading || 'How it began', text: p.text })),
+		...a.parts.flatMap((p) =>
+			p.ask === FREE
+				? freeSayings(p.text)
+				: [{ id: p.ask, label: p.heading || 'How it began', text: p.text }]
+		),
 		{ id: 'title', label: 'Only the title', text: a.title }
 	].map((s) => ({ ...s, text: shorten(plain(oneLine(s.text))) }));
 }
@@ -171,16 +238,18 @@ export const canDraw = (s: string) => !/[^\p{Script=Latin}\p{Script=Devanagari}\
 export const POINTS = 10;
 const words = new Intl.Segmenter(undefined, { granularity: 'word' });
 /**
- * Two answers that say something, or a photo with a few words. It only has to be more work to
+ * Two answers that say something, a few sentences written freely, or a photo with a few words. It only has to be more work to
  * fake than to do: nobody judges what is written. Counted in different words, in any language.
  */
 export function proven(answers: Answer[], photo: boolean): boolean {
 	const said = new Set(
 		answers.flatMap((a) =>
-			[...words.segment(a.text.toLowerCase())].flatMap((w) => (w.isWordLike ? [w.segment] : []))
+			[...words.segment(plain(a.text).toLowerCase())].flatMap((w) =>
+				w.isWordLike ? [w.segment] : []
+			)
 		)
 	);
-	return photo ? said.size >= 5 : said.size >= 15 && answers.length >= 2;
+	return photo ? said.size >= 5 : said.size >= 15 && (answers.length >= 2 || isFree(answers));
 }
 
 // ---- the picture

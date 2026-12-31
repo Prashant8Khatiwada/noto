@@ -165,7 +165,8 @@ export const SPACES = [
 export const WIDTHS = [
 	{ value: 'narrow', label: 'Narrow', css: '36rem' },
 	{ value: 'usual', label: 'Usual', css: '44rem' },
-	{ value: 'wide', label: 'Wide', css: '58rem' }
+	{ value: 'wide', label: 'Wide', css: '58rem' },
+	{ value: 'full', label: 'Full', css: 'none' }
 ] as const;
 
 const one = <T extends readonly { value: string }[]>(list: T) =>

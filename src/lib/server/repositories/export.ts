@@ -1,9 +1,16 @@
-import { articleOf, wordsOf, type Answer } from '#lib/journal.js';
+import { articleOf, FREE, wordsOf, type Answer } from '#lib/journal.js';
 import { db } from '#lib/server/db/client.js';
 import { dateToDay } from '#lib/utils/day.js';
 
 // Everything a user has written, for "Download your data". Never includes
 // passwords, sessions or the AI key.
+
+/** A page written freely keeps its headings, lists and pictures. */
+function journalText(answers: Answer[], stop: string) {
+	const page = articleOf(answers, stop);
+	const free = page.parts.find((p) => p.ask === FREE);
+	return free ? `### ${page.title}\n\n${free.text}` : wordsOf(page);
+}
 
 export async function exportData(userId: string) {
 	const [user, projects, items, decisions, events, published, chats, roadmaps, activity, journal] =
@@ -224,7 +231,7 @@ export function toMarkdown(data: Export): string {
 		out.push(
 			`_${date(p.createdAt)} · ${p.road} · ${p.stop}_`,
 			``,
-			wordsOf(articleOf(p.answers as Answer[], p.stop)),
+			journalText(p.answers as Answer[], p.stop),
 			``
 		);
 

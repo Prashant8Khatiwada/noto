@@ -1,21 +1,20 @@
 <script lang="ts">
-	// A page of the journal as it reads. While it's being written, a part can be clicked to go
-	// back to its question.
+	// A page of the journal as it reads. While it's being written it has its title too, and a
+	// part can be clicked to go back to its question; once saved the title is the page's own.
 	import Markdown from '#lib/components/items/Markdown.svelte';
-	import type { Article } from '#lib/journal.js';
-	import { cn } from '#lib/utils.js';
-	import { longDayLabel, type Day } from '#lib/utils/day.js';
+	import { FREE, type Article } from '#lib/journal.js';
 
 	type Props = {
 		article: Article;
 		stop: string;
 		place: number;
-		day?: Day;
 		photo?: string | null;
 		/** goes to the question of a part; also 'quote' and 'title' */
 		onpick?: (what: string) => void;
 	};
-	let { article, stop, place, day, photo, onpick }: Props = $props();
+	let { article, stop, place, photo, onpick }: Props = $props();
+	/** a picture in the text is shown there */
+	const top = $derived(article.parts.some((p) => photo && p.text.includes(photo)) ? null : photo);
 	const empty = $derived(!article.parts.length && !article.quote && !photo);
 </script>
 
@@ -31,49 +30,47 @@
 {/snippet}
 
 <article
-	class="max-w-3xl rounded-2xl border bg-card px-6 py-8 sm:px-12 sm:py-12"
+	class="rounded-2xl border border-border/70 bg-card p-6 sm:p-8 lg:p-10"
 	data-reading
 	data-journal-sheet
 >
-	<p class="font-hand text-[17px] leading-6 text-primary">
-		{article.title === stop ? `Stop ${place}` : stop}
-	</p>
-	<div class="relative mt-2">
-		{@render pick('title', 'the title')}
-		<h2 class="font-hand text-3xl leading-10 font-bold text-balance sm:text-4xl sm:leading-12">
-			{article.title}
-		</h2>
-	</div>
-	{#if day}<p class="mt-2 text-sm text-muted-foreground">
-			{longDayLabel(day)}, {day.slice(0, 4)}
-		</p>{/if}
-	{#if photo}
-		<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved where it's given -->
-		<a href={photo} data-picture target="_blank" rel="noopener" class="mt-7 block cursor-zoom-in">
-			<img src={photo} alt="" class="max-h-120 w-full rounded-xl border object-cover" />
-		</a>
-		<!-- eslint-enable svelte/no-navigation-without-resolve -->
-	{/if}
-	<div class="mt-7 grid gap-7">
+	<!-- lines stay short enough to read, however wide the card is -->
+	<div class="mx-auto grid max-w-2xl gap-8">
+		{#if onpick}
+			<div>
+				<p class="text-sm leading-6 text-muted-foreground">
+					{article.title === stop ? `Stop ${place}` : stop}
+				</p>
+				<div class="relative mt-1">
+					{@render pick('title', 'the title')}
+					<h2 class="text-2xl leading-8 font-semibold tracking-tight text-balance">
+						{article.title}
+					</h2>
+				</div>
+			</div>
+		{/if}
+		{#if top}
+			<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved where it's given -->
+			<a href={top} data-picture target="_blank" rel="noopener" class="block cursor-zoom-in">
+				<img src={top} alt="" class="max-h-96 w-full rounded-xl border object-cover" />
+			</a>
+			<!-- eslint-enable svelte/no-navigation-without-resolve -->
+		{/if}
 		{#each article.parts as p (p.ask)}
 			<section class="relative">
-				{#if p.heading}<h3 class="mb-1.5 text-base font-semibold">{p.heading}</h3>{/if}
-				<Markdown
-					text={p.text}
-					plainTags
-					class={cn('text-[17px] leading-8', !p.heading && 'text-[19px]')}
-				/>
+				{#if p.heading}<h2 class="mb-1.5 text-sm font-semibold">{p.heading}</h2>{/if}
+				<Markdown text={p.text} plainTags doc={p.ask === FREE} class="text-base leading-7" />
 				{@render pick(p.ask, p.heading || 'how it began')}
 			</section>
 		{/each}
 		{#if article.quote}
-			<blockquote class="relative border-l-3 border-road py-1 pl-5">
+			<blockquote class="relative border-l-2 border-primary pl-4">
 				{@render pick('quote', 'the advice')}
-				<p class="font-hand text-2xl leading-9">{article.quote}</p>
+				<p class="text-lg leading-8 font-medium">{article.quote}</p>
 			</blockquote>
 		{/if}
 		{#if empty}
-			<p class="text-[17px] leading-8 text-muted-foreground">
+			<p class="text-[15px] leading-7 text-muted-foreground">
 				Your answers turn into a page here, while you write.
 			</p>
 		{/if}

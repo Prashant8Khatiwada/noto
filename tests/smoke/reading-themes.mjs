@@ -138,6 +138,49 @@ try {
 			(await styleOf(reader, 'background-color'))
 	);
 
+	// the contents hold still while the text goes by; only the mark moves
+	await page.keyboard.press('Escape');
+	const nav = reader.getByRole('navigation', { name: 'Contents' });
+	const moved = await reader.evaluate(async (el) => {
+		const pane = /** @type {HTMLElement} */ (el.querySelector('[data-reading]'));
+		const list = /** @type {HTMLElement} */ (el.querySelector('nav ul'));
+		const places = () =>
+			[...list.querySelectorAll('[data-at]')]
+				.map((b) => `${b.textContent?.trim()}${/** @type {HTMLElement} */ (b).offsetHeight}`)
+				.join('|');
+		const before = places();
+		const marks = new Set();
+		let same = true;
+		for (let i = 0; i <= 40; i++) {
+			pane.scrollTop = (pane.scrollHeight * i) / 40;
+			await new Promise((r) => setTimeout(r, 25));
+			same &&= places() === before;
+			marks.add(list.querySelector('[aria-current]')?.textContent?.trim());
+		}
+		return { same, marks: marks.size };
+	});
+	check('scrolling does not change the contents', moved.same);
+	check('the mark goes along with it', moved.marks >= 8);
+	const all = await nav.locator('[data-at]').count();
+	await nav.getByRole('button', { name: 'What’s under Part 2' }).click();
+	check('what is under a heading opens by hand', (await nav.locator('[data-at]').count()) > all);
+	await shot('contents');
+	await reader.getByRole('button', { name: 'How it looks' }).click();
+	const article = reader.locator('article');
+	const narrow = (await article.boundingBox())?.width ?? 0;
+	await panel.getByRole('switch', { name: 'Full width' }).click();
+	await page.keyboard.press('Escape');
+	await page.waitForTimeout(300);
+	const wide = await article.boundingBox();
+	const pane = await reader.locator('[data-reading]').boundingBox();
+	check(
+		'full width fills the page',
+		!!wide && !!pane && wide.width > narrow && wide.width > pane.width - 100
+	);
+	await shot('full');
+	await reader.getByRole('button', { name: 'How it looks' }).click();
+	await panel.getByRole('switch', { name: 'Full width' }).click();
+
 	// the line stays when the size changes, and after the settings
 	await page.keyboard.press('Escape');
 	await reader

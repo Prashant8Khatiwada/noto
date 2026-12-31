@@ -4,8 +4,11 @@ import {
 	articleOf,
 	asksFor,
 	askOf,
+	asText,
+	FREE,
 	canDraw,
 	otherAsk,
+	pictureIn,
 	plain,
 	proven,
 	sayings,
@@ -76,6 +79,42 @@ describe('the journal', () => {
 				false
 			)
 		).toBe(true);
+	});
+	it('can be written freely, with a title and nothing else', () => {
+		const id = '9958c6a2-17eb-4cd4-a053-5631e8cc7548';
+		const text = `# Day one\n![me](/files/${id})\n${long}\n> Just **start**\n\`\`\`js\nlet a\n\`\`\`\n- [x] a list`;
+		const free = [
+			{ ask: 'name-chapter', text: 'Hello' },
+			{ ask: FREE, text }
+		];
+		expect(answersSchema.safeParse(free).success).toBe(true);
+		expect(answersSchema.safeParse([...free, { ask: 'did-what', text: 'and this' }]).success).toBe(
+			false
+		);
+		const page = articleOf(free, 'Python');
+		expect(page).toMatchObject({ title: 'Hello', parts: [{ ask: FREE, text }] });
+		expect(sayings(page).map((s) => [s.id, s.text])).toEqual([
+			['quote', 'Just start'],
+			['free-0', long],
+			['free-1', 'a list'],
+			['title', 'Hello']
+		]);
+		expect(pictureIn(text)).toBe(id);
+		expect(proven([{ ask: FREE, text }], false)).toBe(true);
+		expect(
+			proven([{ ask: FREE, text: `![a b c d e f g h i j k l m n o p](/files/${id})` }], true)
+		).toBe(false);
+	});
+	it('takes the answers along to the free page', () => {
+		const page = articleOf(
+			[
+				{ ask: 'start-why', text: 'To begin' },
+				{ ask: 'hard-harder', text: 'Loops' },
+				{ ask: 'say-self', text: 'Go' }
+			],
+			''
+		);
+		expect(asText(page)).toBe('To begin\n## The hard part\nLoops\n> Go');
 	});
 	it('knows which words the handwriting can draw', () => {
 		expect(canDraw('Café, 3 días! नमस्ते 🎉')).toBe(true);

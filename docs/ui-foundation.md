@@ -130,8 +130,12 @@ its owner can load it: what is shared is the file.
 
 A stop that's done can be written about (`/journal/new?stop=…`, `JournalWriter`): one question at
 a time (`SLOTS` in `#lib/journal.ts`, others at every stop), and beside it the page the answers
-become (`JournalSheet`). All can be skipped or swapped. Until it's saved it's kept in the browser.
+become (`JournalSheet`). All can be skipped or swapped. "Write freely" at the top gives a blank page instead
+(`FreePage`: the usual writing box with its formatting as buttons), with what was answered on it;
+it's one answer more (`FREE`), so points, pictures and export treat both alike. Until it's saved it's kept in the browser.
 
+- **It looks like the rest**: `/journal` has the cards of Projects, by road; a page is laid out
+  like a decision, with its own title at the top. Handwriting is only on the picture.
 - **Points are for what is told, never for a tick** (`proven`): 10 a stop, the same for everyone,
   with or without AI. A tick is free and nothing is ever locked. No streaks, no ranking, and
   nobody is told what they didn't write: one line under the next stop asks once.
@@ -219,7 +223,8 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
 - **Contents are ours** (`reader/Contents.svelte`), made from the headings, or from lines in
   bold where there are none. The list its author wrote is left out while reading
   (`withoutContents`), never from what's saved. Beside the text on a wide screen, behind a
-  button on a small one; long ones show what's under the part being read.
+  button on a small one. The list holds still while scrolling, only its mark slides (no bold for
+  the one being read: it re-wraps); in long ones what's under a heading is opened by hand.
 - **Themes are the reader's own** (`#lib/reading.ts`): colours for the popup only, never for the
   app, with headings, bold and italics in shades of their own. A new one has to pass the
   contrast test beside it. Aa in the reader has the themes and the size, for everyone; the rest

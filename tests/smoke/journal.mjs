@@ -16,7 +16,10 @@ const errors = [];
 const check = (name, cond) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}`);
 /** @param {string} who */
 const signUp = async (who) => {
-	const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+	const ctx = await browser.newContext({
+		viewport: { width: 1360, height: 900 },
+		colorScheme: 'dark'
+	});
 	const page = await ctx.newPage();
 	page.setDefaultTimeout(15_000);
 	page.on('pageerror', (e) => errors.push(`${who}: ${e.message}`));
@@ -205,14 +208,90 @@ try {
 	await page.waitForURL(/\/journal\/[0-9a-f-]{36}$/);
 	check('empty words are kept, without points', !(await page.getByText('10 points').count()));
 
+	// written freely: what was answered goes along, and the buttons format it
+	await page.goto(road);
+	await page.waitForLoadState('networkidle');
+	await side.getByRole('checkbox', { name: 'Read about lists' }).click();
+	await side.getByRole('link', { name: 'Write about it' }).click();
+	await page.waitForURL(/\/journal\/new/);
+	await page.waitForLoadState('networkidle');
+	await box.fill('It began with a shopping list.');
+	await page.getByRole('button', { name: 'Write freely' }).click();
+	const free = page.getByRole('textbox', { name: 'Your page' });
+	await free.getByText('It began with a shopping list.').waitFor();
+	check('answers go along to the free page', true);
+	await page.getByRole('button', { name: 'Ask me questions' }).click();
+	check('and are still answers', (await box.inputValue()).startsWith('It began'));
+	await page.getByRole('button', { name: 'Write freely' }).click();
+	const tools = page.getByRole('toolbar', { name: 'Formatting' });
+	/** @param {string} name */
+	const tool = (name) => tools.getByRole('button', { name, exact: true }).click();
+	await free.click();
+	await page.keyboard.press('Control+End');
+	await page.keyboard.press('Enter');
+	await tool('Heading');
+	await page.keyboard.type('What a list is');
+	await page.keyboard.press('Enter');
+	await page.keyboard.type('Things in order, that you can ');
+	await tool('Bold');
+	await page.keyboard.type('change');
+	check(
+		'a button shows what is on',
+		(await tools.getByRole('button', { name: 'Bold' }).getAttribute('aria-pressed')) === 'true'
+	);
+	await tool('Bold');
+	await page.keyboard.type(' whenever something new comes along.');
+	await page.keyboard.press('Enter');
+	await tool('List');
+	await page.keyboard.type('milk');
+	await page.keyboard.press('Enter');
+	await page.keyboard.type('bread');
+	await page.keyboard.press('Enter');
+	await page.keyboard.press('Enter');
+	await page
+		.locator('form[aria-label="Your page"] input[type=file]')
+		.setInputFiles({ name: 'list.png', mimeType: 'image/png', buffer: shot });
+	await free.getByRole('img', { name: 'list.png' }).waitFor();
+	check(
+		'once changed there is no way to lose it',
+		!(await page.getByRole('button', { name: 'Ask me questions' }).count())
+	);
+	await page.getByRole('textbox', { name: 'Title' }).fill('Milk, bread, Python');
+	await page.waitForTimeout(300);
+	await page.screenshot({ path: `${out}/free.png`, fullPage: true });
+	await page.reload();
+	await page.waitForLoadState('networkidle');
+	check('a reload keeps the free page', await free.getByText('What a list is').isVisible());
+	await page.getByRole('button', { name: 'Save the page' }).click();
+	await page.waitForURL(/\/journal\/[0-9a-f-]{36}$/);
+	await page.waitForLoadState('networkidle');
+	const freeUrl = page.url();
+	check(
+		'it reads as it was written',
+		(await sheet.locator('h3', { hasText: 'What a list is' }).isVisible()) &&
+			(await sheet.locator('strong', { hasText: 'change' }).isVisible()) &&
+			(await sheet.locator('li').count()) === 2 &&
+			(await sheet.getByRole('img').count()) === 1
+	);
+	check('with the same points', await page.getByText('10 points').isVisible());
+	await page
+		.getByRole('img', { name: /Your page as a picture/ })
+		.evaluate((/** @type {HTMLImageElement} */ i) => i.decode());
+	await page.waitForTimeout(500);
+	await page.screenshot({ path: `${out}/free-page.png`, fullPage: true });
+	await page.goto(`${freeUrl}/edit`);
+	await page.waitForLoadState('networkidle');
+	check('and is changed the same way', await free.getByText('What a list is').isVisible());
+
 	await page.goto(`${B}/journal`);
 	await page.waitForLoadState('networkidle');
-	check('the journal lists both, by road', await page.getByText('2 pages').isVisible());
+	check('the journal lists them, by road', await page.getByText('3 pages').isVisible());
 	await page.screenshot({ path: `${out}/journal.png` });
 	await page.setViewportSize({ width: 390, height: 844 });
 	for (const [name, u] of Object.entries({
 		page: url,
 		edit: `${url}/edit`,
+		free: `${freeUrl}/edit`,
 		list: `${B}/journal`
 	})) {
 		await page.goto(u);

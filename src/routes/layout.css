@@ -335,6 +335,19 @@
 	.rich img {
 		@apply inline-block max-h-32 rounded-lg border align-middle;
 	}
+	/* a page to write on: as large as it will read */
+	.rich.rich-page h1 {
+		@apply mt-6 text-[1.45em] leading-[1.35] first:mt-0;
+	}
+	.rich.rich-page h2 {
+		@apply mt-5 text-[1.22em] leading-[1.4] first:mt-0;
+	}
+	.rich.rich-page > * + * {
+		@apply mt-3;
+	}
+	.rich.rich-page img {
+		@apply max-h-96;
+	}
 	.rich .picture {
 		@apply relative my-1 mr-1.5 inline-block max-w-full rounded-lg align-middle;
 	}
