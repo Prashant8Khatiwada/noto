@@ -37,17 +37,17 @@ describe('reading time', () => {
 		expect(c.take()).toBe(320);
 		expect(c.take()).toBe(0);
 	});
-	it('counts all of a silence when the answer comes at once', () => {
+	it('counts all of a silence when they are back at once', () => {
 		const c = clock();
 		c.pass(180);
-		expect(c.asking).toBe(true);
+		expect(c.paused).toBe(true);
 		c.pass(10);
 		c.sign();
-		expect(c.asking).toBe(false);
+		expect(c.paused).toBe(false);
 		expect(c.take()).toBe(180);
 	});
 	it('counts what the screen takes when it comes late, or never', () => {
-		for (const how of ['sign', 'leave'] as const) {
+		for (const how of ['sign', 'close'] as const) {
 			const c = clock();
 			c.pass(180);
 			c.pass(60);
@@ -55,12 +55,56 @@ describe('reading time', () => {
 			expect(c.take()).toBe(90);
 		}
 	});
-	it('does the same for a talk that ended before it asked', () => {
+	it('does the same for a talk that ended before it paused', () => {
 		const c = clock();
 		c.pass(170);
-		expect(c.asking).toBe(false);
+		expect(c.paused).toBe(false);
 		c.sign();
 		expect(c.take()).toBe(90);
+	});
+	it('counts a short look at something else, not a long one', () => {
+		const c = clock();
+		c.leave();
+		c.pass(25);
+		c.sign();
+		expect(c.take()).toBe(25);
+		expect(c.missed).toBeNull();
+		c.leave();
+		c.pass(400);
+		c.sign();
+		expect(c.take()).toBe(0);
+		expect(c.missed).toEqual({ why: 'away', all: 400, counted: 0 });
+	});
+	it('believes who says how much they read', () => {
+		const c = clock();
+		c.pass(180);
+		c.pass(240);
+		c.sign();
+		expect(c.missed).toEqual({ why: 'quiet', all: 420, counted: 90 });
+		expect(c.claim(0.5)).toBe(120);
+		expect(c.take()).toBe(210);
+		expect(c.claim(1)).toBe(0);
+	});
+	it('doesn’t ask about hours', () => {
+		const c = clock();
+		c.leave();
+		c.pass(4000);
+		c.sign();
+		expect(c.missed).toBeNull();
+	});
+	it('stands still when stopped by hand, whatever they do', () => {
+		const c = clock();
+		c.pass(30);
+		c.hold();
+		c.pass(500);
+		c.sign();
+		c.leave();
+		c.pass(500);
+		c.goOn();
+		c.pass(10);
+		c.sign();
+		expect(c.take()).toBe(40);
+		expect(c.missed).toBeNull();
 	});
 	it('never shows more than will stay', () => {
 		const c = clock();
@@ -74,7 +118,7 @@ describe('reading time', () => {
 		expect(patienceFor(5)).toEqual({ fair: 45, ask: 120 });
 		expect(patienceFor(900)).toEqual({ fair: 180, ask: 240 });
 	});
-	it('trusts a silence on a page it can’t look into, until it asks', () => {
+	it('trusts a silence on a page it can’t look into, until it pauses', () => {
 		const c = new ReadingClock(BLIND);
 		c.pass(500);
 		c.sign();

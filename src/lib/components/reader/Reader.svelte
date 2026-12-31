@@ -9,6 +9,8 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import ALargeSmall from '@lucide/svelte/icons/a-large-small';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import Pause from '@lucide/svelte/icons/pause';
+	import Play from '@lucide/svelte/icons/play';
 	import Clock from '@lucide/svelte/icons/clock';
 	import Bookmark from '@lucide/svelte/icons/bookmark';
 	import Highlighter from '@lucide/svelte/icons/highlighter';
@@ -103,6 +105,9 @@
 	);
 	/** how long they read this, in seconds */
 	let seconds = $state(0);
+	/** they stopped the time */
+	let held = $state(false);
+	let claimed = $state(0);
 	const words = $derived(text ? countWords(text.text) : 0);
 	/** the pace known when it was opened: how long it takes doesn't change while one reads */
 	const pace = $derived.by(() => {
@@ -119,7 +124,7 @@
 			const look = setInterval(() => {
 				const at = document.hidden ? null : marker?.passed();
 				if (!at || !marks.loaded) return;
-				const read = meter.step(at.top * all, at.screen * all, seconds);
+				const read = meter.step(at.top * all, at.screen * all, seconds - claimed);
 				if (read) learnPace(read);
 			}, 1000);
 			return () => clearInterval(look);
@@ -282,6 +287,11 @@
 			return marker.bookmark();
 		}
 		if (e.key === 'h' && marker?.highlight()) return e.preventDefault();
+		if (e.key === 'p' && doc && look.time) {
+			e.preventDefault();
+			held = !held;
+			return;
+		}
 		if (e.key === 'f') {
 			e.preventDefault();
 			return setFull(!full);
@@ -416,11 +426,32 @@
 					</span>
 				{/if}
 				<span class="ml-auto flex shrink-0 items-center gap-1">
-					{#if time}
+					{#if doc && look.time}
+						<!-- the clock is also what stops it -->
+						<Button
+							variant="ghost"
+							size="sm"
+							class={cn(
+								'px-2 text-[13px] font-normal text-muted-foreground tabular-nums',
+								held && 'text-primary'
+							)}
+							aria-label={held ? 'Go on reading' : 'Pause reading'}
+							title="{inWords} {held ? 'Go on' : 'Pause'} (P)"
+							onclick={() => (held = !held)}
+						>
+							{#if held}<Play />{:else}<Pause />{/if}
+							<span class="max-sm:hidden" data-spent>
+								{held
+									? seconds < 1
+										? 'Paused'
+										: `Paused at ${time.replace(' so far', '')}`
+									: time}
+							</span>
+						</Button>
+					{:else if time}
 						<span
 							class="mr-2 flex items-center gap-1.5 text-[13px] whitespace-nowrap text-muted-foreground tabular-nums max-sm:hidden"
 							title={inWords}
-							data-spent
 						>
 							<Clock class="size-3.5" aria-hidden="true" />
 							{time}
@@ -679,6 +710,8 @@
 							return at ? ((at.screen * words) / pace.wpm) * 60 : null;
 						}}
 						bind:read={seconds}
+						bind:held
+						bind:claimed
 					/>
 				{/key}
 			{/if}
