@@ -54,6 +54,10 @@ try {
 	await page.waitForLoadState('networkidle');
 	await page.clock.install();
 	const reader = page.locator('[data-reader]');
+	const start = async () => {
+		await reader.getByRole('button', { name: 'Start reading' }).click();
+		await page.clock.runFor(1200);
+	};
 	const open = async () => {
 		await page
 			.getByRole('button', { name: /Read all of it/ })
@@ -191,17 +195,49 @@ try {
 	check('a click goes there', (await mark.getAttribute('aria-pressed')) === 'true');
 
 	// ---- time
-	const still = page.locator('[data-pause]');
 	const said = () =>
 		reader
 			.locator('[data-spent]')
 			.innerText()
-			.then((t) => t.trim());
+			.then((t) => t.trim().replace(/\s+/g, ' '));
+	/** @param {string} t */
+	const secondsIn = (t) => {
+		const [m, s] = (t.match(/(\d+):(\d\d)/) ?? []).slice(1).map(Number);
+		return m * 60 + s;
+	};
+	/** @param {string} a @param {string} b */
+	const near = (a, b) => Math.abs(secondsIn(a) - secondsIn(b)) <= 4;
 	const doc0 = async () => {
 		const { notes: all } = await getJson(page, '/reading');
 		return `/reading/marks?doc=note:${all[0].id}`;
 	};
 	const where = await doc0();
+	const still = page.locator('[data-pause]');
+	// opened only to look at it
+	await page.waitForTimeout(1200);
+	for (let i = 0; i < 5; i++) {
+		await page.clock.runFor(10_000);
+		await page.mouse.move(700, 480 + i);
+	}
+	check('looking at it counts nothing', (await getJson(page, where)).seconds === 0);
+	for (let i = 0; i < 9 && !(await still.isVisible()); i++) {
+		await page.clock.runFor(10_000);
+		await page.mouse.move(700, 480 + i);
+	}
+	check(
+		'who reads on is offered to count it',
+		await still.getByText(/2 min in already/).isVisible()
+	);
+	await page.waitForTimeout(400);
+	await page.screenshot({ path: `${out}/forgot.png` });
+	await still.getByRole('button', { name: 'Just looking' }).click();
+	const nav = reader.getByRole('navigation', { name: 'Contents' });
+	const wasThere = await nav.isVisible();
+	await start();
+	check('Start reading: the contents step aside', wasThere && !(await nav.isVisible()));
+	check(`and the time runs (${await said()})`, /^0:0\d of 9 min$/.test(await said()));
+	await page.waitForTimeout(400);
+	await page.screenshot({ path: `${out}/started.png` });
 	/** what's saved, once it is @param {() => Promise<unknown>} during */
 	const counted = async (during) => {
 		await page.clock.runFor(31_000);
@@ -251,7 +287,7 @@ try {
 	await page.screenshot({ path: `${out}/missed.png` });
 	await still.getByRole('button', { name: 'None' }).click();
 	await page.clock.runFor(1500);
-	check('none adds nothing', (await said()) === stood && !(await still.isVisible()));
+	check('none adds nothing', near(await said(), stood) && !(await still.isVisible()));
 
 	const then = await secondsNow();
 	while (!(await still.isVisible())) await page.clock.runFor(5000);
@@ -278,7 +314,7 @@ try {
 	await front(false);
 	const beside = await said();
 	await page.clock.runFor(240_000);
-	check('longer it stands still', beside === (await said()));
+	check('longer it stands still', near(beside, await said()));
 	await front(true);
 	check('and asks', await still.getByText(/You were away for 4 min/).isVisible());
 	await touch();
@@ -287,10 +323,10 @@ try {
 
 	// stopped by hand
 	await touch();
-	await reader.getByRole('button', { name: 'Pause reading' }).click();
+	await reader.getByRole('button', { name: 'Pause', exact: true }).click();
 	await page.clock.runFor(1500);
 	const at = await said();
-	check(`the clock is a button that stops it (${at})`, /^Paused at \d+/.test(at));
+	check(`the clock is a button that stops it (${at})`, /^Paused at \d+:\d\d of 9 min/.test(at));
 	await page.waitForTimeout(300);
 	await page.screenshot({ path: `${out}/held.png` });
 	await touch();
@@ -341,6 +377,7 @@ try {
 	await page.clock.runFor(1500);
 	check('or from the top', (await scroller.evaluate((e) => e.scrollTop)) === 0);
 	check('the note is still there', (await reader.locator('[data-noted]').count()) === 1);
+	await start();
 	check(`and the time (${await said()})`, [sofar, sofar + 1].includes(minutesIn(await said())));
 
 	// closed and opened again at once, a little each time
@@ -353,6 +390,7 @@ try {
 	for (let i = 0; i < 4; i++) {
 		await reader.getByRole('button', { name: 'Close' }).click();
 		await open();
+		await start();
 		await page.clock.runFor(25_000);
 		shown.push(await said());
 	}
@@ -368,11 +406,13 @@ try {
 	// one that can't be saved goes with the next
 	await page.route('**/reading/time', (r) => r.abort());
 	await open();
+	await start();
 	await page.clock.runFor(20_000);
 	await reader.getByRole('button', { name: 'Close' }).click();
 	await page.waitForTimeout(300);
 	await page.unroute('**/reading/time');
 	await open();
+	await start();
 	await page.clock.runFor(5000);
 	await reader.getByRole('button', { name: 'Close' }).click();
 	await page.waitForTimeout(500);
@@ -420,6 +460,7 @@ try {
 	await page.getByRole('button', { name: 'Close sticky notes' }).click();
 	await page.setViewportSize({ width: 390, height: 844 });
 	await open();
+	await start();
 	check('phone: nothing sticks out', await reader.evaluate((e) => e.scrollWidth <= e.clientWidth));
 	await page.screenshot({ path: `${out}/phone.png` });
 

@@ -50,6 +50,8 @@ try {
 		await reader.locator('.doc').waitFor();
 		await page.waitForTimeout(500);
 		await page.clock.runFor(1500);
+		await reader.getByRole('button', { name: 'Start reading' }).click();
+		await page.clock.runFor(1200);
 	};
 	const close = () => reader.getByRole('button', { name: 'Close' }).click();
 	/** Reads on at a pace. @param {number} wpm @param {number} minutes */
@@ -68,9 +70,25 @@ try {
 	const before = await clock.innerText();
 	await go(110, 14);
 	const after = await clock.innerText();
+	// the dot slides there
+	await page.waitForTimeout(1300);
+	const race = await reader.locator('[data-race]').innerText();
+	const spots = await reader.evaluate((e) => {
+		const width = e.getBoundingClientRect().width;
+		const at = (/** @type {string} */ q) => e.querySelector(q)?.getBoundingClientRect();
+		return [
+			(at('[data-far]')?.width ?? 0) / width,
+			((at('[data-runner]')?.left ?? 0) - e.getBoundingClientRect().left) / width
+		];
+	});
 	check(
-		`the open text keeps its time (${before.trim()} / ${after.trim()})`,
-		/ of 21 min/.test(after)
+		`a slow reader is behind the time (${race}; ${spots.map((n) => n.toFixed(2)).join(' / ')})`,
+		/^[4-8] min behind/.test(race) && spots[0] < spots[1]
+	);
+	await page.screenshot({ path: `${out}/race.png` });
+	check(
+		`the open text keeps its time (${before.trim().replace(/\s+/g, ' ')} / ${after.trim().replace(/\s+/g, ' ')})`,
+		/ of\s+21 min/.test(after)
 	);
 	await close();
 	await page.waitForTimeout(400);
@@ -90,7 +108,8 @@ try {
 
 	// flying over it teaches nothing
 	await open();
-	await reader.getByRole('button', { name: 'Start from the top' }).click();
+	await pane.evaluate((e) => e.scrollTo(0, 0));
+	await page.waitForTimeout(100);
 	await page.clock.runFor(1500);
 	await go(2500, 1);
 	await close();

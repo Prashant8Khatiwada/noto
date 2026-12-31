@@ -253,7 +253,12 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
   the same bar; closing it any way keeps it, and a sign beside the line opens it.
 - **It opens where one stopped** (`ReadPlace`), says so and offers the top. Not when a heading was
   asked for, and a text read to its end begins at the top again.
-- **Reading time** (`reader/ReadingTime.svelte`, `#lib/reading-clock.ts`) counts only with the reader
+- **Reading time** (`reader/ReadingTime.svelte`, `#lib/reading-clock.ts`) counts only after "Start reading" (P): opening a
+  text is only a look at it. Then the time runs in the head against the length ("4:05 of 9 min"), the
+  contents step behind their button and "Done" ends it. On the line under the head a dot shows where the time is against how far
+  they've read, with "2 min ahead" or "behind" in words; the size of the window is left alone, full
+  screen is a choice of its own. Who read for two minutes without it is offered once to count them.
+  It runs only with the reader
   open, the tab in sight and somebody there. A
   silence counts for at most what's on the screen takes at their pace, and half as much again
   (45 s to 3 min); after a longer one (2 to 4 min) it pauses by itself and goes on with the next

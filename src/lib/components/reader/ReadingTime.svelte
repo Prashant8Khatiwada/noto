@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Counts how long this is read, while it's in sight and someone is there. When nothing moves for
+	// Counts how long this is read once "Start reading" was pressed, while it's in sight and someone is there. When nothing moves for
 	// longer than what's on the screen takes, it pauses by itself, and goes on with the next sign of them. Back after longer, they can say how
 	// much of it they read. See #lib/reading-clock.ts
 	import { onMount, untrack } from 'svelte';
@@ -17,6 +17,9 @@
 		onScreen?: () => number | null;
 		/** so far, in seconds, to be shown elsewhere */
 		read?: number;
+		/** "Start reading" was pressed: before that it's only looked at, and nothing is counted */
+		started: boolean;
+		start: () => void;
 		/** stopped by hand */
 		held?: boolean;
 		/** seconds they said they read: nothing to learn their pace from */
@@ -27,6 +30,8 @@
 		title,
 		framed = false,
 		onScreen,
+		started,
+		start,
 		read = $bindable(0),
 		held = $bindable(false),
 		claimed = $bindable(0)
@@ -43,19 +48,43 @@
 	// made once: this is keyed by what is read
 	// svelte-ignore state_referenced_locally
 	const clock = new ReadingClock(framed ? BLIND : undefined);
+	let on = false;
+	/** so many seconds were read without it, it seems: they can still be counted */
+	let forgot = $state(0);
+	let refused = false;
+	let keep = false;
+	const FORGOT = 120;
 	const sync = () => {
-		paused = clock.paused;
-		running = clock.running;
-		missed = clock.missed;
+		paused = on && clock.paused;
+		running = on ? clock.running : 0;
+		missed = on ? clock.missed : null;
+		forgot = !on && !refused && clock.running >= FORGOT ? clock.running : 0;
 	};
 	// kept: when this is taken away the reader is on something else already
 	// svelte-ignore state_referenced_locally
 	const mine = { doc, title };
 	function save() {
-		const seconds = clock.take();
+		const seconds = on ? clock.take() : 0;
 		if (seconds) addTime(mine.doc, mine.title, seconds);
 		sync();
 	}
+	$effect(() => {
+		if (started === on) return;
+		untrack(() => {
+			if (started) {
+				if (!keep) clock.drop();
+				on = true;
+			} else {
+				clock.close();
+				save();
+				on = held = false;
+				refused = true;
+				clock.drop();
+			}
+			keep = false;
+			save();
+		});
+	});
 	$effect(() => {
 		if (held === clock.held) return;
 		if (held) clock.hold();
@@ -152,7 +181,7 @@
 	];
 </script>
 
-{#if (paused && !held) || missed}
+{#if (paused && !held) || missed || forgot}
 	<div
 		data-pause
 		role="status"
@@ -167,6 +196,32 @@
 				{#each PARTS as p (p.part)}
 					<Button variant="outline" size="sm" onclick={() => claim(p.part)}>{p.label}</Button>
 				{/each}
+			</span>
+		{:else if forgot}
+			<span>
+				Are you reading this?
+				<span class="text-muted-foreground">You’re {spent(forgot)} in already.</span>
+			</span>
+			<span class="flex gap-1.5">
+				<Button
+					size="sm"
+					onclick={() => {
+						keep = true;
+						start();
+					}}
+				>
+					Start and count it
+				</Button>
+				<Button
+					variant="ghost"
+					size="sm"
+					onclick={() => {
+						refused = true;
+						sync();
+					}}
+				>
+					Just looking
+				</Button>
 			</span>
 		{:else}
 			<span class="flex items-center gap-2 font-medium">

@@ -28,7 +28,8 @@
 	import { countWords, minutesFor, outlineOf, placesOf, withoutContents } from '#lib/docs.js';
 	import { frameUrl } from '#lib/framing.js';
 	import { cn } from '#lib/utils.js';
-	import { progress, spent } from '#lib/reading-clock.js';
+	import { progress, spent, ticking } from '#lib/reading-clock.js';
+	import { toast } from 'svelte-sonner';
 	import { PaceMeter } from '#lib/pace.js';
 	import { learnPace, paceNow } from './pace.svelte.js';
 	import { hashed } from '#lib/marks.js';
@@ -117,7 +118,7 @@
 	const minutes = $derived(words && minutesFor(words, pace.wpm));
 	// what is read here teaches how long the next one will take
 	$effect(() => {
-		if (!doc || !words || !look.time) return;
+		if (!started || !words) return;
 		const meter = new PaceMeter();
 		const all = words;
 		return untrack(() => {
@@ -130,6 +131,34 @@
 			return () => clearInterval(look);
 		});
 	});
+	/** "Start reading": the time runs, and there's little else but the text */
+	const started = $derived(!!doc && look.time && reader.reading.includes(doc));
+	let before0 = 0;
+	function start() {
+		if (!doc || started) return;
+		before0 = seconds;
+		listed = resumed = false;
+		reader.reading.push(doc);
+		(page ?? framed)?.focus({ preventScroll: true });
+	}
+	function finish() {
+		const read = spent(seconds - before0);
+		reader.reading = reader.reading.filter((d) => d !== doc);
+		toast.success(read ? `You read for ${read}` : 'Reading ended');
+	}
+	/** how much of it has been read, from 0 to 1 */
+	let far = $state(0);
+	/** the time against the length of the text: 1 = all of it is used */
+	const ran = $derived(minutes ? Math.min(1, seconds / (minutes * 60)) : 0);
+	/** whole minutes the text is ahead of the time; below 0 it's behind */
+	const lead = $derived(Math.trunc(far * minutes - seconds / 60));
+	const race = $derived(
+		!minutes || (far > 0.98 && lead <= 0) || !lead
+			? ''
+			: lead > 0
+				? `${lead} min ahead`
+				: `${-lead} min behind`
+	);
 	const time = $derived(progress(doc && look.time ? seconds : 0, minutes));
 	const inWords = $derived(
 		[
@@ -146,8 +175,6 @@
 	let framed = $state<HTMLIFrameElement>();
 	let here = $state(-1);
 	let loaded = $state(false);
-	/** how much of it has been read, from 0 to 1 */
-	let far = $state(0);
 	let listed = $state(false);
 	/** on the way to a heading that was picked: it stays the one marked */
 	let going: ReturnType<typeof setTimeout> | undefined;
@@ -215,11 +242,11 @@
 	});
 	let before: Place | null = null;
 	$effect.pre(() => {
-		void [shape, full];
+		void [shape, full, started];
 		before = untrack(placeNow);
 	});
 	$effect(() => {
-		void [shape, full];
+		void [shape, full, started];
 		if (before) untrack(() => goBackTo(before!));
 	});
 
@@ -289,7 +316,8 @@
 		if (e.key === 'h' && marker?.highlight()) return e.preventDefault();
 		if (e.key === 'p' && doc && look.time) {
 			e.preventDefault();
-			held = !held;
+			if (started) held = !held;
+			else start();
 			return;
 		}
 		if (e.key === 'f') {
@@ -419,7 +447,11 @@
 						<ArrowLeft />
 					</Button>
 				{/if}
-				<Dialog.Title class="min-w-0 truncate text-[15px] font-semibold">{now.title}</Dialog.Title>
+				<Dialog.Title
+					class={cn('min-w-0 truncate text-[15px] font-semibold', started && 'max-sm:sr-only')}
+				>
+					{now.title}
+				</Dialog.Title>
 				{#if now.kind === 'site'}
 					<span class="shrink-0 text-[13px] text-muted-foreground max-sm:hidden">
 						{host(now.url)}
@@ -427,27 +459,63 @@
 				{/if}
 				<span class="ml-auto flex shrink-0 items-center gap-1">
 					{#if doc && look.time}
-						<!-- the clock is also what stops it -->
-						<Button
-							variant="ghost"
-							size="sm"
-							class={cn(
-								'px-2 text-[13px] font-normal text-muted-foreground tabular-nums',
-								held && 'text-primary'
-							)}
-							aria-label={held ? 'Go on reading' : 'Pause reading'}
-							title="{inWords} {held ? 'Go on' : 'Pause'} (P)"
-							onclick={() => (held = !held)}
-						>
-							{#if held}<Play />{:else}<Pause />{/if}
-							<span class="max-sm:hidden" data-spent>
-								{held
-									? seconds < 1
-										? 'Paused'
-										: `Paused at ${time.replace(' so far', '')}`
-									: time}
-							</span>
-						</Button>
+						{#if started}
+							<!-- the clock is also what stops it -->
+							<Button
+								variant="ghost"
+								size="sm"
+								class={cn('px-2.5 text-[15px] tabular-nums', held && 'text-primary')}
+								aria-label={held ? 'Go on' : 'Pause'}
+								title="{inWords} {held ? 'Go on' : 'Pause'} (P)"
+								onclick={() => (held = !held)}
+							>
+								{#if held}<Play />{:else}<Pause />{/if}
+								<span data-spent>
+									{#if held}<span class="max-sm:hidden">Paused at&nbsp;</span>{/if}{ticking(
+										seconds
+									)}
+									{#if minutes}
+										<span class="font-normal text-muted-foreground max-sm:hidden">
+											of {minutes} min
+										</span>
+									{/if}
+								</span>
+							</Button>
+							{#if race && !held}
+								<span
+									class={cn(
+										'mr-2 text-[13px] whitespace-nowrap tabular-nums max-md:hidden',
+										lead > 0 ? 'text-primary' : 'text-muted-foreground'
+									)}
+									title="The line is how far you’ve read, the dot is your time"
+									data-race
+								>
+									{race}
+								</span>
+							{/if}
+							<Button variant="outline" size="sm" class="mr-1 max-sm:hidden" onclick={finish}>
+								Done
+							</Button>
+						{:else}
+							{#if time}
+								<span
+									class="mr-1 text-[13px] whitespace-nowrap text-muted-foreground tabular-nums max-sm:hidden"
+									title={inWords}
+									data-before
+								>
+									{time}
+								</span>
+							{/if}
+							<Button
+								size="sm"
+								class="mr-1"
+								aria-label="Start reading"
+								title="Start the time (P)"
+								onclick={start}
+							>
+								<Play /> Start<span class="-ml-0.5 max-sm:hidden">reading</span>
+							</Button>
+						{/if}
 					{:else if time}
 						<span
 							class="mr-2 flex items-center gap-1.5 text-[13px] whitespace-nowrap text-muted-foreground tabular-nums max-sm:hidden"
@@ -465,7 +533,7 @@
 										{...props}
 										variant="ghost"
 										size="sm"
-										class="text-muted-foreground lg:hidden"
+										class={cn('text-muted-foreground', !started && 'lg:hidden')}
 									>
 										<ListTree /> <span class="max-sm:sr-only">Contents</span>
 									</Button>
@@ -583,12 +651,25 @@
 					</Dialog.Close>
 				</span>
 				{#if text}
+					<!-- how far they are; while reading, the dot is where their time is: a small race -->
 					<span
-						class="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-primary"
+						class={cn(
+							'absolute inset-x-0 -bottom-px h-0.5 origin-left bg-primary',
+							started && 'h-1'
+						)}
 						style:transform="scaleX({far})"
 						aria-hidden="true"
 						data-far
 					></span>
+					{#if started && minutes}
+						<span
+							class="absolute -bottom-[5px] size-3 -translate-x-1/2 rounded-full border-2 border-popover bg-foreground transition-[left] duration-1000 ease-linear motion-reduce:transition-none"
+							style:left="clamp(0.5rem, {ran * 100}%, calc(100% - 0.5rem))"
+							title="Your time"
+							aria-hidden="true"
+							data-runner
+						></span>
+					{/if}
 				{/if}
 			</header>
 			{#if now.kind === 'picture'}
@@ -601,7 +682,7 @@
 				</div>
 			{:else if text}
 				<div class="flex min-h-0 flex-1">
-					{#if contents.length}
+					{#if contents.length && !started}
 						<Contents
 							{contents}
 							{here}
@@ -710,6 +791,8 @@
 							return at ? ((at.screen * words) / pace.wpm) * 60 : null;
 						}}
 						bind:read={seconds}
+						{started}
+						{start}
 						bind:held
 						bind:claimed
 					/>
