@@ -7,8 +7,10 @@ import {
 	looksLikeDocument,
 	MAX_DOC,
 	minutesToRead,
+	outlineOf,
 	placesOf,
-	splitDocument
+	splitDocument,
+	withoutContents
 } from './docs.js';
 import { parseMarkdown } from './markdown.js';
 
@@ -46,6 +48,29 @@ describe('long texts', () => {
 		expect(find('#%C3%BCber-uns')).toBe(4);
 		expect(find('#nowhere')).toBeUndefined();
 		expect(find('#100%')).toBeUndefined();
+	});
+	it('leaves out the contents its author wrote', () => {
+		const body = '## 1. Lists\n\na\n\n## 2. Tuples\n\nb\n\n### More on `sets`\n\nc';
+		const linked =
+			'- [Lists](#1-lists)\n- [Tuples](https://a.example/x#t)\n  - [More on sets](#more-on-sets)';
+		const left = withoutContents(`Hello\n\n## Contents\n\n${linked}\n\n${body}`);
+		expect(left.replace(/\n{3,}/g, '\n\n')).toBe(`Hello\n\n${body}`);
+		expect(
+			withoutContents(`**Table of contents**\n\n1. Lists\n2. Tuples\n3. More on sets\n\n${body}`)
+		).toBe(body);
+		// a list of other things, one in code, and a text with too few headings stay
+		for (const same of [
+			`- Lists\n- Milk\n- Bread\n\n${body}`,
+			`\`\`\`\n${linked}\n\`\`\`\n\n${body}`,
+			'- One\n- Two\n- Three\n\n## One\n\n## Two'
+		])
+			expect(withoutContents(same)).toBe(same);
+	});
+	it('takes lines in bold for headings when there are no others', () => {
+		const text = '**First:**\n\na **b** c\n\n**Second**\n\n**Third**\n\nd';
+		expect(outlineOf(text).map((h) => h.title)).toEqual(['First', 'Second', 'Third']);
+		expect(outlineOf(`${text}\n\n## A\n\n## B\n\n## C`)).toHaveLength(3);
+		expect(outlineOf('**One**\n\ntext')).toEqual([]);
 	});
 	it('tells how long it takes', () => {
 		expect(minutesToRead('a')).toBe(1);

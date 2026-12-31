@@ -46,10 +46,89 @@ const words = (nodes: Inline[]): string =>
 	nodes.map((n) => ('c' in n ? words(n.c) : n.t === 'img' ? n.alt : n.v)).join('');
 
 /** The headings of a text; `at` is the block, which is also its id in the reader. */
-export function contentsOf(text: string): { at: number; level: number; title: string }[] {
+export type Heading = { at: number; level: number; title: string };
+export function contentsOf(text: string): Heading[] {
 	return parseMarkdown(text).flatMap((b, at) =>
 		b.t === 'h' ? [{ at, level: b.level, title: words(b.c) }] : []
 	);
+}
+
+/** With fewer headings than this, there's nothing to list. */
+const ENOUGH = 3;
+
+/**
+ * The contents we show for a text. Many write their headings as a line in bold: where there
+ * are no real ones to speak of, those count.
+ */
+export function outlineOf(text: string): Heading[] {
+	const headings = contentsOf(text);
+	if (headings.length >= ENOUGH) return headings;
+	const all = parseMarkdown(text).flatMap((b, at): Heading[] => {
+		if (b.t === 'h') return [{ at, level: b.level, title: words(b.c) }];
+		if (b.t !== 'p' || b.lines.length !== 1) return [];
+		const [only, ...more] = b.lines[0];
+		const title = only?.t === 'b' && !more.length ? words(only.c).replace(/:$/, '').trim() : '';
+		return title && title.length <= 80 ? [{ at, level: 4, title }] : [];
+	});
+	return all.length >= ENOUGH ? all : [];
+}
+
+const LISTED = /^\s*(?:[-*•+]|\d+(?:\.\d+)*[.)]?)\s+(.*)$/;
+const CALLED =
+	/^(?:#{1,6}\s+)?[*_]*(?:table of contents|contents|toc|on this page|in this (?:article|page|guide))[*_]*:?[*_]*\s*#*$/i;
+
+/**
+ * A text without the contents its author wrote, where we show our own: a list whose lines are
+ * nearly all names of its headings. What is saved stays as it is.
+ */
+export function withoutContents(text: string): string {
+	const headings = contentsOf(text);
+	if (headings.length < ENOUGH) return text;
+	const find = placesOf(text);
+	const plain = (s: string) => slugOf(s.replace(/^\s*\d+(?:\.\d+)*[.)]?\s+/, ''));
+	const names = new Set(headings.map((h) => plain(h.title)));
+	const leads = (item: string) => {
+		const [only, ...more] = parseInline(item.trim());
+		if (only?.t === 'link' && !more.length && find(only.href) !== undefined) return true;
+		const name = plain(item);
+		return !!name && names.has(name);
+	};
+
+	const lines = text.split('\n');
+	const drop = new Set<number>();
+	let fence: Fence | null = null;
+	for (let i = 0; i < lines.length; i++) {
+		if (fence) {
+			if (fenceEnds(lines[i], fence)) fence = null;
+			continue;
+		}
+		if ((fence = fenceStart(lines[i]))) continue;
+		if (!LISTED.test(lines[i])) continue;
+		const from = i;
+		const items: string[] = [];
+		let last = i;
+		for (; i < lines.length && (!lines[i].trim() || LISTED.test(lines[i])); i++) {
+			const m = LISTED.exec(lines[i]);
+			if (!m) continue;
+			items.push(m[1]);
+			last = i;
+		}
+		i = last;
+		if (items.length < ENOUGH || items.filter(leads).length < items.length * 0.8) continue;
+		for (let n = from; n <= last; n++) drop.add(n);
+		// and what it was called, unless there's more under that
+		let above = from - 1;
+		while (above >= 0 && !lines[above].trim()) above--;
+		const next = lines.slice(last + 1).find((l) => l.trim());
+		if (above >= 0 && CALLED.test(lines[above].trim()))
+			if (!lines[above].startsWith('#') || !next || /^#{1,6}\s/.test(next)) drop.add(above);
+	}
+	return drop.size
+		? lines
+				.filter((_, n) => !drop.has(n))
+				.join('\n')
+				.trim()
+		: text;
 }
 
 /** What a heading is called in a link to it, the way GitHub does: "The `for` loop" is the-for-loop. */

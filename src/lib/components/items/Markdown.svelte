@@ -126,7 +126,8 @@
 					</h5>
 				{/if}
 			{:else if b.t === 'p'}
-				<p>{@render lines(b.lines)}</p>
+				<!-- a line in bold may be a heading in the contents -->
+				<p id={doc ? `doc-${bi}` : undefined}>{@render lines(b.lines)}</p>
 			{:else if b.t === 'ul'}
 				<ul class="grid list-disc gap-0.5 pl-5 marker:text-muted-foreground">
 					{#each b.items as item, i (i)}

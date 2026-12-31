@@ -526,12 +526,38 @@ async function contents() {
 	await paste(box, `<h1>With contents</h1>${toc}${parts.join('')}`, plain);
 	await page.keyboard.press('Enter');
 	const note = page.locator('main [data-long-text]').first();
-	await note.getByRole('link', { name: 'Go to 4' }).click();
-	await atTop('Part 4');
-	check('contents in a note open the reader at their heading', true);
-	await reader.locator('article').getByRole('link', { name: 'Go to 3' }).click();
+	await note.waitFor();
+	check(
+		'its own contents are left out of what is shown',
+		!(await note.innerText()).includes('Go to 4')
+	);
+	await note.getByRole('button', { name: /Read all of it/ }).click();
+	const nav = reader.getByRole('navigation', { name: 'Contents' });
+	await nav.waitFor();
+	check(
+		'and out of the reader',
+		!(await reader.locator('article').innerText()).includes('Go to 4')
+	);
+	check('ours has every part', (await nav.locator('button').count()) === 6);
+	await page.waitForTimeout(400);
+	await page.screenshot({ path: `${out}/reader-ours.png` });
+	await nav.getByRole('button', { name: /Part 6/ }).click();
+	await page.waitForTimeout(1200);
+	check(
+		'the last one is marked, however short',
+		(await nav.locator('[aria-current]').innerText()).includes('Part 6')
+	);
+	await page.setViewportSize({ width: 390, height: 800 });
+	check('on a phone it is out of the way', !(await nav.isVisible()));
+	await reader.getByRole('button', { name: 'Contents' }).click();
+	const small = page.locator('[data-slot="popover-content"]');
+	await small.waitFor();
+	await page.waitForTimeout(300);
+	await page.screenshot({ path: `${out}/reader-ours-phone.png` });
+	await small.getByRole('button', { name: /Part 3/ }).click();
 	await atTop('Part 3');
-	check('contents in the reader lead to their heading', page.url().startsWith(B));
+	check('and leads there from its button', !(await small.isVisible()));
+	await page.setViewportSize({ width: 1280, height: 860 });
 	await page.keyboard.press('Escape');
 	await reader.waitFor({ state: 'detached' });
 
@@ -543,10 +569,16 @@ async function contents() {
 		.locator('main li')
 		.getByRole('link', { name: /sindresorhus/ })
 		.click();
-	const link = reader.locator('article').getByRole('link', { name: 'Databases', exact: true });
-	await link.first().click();
+	await reader.locator('nav').getByRole('button', { name: 'Databases', exact: true }).click();
 	await atTop('Databases');
-	check('contents of a site read as text lead to their heading', true);
+	await page.waitForTimeout(900);
+	check(
+		'a site read as text has ours too',
+		(await reader
+			.locator('article')
+			.getByRole('link', { name: 'Databases', exact: true })
+			.count()) === 0
+	);
 	await page.screenshot({ path: `${out}/reader-contents.png` });
 	await page.keyboard.press('Escape');
 	await reader.waitFor({ state: 'detached' });

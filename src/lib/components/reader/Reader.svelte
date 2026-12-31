@@ -7,14 +7,17 @@
 	import { afterNavigate } from '$app/navigation';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
+	import ListTree from '@lucide/svelte/icons/list-tree';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 	import X from '@lucide/svelte/icons/x';
 	import Markdown from '#lib/components/items/Markdown.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Popover from '#lib/components/ui/popover/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { contentsOf, minutesToRead, placesOf } from '#lib/docs.js';
+	import { minutesToRead, outlineOf, placesOf, withoutContents } from '#lib/docs.js';
 	import { frameUrl } from '#lib/framing.js';
 	import { cn } from '#lib/utils.js';
+	import Contents from './Contents.svelte';
 	import { canShow, read, reader, textOf } from './reader.svelte.js';
 
 	const now = $derived(reader.stack.at(-1));
@@ -37,21 +40,29 @@
 		});
 		return () => (live = false);
 	});
-	const text = $derived<Text | null>(
+	const whole = $derived<Text | null>(
 		now?.kind === 'text' ? now : now?.kind === 'site' && typeof site === 'object' ? site : null
 	);
-	const contents = $derived(text ? contentsOf(text.text) : []);
+	/** without its author's contents: ours are beside it */
+	const text = $derived(whole && { ...whole, text: withoutContents(whole.text) });
+	const contents = $derived(text ? outlineOf(text.text) : []);
 	const find = $derived(placesOf(text?.text ?? ''));
-	const top = $derived(Math.min(...contents.map((c) => c.level)));
 	const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
 	let page = $state<HTMLElement>();
 	let here = $state(-1);
 	let loaded = $state(false);
+	/** how much of it has been read, from 0 to 1 */
+	let far = $state(0);
+	let listed = $state(false);
+	/** on the way to a heading that was picked: it stays the one marked */
+	let going: ReturnType<typeof setTimeout> | undefined;
 	$effect(() => {
 		void now;
 		void text;
 		loaded = false;
+		far = 0;
+		listed = false;
 		here = contents[0]?.at ?? -1;
 		page?.scrollTo({ top: 0 });
 		// a link to a place in it begins there
@@ -65,18 +76,32 @@
 	/** The heading being read: the last one above the middle of the page. */
 	function onscroll() {
 		if (!page) return;
+		const rest = page.scrollHeight - page.clientHeight;
+		far = rest > 0 ? Math.min(1, page.scrollTop / rest) : 0;
+		if (going) return;
 		const line = page.getBoundingClientRect().top + 120;
 		let at = contents[0]?.at ?? -1;
 		for (const c of contents) {
 			const el = document.getElementById(`doc-${c.at}`);
 			if (el && el.getBoundingClientRect().top <= line) at = c.at;
 		}
-		here = at;
+		// the last ones may be too short to get to the top
+		here = rest > 0 && page.scrollTop >= rest - 2 ? (contents.at(-1)?.at ?? -1) : at;
 	}
-	const go = (at: number) =>
+	const arrived = () => {
+		clearTimeout(going);
+		going = undefined;
+	};
+	function go(at: number) {
+		if (contents.some((c) => c.at === at)) here = at;
+		listed = false;
+		clearTimeout(going);
+		// not every browser says when it's there
+		going = setTimeout(arrived, 1500);
 		document.getElementById(`doc-${at}`)?.scrollIntoView({
 			behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 		});
+	}
 
 	/** A link to a heading of this same text. */
 	const place = (href: string) => {
@@ -146,7 +171,7 @@
 		class="h-[94dvh] gap-0 overflow-hidden p-0 pb-0 sm:h-[94dvh] sm:max-h-[94dvh] sm:max-w-[min(80rem,96vw)] sm:pb-0"
 	>
 		{#if now}
-			<header class="flex h-14 shrink-0 items-center gap-2 border-b px-3 sm:px-5">
+			<header class="relative flex h-14 shrink-0 items-center gap-2 border-b px-3 sm:px-5">
 				{#if reader.stack.length > 1}
 					<Button
 						variant="ghost"
@@ -165,6 +190,25 @@
 						.join(' · ')}
 				</span>
 				<span class="ml-auto flex shrink-0 items-center gap-1">
+					{#if contents.length}
+						<Popover.Root bind:open={listed}>
+							<Popover.Trigger>
+								{#snippet child({ props })}
+									<Button
+										{...props}
+										variant="ghost"
+										size="sm"
+										class="text-muted-foreground lg:hidden"
+									>
+										<ListTree /> <span class="max-sm:sr-only">Contents</span>
+									</Button>
+								{/snippet}
+							</Popover.Trigger>
+							<Popover.Content align="end" class="w-80 max-w-[calc(100vw-2rem)] p-0">
+								<Contents {contents} {here} {go} class="max-h-[60dvh] p-4" />
+							</Popover.Content>
+						</Popover.Root>
+					{/if}
 					{#if now.kind !== 'text'}{@render newTab(now.url)}{/if}
 					<Dialog.Close>
 						{#snippet child({ props })}
@@ -174,6 +218,14 @@
 						{/snippet}
 					</Dialog.Close>
 				</span>
+				{#if text}
+					<span
+						class="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-primary"
+						style:transform="scaleX({far})"
+						aria-hidden="true"
+						data-far
+					></span>
+				{/if}
 			</header>
 			{#if now.kind === 'picture'}
 				<div class="grid min-h-0 flex-1 place-items-center overflow-auto bg-muted/40 p-4 sm:p-8">
@@ -185,33 +237,18 @@
 				</div>
 			{:else if text}
 				<div class="flex min-h-0 flex-1">
-					{#if contents.length > 2}
-						<nav
-							class="w-68 shrink-0 overflow-y-auto border-r py-6 pr-3 pl-5 text-sm max-lg:hidden"
-							aria-label="Contents"
-						>
-							<ul class="grid gap-0.5">
-								{#each contents as c (c.at)}
-									<li style:padding-left="{(c.level - top) * 0.875}rem">
-										<button
-											type="button"
-											aria-current={here === c.at ? 'location' : undefined}
-											class={cn(
-												'block w-full rounded-md px-2 py-1 text-left leading-5 outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
-												here === c.at ? 'font-medium text-primary' : 'text-muted-foreground'
-											)}
-											onclick={() => go(c.at)}
-										>
-											{c.title}
-										</button>
-									</li>
-								{/each}
-							</ul>
-						</nav>
+					{#if contents.length}
+						<Contents
+							{contents}
+							{here}
+							{go}
+							class="w-72 shrink-0 border-r py-7 pr-4 pl-6 max-lg:hidden"
+						/>
 					{/if}
 					<div
 						bind:this={page}
 						{onscroll}
+						onscrollend={arrived}
 						data-reading
 						class="min-w-0 flex-1 overflow-y-auto px-5 pt-8 pb-24 outline-none sm:px-10 sm:pt-10"
 					>
