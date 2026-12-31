@@ -23,12 +23,13 @@
 	import Markdown from '#lib/components/items/Markdown.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
+	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import * as Popover from '#lib/components/ui/popover/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { countWords, minutesFor, outlineOf, placesOf, withoutContents } from '#lib/docs.js';
 	import { frameUrl } from '#lib/framing.js';
 	import { cn } from '#lib/utils.js';
-	import { progress, spent, ticking } from '#lib/reading-clock.js';
+	import { progress, raceOf, spent, ticking } from '#lib/reading-clock.js';
 	import { toast } from 'svelte-sonner';
 	import { PaceMeter } from '#lib/pace.js';
 	import { learnPace, paceNow } from './pace.svelte.js';
@@ -131,7 +132,7 @@
 			return () => clearInterval(look);
 		});
 	});
-	/** "Start reading": the time runs, and there's little else but the text */
+	/** "Start reading": the time runs */
 	const started = $derived(!!doc && look.time && reader.reading.includes(doc));
 	let before0 = 0;
 	function start() {
@@ -150,15 +151,9 @@
 	let far = $state(0);
 	/** the time against the length of the text: 1 = all of it is used */
 	const ran = $derived(minutes ? Math.min(1, seconds / (minutes * 60)) : 0);
-	/** whole minutes the text is ahead of the time; below 0 it's behind */
-	const lead = $derived(Math.trunc(far * minutes - seconds / 60));
-	const race = $derived(
-		!minutes || (far > 0.98 && lead <= 0) || !lead
-			? ''
-			: lead > 0
-				? `${lead} min ahead`
-				: `${-lead} min behind`
-	);
+	/** by how many seconds the text is ahead of the time; below 0 it's behind */
+	const lead = $derived(minutes ? far * minutes * 60 - seconds : 0);
+	const race = $derived(minutes ? raceOf(lead) : '');
 	const time = $derived(progress(doc && look.time ? seconds : 0, minutes));
 	const inWords = $derived(
 		[
@@ -242,11 +237,11 @@
 	});
 	let before: Place | null = null;
 	$effect.pre(() => {
-		void [shape, full, started];
+		void [shape, full];
 		before = untrack(placeNow);
 	});
 	$effect(() => {
-		void [shape, full, started];
+		void [shape, full];
 		if (before) untrack(() => goBackTo(before!));
 	});
 
@@ -485,7 +480,9 @@
 								<span
 									class={cn(
 										'mr-2 text-[13px] whitespace-nowrap tabular-nums max-md:hidden',
-										lead > 0 ? 'text-primary' : 'text-muted-foreground'
+										race.endsWith('ahead') && 'text-primary',
+										race.endsWith('behind') && 'text-foreground',
+										race === 'on pace' && 'text-muted-foreground'
 									)}
 									title="The line is how far you’ve read, the dot is your time"
 									data-race
@@ -493,9 +490,10 @@
 									{race}
 								</span>
 							{/if}
-							<Button variant="outline" size="sm" class="mr-1 max-sm:hidden" onclick={finish}>
-								Done
-							</Button>
+							<!-- only once it's paused: beside a running clock it's pressed by mistake -->
+							{#if held}
+								<Button variant="outline" size="sm" class="mr-1" onclick={finish}>Finish</Button>
+							{/if}
 						{:else}
 							{#if time}
 								<span
@@ -533,7 +531,7 @@
 										{...props}
 										variant="ghost"
 										size="sm"
-										class={cn('text-muted-foreground', !started && 'lg:hidden')}
+										class="text-muted-foreground lg:hidden"
 									>
 										<ListTree /> <span class="max-sm:sr-only">Contents</span>
 									</Button>
@@ -597,7 +595,7 @@
 										{...props}
 										variant="ghost"
 										size="icon-sm"
-										class="text-muted-foreground"
+										class={cn('text-muted-foreground', held && 'max-sm:hidden')}
 										aria-label="How it looks"
 										title="How it looks"
 									>
@@ -635,7 +633,7 @@
 					<Button
 						variant="ghost"
 						size="icon-sm"
-						class="text-muted-foreground"
+						class={cn('text-muted-foreground', held && 'max-sm:hidden')}
 						aria-label={full ? 'Leave full screen' : 'Full screen'}
 						title={full ? 'Leave full screen (F or Esc)' : 'Full screen (F)'}
 						onclick={() => setFull(!full)}
@@ -662,13 +660,39 @@
 						data-far
 					></span>
 					{#if started && minutes}
-						<span
-							class="absolute -bottom-[5px] size-3 -translate-x-1/2 rounded-full border-2 border-popover bg-foreground transition-[left] duration-1000 ease-linear motion-reduce:transition-none"
-							style:left="clamp(0.5rem, {ran * 100}%, calc(100% - 0.5rem))"
-							title="Your time"
-							aria-hidden="true"
-							data-runner
-						></span>
+						<Tooltip.Root delayDuration={100}>
+							<Tooltip.Trigger>
+								{#snippet child({ props })}
+									<!-- larger than it looks, to be easy to point at -->
+									<button
+										{...props}
+										type="button"
+										class="group/dot absolute -bottom-3 z-10 grid size-6 -translate-x-1/2 cursor-help place-items-center rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50 motion-safe:transition-[left] motion-safe:duration-1000 motion-safe:ease-linear"
+										style:left="clamp(0.75rem, {ran * 100}%, calc(100% - 0.75rem))"
+										aria-label="Your time"
+										data-runner
+									>
+										<span
+											class="size-3 rounded-full border-2 border-popover bg-foreground transition-transform group-hover/dot:scale-125"
+										></span>
+									</button>
+								{/snippet}
+							</Tooltip.Trigger>
+							<Tooltip.Content
+								side="bottom"
+								class="block max-w-64 px-3.5 py-2.5 text-[13px] leading-5"
+								style={theme}
+								data-runner-says
+							>
+								<span class="block font-medium">
+									The dot is your time: {ticking(seconds)} of {minutes} min
+								</span>
+								<span class="mt-0.5 block text-muted-foreground">
+									The line is how far you’ve read.
+									{race === 'on pace' ? 'You’re right on your pace.' : `You’re ${race}.`}
+								</span>
+							</Tooltip.Content>
+						</Tooltip.Root>
 					{/if}
 				{/if}
 			</header>
@@ -682,7 +706,7 @@
 				</div>
 			{:else if text}
 				<div class="flex min-h-0 flex-1">
-					{#if contents.length && !started}
+					{#if contents.length}
 						<Contents
 							{contents}
 							{here}
