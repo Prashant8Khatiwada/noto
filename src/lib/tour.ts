@@ -210,7 +210,7 @@ export const TOURS: Tour[] = [
 		hint: 'Running, reading, saving, quitting',
 		goal: 'Still doing it',
 		intro:
-			'No streaks here and nothing turns red. A road doesn’t mind a week off: the next stop is still the next stop.',
+			'A streak counts the days you moved on. One or two days off don’t break it, and nothing turns red: the next stop is still the next stop.',
 		stops: [
 			{
 				title: 'Make it a little harder each week',

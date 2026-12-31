@@ -34,6 +34,8 @@
 	import NoteDialog from '#lib/components/items/NoteDialog.svelte';
 	import { drop } from '#lib/components/items/sticky.svelte.js';
 	import StickyNotes from '#lib/components/items/StickyNotes.svelte';
+	import Moment from '#lib/components/streak/Moment.svelte';
+	import StandingMenu from '#lib/components/streak/StandingMenu.svelte';
 	import ThemeToggle from '#lib/components/app/ThemeToggle.svelte';
 	import Logo from '#lib/components/app/Logo.svelte';
 	import { terms } from '#lib/terms.js';
@@ -333,6 +335,7 @@
 					<span class="hidden lg:inline">Search or jump to…</span>
 					<Kbd class="ml-auto hidden lg:inline-flex">⌘K</Kbd>
 				</Button>
+				<StandingMenu standing={data.standing} />
 				{@render notes()}
 			</div>
 		</header>
@@ -347,6 +350,7 @@
 <!-- a note opened from the search box -->
 <NoteDialog bind:open={ui.noteOpen} note={ui.note} />
 <Notifier hour={data.reminderHour} />
+<Moment standing={data.standing} />
 <CommandPalette />
 <Shortcuts />
 <GuidedTour />

@@ -170,6 +170,12 @@ export type WalkTick = Prisma.WalkTickModel
  */
 export type JournalPage = Prisma.JournalPageModel
 /**
+ * Model StreakDay
+ * A day someone moved on a road (ticked a step, wrote a page), or restored their streak on,
+ * in their own time zone.
+ */
+export type StreakDay = Prisma.StreakDayModel
+/**
  * Model WalkWave
  * The last time one waved at the other.
  */

@@ -2,6 +2,7 @@ import { deserialize } from '$app/forms';
 import { invalidateAll } from '$app/navigation';
 import { resolve } from '$app/paths';
 import { toast } from 'svelte-sonner';
+import { celebrate } from '#lib/components/streak/moment.svelte.js';
 
 export type ItemAction =
 	| 'status'
@@ -66,6 +67,6 @@ export async function postItem(
 	const data = await sendItem(action, fields);
 	if (!data) return null;
 	await invalidateAll();
-	if (success) toast.success(success);
+	if (!celebrate(data) && success) toast.success(success);
 	return data;
 }

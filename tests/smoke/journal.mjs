@@ -61,9 +61,15 @@ try {
 		!(await side.getByText('Write about').count())
 	);
 	await side.getByRole('checkbox', { name: 'Install Python' }).click();
-	const ask = side.getByRole('link', { name: 'Write about it' });
+	const ask = page.getByRole('dialog').getByRole('link', { name: 'Write about it' });
 	await ask.waitFor();
-	check('a tick gives no points', !(await page.getByText(/^\d+ points$/).count()));
+	const standing = page.getByRole('button', { name: /^Streak:/ });
+	check(
+		'a tick gives no points, but a day',
+		(await standing.getAttribute('aria-label')) === 'Streak: 1 day so far. 0 points'
+	);
+	await page.waitForTimeout(1600);
+	await page.screenshot({ path: `${out}/moment.png` });
 	check(
 		'the next stop is open at once',
 		await side.getByText('Write a first program').first().isVisible()
@@ -117,7 +123,7 @@ try {
 		'it is a page with its own title',
 		await page.getByRole('heading', { name: 'The day it said hello' }).isVisible()
 	);
-	check('and earned its points', await page.getByText('10 points').isVisible());
+	check('and earned its points', await page.getByText('10 points', { exact: true }).isVisible());
 	const picture = page.getByRole('img', { name: /Your page as a picture/ });
 	await picture.evaluate((/** @type {HTMLImageElement} */ i) => i.decode());
 	await page.waitForTimeout(500);
@@ -184,7 +190,7 @@ try {
 	check('a stop has to be reached first', ahead.status() === 303);
 	const beside = other.getByRole('complementary', { name: 'This stop' });
 	await beside.getByRole('checkbox', { name: 'Install Python' }).click();
-	await beside.getByRole('link', { name: 'Write about it' }).click();
+	await other.getByRole('dialog').getByRole('link', { name: 'Write about it' }).click();
 	await other.waitForURL(/\/journal\/new/);
 	await other.waitForLoadState('networkidle');
 	await other.locator('#answer').fill('This is what the one walking along wrote.');
@@ -199,20 +205,23 @@ try {
 	await page.waitForLoadState('networkidle');
 	check('the road counts them', await page.getByRole('link', { name: '10 points' }).isVisible());
 	await side.getByRole('checkbox', { name: 'Write a first program' }).click();
-	await side.getByRole('link', { name: 'Write about it' }).click();
+	await page.getByRole('dialog').getByRole('link', { name: 'Write about it' }).click();
 	await page.waitForURL(/\/journal\/new/);
 	await page.waitForLoadState('networkidle');
 	await box.fill('good good good good good good good good good good good good good good good');
 	await page.getByRole('button', { name: 'The photo' }).click();
 	await page.getByRole('button', { name: 'Save the page' }).click();
 	await page.waitForURL(/\/journal\/[0-9a-f-]{36}$/);
-	check('empty words are kept, without points', !(await page.getByText('10 points').count()));
+	check(
+		'empty words are kept, without points',
+		!(await page.getByText('10 points', { exact: true }).count())
+	);
 
 	// written freely: what was answered goes along, and the buttons format it
 	await page.goto(road);
 	await page.waitForLoadState('networkidle');
 	await side.getByRole('checkbox', { name: 'Read about lists' }).click();
-	await side.getByRole('link', { name: 'Write about it' }).click();
+	await page.getByRole('dialog').getByRole('link', { name: 'Write about it' }).click();
 	await page.waitForURL(/\/journal\/new/);
 	await page.waitForLoadState('networkidle');
 	await box.fill('It began with a shopping list.');
@@ -273,7 +282,7 @@ try {
 			(await sheet.locator('li').count()) === 2 &&
 			(await sheet.getByRole('img').count()) === 1
 	);
-	check('with the same points', await page.getByText('10 points').isVisible());
+	check('with the same points', await page.getByText('10 points', { exact: true }).isVisible());
 	await page
 		.getByRole('img', { name: /Your page as a picture/ })
 		.evaluate((/** @type {HTMLImageElement} */ i) => i.decode());

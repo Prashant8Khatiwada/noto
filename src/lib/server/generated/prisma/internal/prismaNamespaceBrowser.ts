@@ -81,6 +81,7 @@ export const ModelName = {
   Walker: 'Walker',
   WalkTick: 'WalkTick',
   JournalPage: 'JournalPage',
+  StreakDay: 'StreakDay',
   WalkWave: 'WalkWave',
   OAuthClient: 'OAuthClient',
   OAuthCode: 'OAuthCode',
@@ -532,6 +533,16 @@ export const JournalPageScalarFieldEnum = {
 } as const
 
 export type JournalPageScalarFieldEnum = (typeof JournalPageScalarFieldEnum)[keyof typeof JournalPageScalarFieldEnum]
+
+
+export const StreakDayScalarFieldEnum = {
+  userId: 'userId',
+  day: 'day',
+  moved: 'moved',
+  restored: 'restored'
+} as const
+
+export type StreakDayScalarFieldEnum = (typeof StreakDayScalarFieldEnum)[keyof typeof StreakDayScalarFieldEnum]
 
 
 export const WalkWaveScalarFieldEnum = {

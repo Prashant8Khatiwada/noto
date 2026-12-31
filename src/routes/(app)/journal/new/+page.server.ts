@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { requireUser } from '#lib/server/guard.js';
 import { readPage } from '#lib/server/journal-form.js';
 import { stopFor, writePage } from '#lib/server/repositories/journal.js';
+import { moveOn } from '#lib/server/repositories/streak.js';
+import { userToday } from '#lib/server/user-day.js';
 import type { Actions, PageServerLoad } from './$types';
 
 const stopOf = (url: URL) => z.uuid().safeParse(url.searchParams.get('stop')).data;
@@ -20,7 +22,7 @@ export const load: PageServerLoad = async ({ parent, url }) => {
 };
 
 export const actions = {
-	default: async ({ request, locals, url }) => {
+	default: async ({ request, locals, url, cookies }) => {
 		const user = requireUser(locals);
 		const { page, error: wrong } = await readPage(request);
 		if (!page) return fail(400, { journalError: wrong });
@@ -29,6 +31,7 @@ export const actions = {
 		if (saved === 'missing') return fail(404, { journalError: 'That stop is gone.' });
 		if (saved === 'ahead')
 			return fail(400, { journalError: 'Finish the stop first, then write about it.' });
+		await moveOn(user.id, userToday(cookies));
 		redirect(303, `/journal/${saved.id}`);
 	}
 } satisfies Actions;

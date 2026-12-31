@@ -487,6 +487,36 @@
 .appear {
 	animation: appear 260ms ease-out both;
 }
+/* Something reached: it jumps into place, with little lines around it */
+.pop {
+	transform-box: fill-box;
+	transform-origin: center;
+	animation: pop 480ms cubic-bezier(0.34, 1.7, 0.5, 1) both;
+}
+.burst {
+	transform-box: view-box;
+	transform-origin: 160px 56px;
+	animation: burst 900ms ease-out both;
+}
+@keyframes pop {
+	from {
+		opacity: 0;
+		transform: scale(0.3);
+	}
+}
+@keyframes burst {
+	from {
+		opacity: 0;
+		transform: scale(0.55);
+	}
+	35% {
+		opacity: 1;
+	}
+	to {
+		opacity: 0;
+		transform: scale(1.25);
+	}
+}
 @keyframes pencil {
 	from {
 		stroke-dashoffset: 1;
@@ -499,7 +529,11 @@
 }
 @media (prefers-reduced-motion: reduce) {
 	.pencil,
+	.pop,
 	.appear {
 		animation: none;
+	}
+	.burst {
+		display: none;
 	}
 }

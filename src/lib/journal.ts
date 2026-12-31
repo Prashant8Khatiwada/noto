@@ -100,6 +100,17 @@ export function otherAsk(id: string): Ask {
 const placeOf = (id: string): Place | undefined =>
 	id === FREE ? 'part' : SLOTS[slotOf(id)]?.place;
 
+/** A stop someone just got to. */
+export type Reached = {
+	id: string;
+	stop: string;
+	road: string;
+	place: number;
+	places: number;
+	/** with it the whole road is done */
+	finished: boolean;
+};
+
 export const MOST = 5000;
 /** Of a page written freely. */
 export const MOST_FREE = 50_000;

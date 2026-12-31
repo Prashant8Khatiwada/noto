@@ -155,7 +155,10 @@ await p.keyboard.type('Alphabet');
 await p.getByRole('button', { name: 'Save', exact: true }).click();
 await p.waitForURL(/\/roadmap\/[0-9a-f-]{36}$/);
 const road = new URL(p.url()).pathname;
+/** a finished stop asks how to go on */
+const moveOn = () => p.getByRole('button', { name: 'Move on without points' }).click();
 await p.getByRole('checkbox', { name: 'D', exact: true }).click();
+await moveOn();
 await p.getByText('Anything at all').waitFor();
 const link = await p.getByRole('link', { name: 'Read B' }).getAttribute('href');
 check(
@@ -167,6 +170,7 @@ check('and what is written above it', (await p.getByText('Day 1').count()) === 2
 await p.getByRole('checkbox', { name: 'B', exact: true }).click();
 await p.waitForTimeout(400);
 await p.getByRole('checkbox', { name: 'C', exact: true }).click();
+await moveOn();
 await p.getByRole('heading', { name: 'E', exact: true }).waitFor();
 check('one of a choice is enough to finish a stop', true);
 
@@ -202,6 +206,7 @@ check(
 	text
 );
 await p.getByRole('checkbox', { name: 'G', exact: true }).click();
+await moveOn();
 await p.getByRole('heading', { name: 'H', exact: true }).waitFor();
 await go(road);
 check('the same road in both places', await p.getByText('4 of 5 done').isVisible());
