@@ -3,7 +3,7 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import ArrowDownUp from '@lucide/svelte/icons/arrow-down-up';
-	import Scale from '@lucide/svelte/icons/scale';
+	import DecisionIcon from '#lib/components/app/icons/DecisionIcon.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Share2 from '@lucide/svelte/icons/share-2';
 	import { toast } from 'svelte-sonner';
@@ -135,7 +135,7 @@
 	{/snippet}
 	{#snippet actions()}
 		<Button variant="outline" onclick={() => (deciding = true)}>
-			<Scale /> Record a decision
+			<DecisionIcon /> Record a decision
 		</Button>
 		<Button variant="outline" onclick={() => (sharing = true)}>
 			<Share2 /> Share

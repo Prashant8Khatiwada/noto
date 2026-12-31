@@ -9,31 +9,31 @@
 	import { toggleMode } from 'mode-watcher';
 	import { Command as CommandPrimitive } from 'bits-ui';
 	import Circle from '@lucide/svelte/icons/circle';
-	import History from '@lucide/svelte/icons/history';
+	import ActivityIcon from '#lib/components/app/icons/ActivityIcon.svelte';
 	import CalendarCheck from '@lucide/svelte/icons/calendar-check';
-	import Compass from '@lucide/svelte/icons/compass';
-	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
+	import ExploreIcon from '#lib/components/app/icons/ExploreIcon.svelte';
+	import LoopsIcon from '#lib/components/app/icons/LoopsIcon.svelte';
 	import BookOpen from '@lucide/svelte/icons/book-open';
-	import CircleHelp from '@lucide/svelte/icons/circle-help';
+	import HelpIcon from '#lib/components/app/icons/HelpIcon.svelte';
 	import Plug from '@lucide/svelte/icons/plug';
 	import Code from '@lucide/svelte/icons/code';
 	import CornerDownLeft from '@lucide/svelte/icons/corner-down-left';
 	import FileText from '@lucide/svelte/icons/file-text';
 	import Keyboard from '@lucide/svelte/icons/keyboard';
-	import Milestone from '@lucide/svelte/icons/milestone';
-	import Layers from '@lucide/svelte/icons/layers';
-	import Library from '@lucide/svelte/icons/library';
+	import RoadmapIcon from '#lib/components/app/icons/RoadmapIcon.svelte';
+	import ProjectsIcon from '#lib/components/app/icons/ProjectsIcon.svelte';
+	import KnowledgeIcon from '#lib/components/app/icons/KnowledgeIcon.svelte';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
-	import MessagesSquare from '@lucide/svelte/icons/messages-square';
+	import ImportIcon from '#lib/components/app/icons/ImportIcon.svelte';
 	import MoonStar from '@lucide/svelte/icons/moon-star';
 	import PenLine from '@lucide/svelte/icons/pen-line';
-	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
-	import Scale from '@lucide/svelte/icons/scale';
+	import JournalIcon from '#lib/components/app/icons/JournalIcon.svelte';
+	import DecisionIcon from '#lib/components/app/icons/DecisionIcon.svelte';
 	import Search from '@lucide/svelte/icons/search';
-	import Settings from '@lucide/svelte/icons/settings';
+	import SettingsIcon from '#lib/components/app/icons/SettingsIcon.svelte';
 	import UserRound from '@lucide/svelte/icons/user-round';
 	import StickyNote from '@lucide/svelte/icons/sticky-note';
-	import Sun from '@lucide/svelte/icons/sun';
+	import TodayIcon from '#lib/components/app/icons/TodayIcon.svelte';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import * as Command from '#lib/components/ui/command/index.js';
 	import { Kbd } from '#lib/components/ui/kbd/index.js';
@@ -48,7 +48,7 @@
 
 	type Entry = {
 		label: string;
-		icon: typeof Sun;
+		icon: typeof TodayIcon;
 		keys?: string;
 		also?: string;
 		run: () => unknown;
@@ -66,7 +66,7 @@
 	const to = (href: string) => () => goto(href);
 
 	const pages: Entry[] = [
-		{ label: terms.today.label, icon: Sun, keys: 'G T', run: to(resolve('/(app)/today')) },
+		{ label: terms.today.label, icon: TodayIcon, keys: 'G T', run: to(resolve('/(app)/today')) },
 		{
 			label: 'Look back at the week',
 			icon: CalendarCheck,
@@ -75,42 +75,47 @@
 		},
 		{
 			label: 'Explore roadmaps',
-			icon: Compass,
+			icon: ExploreIcon,
 			keys: 'G E',
 			also: 'published community find others',
 			run: to(resolve('/(app)/discover'))
 		},
 		{
 			label: terms.roadmap.label,
-			icon: Milestone,
+			icon: RoadmapIcon,
 			keys: 'G R',
 			also: 'plan map progress',
 			run: to(resolve('/(app)/roadmap'))
 		},
 		{
 			label: terms.journal.label,
-			icon: NotebookPen,
+			icon: JournalIcon,
 			keys: 'G J',
 			also: 'write story share picture post points',
 			run: to(resolve('/(app)/journal'))
 		},
 		{
 			label: terms.loops.label,
-			icon: CircleDashed,
+			icon: LoopsIcon,
 			keys: 'G O',
 			also: 'questions to-dos tasks',
 			run: to(resolve('/(app)/open-loops'))
 		},
-		{ label: terms.projects.label, icon: Layers, keys: 'G P', run: to(resolve('/(app)/projects')) },
+		{
+			label: terms.projects.label,
+			icon: ProjectsIcon,
+			keys: 'G P',
+			run: to(resolve('/(app)/projects'))
+		},
 		{
 			label: terms.decisions.label,
-			icon: Scale,
+			icon: DecisionIcon,
 			keys: 'G D',
 			run: to(resolve('/(app)/decisions'))
 		},
 		{
 			label: terms.knowledge.label,
-			icon: Library,
+			icon: KnowledgeIcon,
 			keys: 'G K',
 			also: 'notes tags search',
 			run: to(resolve('/(app)/knowledge'))
@@ -124,20 +129,20 @@
 		},
 		{
 			label: terms.importChat.label,
-			icon: MessagesSquare,
+			icon: ImportIcon,
 			keys: 'G I',
 			also: 'conversations chatgpt claude gemini paste',
 			run: to(resolve('/(app)/import'))
 		},
 		{
 			label: terms.activity.label,
-			icon: History,
+			icon: ActivityIcon,
 			also: 'log history what i did deleted',
 			run: to(resolve('/(app)/activity'))
 		},
 		{
 			label: 'Settings',
-			icon: Settings,
+			icon: SettingsIcon,
 			keys: 'G S',
 			also: 'ai key reminders export import data',
 			run: to(resolve('/(app)/settings'))
@@ -174,11 +179,11 @@
 			keys: '⌘ J',
 			run: () => (ui.notes = true)
 		},
-		{ label: 'Record a decision', icon: Scale, run: () => (ui.deciding = true) },
+		{ label: 'Record a decision', icon: DecisionIcon, run: () => (ui.deciding = true) },
 		{
 			// typing /tour finds it too
 			label: 'Show me around',
-			icon: CircleHelp,
+			icon: HelpIcon,
 			keys: '/tour',
 			also: '/tour take the tour intro help',
 			run: () => startTour()
@@ -258,9 +263,9 @@
 	const hitIcon = {
 		note: FileText,
 		todo: Circle,
-		question: CircleHelp,
-		decision: Scale,
-		road: Milestone
+		question: HelpIcon,
+		decision: DecisionIcon,
+		road: RoadmapIcon
 	};
 
 	/** The line of a note the match is in, if it isn't already in its title. */
@@ -332,7 +337,7 @@
 		onSelect={() => run(to(projectHref(p.slug)))}
 		class="h-10 gap-3 px-3"
 	>
-		<Layers class="text-muted-foreground" />
+		<ProjectsIcon class="text-muted-foreground" />
 		<span class="truncate"><Highlight text={p.title} {q} /></span>
 	</Command.Item>
 {/snippet}
@@ -379,9 +384,9 @@
 									onSelect={() => run(to(r.href))}
 									class="h-10 gap-3 px-3"
 								>
-									{#if r.kind === 'project'}<Layers class="text-muted-foreground" />{:else}<Scale
+									{#if r.kind === 'project'}<ProjectsIcon
 											class="text-muted-foreground"
-										/>{/if}
+										/>{:else}<DecisionIcon class="text-muted-foreground" />{/if}
 									<span class="truncate">{r.label}</span>
 								</Command.Item>
 							{/each}

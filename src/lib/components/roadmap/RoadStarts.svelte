@@ -3,8 +3,8 @@
 	// editor; the examples only show how different a road can be.
 	import { resolve } from '$app/paths';
 	import ClipboardPaste from '@lucide/svelte/icons/clipboard-paste';
-	import Compass from '@lucide/svelte/icons/compass';
-	import MessagesSquare from '@lucide/svelte/icons/messages-square';
+	import ExploreIcon from '#lib/components/app/icons/ExploreIcon.svelte';
+	import ImportIcon from '#lib/components/app/icons/ImportIcon.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import { ROAD_STARTS } from '#lib/road-starts.js';
@@ -41,7 +41,7 @@
 	const from = $derived([
 		// (projects you have are drawn from their Roadmap tab)
 		{
-			icon: Compass,
+			icon: ExploreIcon,
 			name: 'A road someone else walked',
 			hint: 'Find one in Explore and make it yours',
 			href: resolve('/(app)/discover')
@@ -53,7 +53,7 @@
 			href: `${path}?start=paste${more}`
 		},
 		{
-			icon: MessagesSquare,
+			icon: ImportIcon,
 			name: 'A chat with an AI',
 			hint: 'Import it and choose “Make a roadmap”',
 			href: resolve('/(app)/import') + (projectId ? `?project=${projectId}` : '')

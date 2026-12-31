@@ -2,7 +2,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import Compass from '@lucide/svelte/icons/compass';
+	import ExploreIcon from '#lib/components/app/icons/ExploreIcon.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import PublicHeader from '#lib/components/share/PublicHeader.svelte';
 	import ReaderCard from '#lib/components/share/ReaderCard.svelte';
@@ -96,7 +96,7 @@
 			/>
 			<div class="mt-3 px-2">
 				<Button variant="ghost" size="sm" class="text-muted-foreground" href={resolve('/explore')}>
-					<Compass /> More roadmaps
+					<ExploreIcon /> More roadmaps
 				</Button>
 				{#if !data.project}<ReportRoad slug={data.slug} signedIn={data.signedIn} {form} />{/if}
 			</div>

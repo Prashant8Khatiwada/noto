@@ -6,7 +6,7 @@
 	import History from '@lucide/svelte/icons/history';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import ExternalLink from '@lucide/svelte/icons/arrow-up-right';
-	import Milestone from '@lucide/svelte/icons/milestone';
+	import RoadmapIcon from '#lib/components/app/icons/RoadmapIcon.svelte';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Pin from '@lucide/svelte/icons/pin';
 	import PinOff from '@lucide/svelte/icons/pin-off';
@@ -109,7 +109,7 @@
 		{#if !archived}
 			<!-- eslint-disable svelte/no-navigation-without-resolve -- resolved above -->
 			<DropdownMenu.Item onSelect={() => goto(`${href}?view=roadmap`)}>
-				<Milestone /> Roadmap
+				<RoadmapIcon /> Roadmap
 			</DropdownMenu.Item>
 		{/if}
 		<CopySub label="Copy the project" get={whole} />

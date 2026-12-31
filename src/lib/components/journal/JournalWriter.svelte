@@ -1,7 +1,7 @@
 <script lang="ts">
 	// A page about a stop. First it asks how: one question at a time, and beside it the page the
-	// answers become, or an empty page. Once saved it's a page like any other, and is changed
-	// right where it's read. What's written stays in this browser until it's saved.
+	// answers become, or an empty page. One can change over at any time, also once it's saved:
+	// answers become text, and what was written freely stays, with new answers below it. What's written stays in this browser until it's saved.
 	import { onMount, tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
@@ -14,6 +14,7 @@
 	import X from '@lucide/svelte/icons/x';
 	import { toast } from 'svelte-sonner';
 	import { resolve } from '$app/paths';
+	import Choice from '#lib/components/app/Choice.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import { uploadAsMarkdown } from '#lib/components/items/upload.js';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -75,7 +76,7 @@
 		})
 	);
 	// svelte-ignore state_referenced_locally
-	let photo = $state(photoId ?? '');
+	let photo = $state(isFree(answers) ? '' : (photoId ?? ''));
 	/** the question being asked; after the last one comes the photo */
 	let at = $state(0);
 	const LAST = SLOTS.length;
@@ -92,17 +93,36 @@
 	let title = $state(free ? articleOf(answers, '').title : '');
 	/** the text as the answers made it: until it's changed one can go back to the questions */
 	let made = $state('');
+	/** what was written freely, while questions add to it */
+	let base = $state('');
 	const answered = $derived(written.filter((a) => a.text.trim()));
 	const canAsk = $derived(!text.trim() || text === made);
+	const NAME = SLOTS.findIndex((s) => s.place === 'title');
+	const blank = () => asksFor(place - 1).map((a) => ({ ask: a.id, text: '' }));
 	function byMyself() {
-		if (canAsk) {
+		if (!free) {
 			const page = articleOf(answered, '');
-			made = text = asText(page, photo);
+			const added = asText(page, photo);
 			title = page.title;
+			if (base) {
+				// from here on it's one text
+				text = [base, added].filter(Boolean).join('\n');
+				base = made = photo = '';
+				written = blank();
+			} else made = text = added;
 		}
 		free = chosen = true;
 	}
 	function byQuestions() {
+		if (free) {
+			if (!canAsk) {
+				base = text;
+				photo = '';
+				written = blank();
+				at = 0;
+			}
+			written[NAME].text = title;
+		}
 		free = false;
 		chosen = true;
 		void focus();
@@ -116,10 +136,19 @@
 					{ ask: FREE, text },
 					{ ask: TITLE, text: title }
 				].filter((a) => a.text.trim())
-			: answered
+			: base
+				? [
+						{
+							ask: FREE,
+							text: [base, asText(articleOf(answered, ''), photo)].filter(Boolean).join('\n')
+						},
+						{ ask: TITLE, text: written[NAME].text }
+					].filter((a) => a.text.trim())
+				: answered
 	);
-	const picture = $derived(free ? pictureIn(text) : photo);
-	const article = $derived(articleOf(said, stop));
+	const picture = $derived(free ? pictureIn(text) : base ? pictureIn(said[0]?.text ?? '') : photo);
+	/** beside the questions: only what they make */
+	const article = $derived(articleOf(free ? said : answered, stop));
 	const counts = $derived(proven(said, !!picture));
 	const empty = $derived(free ? !text.trim() : !said.length && !photo);
 
@@ -134,8 +163,9 @@
 		text?: string;
 		title?: string;
 		made?: string;
+		base?: string;
 	};
-	const all = (): Kept => ({ written, photo, free, text, title, made });
+	const all = (): Kept => ({ written, photo, free, text, title, made, base });
 	onMount(() => {
 		const before = localStorage.getItem(key);
 		try {
@@ -148,9 +178,8 @@
 				text = d.text ?? text;
 				title = d.title ?? title;
 				made = d.made ?? made;
+				base = d.base ?? base;
 				chosen = true;
-				// from before pages were changed as a text
-				if (editing && !free) byMyself();
 				const open = written.findIndex((a) => !a.text.trim());
 				at = open < 0 ? LAST : open;
 			}
@@ -266,6 +295,22 @@
 	</li>
 {/snippet}
 
+{#snippet ways()}
+	<!-- both ways stay in reach, whichever it was begun with -->
+	<div role="radiogroup" aria-label="How to write it" class="flex flex-wrap gap-2">
+		<Choice name="way" value="questions" checked={!free} onchoose={byQuestions} class="h-9">
+			<MessageCircleQuestionMark
+				class={cn('size-4', free ? 'text-muted-foreground' : 'text-primary')}
+			/>
+			<span class="text-sm font-medium">Answer questions</span>
+		</Choice>
+		<Choice name="way" value="free" checked={free} onchoose={byMyself} class="h-9">
+			<PenLine class={cn('size-4', free ? 'text-primary' : 'text-muted-foreground')} />
+			<span class="text-sm font-medium">Write freely</span>
+		</Choice>
+	</div>
+{/snippet}
+
 {#snippet meta()}
 	<span>{road}</span>
 	<span aria-hidden="true">·</span>
@@ -273,7 +318,7 @@
 {/snippet}
 
 {#if chosen && free}
-	<PageHeader title={article.title} {tabTitle} {meta}>
+	<PageHeader title={article.title} {tabTitle} {meta} actions={ways}>
 		{#snippet heading()}
 			<!-- the title stands where it's read later, and is written there -->
 			<input
@@ -282,7 +327,7 @@
 				autocomplete="off"
 				aria-label="Title"
 				placeholder={stop}
-				class="-mb-px block w-3xl max-w-full border-b border-dashed border-border bg-transparent font-semibold tracking-tight outline-none placeholder:text-muted-foreground/70 hover:border-muted-foreground/60 focus:border-primary"
+				class="-mb-px block w-xl max-w-full border-b border-dashed border-border bg-transparent font-semibold tracking-tight outline-none placeholder:text-muted-foreground/70 hover:border-muted-foreground/60 focus:border-primary"
 				onkeydown={(e) => {
 					if (e.key !== 'Enter' || e.isComposing) return;
 					e.preventDefault();
@@ -292,7 +337,7 @@
 		{/snippet}
 	</PageHeader>
 {:else}
-	<PageHeader title={stop} {tabTitle} {meta} />
+	<PageHeader title={stop} {tabTitle} {meta} actions={chosen ? ways : undefined} />
 {/if}
 
 {#if !chosen}
@@ -472,38 +517,50 @@
 			{/if}
 
 			<div class="mt-6 flex flex-wrap items-center gap-2">
-				<Button
-					type="button"
-					variant="outline"
-					onclick={() => (at > 0 ? to(at - 1) : (chosen = false))}
-				>
-					<ArrowLeft /> Back
-				</Button>
+				{#if at === 0 && editing}
+					<Button variant="outline" href={back}>Cancel</Button>
+				{:else}
+					<Button
+						type="button"
+						variant="outline"
+						onclick={() => (at > 0 ? to(at - 1) : (chosen = false))}
+					>
+						<ArrowLeft /> Back
+					</Button>
+				{/if}
 				{#if at < LAST}
 					<Button type="button" onclick={() => to(at + 1)}>
 						{written[at].text.trim() ? 'Next' : 'Skip'}
 						<ArrowRight />
 					</Button>
 				{/if}
-				{#if at === LAST || counts}
+				{#if at === LAST || counts || editing}
 					<Button
 						type="submit"
 						variant={at === LAST ? 'default' : 'outline'}
 						disabled={pending || uploading || empty}
 					>
-						{#if pending}<LoaderCircle class="animate-spin" />{/if} Save the page
+						{#if pending}<LoaderCircle class="animate-spin" />{/if}
+						{editing ? 'Save changes' : 'Save the page'}
 					</Button>
 				{/if}
 			</div>
 			{@render below()}
 		</form>
 
-		<JournalSheet
-			{article}
-			{stop}
-			{place}
-			photo={photo && resolve('/(app)/files/[id]', { id: photo })}
-			onpick={pick}
-		/>
+		<div class="min-w-0">
+			{#if base}
+				<p class="mb-3 text-sm text-muted-foreground">
+					Goes below what you’ve written, which stays as it is.
+				</p>
+			{/if}
+			<JournalSheet
+				{article}
+				{stop}
+				{place}
+				photo={photo && resolve('/(app)/files/[id]', { id: photo })}
+				onpick={pick}
+			/>
+		</div>
 	</div>
 {/if}

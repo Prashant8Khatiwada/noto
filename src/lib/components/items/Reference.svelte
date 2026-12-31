@@ -5,9 +5,10 @@
 	import { resolve } from '$app/paths';
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
-	import MessagesSquare from '@lucide/svelte/icons/messages-square';
+	import ImportIcon from '#lib/components/app/icons/ImportIcon.svelte';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Message from '#lib/components/app/Message.svelte';
+	import Fold from '#lib/components/app/Fold.svelte';
 	import List from '#lib/components/app/List.svelte';
 	import Section from '#lib/components/app/Section.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -75,7 +76,7 @@
 	>
 		<ChevronRight
 			class={cn(
-				'size-4 shrink-0 text-muted-foreground transition-transform',
+				'size-4 shrink-0 text-muted-foreground transition-transform duration-250',
 				isOpen(id) && 'rotate-90'
 			)}
 		/>
@@ -96,7 +97,7 @@
 				{#each groups as g (g.tag)}
 					<li class="text-sm">
 						{@render head(g.tag, name(g.tag), g.notes.length)}
-						{#if isOpen(g.tag)}
+						<Fold open={isOpen(g.tag)}>
 							<ul class="pb-2">
 								{#each g.notes as n (n.id)}
 									<li>
@@ -110,14 +111,14 @@
 									</li>
 								{/each}
 							</ul>
-						{/if}
+						</Fold>
 					</li>
 				{/each}
 				<!-- eslint-disable svelte/no-navigation-without-resolve -- other sites, and a resolved path -->
 				{#each road as s (s.id)}
 					<li class="text-sm">
 						{@render head(s.id, s.name, s.links.length + Number(s.page))}
-						{#if isOpen(s.id)}
+						<Fold open={isOpen(s.id)}>
 							<ul class="pb-2">
 								{#if s.page}
 									<li>
@@ -143,7 +144,7 @@
 									</li>
 								{/each}
 							</ul>
-						{/if}
+						</Fold>
 					</li>
 				{/each}
 				<!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -163,7 +164,7 @@
 			</p>
 			<div class="flex gap-2">
 				<Button variant="outline" href="{resolve('/(app)/import')}?project={threadId}">
-					<MessagesSquare /> From an AI chat
+					<ImportIcon /> From an AI chat
 				</Button>
 				<Button onclick={() => show(null)}><Plus /> New note</Button>
 			</div>

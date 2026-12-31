@@ -3,7 +3,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import CornerDownRight from '@lucide/svelte/icons/corner-down-right';
 	import Flag from '@lucide/svelte/icons/flag';
-	import Scale from '@lucide/svelte/icons/scale';
+	import DecisionIcon from '#lib/components/app/icons/DecisionIcon.svelte';
 	import List from '#lib/components/app/List.svelte';
 	import ItemRow from './ItemRow.svelte';
 	import { dayLabel, longDayLabel, type Day } from '#lib/utils/day.js';
@@ -41,7 +41,7 @@
 						{@const dec = e.decision}
 						<li class="flex items-start gap-3 bg-success/5 px-4 py-3 text-sm">
 							<span class="grid h-6 w-4.5 shrink-0 place-items-center text-success">
-								<Scale class="size-4" />
+								<DecisionIcon class="size-4" />
 							</span>
 							<div class="min-w-0 flex-1">
 								<a

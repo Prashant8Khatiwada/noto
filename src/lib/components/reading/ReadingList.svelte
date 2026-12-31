@@ -6,7 +6,7 @@
 	import BookOpen from '@lucide/svelte/icons/book-open';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
-	import Milestone from '@lucide/svelte/icons/milestone';
+	import RoadmapIcon from '#lib/components/app/icons/RoadmapIcon.svelte';
 	import Paperclip from '@lucide/svelte/icons/paperclip';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
@@ -127,7 +127,7 @@
 							title="{s.title}, on {s.road}"
 							onclick={() => go(s.path)}
 						>
-							<Milestone class="size-3.5 shrink-0" aria-hidden="true" />
+							<RoadmapIcon class="size-3.5 shrink-0" aria-hidden="true" />
 							<span class="truncate">{s.road} › {s.title}</span>
 						</button>
 					{:else}

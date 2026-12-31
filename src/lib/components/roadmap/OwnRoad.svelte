@@ -3,7 +3,7 @@
 	// steps to tick, the day it's planned for, and what's still to find out.
 	import type { Snippet } from 'svelte';
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
-	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
+	import JournalIcon from '#lib/components/app/icons/JournalIcon.svelte';
 	import ListChecks from '@lucide/svelte/icons/list-checks';
 	import Lock from '@lucide/svelte/icons/lock';
 	import Link from '@lucide/svelte/icons/link';
@@ -26,6 +26,7 @@
 	import type { PageOn } from '#lib/server/repositories/journal.js';
 	import { POINTS } from '#lib/journal.js';
 	import type { ItemRowData } from '#lib/server/repositories/items.js';
+	import Fold from '#lib/components/app/Fold.svelte';
 	import CopyButton from '#lib/components/app/CopyButton.svelte';
 	import DateField from '#lib/components/app/DateField.svelte';
 	import List from '#lib/components/app/List.svelte';
@@ -306,7 +307,7 @@
 												</span>
 												<ChevronRight
 													class={cn(
-														'mt-1 size-4 shrink-0 text-muted-foreground transition-transform',
+														'mt-1 size-4 shrink-0 text-muted-foreground transition-transform duration-250',
 														isOpen(topic) && 'rotate-90'
 													)}
 												/>
@@ -340,8 +341,11 @@
 										name={topic.title}
 										class="mt-1.5 mb-1 ml-7"
 									/>
-									{#if more && (isOpen(topic) || topic.url || choice)}
-										<div class="mt-1 mb-2 ml-7 grid gap-2">
+									{#if more}
+										<Fold
+											open={isOpen(topic) || !!topic.url || choice}
+											class="grid gap-2 pt-1 pb-2 pl-7"
+										>
 											{#if topic.note}
 												<LongText
 													title={topic.title}
@@ -377,7 +381,7 @@
 													{/each}
 												</ul>
 											{/if}
-										</div>
+										</Fold>
 									{/if}
 								</li>
 							{/each}
@@ -412,7 +416,7 @@
 								size="sm"
 								href={resolve('/(app)/journal/[id]', { id: written.id })}
 							>
-								<NotebookPen /> Read your page
+								<JournalIcon /> Read your page
 							</Button>
 						{:else}
 							<Button
@@ -420,7 +424,7 @@
 								variant={asks ? 'outline' : 'default'}
 								href="{resolve('/(app)/journal/new')}?stop={current.id}"
 							>
-								<NotebookPen /> Write about this stop
+								<JournalIcon /> Write about this stop
 							</Button>
 							<span class="text-sm text-muted-foreground">{POINTS} points</span>
 						{/if}

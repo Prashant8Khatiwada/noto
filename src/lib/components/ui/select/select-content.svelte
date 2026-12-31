@@ -13,7 +13,8 @@
 		sideOffset = 4,
 		portalProps,
 		children,
-		preventScroll = true,
+		// the page keeps its scrollbar, so nothing moves sideways when it opens
+		preventScroll = false,
 		...restProps
 	}: WithoutChild<SelectPrimitive.ContentProps> & {
 		portalProps?: WithoutChildrenOrChild<ComponentProps<typeof SelectPortal>>;
