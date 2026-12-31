@@ -409,6 +409,46 @@
 	.doc > :is(ul, ol) {
 		row-gap: 0.5rem;
 	}
+	/* its size and shape, and in a theme what's what in colours: see #lib/reading.ts */
+	.reading-text {
+		max-width: var(--read-width);
+		font-family: var(--read-font);
+		font-size: var(--read-size);
+		line-height: var(--read-line);
+	}
+	.reading-title {
+		font-size: 1.8em;
+		line-height: 1.25;
+	}
+	:is(.reading-title, .doc h3) {
+		color: var(--read-h1, inherit);
+	}
+	.doc h4 {
+		color: var(--read-h2, inherit);
+	}
+	.doc h5 {
+		color: var(--read-h3, inherit);
+	}
+	.doc strong {
+		color: var(--read-bold, inherit);
+	}
+	.doc em {
+		color: var(--read-italic, inherit);
+	}
+	.doc :is(h3, h4, h5, a, em, strong) :is(em, strong) {
+		color: inherit;
+	}
+	.doc blockquote {
+		border-color: var(--read-h2, var(--color-border));
+	}
+	.reading-text [data-code] {
+		font-family: var(--font-sans);
+	}
+}
+/* over the size code has elsewhere */
+.reading-text [data-code] pre {
+	font-size: calc(var(--read-size) * 0.82);
+	line-height: 1.6;
 }
 
 /* The guided tour: one thing lit, the rest of the page dimmed around it */

@@ -26,6 +26,7 @@
 	import { onMount } from 'svelte';
 	import ComboField from '#lib/components/app/ComboField.svelte';
 	import ConfirmAction from '#lib/components/app/ConfirmAction.svelte';
+	import ReadingSettings from '#lib/components/reader/ReadingSettings.svelte';
 	import SettingRow from '#lib/components/app/SettingRow.svelte';
 	import SettingsList from '#lib/components/app/SettingsList.svelte';
 	import SettingsShell from '#lib/components/app/SettingsShell.svelte';
@@ -94,7 +95,9 @@
 	const fileNames = $derived([...(files ?? [])].map((f) => f.name));
 </script>
 
-{#if topic === 'reminders'}
+{#if topic === 'reading'}
+	<ReadingSettings />
+{:else if topic === 'reminders'}
 	<SettingsShell
 		title="Reminders"
 		description="A morning note with what's on today, what slipped and decisions to look at again. Nothing on empty days."
