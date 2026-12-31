@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { hashed, locate } from './marks.js';
-import { BLIND, patienceFor, progress, ReadingClock, spent, ticking } from './reading-clock.js';
+import {
+	BLIND,
+	patienceFor,
+	progress,
+	raceOf,
+	ReadingClock,
+	spent,
+	ticking
+} from './reading-clock.js';
 
 describe('marks', () => {
 	const text = 'A list is a list. A tuple is not a list.';
@@ -145,6 +153,15 @@ describe('reading time', () => {
 		c.pass(20);
 		c.sign();
 		expect(c.take()).toBe(20);
+	});
+	it('says who wins, both ways alike', () => {
+		expect([0, 19, 45, 130].map(raceOf)).toEqual([
+			'on pace',
+			'on pace',
+			'40 sec ahead',
+			'2 min ahead'
+		]);
+		expect([-19, -45, -130].map(raceOf)).toEqual(['on pace', '40 sec behind', '2 min behind']);
 	});
 	it('runs', () => {
 		expect([0, 65, 3729].map(ticking)).toEqual(['0:00', '1:05', '1:02:09']);

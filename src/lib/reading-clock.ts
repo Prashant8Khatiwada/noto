@@ -135,6 +135,14 @@ export function progress(seconds: number, minutes = 0): string {
 	return `${spent(seconds) || '<1 min'} so far`;
 }
 
+/** The text against the time, in seconds: "40 sec ahead", "2 min behind", or "on pace". */
+export function raceOf(lead: number): string {
+	const off = Math.abs(lead);
+	if (off < 20) return 'on pace';
+	const much = off < 60 ? `${Math.floor(off / 10) * 10} sec` : spent(off);
+	return `${much} ${lead > 0 ? 'ahead' : 'behind'}`;
+}
+
 /** A clock that runs: "4:05", "1:02:09". */
 export function ticking(seconds: number): string {
 	const s = Math.floor(seconds);

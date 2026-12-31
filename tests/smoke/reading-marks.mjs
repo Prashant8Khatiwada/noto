@@ -234,7 +234,7 @@ try {
 	const nav = reader.getByRole('navigation', { name: 'Contents' });
 	const wasThere = await nav.isVisible();
 	await start();
-	check('Start reading: the contents step aside', wasThere && !(await nav.isVisible()));
+	check('Start reading: the contents stay on the left', wasThere && (await nav.isVisible()));
 	check(`and the time runs (${await said()})`, /^0:0\d of 9 min$/.test(await said()));
 	await page.waitForTimeout(400);
 	await page.screenshot({ path: `${out}/started.png` });
@@ -332,8 +332,11 @@ try {
 	await touch();
 	await page.clock.runFor(300_000);
 	check('scrolling does not start it', at === (await said()) && !(await still.isVisible()));
+	const finish = reader.getByRole('button', { name: 'Finish' });
+	check('only then it can be finished', await finish.isVisible());
 	await page.keyboard.press('p');
 	await page.clock.runFor(1500);
+	check('not while the time runs', !(await finish.isVisible()));
 	check('P goes on', !(await said()).startsWith('Paused'));
 	await scroller.evaluate((e) => {
 		const flag = /** @type {HTMLElement} */ (e.querySelector('[data-flag]'));
@@ -463,6 +466,21 @@ try {
 	await start();
 	check('phone: nothing sticks out', await reader.evaluate((e) => e.scrollWidth <= e.clientWidth));
 	await page.screenshot({ path: `${out}/phone.png` });
+	await page.keyboard.press('p');
+	await page.clock.runFor(1200);
+	await page.setViewportSize({ width: 360, height: 740 });
+	await page.waitForTimeout(300);
+	check(
+		'also when it can be finished',
+		(await finish.isVisible()) && (await reader.evaluate((e) => e.scrollWidth <= e.clientWidth))
+	);
+	await page.screenshot({ path: `${out}/phone-held.png` });
+	await finish.click();
+	await page
+		.getByText(/Reading ended|You read for/)
+		.first()
+		.waitFor();
+	check('and is', await reader.getByRole('button', { name: 'Start reading' }).isVisible());
 
 	const gone = await page.request.post(`${B}/items?/delete`, {
 		headers,

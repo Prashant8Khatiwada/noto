@@ -68,6 +68,13 @@ try {
 	await open();
 	const clock = reader.locator('[data-spent]');
 	const before = await clock.innerText();
+	const says0 = () => reader.locator('[data-race]').innerText();
+	check(`it begins on pace (${await says0()})`, (await says0()) === 'on pace');
+	await page.clock.runFor(42_000);
+	check(
+		`and is soon behind who doesn't go on (${await says0()})`,
+		/^[34]0 sec behind$/.test(await says0())
+	);
 	await go(110, 14);
 	const after = await clock.innerText();
 	// the dot slides there
@@ -85,7 +92,15 @@ try {
 		`a slow reader is behind the time (${race}; ${spots.map((n) => n.toFixed(2)).join(' / ')})`,
 		/^[4-8] min behind/.test(race) && spots[0] < spots[1]
 	);
+	await reader.locator('[data-runner]').hover({ force: true });
+	await page.clock.runFor(500);
+	const tip = page.locator('[data-runner-says]');
+	await tip.waitFor();
+	check('the dot says what it is', /The dot is your time/.test(await tip.innerText()));
+	await page.waitForTimeout(300);
 	await page.screenshot({ path: `${out}/race.png` });
+	await page.mouse.move(700, 600);
+	await page.clock.runFor(500);
 	check(
 		`the open text keeps its time (${before.trim().replace(/\s+/g, ' ')} / ${after.trim().replace(/\s+/g, ' ')})`,
 		/ of\s+21 min/.test(after)
