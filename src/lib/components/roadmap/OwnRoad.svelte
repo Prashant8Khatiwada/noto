@@ -38,6 +38,7 @@
 	import { noteForStep } from '#lib/components/reading/reading.svelte.js';
 	import { takeQuiz } from '#lib/components/quiz/taking.svelte.js';
 	import { lockOf, questions as countOf, QUIZ_POINTS, type StopQuiz } from '#lib/quiz.js';
+	import LineMenu from './LineMenu.svelte';
 	import { postRoad } from './post.js';
 	import RoadMap from './RoadMap.svelte';
 	import StuckHere from './StuckHere.svelte';
@@ -192,11 +193,15 @@
 	>
 		<Paperclip />
 	</Button>
-	<CopyButton
-		name={n.title}
-		get={copyOf(n)}
-		class="opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
-	/>
+	{#if path}
+		<CopyButton
+			name={n.title}
+			get={copyOf(n)}
+			class="opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
+		/>
+	{:else}
+		<LineMenu roadId={road.id} node={n} copy={copyOf(n)} />
+	{/if}
 {/snippet}
 
 {#snippet asked(n: RoadNode)}
@@ -285,7 +290,21 @@
 								<Paperclip /> Attach a note to read
 							</Button>
 						</div>
-						<CopyButton name={current.title} get={copyOf(current, stopMarkdown)} class="-mr-1.5" />
+						{#if path}
+							<CopyButton
+								name={current.title}
+								get={copyOf(current, stopMarkdown)}
+								class="-mr-1.5"
+							/>
+						{:else}
+							<LineMenu
+								roadId={road.id}
+								node={current}
+								stop
+								copy={copyOf(current, stopMarkdown)}
+								class="-mr-1.5"
+							/>
+						{/if}
 					</div>
 					{#if current.children.length}
 						<ul class="border-t py-2 text-[15px]">

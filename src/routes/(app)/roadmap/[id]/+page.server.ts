@@ -9,7 +9,13 @@ import { userToday } from '#lib/server/user-day.js';
 import { pagesOn } from '#lib/server/repositories/journal.js';
 import { projectOpenItems } from '#lib/server/repositories/items.js';
 import { publishState } from '#lib/server/repositories/published.js';
-import { addSteps, deleteRoad, ownRoad, tickRoad } from '#lib/server/repositories/roadmaps.js';
+import {
+	addSteps,
+	deleteRoad,
+	dropLine,
+	ownRoad,
+	tickRoad
+} from '#lib/server/repositories/roadmaps.js';
 import { closeInvite, company, inviteAlong, leaveRoad } from '#lib/server/repositories/walking.js';
 import { idOf, walkerSchema, waveAction } from '#lib/server/walk-actions.js';
 import { jsonField } from '#lib/utils/json.js';
@@ -64,6 +70,20 @@ export const actions = {
 		if (result === 'missing')
 			return fail(404, { roadError: 'That line is gone. Reload the page.' });
 		return { reached };
+	},
+
+	// a stop or step deleted, with what's under it
+	drop: async ({ request, locals, params }) => {
+		const user = requireUser(locals);
+		const node = z.uuid().safeParse((await request.formData()).get('node'));
+		if (!node.success) return fail(400, { roadError: 'Invalid input' });
+		const result = await dropLine(user.id, idOf(params), node.data);
+		if (result === 'last')
+			return fail(400, {
+				roadError: 'It’s the only stop. Delete the roadmap instead, from its “⋯” menu.'
+			});
+		if (result === 'missing')
+			return fail(404, { roadError: 'That line is gone. Reload the page.' });
 	},
 
 	// small steps, picked from what was suggested (StuckHere)

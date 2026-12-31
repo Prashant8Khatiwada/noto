@@ -428,7 +428,7 @@
 										{...props}
 										variant="ghost"
 										size="icon-sm"
-										class="mt-1 text-muted-foreground opacity-0 group-focus-within/part:opacity-100 group-hover/part:opacity-100 aria-expanded:opacity-100 pointer-coarse:opacity-100"
+										class="mt-1 text-muted-foreground"
 										aria-label="More for {p.title || look.label}"
 									>
 										<Ellipsis />

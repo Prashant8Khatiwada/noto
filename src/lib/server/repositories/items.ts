@@ -1,5 +1,11 @@
 import { LONG } from '#lib/docs.js';
-import { ownRoads, putOnRoad, stepOnRoad, takeOffRoad } from '#lib/server/repositories/roadmaps.js';
+import {
+	ownRoads,
+	putOnRoad,
+	renameOnRoad,
+	stepOnRoad,
+	takeOffRoad
+} from '#lib/server/repositories/roadmaps.js';
 import { record, type Entry } from '#lib/server/repositories/activity.js';
 import { reviveThread } from '#lib/server/repositories/thread.js';
 import { emit } from '#lib/server/repositories/webhooks.js';
@@ -237,7 +243,27 @@ export async function setItemStatus(
 	return result;
 }
 
-/** Changes what a note says. Only notes: to-dos and questions keep their wording. */
+/** Changes what a to-do, one of its steps or a question says; on a road, its line there too. */
+export async function editItem(userId: string, id: string, body: string) {
+	return db.$transaction(async (tx) => {
+		const item = await threadOf(tx, userId, id);
+		if (!item) return false;
+		if (item.body === body) return true;
+		await tx.item.updateMany({ where: { id, userId }, data: { body, tags: tagsOf(body) } });
+		if (item.nodeId) await renameOnRoad(tx, item.nodeId, item.body, body);
+		if (item.threadId) await touchThreads(tx, [item.threadId]);
+		await record(tx, userId, {
+			what: whatIs[item.type],
+			did: 'edited',
+			title: body,
+			threadId: item.threadId,
+			refId: id
+		});
+		return true;
+	});
+}
+
+/** Changes what a note says. */
 export async function updateNote(userId: string, id: string, body: string) {
 	return db.$transaction(async (tx) => {
 		const note = await threadOf(tx, userId, id);

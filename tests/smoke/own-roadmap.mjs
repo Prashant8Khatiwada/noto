@@ -183,10 +183,12 @@ const copied = async (/** @type {string} */ as) => {
 	await p.waitForTimeout(200);
 	return p.evaluate(() => navigator.clipboard.readText());
 };
-await p.getByRole('button', { name: 'Copy F', exact: true }).click();
+await p.getByRole('button', { name: 'More for F', exact: true }).click();
+await p.getByRole('menuitem', { name: 'Copy' }).press('ArrowRight');
 let text = await copied('Markdown');
 check('a step is copied as Markdown', text === '- [ ] F\n  - [ ] G', text);
-await p.getByRole('button', { name: 'Copy E', exact: true }).click();
+await p.getByRole('button', { name: 'More for E', exact: true }).click();
+await p.getByRole('menuitem', { name: 'Copy' }).press('ArrowRight');
 text = await copied('JSON');
 check('a stop as JSON', /"title": "E"[^]*"title": "F"[^]*"title": "G"/.test(text), text);
 await p.getByRole('button', { name: 'More for Alphabet' }).last().click();

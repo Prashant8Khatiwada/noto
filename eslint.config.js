@@ -23,7 +23,7 @@ export default defineConfig(
 				projectService: {
 					allowDefaultProject: ['prisma.config.ts', 'tests/smoke/*.mjs'],
 					// a handful of small scripts, one per page tried in a real browser
-					maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 20
+					maximumDefaultProjectFileMatchCount_THIS_WILL_SLOW_DOWN_LINTING: 25
 				}
 			},
 			globals: { ...globals.browser, ...globals.node }

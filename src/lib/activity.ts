@@ -17,6 +17,7 @@ const line = {
 	many: 'Wrote down',
 	moved: 'Planned',
 	filed: 'Filed',
+	edited: 'Changed',
 	replied: 'Replied to',
 	deleted: 'Deleted'
 };
@@ -47,6 +48,7 @@ export const DID = {
 		steps: 'Added steps to',
 		on: 'Put on the roadmap:',
 		off: 'Took off the roadmap:',
+		dropped: 'Deleted from the roadmap:',
 		published: 'Published the roadmap',
 		unpublished: 'Took back the published roadmap',
 		opened: 'Invited others along',

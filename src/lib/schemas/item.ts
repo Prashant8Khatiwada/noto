@@ -96,6 +96,15 @@ export const stickySchema = z.object({
 	color: z.enum(STICKY_COLORS)
 });
 
+/** What a line says, changed where it stands. */
+export const editSchema = z.object({
+	id,
+	body: z
+		.string()
+		.transform((s) => s.replace(/\r\n?/g, '\n'))
+		.pipe(z.string().trim().min(1, 'Write something first').max(MAX_DOC, TOO_LONG))
+});
+
 export const convertSchema = z.object({ id, type: z.enum(['TODO', 'LOOP']) });
 
 /** The ids of open loops a decision settles (checkboxes named "closes"). */
