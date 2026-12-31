@@ -8,6 +8,7 @@ import {
 	captureSchema,
 	closesSchema,
 	convertSchema,
+	editSchema,
 	fileSchema,
 	idSchema,
 	moveSchema,
@@ -26,6 +27,7 @@ import {
 	captureItems,
 	convertNote,
 	deleteItem,
+	editItem,
 	fileItem,
 	moveItem,
 	saveSticky,
@@ -199,6 +201,15 @@ export const actions = {
 		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
 		if (!(await fileItem(user.id, parsed.data.id, parsed.data.threadId))) {
 			return fail(404, { itemError: 'Item or project not found' });
+		}
+	},
+
+	edit: async ({ request, locals }) => {
+		const user = requireUser(locals);
+		const parsed = await parse(editSchema, request);
+		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
+		if (!(await editItem(user.id, parsed.data.id, parsed.data.body))) {
+			return fail(404, { itemError: 'Item not found' });
 		}
 	},
 

@@ -562,6 +562,28 @@ export async function stepOnRoad(tx: Tx, stopId: string, step: { id: string; bod
 	await tx.item.update({ where: { id: step.id }, data: { nodeId: node.id } });
 }
 
+/** A to-do or step says something else now: so does its line. Its page stays, unless it was the
+ * to-do's own second line. */
+export async function renameOnRoad(tx: Tx, nodeId: string, was: string, now: string) {
+	const node = await tx.roadNode.findUnique({
+		where: { id: nodeId },
+		select: { parentId: true, note: true, url: true, roadmapId: true }
+	});
+	if (!node) return;
+	const says = (body: string) => {
+		if (node.parentId) return stepOf(body, node.parentId);
+		const { label, title, note } = stopOf(body);
+		return { label, title, note };
+	};
+	const { note, ...line } = says(now);
+	await tx.roadNode.update({
+		where: { id: nodeId },
+		data: { ...line, ...(node.note.trim() === says(was).note && { note }) }
+	});
+	// an editor that's open on the old name notices
+	await tx.roadmap.update({ where: { id: node.roadmapId }, data: { updatedAt: new Date() } });
+}
+
 /**
  * Takes a to-do's line off the road. What was written on its page becomes a note in the
  * project, so nothing gets lost.
@@ -591,6 +613,35 @@ export async function takeOffRoad(tx: Tx, userId: string, nodeId: string, keep =
 		await letGo(tx, userId, road.threadId);
 		if (empty) await tx.thread.delete({ where: { id: road.threadId } });
 	}
+}
+
+/** Deletes a stop or step for good: its line, what's under it, and their to-dos. */
+export async function dropLine(userId: string, id: string, nodeId: string) {
+	return db.$transaction(async (tx) => {
+		await tx.$queryRaw`select id from "Roadmap" where id = ${id}::uuid for update`;
+		const road = await ownRoad(userId, id, tx);
+		const node = road && everyNode(road.stages).find((n) => n.id === nodeId);
+		if (!road || !node) return 'missing' as const;
+		if (road.stages.length === 1 && road.stages[0].id === nodeId) return 'last' as const;
+		const items = everyNode([node]).flatMap((n) => n.item?.id ?? []);
+		await tx.roadNode.delete({ where: { id: nodeId } });
+		await tx.item.deleteMany({ where: { userId, id: { in: items } } });
+		await settle(tx, userId, id);
+		// an editor that's still open on it notices
+		await tx.roadmap.update({ where: { id }, data: { updatedAt: new Date() } });
+		await tx.thread.update({
+			where: { id: road.threadId },
+			data: { lastActivityAt: new Date() }
+		});
+		await record(tx, userId, {
+			what: 'roadmap',
+			did: 'dropped',
+			title: lineText(node),
+			threadId: road.threadId,
+			refId: nodeId
+		});
+		return 'ok' as const;
+	});
 }
 
 /** Puts steps on the way to a stop, before the first one that's still to do there. */

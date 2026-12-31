@@ -332,7 +332,9 @@ A row reads as: leading control → text → one line of meta → actions.
   Done items are struck through and muted; the control turns into a check.
 - **Meta**: `text-xs text-muted-foreground`, facts separated by `·`.
   No pill badges for type or status: the control and a word in the meta say it.
-- **Actions**: the `⋯` menu, shown on hover or focus (always on touch screens).
+- **Actions**: the `⋯` menu, always there. Whatever the line is, it has Edit and Delete; a to-do is
+  edited where it stands, together with its steps. A stop and a step on one's own road have it too
+  (`LineMenu`), on the page where they're read, not only in the editor.
 
 Small events (a next step set, a project started) are quieter rows:
 `py-2`, muted text, a small icon.

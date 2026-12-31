@@ -15,6 +15,7 @@ export type ItemAction =
 	| 'road'
 	| 'attach'
 	| 'convert'
+	| 'edit'
 	| 'decide'
 	| 'delete'
 	| 'capture';

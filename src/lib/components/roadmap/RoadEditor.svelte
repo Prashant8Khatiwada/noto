@@ -91,7 +91,15 @@
 	let description = $state(road?.description ?? project?.description ?? '');
 	// svelte-ignore state_referenced_locally
 	let category = $state(road?.category ?? (project?.category || about));
-	let openKey = $state<string | null>(null);
+	// a stop's or step's own menu leads here with ?stop=
+	// svelte-ignore state_referenced_locally
+	const sought = road ? page.url.searchParams.get('stop') : null;
+	// svelte-ignore state_referenced_locally
+	const soughtStop = road?.stages.find((s) => everyNode([s]).some((n) => n.id === sought))?.id;
+	// svelte-ignore state_referenced_locally
+	let openKey = $state<string | null>(
+		(soughtStop && stops.find((s) => s.id === soughtStop)?.key) || null
+	);
 	const openAt = $derived(
 		Math.max(
 			0,

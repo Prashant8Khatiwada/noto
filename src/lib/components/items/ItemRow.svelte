@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
+	import { invalidateAll } from '$app/navigation';
 	import { page } from '$app/state';
 	import FolderInput from '@lucide/svelte/icons/folder-input';
 	import Check from '@lucide/svelte/icons/check';
@@ -29,6 +30,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Textarea } from '#lib/components/ui/textarea/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
+	import { confirm } from '#lib/components/app/confirm.svelte.js';
 	import CopySub from '#lib/components/app/CopySub.svelte';
 	import { oneItemMarkdown, plainItem, written, type CopyAs } from '#lib/copy.js';
 	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
@@ -39,7 +41,7 @@
 	import DecisionDialog from './DecisionDialog.svelte';
 	import { stepForNote } from '#lib/components/reading/reading.svelte.js';
 	import { noteLabel } from '#lib/reference.js';
-	import { postItem } from './post.js';
+	import { postItem, sendItem } from './post.js';
 	import { cn } from '#lib/utils.js';
 	import { addDays, dateToDay, dayLabel, type Day } from '#lib/utils/day.js';
 	import { timeAgo } from '#lib/utils/time.js';
@@ -150,11 +152,50 @@
 	const convert = (type: 'TODO' | 'LOOP') =>
 		run('convert', { id: item.id, type }, type === 'TODO' ? 'Now a to-do' : 'Now an open question');
 
-	const remove = () =>
+	// the text and its steps, changed right here (a note has its own form)
+	let draft = $state('');
+	let draftSteps = $state<{ id: string; body: string; was: string }[]>([]);
+	const canSave = $derived(!!draft.trim() && draftSteps.every((s) => s.body.trim()));
+	function edit() {
+		draft = item.body;
+		draftSteps = steps.map((s) => ({ id: s.id, body: s.body, was: s.body }));
+		editing = true;
+	}
+	async function saveEdit(e?: SubmitEvent) {
+		e?.preventDefault();
+		if (!canSave || busy) return;
+		busy = true;
+		const gone = steps.filter((s) => !draftSteps.some((d) => d.id === s.id));
+		const changes = [
+			...(draft.trim() === item.body ? [] : [{ id: item.id, body: draft }]),
+			...draftSteps.filter((d) => d.body.trim() !== d.was)
+		];
+		let ok = true;
+		for (const c of changes) ok &&= !!(await sendItem('edit', { id: c.id, body: c.body }));
+		for (const s of gone) ok &&= !!(await sendItem('delete', { id: s.id }));
+		await invalidateAll();
+		busy = false;
+		if (!ok) return;
+		editing = false;
+		if (changes.length || gone.length) toast.success('Saved');
+	}
+
+	async function remove() {
+		if (item.nodeId) {
+			const yes = await confirm({
+				title: 'Delete it from the roadmap too?',
+				description:
+					'It’s a line on the roadmap. Its steps and what’s on its page there go with it.',
+				confirmLabel: 'Delete',
+				destructive: true
+			});
+			if (!yes) return;
+		}
 		deleteWithUndo(
 			item.id,
 			{ NOTE: 'Note', TODO: 'To-do', LOOP: 'Question' }[item.type] + ' deleted'
 		);
+	}
 
 	const doneWord = $derived(item.type === 'LOOP' ? 'Answered' : 'Done');
 	const statusLabel = $derived(
@@ -211,7 +252,53 @@
 				</button>
 			{/if}
 
-			<div class="min-w-0 flex-1" data-reading>
+			{#if editing && !isNote}
+				<form class="grid min-w-0 flex-1 gap-3 pb-1" aria-label="Edit" onsubmit={saveEdit}>
+					<TextEditor
+						bind:value={draft}
+						label="Text"
+						autofocus
+						onsubmit={() => void saveEdit()}
+						oncancel={() => (editing = false)}
+					/>
+					{#if draftSteps.length}
+						<ul class="grid gap-1.5" aria-label="Steps">
+							{#each draftSteps as s, i (s.id)}
+								<li class="flex items-start gap-1.5">
+									<Textarea
+										bind:value={s.body}
+										rows={1}
+										maxlength={2000}
+										aria-label="Step {i + 1}"
+										class="min-h-8 py-1.5"
+										onkeydown={(e: KeyboardEvent) => {
+											if (e.key === 'Escape') editing = false;
+											if (e.key !== 'Enter' || e.shiftKey || e.isComposing) return;
+											e.preventDefault();
+											void saveEdit();
+										}}
+									/>
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										class="text-muted-foreground"
+										aria-label="Remove step {i + 1}"
+										title="Remove"
+										onclick={() => (draftSteps = draftSteps.filter((d) => d.id !== s.id))}
+									>
+										<X />
+									</Button>
+								</li>
+							{/each}
+						</ul>
+					{/if}
+					<div class="flex gap-1.5">
+						<Button type="submit" size="sm" disabled={!canSave}>Save</Button>
+						<Button size="sm" variant="ghost" onclick={() => (editing = false)}>Cancel</Button>
+					</div>
+				</form>
+			{/if}
+			<div class={cn('min-w-0 flex-1', editing && !isNote && 'hidden')} data-reading>
 				<LongText
 					text={item.body}
 					class={cn(
@@ -441,7 +528,7 @@
 							{...props}
 							variant="ghost"
 							size="icon-sm"
-							class="-my-0.5 shrink-0 text-muted-foreground opacity-0 group-hover/item:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100 pointer-coarse:opacity-100"
+							class="-my-0.5 shrink-0 text-muted-foreground"
 							aria-label="More actions"
 						>
 							<Ellipsis />
@@ -449,13 +536,13 @@
 					{/snippet}
 				</DropdownMenu.Trigger>
 				<DropdownMenu.Content align="end" class="w-56">
+					<DropdownMenu.Item onSelect={() => (isNote ? (editing = true) : edit())}>
+						<Pencil /> Edit
+					</DropdownMenu.Item>
 					<DropdownMenu.Item onSelect={() => (replying = true)}>
 						<Reply /> Reply
 					</DropdownMenu.Item>
 					{#if isNote}
-						<DropdownMenu.Item onSelect={() => (editing = true)}>
-							<Pencil /> Edit
-						</DropdownMenu.Item>
 						<DropdownMenu.Item onSelect={() => stepForNote(item.id, noteLabel(item.body))}>
 							<Paperclip /> Attach to a step…
 						</DropdownMenu.Item>
@@ -558,19 +645,17 @@
 							</DropdownMenu.SubContent>
 						</DropdownMenu.Sub>
 					{/if}
-					{#if isNote || !open}
-						<DropdownMenu.Separator />
-						<DropdownMenu.Item variant="destructive" onSelect={remove}>
-							<Trash2 /> Delete
-						</DropdownMenu.Item>
-					{/if}
+					<DropdownMenu.Separator />
+					<DropdownMenu.Item variant="destructive" onSelect={remove}>
+						<Trash2 /> Delete{item.nodeId ? '…' : ''}
+					</DropdownMenu.Item>
 				</DropdownMenu.Content>
 			</DropdownMenu.Root>
 		</div>
 	</li>
 {/if}
 
-{#if editing}
+{#if editing && isNote}
 	<NoteDialog bind:open={editing} note={item} edit />
 {/if}
 
