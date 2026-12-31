@@ -2,7 +2,6 @@
 	// Every page someone wrote about a stop, by road: the story of how they got there.
 	import { resolve } from '$app/paths';
 	import Milestone from '@lucide/svelte/icons/milestone';
-	import List from '#lib/components/app/List.svelte';
 	import Message from '#lib/components/app/Message.svelte';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import Section from '#lib/components/app/Section.svelte';
@@ -26,7 +25,7 @@
 </PageHeader>
 
 {#if roads.length}
-	<div class="grid max-w-3xl gap-10">
+	<div class="grid gap-12">
 		{#each roads as [key, pages] (key)}
 			<Section title={pages[0].road} count={pages.length}>
 				{#snippet action()}
@@ -38,43 +37,53 @@
 						<!-- eslint-enable svelte/no-navigation-without-resolve -->
 					{/if}
 				{/snippet}
-				<List>
+				<!-- the same cards as projects -->
+				<ul class="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3">
 					{#each pages as p (p.id)}
-						<li>
-							<a
-								href={resolve('/(app)/journal/[id]', { id: p.id })}
-								class="flex items-start gap-4 px-5 py-4 transition outline-none hover:bg-muted/30 focus-visible:bg-muted/50"
-							>
-								<span class="min-w-0 flex-1">
-									<span class="block font-hand text-xl leading-7 font-bold">{p.title}</span>
-									{#if p.begins}
-										<span class="mt-0.5 line-clamp-2 text-[15px] leading-6 text-muted-foreground">
-											{p.begins}
-										</span>
-									{/if}
-									<span class="mt-1.5 block text-xs text-muted-foreground">
+						<li
+							class="relative flex flex-col rounded-2xl border border-border/70 bg-card p-6 transition hover:border-primary/40 hover:shadow-sm sm:p-7"
+						>
+							<div class="flex items-start gap-5">
+								<div class="min-w-0 flex-1">
+									<a
+										href={resolve('/(app)/journal/[id]', { id: p.id })}
+										class="block text-lg leading-7 font-semibold tracking-tight text-pretty after:absolute after:inset-0 after:rounded-2xl"
+									>
+										{p.title}
+									</a>
+									<p class="mt-1.5 text-sm text-muted-foreground">
 										{p.stop === p.title ? '' : `${p.stop} · `}{dayLabel(p.day, data.today)}
-									</span>
-								</span>
+									</p>
+								</div>
 								{#if p.photoId}
 									<img
 										src={resolve('/(app)/files/[id]', { id: p.photoId })}
 										alt=""
 										loading="lazy"
-										class="size-18 shrink-0 rounded-lg border object-cover"
+										class="size-16 shrink-0 rounded-lg border object-cover"
 									/>
 								{/if}
-							</a>
+							</div>
+							{#if p.begins}
+								<p class="mt-5 line-clamp-3 text-[15px] leading-7 text-muted-foreground">
+									{p.begins}
+								</p>
+							{/if}
+							{#if p.points}
+								<p class="mt-auto pt-6 text-sm text-muted-foreground tabular-nums">
+									{p.points} points
+								</p>
+							{/if}
 						</li>
 					{/each}
-				</List>
+				</ul>
 			</Section>
 		{/each}
 	</div>
 {:else}
 	<Message
 		title="Your journal starts at your first stop"
-		description="When you finish a stop on a road, answer a few questions about it. They become a page here, to keep or to share."
+		description="When you finish a stop on a road, write about it, or answer a few questions. It becomes a page here, to keep or to share."
 	>
 		<Button href={resolve('/(app)/roadmap')}><Milestone /> Go to your roads</Button>
 	</Message>

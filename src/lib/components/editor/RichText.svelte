@@ -16,7 +16,13 @@
 	import { markdownFromHtml } from '#lib/editor/from-html.js';
 	import { docToText, inlineNodes, textToDoc } from '#lib/editor/doc.js';
 	import { extensions } from '#lib/editor/extensions.js';
-	import type { MenuItem, RichTextApi, Suggest } from '#lib/editor/types.js';
+	import {
+		FORMATS,
+		type Format,
+		type MenuItem,
+		type RichTextApi,
+		type Suggest
+	} from '#lib/editor/types.js';
 	import { filesOf, uploadAsMarkdown } from '#lib/components/items/upload.js';
 	import { cn } from '#lib/utils.js';
 
@@ -429,6 +435,7 @@
 						refresh();
 					},
 					onSelectionUpdate: refresh,
+					onTransaction: ({ editor: e }) => look(e),
 					onBlur: () => setTimeout(() => (trigger = null), 150)
 				})
 		);
@@ -479,7 +486,44 @@
 		refresh();
 	}
 
+	// ---- for a page with buttons of its own
+	const NODES: Record<Format, [string, object?]> = {
+		h1: ['heading', { level: 1 }],
+		h2: ['heading', { level: 2 }],
+		bold: ['bold'],
+		italic: ['italic'],
+		ul: ['bulletList'],
+		ol: ['orderedList'],
+		todo: ['taskList'],
+		quote: ['blockquote'],
+		code: ['codeBlock'],
+		table: ['table'],
+		hr: ['horizontalRule']
+	};
+	let current = $state.raw<Format[]>([]);
+	function look(ed: Editor) {
+		const now = FORMATS.filter((f) => ed.isActive(...NODES[f]));
+		if (now.join() !== current.join()) current = now;
+	}
+	function format(what: Format) {
+		const ed = editor;
+		if (!ed) return;
+		const c = ed.chain().focus();
+		if (what === 'bold') c.toggleBold().run();
+		else if (what === 'italic') c.toggleItalic().run();
+		else if (what === 'h1' || what === 'h2')
+			c.toggleHeading({ level: what === 'h1' ? 1 : 2 }).run();
+		else if (what === 'table') {
+			if (ed.isActive('table')) c.deleteTable().run();
+			else c.insertTable({ rows: 3, cols: 2, withHeaderRow: true }).run();
+		} else command(what);
+	}
+
 	api = {
+		format,
+		get active() {
+			return current;
+		},
 		focus: () => editor?.commands.focus('end'),
 		mark,
 		insertFiles

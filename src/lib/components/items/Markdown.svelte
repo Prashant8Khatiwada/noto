@@ -20,7 +20,7 @@
 		filesBase?: string;
 		/** tags as text, not links (pages for people without Knowledge) */
 		plainTags?: boolean;
-		/** as a page of documentation: larger headings, which can be jumped to (#doc-3) */
+		/** as a page of documentation: larger headings; with `place` they can be jumped to (#doc-3) */
 		doc?: boolean;
 		/** the way to a heading of this text (#lists); without one, a link to it is only words */
 		place?: (href: string) => (() => void) | undefined;
@@ -105,7 +105,7 @@
 			{#if b.t === 'h'}
 				{#if b.level === 1}
 					<h3
-						id={doc ? `doc-${bi}` : undefined}
+						id={doc && place ? `doc-${bi}` : undefined}
 						class={cn(
 							'text-lg leading-7 font-semibold tracking-tight',
 							doc && 'text-[1.45em] leading-[1.35]'
@@ -115,7 +115,7 @@
 					</h3>
 				{:else if b.level === 2}
 					<h4
-						id={doc ? `doc-${bi}` : undefined}
+						id={doc && place ? `doc-${bi}` : undefined}
 						class={cn(
 							'text-base font-semibold',
 							doc && 'text-[1.22em] leading-[1.4] tracking-tight'
@@ -125,7 +125,7 @@
 					</h4>
 				{:else}
 					<h5
-						id={doc ? `doc-${bi}` : undefined}
+						id={doc && place ? `doc-${bi}` : undefined}
 						class={cn('font-semibold', doc && 'text-[1.08em] leading-normal')}
 					>
 						{@render inline(b.c)}
@@ -133,7 +133,7 @@
 				{/if}
 			{:else if b.t === 'p'}
 				<!-- a line in bold may be a heading in the contents -->
-				<p id={doc ? `doc-${bi}` : undefined}>{@render lines(b.lines)}</p>
+				<p id={doc && place ? `doc-${bi}` : undefined}>{@render lines(b.lines)}</p>
 			{:else if b.t === 'ul'}
 				<ul class="grid list-disc gap-0.5 pl-5 marker:text-muted-foreground">
 					{#each b.items as item, i (i)}
