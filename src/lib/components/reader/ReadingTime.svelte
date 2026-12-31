@@ -1,9 +1,11 @@
 <script lang="ts">
-	// Counts how long this is read once "Start reading" was pressed, while it's in sight and someone is there. When nothing moves for
-	// longer than what's on the screen takes, it pauses by itself, and goes on with the next sign of them. Back after longer, they can say how
-	// much of it they read. See #lib/reading-clock.ts
+	// Counts how long this is read once "Start reading" was pressed, while it's in front and
+	// someone is there. When nothing moves for longer than what's on the screen takes, it pauses:
+	// the text goes dark until they do something. Back after longer, they can say how much of it
+	// they read. See #lib/reading-clock.ts
 	import { onMount, untrack } from 'svelte';
 	import Pause from '@lucide/svelte/icons/pause';
+	import Play from '@lucide/svelte/icons/play';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { BLIND, patienceFor, ReadingClock, spent, type Missed } from '#lib/reading-clock.js';
 	import { addTime, marks } from './marks.svelte.js';
@@ -19,9 +21,15 @@
 		read?: number;
 		/** "Start reading" was pressed: before that it's only looked at, and nothing is counted */
 		started: boolean;
+		/** they are asked whether they finished */
+		finishing?: boolean;
+		/** it asks something, where the button to start is */
+		asking?: boolean;
 		start: () => void;
 		/** stopped by hand */
 		held?: boolean;
+		/** nothing is counted now: they're quiet, or somewhere else */
+		still?: boolean;
 		/** seconds they said they read: nothing to learn their pace from */
 		claimed?: number;
 	};
@@ -31,13 +39,15 @@
 		framed = false,
 		onScreen,
 		started,
+		finishing = false,
 		start,
+		asking = $bindable(false),
 		read = $bindable(0),
 		held = $bindable(false),
+		still = $bindable(false),
 		claimed = $bindable(0)
 	}: Props = $props();
 
-	let paused = $state(false);
 	let running = $state(0);
 	let missed = $state.raw<Missed | null>(null);
 	$effect(() => {
@@ -51,11 +61,14 @@
 	let on = false;
 	/** so many seconds were read without it, it seems: they can still be counted */
 	let forgot = $state(0);
+	$effect(() => {
+		asking = forgot > 0;
+	});
 	let refused = false;
 	let keep = false;
 	const FORGOT = 120;
 	const sync = () => {
-		paused = on && clock.paused;
+		still = on && clock.still && !held;
 		running = on ? clock.running : 0;
 		missed = on ? clock.missed : null;
 		forgot = !on && !refused && clock.running >= FORGOT ? clock.running : 0;
@@ -101,7 +114,8 @@
 		claimed += clock.claim(part);
 		save();
 	}
-	function goOn() {
+
+	export function goOn() {
 		clock.sign();
 		sync();
 	}
@@ -130,7 +144,7 @@
 				clock.sign();
 			} else {
 				const screen = framed ? null : onScreen?.();
-				if (screen && !clock.paused) clock.patience = patienceFor(screen);
+				if (screen && !clock.still) clock.patience = patienceFor(screen);
 				clock.pass(gone);
 			}
 			sync();
@@ -139,10 +153,19 @@
 		function back() {
 			if (clock.away) clock.sign();
 		}
+		let mouse = '';
 		const sign = (e: Event) => {
-			// the mouse passing by isn't reading
-			if ((clock.paused || clock.away) && e.type === 'pointermove') return;
-			if (e.target instanceof Element && e.target.closest('[data-pause]')) return;
+			if (e instanceof PointerEvent && e.type === 'pointermove') {
+				// told anew when something appears under it, it hasn't moved
+				const at = `${e.screenX} ${e.screenY}`;
+				if (at === mouse) return;
+				mouse = at;
+				// on its way to the window in front
+				if (clock.away) return;
+			}
+			// the key only wakes it: P would stop it again
+			if (still && e instanceof KeyboardEvent && e.key !== 'Escape') e.stopImmediatePropagation();
+			if (e.target instanceof Element && e.target.closest('[data-pause], [data-clock]')) return;
 			clock.sign();
 			sync();
 		};
@@ -171,7 +194,7 @@
 			document.removeEventListener('visibilitychange', seen);
 			window.removeEventListener('pagehide', close);
 			close();
-			held = false;
+			held = still = false;
 		};
 	});
 	const PARTS = [
@@ -181,7 +204,26 @@
 	];
 </script>
 
-{#if (paused && !held) || missed || forgot}
+{#if (still || held) && !finishing}
+	<!-- under the head, whose buttons stay. Quiet, it's gone with whatever they do; stopped by hand,
+	only when they say so: nobody should read on without noticing -->
+	<div
+		data-still
+		role="status"
+		class="absolute inset-0 z-30 grid animate-in place-items-center rounded-[inherit] bg-black/70 text-white backdrop-blur-xs duration-300 fade-in"
+	>
+		<div class="grid justify-items-center gap-5">
+			<span class="flex items-center gap-3 text-2xl font-semibold tracking-tight">
+				<Pause class="size-6" aria-hidden="true" /> Paused
+			</span>
+			{#if held}
+				<Button size="lg" onclick={() => (held = false)} {@attach (b: HTMLElement) => b.focus()}>
+					<Play /> Continue reading
+				</Button>
+			{/if}
+		</div>
+	</div>
+{:else if missed || forgot}
 	<div
 		data-pause
 		role="status"
@@ -223,11 +265,6 @@
 					Just looking
 				</Button>
 			</span>
-		{:else}
-			<span class="flex items-center gap-2 font-medium">
-				<Pause class="size-4 text-muted-foreground" aria-hidden="true" /> Paused
-			</span>
-			<Button size="sm" onclick={goOn}>Go on</Button>
 		{/if}
 	</div>
 {/if}

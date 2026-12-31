@@ -55,7 +55,9 @@ try {
 	await page.clock.install();
 	const reader = page.locator('[data-reader]');
 	const start = async () => {
-		await reader.getByRole('button', { name: 'Start reading' }).click();
+		await reader
+			.getByRole('button', { name: /^(Start reading|Continue reading|Read again)$/ })
+			.click();
 		await page.clock.runFor(1200);
 	};
 	const open = async () => {
@@ -166,7 +168,12 @@ try {
 	await page.screenshot({ path: `${out}/noted.png` });
 	await page.keyboard.press('Escape');
 
-	await scroller.evaluate((e) => e.scrollTo(0, e.scrollHeight / 2));
+	await scroller.evaluate((e) => {
+		const h = [...e.querySelectorAll('.doc h2, .doc h3, .doc h4')].find(
+			(x) => x.textContent?.trim() === 'Part 12'
+		);
+		e.scrollBy(0, (h?.getBoundingClientRect().top ?? 0) - e.getBoundingClientRect().top - 20);
+	});
 	await page.clock.runFor(300);
 	const mark = reader.getByRole('button', { name: 'Bookmark', exact: true });
 	await mark.click();
@@ -213,6 +220,7 @@ try {
 	};
 	const where = await doc0();
 	const still = page.locator('[data-pause]');
+	const dark = page.locator('[data-still]');
 	// opened only to look at it
 	await page.waitForTimeout(1200);
 	for (let i = 0; i < 5; i++) {
@@ -261,8 +269,8 @@ try {
 		}
 	});
 	check(`time is counted while they do something (${busy} s)`, Math.abs(busy - 80) <= 35);
-	const talk = await counted(() => page.clock.runFor(115_000));
-	check(`of a talk only what the screen takes (${talk} s)`, talk < 110);
+	const talk = await counted(() => page.clock.runFor(400_000));
+	check(`of a talk only what the screen takes (${talk} s)`, talk < 175);
 
 	const secondsNow = async () => {
 		await page.clock.runFor(31_000);
@@ -274,7 +282,7 @@ try {
 		await page.waitForTimeout(100);
 	};
 	await page.clock.runFor(250_000);
-	check('after a while it pauses', await still.getByText('Paused').isVisible());
+	check('after a while it goes dark and says so', await dark.getByText('Paused').isVisible());
 	await page.waitForTimeout(400);
 	await page.screenshot({ path: `${out}/still.png` });
 	const stood = await said();
@@ -290,11 +298,13 @@ try {
 	check('none adds nothing', near(await said(), stood) && !(await still.isVisible()));
 
 	const then = await secondsNow();
-	while (!(await still.isVisible())) await page.clock.runFor(5000);
-	await touch();
+	while (!(await dark.isVisible())) await page.clock.runFor(5000);
+	await page.mouse.move(640, 420);
+	await page.waitForTimeout(150);
+	check('any move wakes it', !(await dark.isVisible()));
 	check('back at once, it asks nothing', !(await ask.isVisible()));
 	const quick = (await secondsNow()) - then;
-	check(`and all of it counts (${quick} s)`, quick >= 120 && quick <= 300);
+	check(`and all of it counts (${quick} s)`, quick >= 90 && quick <= 260);
 
 	// another window in front
 	const front = async (/** @type {boolean} */ on) => {
@@ -315,7 +325,9 @@ try {
 	const beside = await said();
 	await page.clock.runFor(240_000);
 	check('longer it stands still', near(beside, await said()));
+	check('and says so', await dark.isVisible());
 	await front(true);
+	check('back, it is light again', !(await dark.isVisible()));
 	check('and asks', await still.getByText(/You were away for 4 min/).isVisible());
 	await touch();
 	await secondsNow();
@@ -331,12 +343,26 @@ try {
 	await page.screenshot({ path: `${out}/held.png` });
 	await touch();
 	await page.clock.runFor(300_000);
-	check('scrolling does not start it', at === (await said()) && !(await still.isVisible()));
-	const finish = reader.getByRole('button', { name: 'Finish' });
-	check('only then it can be finished', await finish.isVisible());
+	check(
+		'it is dark until they say so',
+		at === (await said()) && (await dark.getByText('Paused').isVisible())
+	);
+	await page.screenshot({ path: `${out}/held-dark.png` });
+	await dark.getByRole('button', { name: 'Continue reading' }).click();
+	await page.clock.runFor(1500);
+	check('its button goes on', !(await dark.isVisible()) && !(await said()).startsWith('Paused'));
+	await page.keyboard.press('p');
+	await page.clock.runFor(300);
+	check('P stops it too', await dark.isVisible());
 	await page.keyboard.press('p');
 	await page.clock.runFor(1500);
-	check('not while the time runs', !(await finish.isVisible()));
+	check(
+		'nothing beside the clock ends it',
+		!(await reader
+			.locator('header')
+			.getByRole('button', { name: /Done|Finish/ })
+			.count())
+	);
 	check('P goes on', !(await said()).startsWith('Paused'));
 	await scroller.evaluate((e) => {
 		const flag = /** @type {HTMLElement} */ (e.querySelector('[data-flag]'));
@@ -374,9 +400,13 @@ try {
 	});
 	check(`to the line (${stop} / ${spot})`, Math.abs(spot - stop) <= 3);
 	check('and says so', await resumed.isVisible());
+	check(
+		'what was begun goes on',
+		await reader.getByRole('button', { name: 'Continue reading' }).isVisible()
+	);
 	await page.waitForTimeout(300);
 	await page.screenshot({ path: `${out}/resumed.png` });
-	await resumed.getByRole('button', { name: 'Start from the top' }).click();
+	await reader.getByRole('button', { name: 'Start from the top' }).click();
 	await page.clock.runFor(1500);
 	check('or from the top', (await scroller.evaluate((e) => e.scrollTop)) === 0);
 	check('the note is still there', (await reader.locator('[data-noted]').count()) === 1);
@@ -470,17 +500,25 @@ try {
 	await page.clock.runFor(1200);
 	await page.setViewportSize({ width: 360, height: 740 });
 	await page.waitForTimeout(300);
-	check(
-		'also when it can be finished',
-		(await finish.isVisible()) && (await reader.evaluate((e) => e.scrollWidth <= e.clientWidth))
-	);
+	check('also when it stands still', await reader.evaluate((e) => e.scrollWidth <= e.clientWidth));
 	await page.screenshot({ path: `${out}/phone-held.png` });
-	await finish.click();
-	await page
-		.getByText(/Reading ended|You read for/)
-		.first()
-		.waitFor();
-	check('and is', await reader.getByRole('button', { name: 'Start reading' }).isVisible());
+	await page.keyboard.press('p');
+	await page.clock.runFor(300);
+	const end = reader.locator('[data-end]').getByRole('button', { name: 'Done' });
+	await end.click();
+	const sheet = page.locator('[data-finish]');
+	await sheet.getByText('Finished reading?').waitFor();
+	await page.waitForTimeout(400);
+	check('phone: how it went fits', await sheet.evaluate((e) => e.scrollWidth <= e.clientWidth));
+	await page.screenshot({ path: `${out}/phone-done.png` });
+	const unfinished = await getJson(page, `/reading/marks?doc=${doc}`);
+	await sheet.getByRole('button', { name: 'Not yet' }).click();
+	await sheet.waitFor({ state: 'detached' });
+	check(
+		'"Not yet" finishes nothing',
+		unfinished.times === 0 && (await reader.locator('[data-spent]').isVisible())
+	);
+	await reader.getByRole('button', { name: 'Close' }).click();
 
 	const gone = await page.request.post(`${B}/items?/delete`, {
 		headers,

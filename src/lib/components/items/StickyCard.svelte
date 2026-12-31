@@ -389,7 +389,9 @@
 						}}
 					>
 						<BookOpen /> Read all of it
-						<span class="font-normal text-muted-foreground">{minutesToRead(body)} min</span>
+						<span class="font-normal text-muted-foreground">
+							{minutesToRead(body, note ? `note:${note.id}` : undefined)} min
+						</span>
 					</Button>
 				{:else}
 					<NoteBody text={body} ontick={(t: string) => change(t, color)} />

@@ -39,6 +39,7 @@ export const placeSchema = z.object({
 });
 export type StoppedAt = z.infer<typeof placeSchema>;
 
+export const finishSchema = z.object({ doc: docKey, title: z.string().trim().max(300) });
 export const timeSchema = z.object({
 	doc: docKey,
 	title: z.string().trim().max(300),

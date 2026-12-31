@@ -1,14 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hashed, locate } from './marks.js';
-import {
-	BLIND,
-	patienceFor,
-	progress,
-	raceOf,
-	ReadingClock,
-	spent,
-	ticking
-} from './reading-clock.js';
+import { patienceFor, progress, raceOf, ReadingClock, spent, ticking } from './reading-clock.js';
 
 describe('marks', () => {
 	const text = 'A list is a list. A tuple is not a list.';
@@ -34,8 +26,7 @@ describe('marks', () => {
 });
 
 describe('reading time', () => {
-	const patience = { fair: 90, ask: 180 };
-	const clock = () => new ReadingClock(patience);
+	const clock = () => new ReadingClock(90);
 	it('counts while there are signs of someone', () => {
 		const c = clock();
 		for (let i = 0; i < 4; i++) {
@@ -45,34 +36,32 @@ describe('reading time', () => {
 		expect(c.take()).toBe(320);
 		expect(c.take()).toBe(0);
 	});
-	it('counts all of a silence when they are back at once', () => {
-		const c = clock();
-		c.pass(180);
-		expect(c.paused).toBe(true);
-		c.pass(10);
-		c.sign();
-		expect(c.paused).toBe(false);
-		expect(c.take()).toBe(180);
-	});
-	it('counts what the screen takes when it comes late, or never', () => {
+	it('runs until it pauses, and counts what it showed', () => {
 		for (const how of ['sign', 'close'] as const) {
 			const c = clock();
-			c.pass(180);
+			c.pass(89);
+			expect(c.still).toBe(false);
+			c.pass(1);
+			expect(c.paused).toBe(true);
+			expect(c.running).toBe(90);
 			c.pass(60);
+			expect(c.running).toBe(90);
 			c[how]();
 			expect(c.take()).toBe(90);
 		}
 	});
-	it('does the same for a talk that ended before it paused', () => {
+	it('counts all of it when they are back at once', () => {
 		const c = clock();
-		c.pass(170);
-		expect(c.paused).toBe(false);
+		c.pass(90);
+		c.pass(10);
 		c.sign();
-		expect(c.take()).toBe(90);
+		expect(c.still).toBe(false);
+		expect(c.take()).toBe(100);
 	});
 	it('counts a short look at something else, not a long one', () => {
 		const c = clock();
 		c.leave();
+		expect(c.still).toBe(true);
 		c.pass(25);
 		c.sign();
 		expect(c.take()).toBe(25);
@@ -85,8 +74,8 @@ describe('reading time', () => {
 	});
 	it('believes who says how much they read', () => {
 		const c = clock();
-		c.pass(180);
-		c.pass(240);
+		c.pass(90);
+		c.pass(330);
 		c.sign();
 		expect(c.missed).toEqual({ why: 'quiet', all: 420, counted: 90 });
 		expect(c.claim(0.5)).toBe(120);
@@ -114,27 +103,8 @@ describe('reading time', () => {
 		expect(c.take()).toBe(40);
 		expect(c.missed).toBeNull();
 	});
-	it('never shows more than will stay', () => {
-		const c = clock();
-		c.pass(170);
-		expect(c.running).toBe(90);
-		c.sign();
-		expect(c.running).toBe(90);
-	});
 	it('is patient with a full screen, within reason', () => {
-		expect(patienceFor(80)).toEqual({ fair: 120, ask: 200 });
-		expect(patienceFor(5)).toEqual({ fair: 45, ask: 120 });
-		expect(patienceFor(900)).toEqual({ fair: 180, ask: 240 });
-	});
-	it('trusts a silence on a page it can’t look into, until it pauses', () => {
-		const c = new ReadingClock(BLIND);
-		c.pass(500);
-		c.sign();
-		expect(c.take()).toBe(500);
-		c.pass(600);
-		c.pass(60);
-		c.sign();
-		expect(c.take()).toBe(180);
+		expect([80, 5, 900].map(patienceFor)).toEqual([120, 60, 180]);
 	});
 	it('is one thing together with how long the text is', () => {
 		expect([0, 20, 250, 3600].map((s) => progress(s, 51))).toEqual([

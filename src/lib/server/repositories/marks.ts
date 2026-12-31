@@ -1,7 +1,9 @@
 import type { z } from 'zod';
-import type { Mark, markSchema, StoppedAt, timeSchema } from '#lib/marks.js';
+import type { finishSchema, Mark, markSchema, StoppedAt, timeSchema } from '#lib/marks.js';
 import { db } from '#lib/server/db/client.js';
 import type { Prisma } from '#lib/server/generated/prisma/client.js';
+import { beginText, learnFrom } from '#lib/server/repositories/pace.js';
+import { stopFor } from '#lib/server/repositories/journal.js';
 import { addDays, dayToDate, type Day } from '#lib/utils/day.js';
 
 // What someone marked while reading, and how long they read. Only ever their own.
@@ -10,7 +12,7 @@ const MOST = 500;
 const DAY = 24 * 60 * 60;
 
 export async function marksOn(userId: string, doc: string) {
-	const [marks, time, place] = await Promise.all([
+	const [marks, time, place, finished] = await Promise.all([
 		db.readMark.findMany({
 			where: { userId, doc },
 			orderBy: { start: 'asc' },
@@ -28,9 +30,94 @@ export async function marksOn(userId: string, doc: string) {
 		db.readPlace.findUnique({
 			where: { userId_doc: { userId, doc } },
 			select: { start: true, quote: true, into: true }
-		})
+		}),
+		db.readFinish.aggregate({ where: { userId, doc }, _sum: { seconds: true }, _count: true })
 	]);
-	return { marks: marks as Mark[], seconds: time._sum.seconds ?? 0, place };
+	return {
+		marks: marks as Mark[],
+		/** this time: what was finished before doesn't count */
+		seconds: Math.max(0, (time._sum.seconds ?? 0) - (finished._sum.seconds ?? 0)),
+		times: finished._count,
+		place
+	};
+}
+
+export type StepToTick = { id: string; title: string; road: string; path: string };
+export type Finishing = {
+	/** on their own roads, what the text is for and isn't done */
+	steps: StepToTick[];
+	/** a stop it belongs to that's done: it can be written about in the journal */
+	stop: string | null;
+};
+export async function beforeFinishing(userId: string, doc: string): Promise<Finishing> {
+	const [kind, id] = doc.split(':');
+	if (kind !== 'note' && kind !== 'node') return { steps: [], stop: null };
+	const nodes = await db.roadNode.findMany({
+		where: {
+			...(kind === 'node' ? { id } : { reading: { some: { itemId: id, item: { userId } } } }),
+			roadmap: { userId }
+		},
+		take: 20,
+		orderBy: { position: 'asc' },
+		select: {
+			id: true,
+			title: true,
+			done: true,
+			kind: true,
+			parentId: true,
+			item: { select: { type: true, status: true } },
+			_count: { select: { children: true } },
+			roadmap: { select: { id: true, thread: { select: { title: true } } } }
+		}
+	});
+	let stop: string | null = null;
+	for (const n of nodes) {
+		let top = { id: n.id, parentId: n.parentId };
+		while (top.parentId)
+			top = await db.roadNode.findUniqueOrThrow({
+				where: { id: top.parentId },
+				select: { id: true, parentId: true }
+			});
+		if ((await stopFor(userId, top.id))?.done) {
+			stop = top.id;
+			break;
+		}
+	}
+	return {
+		stop,
+		steps: nodes
+			.filter(
+				(n) =>
+					// one with steps under it is done by them
+					!n._count.children &&
+					n.kind !== 'QUESTION' &&
+					n.item?.type !== 'LOOP' &&
+					!(n.item ? n.item.status === 'DONE' : n.done)
+			)
+			.slice(0, 5)
+			.map((n) => ({
+				id: n.id,
+				title: n.title,
+				road: n.roadmap.thread.title,
+				path: `/roadmap/${n.roadmap.id}`
+			}))
+	};
+}
+
+/** Read to the end: in how many seconds. The place goes, so it opens at the top again. */
+export async function finishReading(userId: string, f: z.infer<typeof finishSchema>) {
+	const { doc, title } = f;
+	return db.$transaction(async (tx) => {
+		// pressed twice, the second finds nothing left to count
+		await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId}::uuid FOR UPDATE`;
+		const sum = { where: { userId, doc }, _sum: { seconds: true } } as const;
+		const all = (await tx.readTime.aggregate(sum))._sum.seconds ?? 0;
+		const before = (await tx.readFinish.aggregate(sum))._sum.seconds ?? 0;
+		const seconds = Math.max(0, all - before);
+		await tx.readFinish.create({ data: { userId, doc, title, seconds } });
+		await tx.readPlace.deleteMany({ where: { userId, doc } });
+		return { seconds, pace: await learnFrom(tx, userId, doc) };
+	});
 }
 
 export async function savePlace(userId: string, doc: string, place: StoppedAt | null) {
@@ -63,6 +150,7 @@ export async function dropMark(userId: string, id: string) {
 
 export async function addTime(userId: string, t: z.infer<typeof timeSchema>, today: Day) {
 	const day = dayToDate(today);
+	await beginText(userId, t.doc);
 	await db.$executeRaw`
 		INSERT INTO "ReadTime" ("userId", doc, day, title, seconds)
 		VALUES (${userId}::uuid, ${t.doc}, ${day}::date, ${t.title}, ${t.seconds})
@@ -99,9 +187,15 @@ export async function forgetGone(tx: Prisma.TransactionClient, userId: string) {
 /** For the list of what there is to read: by note, and the last seven days in all. */
 export async function readingSoFar(userId: string, noteIds: string[], today: Day) {
 	const doc = { in: noteIds.map((id) => `note:${id}`) };
-	const [marks, times, week] = await Promise.all([
+	const [marks, times, finished, week] = await Promise.all([
 		db.readMark.groupBy({ by: ['doc'], where: { userId, doc }, _count: true }),
 		db.readTime.groupBy({ by: ['doc'], where: { userId, doc }, _sum: { seconds: true } }),
+		db.readFinish.groupBy({
+			by: ['doc'],
+			where: { userId, doc },
+			_sum: { seconds: true },
+			_count: true
+		}),
 		db.readTime.aggregate({
 			where: { userId, day: { gte: dayToDate(addDays(today, -6)) } },
 			_sum: { seconds: true }
@@ -109,9 +203,16 @@ export async function readingSoFar(userId: string, noteIds: string[], today: Day
 	]);
 	return {
 		week: week._sum.seconds ?? 0,
-		of: (id: string) => ({
-			marks: marks.find((m) => m.doc === `note:${id}`)?._count ?? 0,
-			seconds: times.find((t) => t.doc === `note:${id}`)?._sum.seconds ?? 0
-		})
+		of: (id: string) => {
+			const all = times.find((t) => t.doc === `note:${id}`)?._sum.seconds ?? 0;
+			const done = finished.find((f) => f.doc === `note:${id}`);
+			return {
+				marks: marks.find((m) => m.doc === `note:${id}`)?._count ?? 0,
+				/** this time */
+				seconds: Math.max(0, all - (done?._sum.seconds ?? 0)),
+				/** read to the end so often */
+				times: done?._count ?? 0
+			};
+		}
 	};
 }

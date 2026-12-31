@@ -103,11 +103,16 @@ print("the last:", squares[-1])
 				<SettingRow label="Count how long I read" for="reading-count">
 					<Switch id="reading-count" bind:checked={() => look.time, (v) => setLook({ time: v })} />
 				</SettingRow>
+				{#if look.time}
+					<SettingRow label="Show if I’m ahead or behind" for="reading-race">
+						<Switch id="reading-race" bind:checked={() => look.race, (v) => setLook({ race: v })} />
+					</SettingRow>
+				{/if}
 				<SettingRow
 					label="Your pace"
 					hint={pace.known
-						? `About ${pace.wpm} words a minute. It follows how you read.`
-						: `${pace.wpm} words a minute, until you’ve read a little here.`}
+						? `About ${pace.wpm} words a minute. It changes when you finish a text.`
+						: `${pace.wpm} words a minute, until you finish a text here.`}
 				>
 					{#if pace.known}
 						<Button variant="outline" size="sm" onclick={startOver}>Start over</Button>

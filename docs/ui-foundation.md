@@ -254,27 +254,33 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
 - **It opens where one stopped** (`ReadPlace`), says so and offers the top. Not when a heading was
   asked for, and a text read to its end begins at the top again.
 - **Reading time** (`reader/ReadingTime.svelte`, `#lib/reading-clock.ts`) counts only after "Start reading" (P): opening a
-  text is only a look at it. Then the time runs in the head against the length ("4:05 of 9 min"). The contents stay on the left (behind a
-  button only on a small screen), and "Finish" is there only once it's paused, never beside a running
-  clock. On the line under the head a dot shows where the time is against how far
+  text is only a look at it. Then the time runs in the head against the length ("4:05 of 9 min"). The contents stay on the
+  left (behind a button only on a small screen). On the line under the head a dot shows where the time is against how far
   they've read, with "40 sec ahead", "2 min behind" or
   "on pace" in words, both ways alike; the size of the window is left alone, full
   screen is a choice of its own. Who read for two minutes without it is offered once to count them.
   It runs only with the reader
-  open, the tab in sight and somebody there. A
-  silence counts for at most what's on the screen takes at their pace, and half as much again
-  (45 s to 3 min); after a longer one (2 to 4 min) it pauses by itself and goes on with the next
-  scroll, click or key. Never a question that has to be answered, and nothing is ever locked. Back
-  within 30 seconds, all of it counts, also a look at another window or tab; later only the fair
-  part, and of time elsewhere nothing, but after two minutes or more they can say how much they read
-  (all, half, none), and are believed. The clock in the head is a button that stops it by hand (P).
-  A site's own page can't be looked into: it pauses after ten minutes. The number shown never goes back. Every bit is added to what was read before, and it's said as one
-  thing with the length of the text: "4 of 51 min" (`progress`). It can be turned off under Settings → Reading.
+  open, its window in front and somebody there. Without a scroll, click, key or move of the mouse for
+  as long as what's on the screen takes at their pace, and half as much again (1 to 3 min), it pauses:
+  the reader goes dark and says "Paused" until they do anything. The clock never stands still without
+  saying so. Back within 30 seconds, all of it counts; later not, but after two minutes or more they
+  can say how much they read (all, half, none), and are believed. The clock in the head is a button
+  that stops it by hand (P): just as dark, but only "Continue reading" or P goes on. A site's own page can't be looked into: it
+  pauses after five minutes. Every bit is added to what was read before, and it's said as one thing
+  with the length of the text: "4 of 51 min" (`progress`). The race can be hidden, and the time
+  turned off, under Settings → Reading.
+- **To start** is one bar at the bottom of the reader (`data-begin`), where everything it says
+  appears: "Start reading", "Continue reading" when it was begun, "Read again" once it was finished.
+- **Finished** (`reader/Finish.svelte`, `ReadFinish`): "Done" stands at the end of every text, never in
+  the head. It first tells how it went, and only "Yes, finished" saves. The steps the text is for can
+  be ticked with it, then what was learned goes to the journal when the stop is done, else into a
+  sticky note. The next time begins at 0; `ReadTime` keeps all of it.
 - **How long a text takes** is each reader's own (`#lib/pace.ts`, `minutesToRead` in
   `reader/pace.svelte.ts`): 220 words a minute at first, then what they really take, measured by the
   words that go by at the top of the page. Jumps, skimming and breaks are left out, the last three
-  hours of reading count, and a text that's open keeps the time it was opened with. Lists get a
-  number of words from the server, never minutes. Settings → Reading shows it and can start it over.
+  hours of reading count. It changes only when a text is finished, and only for the others: one that
+  was begun keeps the length it had then (`ReadBegun`, `wpmFor`). Lists get a number of words from
+  the server, never minutes. Settings → Reading shows it and can start it over.
 - **Full screen** (the button beside the X, or F) fills the screen with what is read; Esc leaves it
   first and closes the reader second.
 - **The text has the focus** as soon as the reader opens, so the arrows, Space and Page Down scroll

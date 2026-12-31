@@ -169,7 +169,7 @@
 	}
 	function keep() {
 		clearTimeout(soon);
-		if (!moved) return;
+		if (!moved || marks.over) return;
 		moved = false;
 		if (!at) return stoppedAt(mine, null);
 		const { el, into } = at;

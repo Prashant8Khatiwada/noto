@@ -49,6 +49,8 @@ model User {
   readTimes       ReadTime[]
   readPlaces      ReadPlace[]
   readPace        ReadPace?
+  readFinishes    ReadFinish[]
+  readBegun       ReadBegun[]
 }
 
 model Session {
@@ -658,12 +660,38 @@ model ReadMark {
   @@index([userId, doc])
 }
 
+/// Read to the end, in so many seconds. What ReadTime has beyond these is the time being read now.
+model ReadFinish {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @db.Uuid
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  doc        String
+  title      String
+  seconds    Int
+  finishedAt DateTime @default(now())
+
+  @@index([userId, doc])
+}
+
 /// How fast someone reads: words and seconds of what they read lately. See #lib/pace.ts
 model ReadPace {
   userId  String @id @db.Uuid
   user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   words   Float
   seconds Float
+}
+
+/// A text someone began: the pace its length is told in stays the same. How fast they read it
+/// (words, seconds) counts towards ReadPace once they finish it.
+model ReadBegun {
+  userId  String @db.Uuid
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  doc     String
+  wpm     Int
+  words   Float  @default(0)
+  seconds Float  @default(0)
+
+  @@id([userId, doc])
 }
 
 /// Where someone stopped in a text: a part of it by how it begins, and how far into that.

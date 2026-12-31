@@ -164,10 +164,21 @@ export type StepNote = Prisma.StepNoteModel
  */
 export type ReadMark = Prisma.ReadMarkModel
 /**
+ * Model ReadFinish
+ * Read to the end, in so many seconds. What ReadTime has beyond these is the time being read now.
+ */
+export type ReadFinish = Prisma.ReadFinishModel
+/**
  * Model ReadPace
  * How fast someone reads: words and seconds of what they read lately. See #lib/pace.ts
  */
 export type ReadPace = Prisma.ReadPaceModel
+/**
+ * Model ReadBegun
+ * A text someone began: the pace its length is told in stays the same. How fast they read it
+ * (words, seconds) counts towards ReadPace once they finish it.
+ */
+export type ReadBegun = Prisma.ReadBegunModel
 /**
  * Model ReadPlace
  * Where someone stopped in a text: a part of it by how it begins, and how far into that.
