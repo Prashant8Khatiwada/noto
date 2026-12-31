@@ -5,6 +5,7 @@
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import House from '@lucide/svelte/icons/house';
 	import { terms } from '#lib/terms.js';
+	import { cn } from '#lib/utils.js';
 
 	type Crumb = { label: string; href?: string };
 
@@ -136,12 +137,18 @@
 			</a>
 		</li>
 		{#each crumbs as c, i (i)}
-			<li class="flex min-w-0 items-center gap-1" class:shrink-0={i < crumbs.length - 1}>
+			<!-- on phones only the way back: the page says its own name right below -->
+			<li
+				class={cn(
+					'flex min-w-0 items-center gap-1',
+					i < crumbs.length - 1 ? 'sm:shrink-0' : i > 0 && 'max-sm:hidden'
+				)}
+			>
 				<ChevronRight class="size-3.5 shrink-0 text-muted-foreground/60" aria-hidden="true" />
 				{#if c.href}
 					<a
 						href={c.href}
-						class="rounded-md px-1.5 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+						class="truncate rounded-md px-1.5 py-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
 					>
 						{c.label}
 					</a>

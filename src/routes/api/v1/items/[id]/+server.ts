@@ -2,7 +2,7 @@ import { json } from '@sveltejs/kit';
 import { z } from 'zod';
 import { apiUser, body, fail } from '#lib/server/api.js';
 import { apiItem } from '#lib/server/repositories/api.js';
-import { setItemStatus } from '#lib/server/repositories/items.js';
+import { dayOf, setStatus } from '#lib/server/repositories/streak.js';
 import type { RequestHandler } from './$types';
 
 const id = z.uuid();
@@ -30,7 +30,13 @@ export const PATCH: RequestHandler = async (event) => {
 	const b = patchBody.safeParse(await body(event.request));
 	if (!b.success) return fail(400, b.error.issues[0].message);
 	const status = b.data.status.toUpperCase() as 'OPEN' | 'DONE' | 'DROPPED';
-	const result = await setItemStatus(userId, event.params.id, status, b.data.resolution || null);
+	const { result } = await setStatus(
+		userId,
+		event.params.id,
+		status,
+		b.data.resolution || null,
+		await dayOf(userId)
+	);
 	if (result === 'unanswered')
 		return fail(400, 'A question needs its answer in resolution, or status dropped');
 	if (result === 'missing') return fail(404, 'Item not found (notes have no status)');

@@ -14,9 +14,9 @@ import {
 	setItemStatus
 } from '#lib/server/repositories/items.js';
 import { projectRoad, tickRoad } from '#lib/server/repositories/roadmaps.js';
-import { reminderSettings } from '#lib/server/repositories/reminders.js';
+import { dayOf as todayOf, moveOn } from '#lib/server/repositories/streak.js';
 import type { RoadNode } from '#lib/outline.js';
-import { dateToDay, isDay, todayIn, type Day } from '#lib/utils/day.js';
+import { dateToDay, isDay } from '#lib/utils/day.js';
 
 // What ChatGPT, Claude and other assistants can do here, over /mcp. The chat has already
 // done the thinking, so there is no AI call: a tool takes the finished plan and saves it the
@@ -85,8 +85,6 @@ const itemOut = (i: ItemRow) => ({
 const saved = z.object({ url: z.string().describe('Where the user can see it'), saved: z.int() });
 
 /** Where the person's day is, as they last set it for reminders. */
-const todayOf = async (userId: string): Promise<Day> =>
-	todayIn((await reminderSettings(userId)).timeZone);
 
 async function projectOf(userId: string, slug: string) {
 	const row = await db.thread.findFirst({
@@ -373,6 +371,7 @@ export const tools: Record<string, Tool> = {
 				row.node && row.type === 'TODO'
 					? await tickRoad(userId, row.node.roadmapId, row.node.id, done)
 					: await setItemStatus(userId, id, done ? 'DONE' : 'OPEN', answer || null);
+			if (result === 'ok' && done && row.node) await moveOn(userId, await todayOf(userId));
 			if (result === 'unanswered' || result === 'question')
 				throw new ToolError('A question is finished with its answer: send it as answer.');
 			if (result === 'missing') throw new ToolError('It isn’t there any more.');

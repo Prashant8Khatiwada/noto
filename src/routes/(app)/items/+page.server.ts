@@ -28,11 +28,11 @@ import {
 	fileItem,
 	moveItem,
 	saveSticky,
-	setItemStatus,
 	setOnRoad,
 	updateNote
 } from '#lib/server/repositories/items.js';
 import { userToday } from '#lib/server/user-day.js';
+import { setStatus } from '#lib/server/repositories/streak.js';
 import type { Actions, PageServerLoad } from './$types';
 
 // Every change to an item posts here, from whichever page it's shown on
@@ -69,14 +69,16 @@ export const actions = {
 		return { captured: result.count, projects: result.projects };
 	},
 
-	status: async ({ request, locals }) => {
+	status: async ({ request, locals, cookies }) => {
 		const user = requireUser(locals);
 		const parsed = await parse(statusSchema, request);
 		if (!parsed.success) return fail(400, { itemError: firstError(parsed.error) });
 		const { id, status, resolution } = parsed.data;
-		const result = await setItemStatus(user.id, id, status, resolution);
+		const today = userToday(cookies);
+		const { result, reached } = await setStatus(user.id, id, status, resolution, today);
 		if (result === 'unanswered') return fail(400, { itemError: 'Write the answer first' });
 		if (result === 'missing') return fail(404, { itemError: 'Item not found' });
+		return { reached };
 	},
 
 	move: async ({ request, locals }) => {

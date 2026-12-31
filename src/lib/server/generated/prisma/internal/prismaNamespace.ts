@@ -427,6 +427,7 @@ export const ModelName = {
   Walker: 'Walker',
   WalkTick: 'WalkTick',
   JournalPage: 'JournalPage',
+  StreakDay: 'StreakDay',
   WalkWave: 'WalkWave',
   OAuthClient: 'OAuthClient',
   OAuthCode: 'OAuthCode',
@@ -447,7 +448,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "passwordReset" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "activity" | "errorLog" | "aiSetting" | "apiToken" | "webhook" | "publishedRoad" | "roadReport" | "chat" | "roadmap" | "roadNode" | "walker" | "walkTick" | "journalPage" | "walkWave" | "oAuthClient" | "oAuthCode" | "connection" | "connectionToken"
+    modelProps: "user" | "session" | "passwordReset" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "activity" | "errorLog" | "aiSetting" | "apiToken" | "webhook" | "publishedRoad" | "roadReport" | "chat" | "roadmap" | "roadNode" | "walker" | "walkTick" | "journalPage" | "streakDay" | "walkWave" | "oAuthClient" | "oAuthCode" | "connection" | "connectionToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2671,6 +2672,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    StreakDay: {
+      payload: Prisma.$StreakDayPayload<ExtArgs>
+      fields: Prisma.StreakDayFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.StreakDayFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StreakDayPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.StreakDayFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StreakDayPayload>
+        }
+        findFirst: {
+          args: Prisma.StreakDayFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StreakDayPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.StreakDayFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StreakDayPayload>
+        }
+        findMany: {
+          args: Prisma.StreakDayFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StreakDayPayload>[]
+        }
+        create: {
+          args: Prisma.StreakDayCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StreakDayPayload>
+        }
+        createMany: {
+          args: Prisma.StreakDayCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.StreakDayCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StreakDayPayload>[]
+        }
+        delete: {
+          args: Prisma.StreakDayDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StreakDayPayload>
+        }
+        update: {
+          args: Prisma.StreakDayUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StreakDayPayload>
+        }
+        deleteMany: {
+          args: Prisma.StreakDayDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.StreakDayUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.StreakDayUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StreakDayPayload>[]
+        }
+        upsert: {
+          args: Prisma.StreakDayUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$StreakDayPayload>
+        }
+        aggregate: {
+          args: Prisma.StreakDayAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateStreakDay>
+        }
+        groupBy: {
+          args: Prisma.StreakDayGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StreakDayGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.StreakDayCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.StreakDayCountAggregateOutputType> | number
+        }
+      }
+    }
     WalkWave: {
       payload: Prisma.$WalkWavePayload<ExtArgs>
       fields: Prisma.WalkWaveFieldRefs
@@ -3510,6 +3585,16 @@ export const JournalPageScalarFieldEnum = {
 export type JournalPageScalarFieldEnum = (typeof JournalPageScalarFieldEnum)[keyof typeof JournalPageScalarFieldEnum]
 
 
+export const StreakDayScalarFieldEnum = {
+  userId: 'userId',
+  day: 'day',
+  moved: 'moved',
+  restored: 'restored'
+} as const
+
+export type StreakDayScalarFieldEnum = (typeof StreakDayScalarFieldEnum)[keyof typeof StreakDayScalarFieldEnum]
+
+
 export const WalkWaveScalarFieldEnum = {
   fromId: 'fromId',
   toId: 'toId',
@@ -4078,6 +4163,7 @@ export type GlobalOmitConfig = {
   walker?: Prisma.WalkerOmit
   walkTick?: Prisma.WalkTickOmit
   journalPage?: Prisma.JournalPageOmit
+  streakDay?: Prisma.StreakDayOmit
   walkWave?: Prisma.WalkWaveOmit
   oAuthClient?: Prisma.OAuthClientOmit
   oAuthCode?: Prisma.OAuthCodeOmit

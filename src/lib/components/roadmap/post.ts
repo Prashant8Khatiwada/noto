@@ -1,11 +1,12 @@
 import { deserialize } from '$app/forms';
 import { invalidateAll } from '$app/navigation';
 import { toast } from 'svelte-sonner';
+import { celebrate } from '#lib/components/streak/moment.svelte.js';
 
 /** Posts to a roadmap's actions (`path`) from whichever page it's shown on. */
 export async function postRoad(
 	path: string,
-	action: 'tick' | 'steps',
+	action: 'tick' | 'steps' | 'restore',
 	fields: Record<string, string>,
 	success?: string
 ): Promise<boolean> {
@@ -30,6 +31,7 @@ export async function postRoad(
 			return false;
 		}
 		await invalidateAll();
+		if (result.type === 'success') celebrate(result.data);
 		if (success) toast.success(success);
 		return true;
 	} catch {

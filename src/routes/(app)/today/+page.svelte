@@ -19,6 +19,7 @@
 	import { concepts } from '#lib/components/app/concepts.js';
 	import ItemRow from '#lib/components/items/ItemRow.svelte';
 	import { startTour } from '#lib/components/tour/guided.svelte.js';
+	import TodayStreak from '#lib/components/streak/TodayStreak.svelte';
 	import CaptureBar from '#lib/components/items/CaptureBar.svelte';
 	import { addDays, daysBetween, longDayLabel } from '#lib/utils/day.js';
 	import { formatDay } from '#lib/utils/time.js';
@@ -34,6 +35,13 @@
 		void goto(url);
 	}
 
+	/** the next stop on a road, one's own first */
+	const next = $derived.by(() => {
+		const [own] = data.upNext;
+		if (own) return { title: own.body.split('\n')[0], path: resolve('/(app)/roadmap') };
+		const [w] = data.together;
+		return w ? { title: w.next, path: resolve('/(app)/roadmap/walk/[id]', { id: w.id }) } : null;
+	});
 	const isToday = $derived(data.day === data.today);
 	const offset = $derived(daysBetween(data.today, data.day));
 	const relative = $derived(
@@ -122,6 +130,10 @@
 		</nav>
 	{/snippet}
 </PageHeader>
+
+{#if isToday && (data.standing.best || next)}
+	<TodayStreak standing={data.standing} {next} />
+{/if}
 
 <!-- Write here: on another day's page, lines go on that day -->
 <CaptureBar

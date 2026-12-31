@@ -43,6 +43,7 @@ model User {
   connections     Connection[]
   activities      Activity[]
   journal         JournalPage[]
+  streakDays      StreakDay[]
 }
 
 model Session {
@@ -661,6 +662,18 @@ model JournalPage {
   @@index([userId, createdAt])
   @@index([roadmapId])
   @@index([nodeId])
+}
+
+/// A day someone moved on a road (ticked a step, wrote a page), or restored their streak on,
+/// in their own time zone.
+model StreakDay {
+  userId   String   @db.Uuid
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  day      DateTime @db.Date
+  moved    Boolean  @default(false)
+  restored Boolean  @default(false)
+
+  @@id([userId, day])
 }
 
 /// The last time one waved at the other.

@@ -137,8 +137,14 @@ it's one answer more (`FREE`), so points, pictures and export treat both alike. 
 - **It looks like the rest**: `/journal` has the cards of Projects, by road; a page is laid out
   like a decision, with its own title at the top. Handwriting is only on the picture.
 - **Points are for what is told, never for a tick** (`proven`): 10 a stop, the same for everyone,
-  with or without AI. A tick is free and nothing is ever locked. No streaks, no ranking, and
-  nobody is told what they didn't write: one line under the next stop asks once.
+  with or without AI. A tick is free and nothing is ever locked. No ranking.
+- **Reaching a stop is a moment** (`streak/Moment.svelte`): whichever tick finishes a stop, on any
+  page, opens one popup with two ways on: write about it for points, or move on without. The
+  server says it (`reached`, from `ticking`); `postRoad` and `postItem` open it.
+- **A streak counts the days someone moved on** (`#lib/streak.ts`): a ticked step or a written
+  page. Two days off never break it; after that a restore brings it back, one to begin with and
+  one more for every 100 points. It stands with the points in the top bar (`StandingMenu`), where
+  they count up, and on Today (`TodayStreak`). It never scolds and nothing is red.
 - **Private**: only its writer sees a page, also on a road walked together. Pages outlive their
   road (`road`, `stop` are its names then).
 - **What is shared is a picture** (`picture/card.ts`, `SharePicture`), in four shapes and three
@@ -257,7 +263,7 @@ Two different things:
 
 `/today/week?to=<day>`: the seven days up to that day (`lookBack`), and the same in an email
 once a week if switched on (`weekEmail` in Settings → Reminders, job `week`). It says what
-moved, never what didn't: no streaks, scores or red numbers. On its day of the week Today has
+moved, never what didn't: no scores or red numbers. On its day of the week Today has
 one line that leads there.
 
 ## Activity

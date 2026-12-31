@@ -124,6 +124,8 @@ export async function stopFor(userId: string, nodeId: string) {
 		place: at + 1,
 		places: road.stages.length,
 		done: road.stages[at].done,
+		/** the whole road */
+		finished: road.stages.every((s) => s.done),
 		page: node.journal[0]?.id ?? null
 	};
 }
