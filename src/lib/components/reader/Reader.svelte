@@ -15,6 +15,7 @@
 	import X from '@lucide/svelte/icons/x';
 	import Markdown from '#lib/components/items/Markdown.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import { Switch } from '#lib/components/ui/switch/index.js';
 	import * as Popover from '#lib/components/ui/popover/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { minutesToRead, outlineOf, placesOf, withoutContents } from '#lib/docs.js';
@@ -22,7 +23,7 @@
 	import { cn } from '#lib/utils.js';
 	import Contents from './Contents.svelte';
 	import { textStyle, themeStyle } from '#lib/reading.js';
-	import { loadLook, look } from './look.svelte.js';
+	import { loadLook, look, setLook } from './look.svelte.js';
 	import { canShow, read, reader, textOf, type Place } from './reader.svelte.js';
 	import TextSize from './TextSize.svelte';
 	import Themes from './Themes.svelte';
@@ -131,18 +132,27 @@
 		void goto(settings);
 	}
 
-	/** The heading being read: the last one above the middle of the page. */
-	function onscroll() {
+	/** once a frame is enough */
+	let frame = 0;
+	const onscroll = () => (frame ||= requestAnimationFrame(follow));
+	/** The heading being read: the last one that has reached the top of the page. */
+	function follow() {
+		frame = 0;
 		if (!page) return;
 		const rest = page.scrollHeight - page.clientHeight;
 		far = rest > 0 ? Math.min(1, page.scrollTop / rest) : 0;
 		if (going) return;
 		const line = page.getBoundingClientRect().top + 120;
-		let at = contents[0]?.at ?? -1;
-		for (const c of contents) {
-			const el = document.getElementById(`doc-${c.at}`);
-			if (el && el.getBoundingClientRect().top <= line) at = c.at;
+		// they're in order: halve the list instead of measuring all of it
+		let from = 0;
+		let to = contents.length - 1;
+		while (from < to) {
+			const mid = (from + to + 1) >> 1;
+			const el = document.getElementById(`doc-${contents[mid].at}`);
+			if (el && el.getBoundingClientRect().top <= line) from = mid;
+			else to = mid - 1;
 		}
+		const at = contents[from]?.at ?? -1;
 		// the last ones may be too short to get to the top
 		here = rest > 0 && page.scrollTop >= rest - 2 ? (contents.at(-1)?.at ?? -1) : at;
 	}
@@ -236,7 +246,10 @@
 		aria-describedby={undefined}
 		data-reader
 		style="{theme};{shape}"
-		class="h-[94dvh] gap-0 overflow-hidden p-0 pb-0 sm:h-[94dvh] sm:max-h-[94dvh] sm:max-w-[min(80rem,96vw)] sm:pb-0"
+		class={cn(
+			'h-[94dvh] gap-0 overflow-hidden p-0 pb-0 sm:h-[94dvh] sm:max-h-[94dvh] sm:max-w-[min(80rem,96vw)] sm:pb-0',
+			look.width === 'full' && 'sm:max-w-[96vw]'
+		)}
 	>
 		{#if now}
 			<header class="relative flex h-14 shrink-0 items-center gap-2 border-b px-3 sm:px-5">
@@ -303,6 +316,16 @@
 									<span class="text-sm font-medium">Text size</span>
 									<TextSize />
 								</div>
+								<label
+									class="flex items-center justify-between gap-4 text-sm font-medium max-sm:hidden"
+								>
+									Full width
+									<Switch
+										bind:checked={
+											() => look.width === 'full', (v) => setLook({ width: v ? 'full' : 'usual' })
+										}
+									/>
+								</label>
 								{#if app.data.user}
 									<Button variant="outline" onclick={toSettings}>More reading settings</Button>
 								{/if}
