@@ -286,7 +286,7 @@
 		void addMark({
 			kind: 'BOOKMARK',
 			start,
-			quote: text.slice(start, start + 120).trimEnd(),
+			quote: text.slice(start, start + Math.min(120, words.trim().length)).trimEnd(),
 			before: text.slice(Math.max(0, start - BEFORE), start),
 			color: ''
 		});

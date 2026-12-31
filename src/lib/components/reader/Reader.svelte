@@ -422,7 +422,7 @@
 							<Popover.Content align="end" class="w-88 max-w-[calc(100vw-2rem)] p-0" style={theme}>
 								<MarksList
 									{order}
-									show={(id) => {
+									show={(id: string) => {
 										listing = false;
 										marker?.show(id);
 									}}

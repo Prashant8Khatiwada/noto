@@ -120,11 +120,11 @@ export function groupReference<T extends { body: string }>(notes: T[]) {
 const IN_TEXT =
 	/!\[[^\]\n]*\]\([^)\n]*\)|\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>)\]]*[^\s<>)\].,;:!?'"])/g;
 
-export type StopResources = { id: string; name: string; page: boolean; links: LinkRow[] };
+export type StopResources = { id: string; name: string; links: LinkRow[] };
 
 /**
- * What a roadmap has to look up, stop by stop: the links on it, those written on its pages,
- * and whether the stop has a page. An address is listed once, where it comes first.
+ * What a roadmap has to look up, stop by stop: the links on it and those written on its pages.
+ * An address is listed once, where it comes first.
  */
 export function roadResources(stages: RoadNode[]): StopResources[] {
 	const seen = new Set<string>();
@@ -143,9 +143,9 @@ export function roadResources(stages: RoadNode[]): StopResources[] {
 					if (href || bare) add(href ?? bare, label);
 			}
 			const name = stop.label ? `${stop.label}: ${stop.title}` : stop.title;
-			return { id: stop.id, name, page: !!stop.note.trim(), links };
+			return { id: stop.id, name, links };
 		})
-		.filter((s) => s.page || s.links.length);
+		.filter((s) => s.links.length);
 }
 export const countResources = (stops: StopResources[]) =>
-	stops.reduce((n, s) => n + s.links.length + Number(s.page), 0);
+	stops.reduce((n, s) => n + s.links.length, 0);

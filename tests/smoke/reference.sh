@@ -40,7 +40,7 @@ r=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' "$B/search?q=zebra");
 echo "== what's on the roadmap"
 X="{\"title\":\"Road\",\"description\":\"\",\"threadId\":\"$P\",\"version\":\"\",\"seen\":[],\"lines\":[{\"level\":0,\"title\":\"Basics\",\"label\":\"Month 1\",\"note\":\"See [the talk](https://talk.example/1)\"},{\"level\":1,\"title\":\"Official docs\",\"note\":\"\",\"url\":\"https://docs.example/a\"}]}"
 act "$A" '/roadmap/edit?/save' "data=$X" >/dev/null; S=$(q "select slug from \"Thread\" where id='$P'"); R=$(q "select id from \"Roadmap\" where \"threadId\"='$P'"); n=$(q "select count(*) from \"Item\" where \"threadId\"='$P' and type='NOTE'")
-get "$A" "/projects/$S?view=reference" >/dev/null; shows 'On the roadmap' && shows 'Month 1: Basics 3' && shows 'the talk' && shows 'docs.example' && shows 'Books' && ok "its links and pages are in Reference, beside the notes" || bad "road" "$(text | grep -o 'On the roadmap.*' | head -c 300)"
+get "$A" "/projects/$S?view=reference" >/dev/null; shows 'On the roadmap' && shows 'Month 1: Basics 2' && shows 'the talk' && shows 'docs.example' && shows 'Books' && ! shows 'Its page on' && ok "its links are in Reference, beside the notes" || bad "road" "$(text | grep -o 'On the roadmap.*' | head -c 300)"
 [[ $(q "select count(*) from \"Item\" where \"threadId\"='$P' and type='NOTE'") == "$n" ]] && ok "shown, not copied" || bad "copied" ""
 q "update \"RoadNode\" set url='https://new.example/b' where \"roadmapId\"='$R' and url<>''" >/dev/null; get "$A" "/projects/$S?view=reference" >/dev/null; shows 'new.example' && ! shows 'docs.example' && ok "a change on the road is there at once" || bad "sync" ""
 

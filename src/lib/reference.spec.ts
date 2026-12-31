@@ -98,21 +98,20 @@ describe('roadResources', () => {
 		children: [],
 		...more
 	});
-	it('lists links and pages by stop, each address once', () => {
+	it('lists links by stop, each address once', () => {
 		const step = node('Docs', {
 			url: 'https://www.a.io/docs',
 			note: 'See [videos](https://v.io/x) or https://b.io/y. ![p](https://p.io/1.png)'
 		});
 		const stops = roadResources([
 			node('one', { label: 'Day 1', note: 'A page', children: [step] }),
-			node('two'),
+			node('two', { note: 'Only a page' }),
 			node('three', { children: [node('Again', { url: 'https://v.io/x' })] })
 		]);
 		expect(stops).toEqual([
 			{
 				id: 'one',
 				name: 'Day 1: one',
-				page: true,
 				links: [
 					{ label: 'Docs', href: 'https://www.a.io/docs', host: 'a.io' },
 					{ label: 'videos', href: 'https://v.io/x', host: 'v.io' },
@@ -120,6 +119,6 @@ describe('roadResources', () => {
 				]
 			}
 		]);
-		expect(countResources(stops)).toBe(4);
+		expect(countResources(stops)).toBe(3);
 	});
 });

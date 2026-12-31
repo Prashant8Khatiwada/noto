@@ -146,6 +146,10 @@ try {
 	check('elsewhere there is none', (await mark.getAttribute('aria-pressed')) === 'false');
 	await reader.getByRole('button', { name: 'Highlights and bookmarks' }).click();
 	const list = page.getByRole('list', { name: 'Your marks' });
+	check(
+		'a bookmark has the name of its heading',
+		/^Part \d+$/.test((await list.getByRole('listitem').last().innerText()).trim())
+	);
 	check('all are listed', (await list.getByRole('listitem').count()) === 3);
 	await page.waitForTimeout(400);
 	await page.screenshot({ path: `${out}/list.png` });

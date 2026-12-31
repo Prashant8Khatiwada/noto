@@ -272,7 +272,8 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
 - **Notes → Reading** lists what's long or attached (`ReadingList`), with only how it begins: whole
   texts are loaded when opened, never with a list. A long sticky note shows its beginning.
 - **Links inside `data-reading`** open in the reader; ⌘-click opens a new tab. A link with a
-  line of its own also has `ReadOrVisit` under it: Read here, or Visit. If a site can't be
+  line of its own also has `ReadOrVisit` under it: one quiet line, Read here and the site's name, never buttons in
+  boxes: a road has many of them. If a site can't be
   framed (`/frame` asks for its headers; many, like MDN and GitHub, refuse), the reader shows
   the page's text instead: `/frame/page` gets it for somebody signed in, `articleFrom` finds the
   article, and it's drawn by our own `Markdown`, never as their HTML. It says where it's from,
@@ -359,8 +360,8 @@ Small events (a next step set, a project started) are quieter rows:
   tag. There is one kind of note and three ways to make it: `# Title +tag` in the
   writing box (its hint row says "also in Reference"), the form (`NoteDialog`),
   or many at once from Import a chat. Say so wherever one of them is offered.
-- What's on the project's roadmap is in Reference too, by stop: its links, those written on its
-  pages, and the pages themselves (`roadResources`). It's read from the road, never copied, so
+- What's on the project's roadmap is in Reference too, by stop: its links and those
+  written on its pages (`roadResources`), never the pages themselves. It's read from the road, never copied, so
   there is one place to change it: the road.
 - A note tagged `+template` is what the project's new notes start with, so every
   project can have its own page layout. If there are several, the oldest counts.
