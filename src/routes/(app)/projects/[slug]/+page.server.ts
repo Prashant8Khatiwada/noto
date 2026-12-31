@@ -11,6 +11,7 @@ import {
 	updateThread
 } from '#lib/server/repositories/thread.js';
 import { projectOpenItems, referenceNotes } from '#lib/server/repositories/items.js';
+import { readingOn } from '#lib/server/repositories/reading.js';
 import { pagesOn } from '#lib/server/repositories/journal.js';
 import { company } from '#lib/server/repositories/walking.js';
 import { publishedThreads } from '#lib/server/repositories/published.js';
@@ -91,7 +92,8 @@ export const load: PageServerLoad = async ({ parent, params, url, cookies }) => 
 		road,
 		published: published.includes(thread.id),
 		people: road ? ((await company(user.id, road.id))?.people ?? []) : [],
-		pages: road ? await pagesOn(user.id, road.id) : []
+		pages: road ? await pagesOn(user.id, road.id) : [],
+		reading: road ? await readingOn(user.id, road.id) : []
 	};
 };
 

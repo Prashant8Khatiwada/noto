@@ -78,6 +78,7 @@ export const ModelName = {
   Chat: 'Chat',
   Roadmap: 'Roadmap',
   RoadNode: 'RoadNode',
+  StepNote: 'StepNote',
   Walker: 'Walker',
   WalkTick: 'WalkTick',
   JournalPage: 'JournalPage',
@@ -495,6 +496,15 @@ export const RoadNodeScalarFieldEnum = {
 } as const
 
 export type RoadNodeScalarFieldEnum = (typeof RoadNodeScalarFieldEnum)[keyof typeof RoadNodeScalarFieldEnum]
+
+
+export const StepNoteScalarFieldEnum = {
+  nodeId: 'nodeId',
+  itemId: 'itemId',
+  createdAt: 'createdAt'
+} as const
+
+export type StepNoteScalarFieldEnum = (typeof StepNoteScalarFieldEnum)[keyof typeof StepNoteScalarFieldEnum]
 
 
 export const WalkerScalarFieldEnum = {

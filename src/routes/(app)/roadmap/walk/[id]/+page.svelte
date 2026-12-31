@@ -28,7 +28,14 @@
 	{/snippet}
 </PageHeader>
 {#key road.id}
-	<OwnRoad {road} today={data.today} people={road.people} pages={data.pages} {path}>
+	<OwnRoad
+		{road}
+		today={data.today}
+		people={road.people}
+		pages={data.pages}
+		reading={data.reading}
+		{path}
+	>
 		{#snippet below()}<WalkTogether {path} people={road.people} />{/snippet}
 	</OwnRoad>
 {/key}

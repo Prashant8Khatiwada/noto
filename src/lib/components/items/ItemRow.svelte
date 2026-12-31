@@ -5,6 +5,7 @@
 	import Check from '@lucide/svelte/icons/check';
 	import CircleHelp from '@lucide/svelte/icons/circle-help';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
+	import Paperclip from '@lucide/svelte/icons/paperclip';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Undo2 from '@lucide/svelte/icons/undo-2';
@@ -36,6 +37,8 @@
 	import NoteDialog from './NoteDialog.svelte';
 	import TextEditor from './TextEditor.svelte';
 	import DecisionDialog from './DecisionDialog.svelte';
+	import { stepForNote } from '#lib/components/reading/reading.svelte.js';
+	import { noteLabel } from '#lib/reference.js';
 	import { postItem } from './post.js';
 	import { cn } from '#lib/utils.js';
 	import { addDays, dateToDay, dayLabel, type Day } from '#lib/utils/day.js';
@@ -452,6 +455,9 @@
 					{#if isNote}
 						<DropdownMenu.Item onSelect={() => (editing = true)}>
 							<Pencil /> Edit
+						</DropdownMenu.Item>
+						<DropdownMenu.Item onSelect={() => stepForNote(item.id, noteLabel(item.body))}>
+							<Paperclip /> Attach to a step…
 						</DropdownMenu.Item>
 					{/if}
 					{#if isNote || open}

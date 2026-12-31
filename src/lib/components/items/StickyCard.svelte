@@ -7,6 +7,8 @@
 	import Circle from '@lucide/svelte/icons/circle';
 	import Ellipsis from '@lucide/svelte/icons/ellipsis';
 	import FolderInput from '@lucide/svelte/icons/folder-input';
+	import BookOpen from '@lucide/svelte/icons/book-open';
+	import Paperclip from '@lucide/svelte/icons/paperclip';
 	import Pin from '@lucide/svelte/icons/pin';
 	import X from '@lucide/svelte/icons/x';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -17,6 +19,11 @@
 	import { cn } from '#lib/utils.js';
 	import { timeAgo } from '#lib/utils/time.js';
 	import NoteBody from './NoteBody.svelte';
+	import { toast } from 'svelte-sonner';
+	import { beginning, isLong, minutesToRead } from '#lib/docs.js';
+	import { read } from '#lib/components/reader/reader.svelte.js';
+	import { stepForNote } from '#lib/components/reading/reading.svelte.js';
+	import { noteLabel, splitNote } from '#lib/reference.js';
 	import { postItem } from './post.js';
 	import {
 		drop,
@@ -68,6 +75,7 @@
 	const body = $derived(own?.text ?? note?.body ?? '');
 	const color = $derived(own?.color ?? (note ? noteColor(note.id, note.color) : blankColor));
 	const editing = $derived(!!note && !!pen);
+	const long = $derived(!stuck && isLong(body));
 
 	function edit(e?: MouseEvent) {
 		if (!note || pen || sticky.dragging) return;
@@ -104,7 +112,9 @@
 			text = '';
 			if (!kept.trim()) return;
 			blankColor = nextColor(blankColor); // the next sheet is another colour
-			if (!(await w.finish()) && !text) {
+			if (await w.finish()) {
+				if (kept.length > 20_000) toast.info('That’s a long one: it’s under Reading, up here.');
+			} else if (!text) {
 				pen = w;
 				text = kept;
 			}
@@ -287,6 +297,9 @@
 							{/each}
 						</div>
 						<DropdownMenu.Separator />
+						<DropdownMenu.Item onSelect={() => stepForNote(n.id, noteLabel(body))}>
+							<Paperclip /> Attach to a step…
+						</DropdownMenu.Item>
 						{#if projects.length}
 							<DropdownMenu.Sub>
 								<DropdownMenu.SubTrigger><FolderInput /> Add to project</DropdownMenu.SubTrigger>
@@ -354,6 +367,24 @@
 						onsubmit={done}
 						oncancel={done}
 					/>
+				{:else if long}
+					<!-- on the board only how it begins: the rest is for the reader -->
+					<div class="max-h-72 overflow-hidden mask-b-from-60%">
+						<!-- a tick here would save only this part -->
+						<NoteBody text={beginning(body)} ontick={() => {}} />
+					</div>
+					<Button
+						variant="outline"
+						size="sm"
+						class="mt-2"
+						onclick={(e: MouseEvent) => {
+							e.stopPropagation();
+							read({ kind: 'text', title: noteLabel(body), text: splitNote(body).text });
+						}}
+					>
+						<BookOpen /> Read all of it
+						<span class="font-normal text-muted-foreground">{minutesToRead(body)} min</span>
+					</Button>
 				{:else}
 					<NoteBody text={body} ontick={(t: string) => change(t, color)} />
 					<button

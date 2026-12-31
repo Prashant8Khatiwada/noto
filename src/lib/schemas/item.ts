@@ -73,9 +73,14 @@ export const saveNoteSchema = z
 			.string()
 			.max(400)
 			.transform(readTags)
-			.refine((t) => t !== null, 'Tags start with a letter: letters, numbers and - only')
+			.refine((t) => t !== null, 'Tags start with a letter: letters, numbers and - only'),
+		// a new note for a line of a road
+		node: z.union([z.literal('').transform(() => undefined), z.uuid()]).optional()
 	})
 	.refine((n) => n.title || n.text, 'Write something first');
+
+/** A note on a line of a road, or off it. */
+export const attachSchema = z.object({ id, node: z.uuid(), on: z.enum(['1', '0']) });
 
 export const roadSchema = z.object({ id, on: z.enum(['1', '0']) });
 
@@ -87,7 +92,7 @@ export const stickySchema = z.object({
 	text: z
 		.string()
 		.transform((s) => s.replace(/\r\n?/g, '\n'))
-		.pipe(z.string().trim().min(1, 'Write something first').max(20000)),
+		.pipe(z.string().trim().min(1, 'Write something first').max(MAX_DOC, TOO_LONG)),
 	color: z.enum(STICKY_COLORS)
 });
 

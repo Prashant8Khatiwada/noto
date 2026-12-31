@@ -58,6 +58,7 @@ export async function exportData(userId: string) {
 				body: true,
 				tags: true,
 				nodeId: true,
+				onSteps: { select: { nodeId: true } },
 				color: true,
 				day: true,
 				resolution: true,
@@ -163,7 +164,12 @@ export async function exportData(userId: string) {
 		format: 'sketchroad-export-1',
 		user,
 		projects,
-		items: items.map((i) => ({ ...i, day: i.day ? dateToDay(i.day) : null })),
+		items: items.map(({ onSteps, ...i }) => ({
+			...i,
+			/** the lines of a road a note is to be read for */
+			attachedTo: onSteps.map((s) => s.nodeId),
+			day: i.day ? dateToDay(i.day) : null
+		})),
 		decisions,
 		events,
 		published,

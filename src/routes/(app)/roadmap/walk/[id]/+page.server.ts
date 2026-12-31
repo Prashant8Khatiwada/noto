@@ -2,6 +2,7 @@ import { error, fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { requireUser } from '#lib/server/guard.js';
 import { ticking } from '#lib/server/repositories/streak.js';
+import { readingOn } from '#lib/server/repositories/reading.js';
 import { userToday } from '#lib/server/user-day.js';
 import { pagesOn } from '#lib/server/repositories/journal.js';
 import { leaveRoad, tickWalk, walk } from '#lib/server/repositories/walking.js';
@@ -13,7 +14,11 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 	const { user } = await parent();
 	const road = await walk(user.id, idOf(params));
 	if (!road) error(404, 'You aren’t on this road');
-	return { road, pages: await pagesOn(user.id, road.id) };
+	const [pages, reading] = await Promise.all([
+		pagesOn(user.id, road.id),
+		readingOn(user.id, road.id)
+	]);
+	return { road, pages, reading };
 };
 
 const tickSchema = z.object({ node: z.uuid(), on: z.enum(['0', '1']) });

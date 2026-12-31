@@ -265,7 +265,7 @@ export const TOURS: Tour[] = [
 				find: ['aside[aria-label="Sticky notes"]'],
 				notes: true,
 				title: 'Write, and it’s saved',
-				text: 'Drag a note onto the page and it stays in sight, wherever you go.'
+				text: 'Long texts are under Reading. Attach one to a step of your road, and it waits there.'
 			}
 		]
 	},

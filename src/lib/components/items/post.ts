@@ -13,6 +13,7 @@ export type ItemAction =
 	| 'saveNote'
 	| 'sticky'
 	| 'road'
+	| 'attach'
 	| 'convert'
 	| 'decide'
 	| 'delete'

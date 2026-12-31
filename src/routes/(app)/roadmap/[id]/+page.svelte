@@ -62,6 +62,7 @@
 		today={data.today}
 		people={data.together?.people}
 		pages={data.pages}
+		reading={data.reading}
 	>
 		{#snippet below()}
 			{#if road.stages.length && road.stages.every((s) => s.done)}

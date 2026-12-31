@@ -5,6 +5,7 @@
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
 	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import Link from '@lucide/svelte/icons/link';
+	import Paperclip from '@lucide/svelte/icons/paperclip';
 	import Split from '@lucide/svelte/icons/split';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
 	import { resolve } from '$app/paths';
@@ -19,6 +20,7 @@
 	import type { OwnRoadmap } from '#lib/server/repositories/roadmaps.js';
 	import { cn } from '#lib/utils.js';
 	import type { Person } from '#lib/server/repositories/walking.js';
+	import type { StepReading as Reading } from '#lib/server/repositories/reading.js';
 	import type { PageOn } from '#lib/server/repositories/journal.js';
 	import { POINTS } from '#lib/journal.js';
 	import type { ItemRowData } from '#lib/server/repositories/items.js';
@@ -29,6 +31,8 @@
 	import { postItem } from '#lib/components/items/post.js';
 	import { dateToDay, type Day } from '#lib/utils/day.js';
 	import { plainStep, stepMarkdown, stopMarkdown, written, type CopyAs } from '#lib/copy.js';
+	import StepReading from '#lib/components/reading/StepReading.svelte';
+	import { noteForStep } from '#lib/components/reading/reading.svelte.js';
 	import { postRoad } from './post.js';
 	import RoadMap from './RoadMap.svelte';
 	import StuckHere from './StuckHere.svelte';
@@ -37,6 +41,7 @@
 	type Props = {
 		road: Pick<OwnRoadmap, 'id' | 'title' | 'stages'> & {
 			thread?: { slug: string; roadOnly: boolean };
+			threadId?: string;
 		};
 		/** the project's open questions, on the road or not */
 		questions?: ItemRowData[];
@@ -45,12 +50,23 @@
 		people?: Person[];
 		/** the stops someone wrote about in their journal */
 		pages?: PageOn[];
+		/** the notes attached to its stops and steps */
+		reading?: Reading[];
 		/** where ticks go: the road's own page, or the one of who walks along */
 		path?: string;
 		/** under the road */
 		below?: Snippet;
 	};
-	let { road, questions = [], today, people, pages = [], path, below }: Props = $props();
+	let {
+		road,
+		questions = [],
+		today,
+		people,
+		pages = [],
+		reading = [],
+		path,
+		below
+	}: Props = $props();
 
 	const stops = $derived<Stop[]>(road.stages.map(stageStop));
 	const here = $derived(road.stages.find((s) => !s.done) ?? null);
@@ -62,6 +78,15 @@
 	let picked = $derived<string | null>(found ? found.id : null);
 	const current = $derived(road.stages.find((s) => s.id === picked) ?? here ?? road.stages.at(-1));
 
+	const readingOf = (n: RoadNode) => reading.filter((r) => r.nodeId === n.id);
+	const attachTo = (n: RoadNode) =>
+		noteForStep({
+			id: n.id,
+			name: n.title,
+			// written here, a note belongs to the project, unless there's only the road
+			threadId: road.thread?.roadOnly ? null : (road.threadId ?? null),
+			has: readingOf(n).map((r) => r.id)
+		});
 	const pageOf = (s: RoadNode) => pages.find((p) => p.nodeId === s.id);
 	/** the stop just behind, while it has no page: asked once, under the next one */
 	const behind = $derived.by(() => {
@@ -140,6 +165,16 @@
 {/snippet}
 
 {#snippet copyStep(n: RoadNode)}
+	<Button
+		variant="ghost"
+		size="icon-xs"
+		class="-mr-2 shrink-0 text-muted-foreground"
+		aria-label="Attach a note to {n.title}"
+		title="Attach a note to read"
+		onclick={() => attachTo(n)}
+	>
+		<Paperclip />
+	</Button>
 	<CopyButton
 		name={n.title}
 		get={copyOf(n)}
@@ -217,6 +252,10 @@
 									class="mt-2 text-[15px] leading-7"
 								/>
 							{/if}
+							<StepReading notes={readingOf(current)} name={current.title} class="mt-3" />
+							<Button variant="outline" size="xs" class="mt-3" onclick={() => attachTo(current)}>
+								<Paperclip /> Attach a note to read
+							</Button>
 						</div>
 						<CopyButton name={current.title} get={copyOf(current, stopMarkdown)} class="-mr-1.5" />
 					</div>
@@ -269,6 +308,11 @@
 										{/if}
 										{@render copyStep(topic)}
 									</div>
+									<StepReading
+										notes={readingOf(topic)}
+										name={topic.title}
+										class="mt-1.5 mb-1 ml-7"
+									/>
 									{#if more && (isOpen(topic) || topic.url || choice)}
 										<div class="mt-1 mb-2 ml-7 grid gap-2">
 											{#if topic.note}
@@ -295,6 +339,11 @@
 																		class="text-sm text-muted-foreground"
 																	/>
 																{/if}
+																<StepReading
+																	notes={readingOf(step)}
+																	name={step.title}
+																	class="mt-1.5"
+																/>
 															</div>
 															{@render copyStep(step)}
 														</li>
