@@ -674,6 +674,10 @@
 						{doc}
 						title={name}
 						framed={site === 'frame' && now.kind === 'site'}
+						onScreen={() => {
+							const at = text && marker?.passed();
+							return at ? ((at.screen * words) / pace.wpm) * 60 : null;
+						}}
 						bind:read={seconds}
 					/>
 				{/key}

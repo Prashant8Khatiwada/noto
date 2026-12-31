@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hashed, locate } from './marks.js';
-import { progress, ReadingClock, spent } from './reading-clock.js';
+import { BLIND, patienceFor, progress, ReadingClock, spent } from './reading-clock.js';
 
 describe('marks', () => {
 	const text = 'A list is a list. A tuple is not a list.';
@@ -26,31 +26,63 @@ describe('marks', () => {
 });
 
 describe('reading time', () => {
+	const patience = { fair: 90, ask: 180 };
+	const clock = () => new ReadingClock(patience);
 	it('counts while there are signs of someone', () => {
-		const c = new ReadingClock(300);
+		const c = clock();
 		for (let i = 0; i < 4; i++) {
-			c.pass(200);
+			c.pass(80);
 			c.sign();
 		}
-		expect(c.take()).toBe(800);
+		expect(c.take()).toBe(320);
 		expect(c.take()).toBe(0);
 	});
-	it('asks after a silence, and counts it once answered', () => {
-		const c = new ReadingClock(300);
-		c.pass(300);
+	it('counts all of a silence when the answer comes at once', () => {
+		const c = clock();
+		c.pass(180);
 		expect(c.asking).toBe(true);
-		c.pass(5000);
-		c.yes();
+		c.pass(10);
+		c.sign();
 		expect(c.asking).toBe(false);
-		expect(c.take()).toBe(300);
+		expect(c.take()).toBe(180);
 	});
-	it('counts a minute of a silence nobody explained', () => {
+	it('counts what the screen takes when it comes late, or never', () => {
 		for (const how of ['sign', 'leave'] as const) {
-			const c = new ReadingClock(300);
-			c.pass(300);
+			const c = clock();
+			c.pass(180);
+			c.pass(60);
 			c[how]();
-			expect(c.take()).toBe(60);
+			expect(c.take()).toBe(90);
 		}
+	});
+	it('does the same for a talk that ended before it asked', () => {
+		const c = clock();
+		c.pass(170);
+		expect(c.asking).toBe(false);
+		c.sign();
+		expect(c.take()).toBe(90);
+	});
+	it('never shows more than will stay', () => {
+		const c = clock();
+		c.pass(170);
+		expect(c.running).toBe(90);
+		c.sign();
+		expect(c.running).toBe(90);
+	});
+	it('is patient with a full screen, within reason', () => {
+		expect(patienceFor(80)).toEqual({ fair: 120, ask: 200 });
+		expect(patienceFor(5)).toEqual({ fair: 45, ask: 120 });
+		expect(patienceFor(900)).toEqual({ fair: 180, ask: 240 });
+	});
+	it('trusts a silence on a page it can’t look into, until it asks', () => {
+		const c = new ReadingClock(BLIND);
+		c.pass(500);
+		c.sign();
+		expect(c.take()).toBe(500);
+		c.pass(600);
+		c.pass(60);
+		c.sign();
+		expect(c.take()).toBe(180);
 	});
 	it('is one thing together with how long the text is', () => {
 		expect([0, 20, 250, 3600].map((s) => progress(s, 51))).toEqual([

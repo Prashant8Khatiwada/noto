@@ -197,25 +197,77 @@ try {
 			.locator('[data-spent]')
 			.innerText()
 			.then((t) => t.trim());
+	const doc0 = async () => {
+		const { notes: all } = await getJson(page, '/reading');
+		return `/reading/marks?doc=note:${all[0].id}`;
+	};
+	const where = await doc0();
+	/** what's saved, once it is @param {() => Promise<unknown>} during */
+	const counted = async (during) => {
+		await page.clock.runFor(31_000);
+		await page.waitForTimeout(200);
+		const { seconds: from } = await getJson(page, where);
+		await during();
+		await page.mouse.wheel(0, 1);
+		await page.waitForTimeout(100);
+		await page.clock.runFor(31_000);
+		await page.waitForTimeout(200);
+		// the half minutes around it are read too
+		return (await getJson(page, where)).seconds - from - 31;
+	};
 	// the way to the bookmark is over: scrolling is a sign of someone
 	await page.waitForTimeout(1200);
 	await page.mouse.move(700, 500);
-	await page.clock.runFor(125_000);
-	check(`time is counted (${await said()})`, /^2 of 9 min/.test(await said()));
-	check('without asking yet', !(await still.isVisible()));
-	await page.clock.runFor(200_000);
+	const busy = await counted(async () => {
+		for (let i = 0; i < 4; i++) {
+			await page.clock.runFor(20_000);
+			await page.mouse.move(700, 500 + i);
+		}
+	});
+	check(`time is counted while they do something (${busy} s)`, Math.abs(busy - 80) <= 35);
+	const talk = await counted(() => page.clock.runFor(115_000));
+	check(`of a talk only what the screen takes (${talk} s)`, talk < 110);
+
+	await page.clock.runFor(250_000);
 	check('after a while it asks', await still.isVisible());
 	await page.waitForTimeout(400);
 	await page.screenshot({ path: `${out}/still.png` });
 	const stood = await said();
 	await page.clock.runFor(600_000);
-	check(
-		`and stands still (${stood} / ${await said()})`,
-		/^5 of 9 min/.test(stood) && stood === (await said())
-	);
-	await still.getByRole('button', { name: 'Yes, go on' }).click();
-	await page.clock.runFor(70_000);
-	check(`"Yes" counts it (${await said()})`, /^6 of 9 min/.test(await said()));
+	check(`and stands still (${stood} / ${await said()})`, stood === (await said()));
+	const yes = still.getByRole('button', { name: 'Yes, go on' });
+	await yes.click();
+	await page.clock.runFor(1500);
+	check('a late "Yes" adds nothing', (await said()) === stood);
+	await counted(async () => {});
+	const { seconds: then } = await getJson(page, where);
+	// somebody who answers at once was there
+	while (!(await still.isVisible())) await page.clock.runFor(5000);
+	await yes.click();
+	await page.clock.runFor(31_000);
+	await page.waitForTimeout(200);
+	const quick = (await getJson(page, where)).seconds - then;
+	check(`a quick one counts all of it (${quick} s)`, quick >= 120 && quick <= 300);
+
+	// another window beside it
+	await page.mouse.wheel(0, 1);
+	await page.waitForTimeout(100);
+	await page.clock.runFor(1500);
+	await page.evaluate(() => (document.hasFocus = () => false));
+	await page.clock.runFor(3000);
+	const beside = await said();
+	await page.clock.runFor(110_000);
+	check('not while another window is in front', beside === (await said()));
+	await page.evaluate(() => (document.hasFocus = () => true));
+	await page.clock.runFor(2000);
+	await scroller.evaluate((e) => {
+		const flag = /** @type {HTMLElement} */ (e.querySelector('[data-flag]'));
+		e.scrollTo(0, flag.offsetTop - 100);
+	});
+	await page.waitForTimeout(200);
+	await page.clock.runFor(1500);
+	const minutesIn = (/** @type {string} */ t) => Number(t.match(/^(\d+)/)?.[1] ?? 0);
+	const sofar = minutesIn(await said());
 
 	// ---- another day
 	const stop = await page.evaluate(() => {
@@ -250,7 +302,7 @@ try {
 	await page.clock.runFor(1500);
 	check('or from the top', (await scroller.evaluate((e) => e.scrollTop)) === 0);
 	check('the note is still there', (await reader.locator('[data-noted]').count()) === 1);
-	check(`and the time (${await said()})`, /^6 of 9 min/.test(await said()));
+	check(`and the time (${await said()})`, [sofar, sofar + 1].includes(minutesIn(await said())));
 
 	// closed and opened again at once, a little each time
 	const total = async () => {
@@ -271,7 +323,7 @@ try {
 	check(`every bit is added (${more} s; ${shown.join(', ')})`, more >= 100 && more < 125);
 	check(
 		'and none of it looks like a new start',
-		shown.every((t) => /^[678] of 9 min/.test(t))
+		shown.every((t) => minutesIn(t) >= sofar)
 	);
 
 	// one that can't be saved goes with the next
@@ -309,8 +361,8 @@ try {
 	await reader.getByRole('button', { name: 'Close' }).click();
 	await page.getByRole('button', { name: 'Sticky notes' }).click();
 	await page.getByRole('tab', { name: /Reading/ }).click();
-	await page.getByText(/\d of 9 min · 3 marks/).waitFor();
-	check('the list of reading says so', await page.getByText(/You read for \d min/).isVisible());
+	await page.getByText(/\d+ (of 9 min|min so far) · 3 marks/).waitFor();
+	check('the list of reading says so', await page.getByText(/You read for \d+ min/).isVisible());
 	await page.clock.runFor(600);
 	await page.screenshot({ path: `${out}/board.png` });
 

@@ -1,9 +1,9 @@
 <script lang="ts">
 	// Counts how long this is read, while it's in sight and someone is there. When nothing moves for
-	// a while it stops and asks.
+	// longer than what's on the screen takes, it stops, and then asks. See #lib/reading-clock.ts
 	import { onMount } from 'svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { ASK_AFTER, ReadingClock } from '#lib/reading-clock.js';
+	import { BLIND, patienceFor, ReadingClock } from '#lib/reading-clock.js';
 	import { addTime, marks } from './marks.svelte.js';
 
 	type Props = {
@@ -11,10 +11,12 @@
 		title: string;
 		/** a page of another site: what's done in it can't be noticed, so it asks less often */
 		framed?: boolean;
+		/** how many seconds what's on the screen takes them; null when it can't be told */
+		onScreen?: () => number | null;
 		/** so far, in seconds, to be shown elsewhere */
 		read?: number;
 	};
-	let { doc, title, framed = false, read = $bindable(0) }: Props = $props();
+	let { doc, title, framed = false, onScreen, read = $bindable(0) }: Props = $props();
 
 	let asking = $state(false);
 	let running = $state(0);
@@ -25,7 +27,7 @@
 
 	// made once: this is keyed by what is read
 	// svelte-ignore state_referenced_locally
-	const clock = new ReadingClock(framed ? ASK_AFTER * 3 : ASK_AFTER);
+	const clock = new ReadingClock(framed ? BLIND : undefined);
 	const sync = () => {
 		asking = clock.asking;
 		running = clock.running;
@@ -41,20 +43,35 @@
 	onMount(() => {
 		let last = performance.now();
 		let ticks = 0;
+		/** beside another window that has the focus, until they do something here again */
+		let beside = false;
+		let focused = document.hasFocus();
 		const beat = setInterval(() => {
 			const now = performance.now();
 			const gone = (now - last) / 1000;
 			last = now;
-			// the computer slept
-			if (document.hidden || gone > 10) return;
-			clock.pass(gone);
+			if (document.hidden) return;
+			const has = document.hasFocus();
+			if (has !== focused) {
+				focused = has;
+				beside = !has;
+				if (beside) clock.leave();
+			}
+			// or the computer slept
+			if (gone > 10) clock.leave();
+			else if (!beside) {
+				const screen = framed ? null : onScreen?.();
+				if (screen && !clock.asking) clock.patience = patienceFor(screen);
+				clock.pass(gone);
+			}
 			sync();
 			if (++ticks % 30 === 0) save();
 		}, 1000);
 		const sign = (e: Event) => {
 			// pointing at the question isn't an answer yet
-			if (clock.asking && e.type === 'pointermove') return;
+			if ((clock.asking || beside) && e.type === 'pointermove') return;
 			if (e.target instanceof Element && e.target.closest('[data-still]')) return;
+			beside = false;
 			clock.sign();
 			sync();
 		};
@@ -96,7 +113,7 @@
 		</span>
 		<Button
 			onclick={() => {
-				clock.yes();
+				clock.sign();
 				sync();
 			}}
 		>
