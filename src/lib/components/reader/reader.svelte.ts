@@ -18,9 +18,17 @@ export type Reading =
 	| { kind: 'picture'; title: string; url: string };
 
 /** One on top of the other: a link in a text opens over it, and Back leads to the text. */
-export const reader = $state({ open: false, stack: [] as Reading[] });
+export const reader = $state({
+	open: false,
+	stack: [] as Reading[],
+	/** gone to the settings from here, to come back to the same line */
+	away: null as { href: string; title: string; place: Place | null } | null
+});
+/** Where one is in a text, whatever its size: a part of it, and how far into that. */
+export type Place = { part: number; into: number };
 
 export function read(what: Reading) {
+	reader.away = null;
 	if (!reader.open) reader.stack = [];
 	reader.stack.push(what);
 	reader.open = true;

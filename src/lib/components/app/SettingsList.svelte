@@ -3,6 +3,8 @@
 	import { setMode, userPrefersMode } from 'mode-watcher';
 	import { resolve } from '$app/paths';
 	import { providerInfo, type AiProviderName } from '#lib/ai/providers.js';
+	import { look } from '#lib/components/reader/look.svelte.js';
+	import { themeOf } from '#lib/reading.js';
 	import PageHeader from './PageHeader.svelte';
 	import Picker from './Picker.svelte';
 	import Section from './Section.svelte';
@@ -66,6 +68,12 @@
 						/>
 					{/snippet}
 				</SettingLink>
+				<SettingLink
+					label="Reading"
+					now={themeOf(look.theme).name}
+					on={look.theme !== 'app'}
+					href="{settings}?section=reading"
+				/>
 				<SettingLink
 					label="Reminders"
 					now={mails.length ? mails.join(', ') : 'No emails'}

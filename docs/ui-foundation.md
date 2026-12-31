@@ -220,6 +220,10 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
   bold where there are none. The list its author wrote is left out while reading
   (`withoutContents`), never from what's saved. Beside the text on a wide screen, behind a
   button on a small one; long ones show what's under the part being read.
+- **Themes are the reader's own** (`#lib/reading.ts`): colours for the popup only, never for the
+  app, with headings, bold and italics in shades of their own. A new one has to pass the
+  contrast test beside it. Aa in the reader has the themes and the size, for everyone; the rest
+  is under Settings → Reading, which leads back to the same line (`reader.away`).
 - **Links inside `data-reading`** open in the reader; ⌘-click opens a new tab. A link with a
   line of its own also has `ReadOrVisit` under it: Read here, or Visit. If a site can't be
   framed (`/frame` asks for its headers; many, like MDN and GitHub, refuse), the reader shows

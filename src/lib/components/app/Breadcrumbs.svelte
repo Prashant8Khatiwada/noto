@@ -22,9 +22,12 @@
 		const decisions = { label: terms.decisions.label, href: resolve('/(app)/decisions') };
 		const journal = { label: terms.journal.label, href: resolve('/(app)/journal') };
 		const settings = { label: 'Settings', href: resolve('/(app)/settings') };
-		const topic = { ai: 'AI assistant', reminders: 'Reminders', data: 'Your data' }[
-			page.url.searchParams.get('section') ?? ''
-		];
+		const topic = {
+			reading: 'Reading',
+			ai: 'AI assistant',
+			reminders: 'Reminders',
+			data: 'Your data'
+		}[page.url.searchParams.get('section') ?? ''];
 		switch (id) {
 			case '/(app)/today':
 				return [{ label: terms.today.label }];

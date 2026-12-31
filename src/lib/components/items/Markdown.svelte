@@ -108,7 +108,7 @@
 						id={doc ? `doc-${bi}` : undefined}
 						class={cn(
 							'text-lg leading-7 font-semibold tracking-tight',
-							doc && 'text-2xl leading-8'
+							doc && 'text-[1.45em] leading-[1.35]'
 						)}
 					>
 						{@render inline(b.c)}
@@ -116,12 +116,18 @@
 				{:else if b.level === 2}
 					<h4
 						id={doc ? `doc-${bi}` : undefined}
-						class={cn('text-base font-semibold', doc && 'text-xl leading-8 tracking-tight')}
+						class={cn(
+							'text-base font-semibold',
+							doc && 'text-[1.22em] leading-[1.4] tracking-tight'
+						)}
 					>
 						{@render inline(b.c)}
 					</h4>
 				{:else}
-					<h5 id={doc ? `doc-${bi}` : undefined} class={cn('font-semibold', doc && 'text-lg')}>
+					<h5
+						id={doc ? `doc-${bi}` : undefined}
+						class={cn('font-semibold', doc && 'text-[1.08em] leading-normal')}
+					>
 						{@render inline(b.c)}
 					</h5>
 				{/if}
@@ -170,7 +176,12 @@
 				<hr class="my-1 border-border" />
 			{:else if b.t === 'table'}
 				<div class="overflow-x-auto rounded-lg border">
-					<table class="w-full border-collapse text-sm leading-6">
+					<table
+						class={cn(
+							'w-full border-collapse text-sm leading-6',
+							doc && 'text-[0.9em] leading-relaxed'
+						)}
+					>
 						<thead class="bg-muted/50">
 							<tr>
 								{#each b.head as cell, i (i)}

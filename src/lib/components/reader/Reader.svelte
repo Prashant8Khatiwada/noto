@@ -3,8 +3,11 @@
 	// beside it, other sites' pages without leaving this one, and pictures. Links inside
 	// anything marked data-reading open here; with ⌘, in a new tab. A site that can't be
 	// shown in a frame is read as text.
-	import { tick } from 'svelte';
-	import { afterNavigate } from '$app/navigation';
+	import { onMount, tick, untrack } from 'svelte';
+	import { resolve } from '$app/paths';
+	import { page as app } from '$app/state';
+	import { afterNavigate, goto } from '$app/navigation';
+	import ALargeSmall from '@lucide/svelte/icons/a-large-small';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
 	import ListTree from '@lucide/svelte/icons/list-tree';
@@ -18,7 +21,11 @@
 	import { frameUrl } from '#lib/framing.js';
 	import { cn } from '#lib/utils.js';
 	import Contents from './Contents.svelte';
-	import { canShow, read, reader, textOf } from './reader.svelte.js';
+	import { textStyle, themeStyle } from '#lib/reading.js';
+	import { loadLook, look } from './look.svelte.js';
+	import { canShow, read, reader, textOf, type Place } from './reader.svelte.js';
+	import TextSize from './TextSize.svelte';
+	import Themes from './Themes.svelte';
 
 	const now = $derived(reader.stack.at(-1));
 	type Text = { title: string; text: string; filesBase?: string; plainTags?: boolean };
@@ -65,6 +72,12 @@
 		listed = false;
 		here = contents[0]?.at ?? -1;
 		page?.scrollTo({ top: 0 });
+		if (page && text && resume) {
+			const back = resume;
+			resume = null;
+			void tick().then(() => goBackTo(back));
+			return;
+		}
 		// a link to a place in it begins there
 		const to = now?.kind === 'text' ? now.at : now?.kind === 'site' ? new URL(now.url).hash : '';
 		const at = to && text ? find(to) : undefined;
@@ -73,6 +86,51 @@
 		void tick().then(() => live && document.getElementById(`doc-${at}`)?.scrollIntoView());
 		return () => (live = false);
 	});
+	// ---- the line being read: it stays there when the text changes its size, and is where
+	// one comes back to from the settings
+	let resume: Place | null = null;
+	const parts = () => page?.querySelector('.doc')?.children;
+	function placeNow(): Place | null {
+		const all = parts();
+		if (!page || !all?.length || page.scrollTop < 1) return null;
+		const top = page.getBoundingClientRect().top;
+		let from = 0;
+		let to = all.length - 1;
+		while (from < to) {
+			const mid = (from + to) >> 1;
+			if (all[mid].getBoundingClientRect().bottom > top) to = mid;
+			else from = mid + 1;
+		}
+		const box = all[from].getBoundingClientRect();
+		return { part: from, into: (top - box.top) / (box.height || 1) };
+	}
+	function goBackTo({ part, into }: Place) {
+		const box = parts()?.[part]?.getBoundingClientRect();
+		if (page && box)
+			page.scrollTop += box.top + into * box.height - page.getBoundingClientRect().top;
+	}
+	onMount(loadLook);
+	const shape = $derived(textStyle(look));
+	const theme = $derived(themeStyle(look.theme, look.colours));
+	let before: Place | null = null;
+	$effect.pre(() => {
+		void shape;
+		before = untrack(placeNow);
+	});
+	$effect(() => {
+		void shape;
+		if (before) untrack(() => goBackTo(before!));
+	});
+
+	const settings = `${resolve('/(app)/settings')}?section=reading`;
+	const address = (url: Pick<URL, 'pathname' | 'search' | 'hash'>) =>
+		url.pathname + url.search + url.hash;
+	function toSettings() {
+		reader.away = { href: address(app.url), title: now?.title ?? '', place: placeNow() };
+		// eslint-disable-next-line svelte/no-navigation-without-resolve -- resolved above
+		void goto(settings);
+	}
+
 	/** The heading being read: the last one above the middle of the page. */
 	function onscroll() {
 		if (!page) return;
@@ -133,7 +191,16 @@
 			read({ kind: 'picture', title: a.querySelector('img')?.alt || 'Picture', url: a.href });
 		else read({ kind: 'site', title: a.textContent?.trim() || host(a.href), url: a.href });
 	}
-	afterNavigate(() => (reader.open = false));
+	afterNavigate(({ to }) => {
+		const { away } = reader;
+		const at = to ? address(to.url) : '';
+		if (away && at === settings) reader.open = false;
+		else {
+			reader.away = null;
+			reader.open = !!away && at === away.href;
+			if (reader.open) resume = away!.place;
+		}
+	});
 </script>
 
 <svelte:window onclickcapture={onclick} {onpointerover} />
@@ -168,6 +235,7 @@
 		showCloseButton={false}
 		aria-describedby={undefined}
 		data-reader
+		style="{theme};{shape}"
 		class="h-[94dvh] gap-0 overflow-hidden p-0 pb-0 sm:h-[94dvh] sm:max-h-[94dvh] sm:max-w-[min(80rem,96vw)] sm:pb-0"
 	>
 		{#if now}
@@ -204,8 +272,40 @@
 									</Button>
 								{/snippet}
 							</Popover.Trigger>
-							<Popover.Content align="end" class="w-80 max-w-[calc(100vw-2rem)] p-0">
+							<Popover.Content align="end" class="w-80 max-w-[calc(100vw-2rem)] p-0" style={theme}>
 								<Contents {contents} {here} {go} class="max-h-[60dvh] p-4" />
+							</Popover.Content>
+						</Popover.Root>
+					{/if}
+					{#if text}
+						<Popover.Root>
+							<Popover.Trigger>
+								{#snippet child({ props })}
+									<Button
+										{...props}
+										variant="ghost"
+										size="icon-sm"
+										class="text-muted-foreground"
+										aria-label="How it looks"
+										title="How it looks"
+									>
+										<ALargeSmall />
+									</Button>
+								{/snippet}
+							</Popover.Trigger>
+							<Popover.Content
+								align="end"
+								class="grid w-88 max-w-[calc(100vw-2rem)] gap-4 p-4"
+								data-reading-look
+							>
+								<Themes />
+								<div class="flex items-center justify-between gap-4">
+									<span class="text-sm font-medium">Text size</span>
+									<TextSize />
+								</div>
+								{#if app.data.user}
+									<Button variant="outline" onclick={toSettings}>More reading settings</Button>
+								{/if}
 							</Popover.Content>
 						</Popover.Root>
 					{/if}
@@ -252,8 +352,8 @@
 						data-reading
 						class="min-w-0 flex-1 overflow-y-auto px-5 pt-8 pb-24 outline-none sm:px-10 sm:pt-10"
 					>
-						<article class="mx-auto max-w-3xl">
-							<h2 class="mb-6 text-3xl leading-10 font-semibold tracking-tight text-balance">
+						<article class="reading-text mx-auto">
+							<h2 class="reading-title mb-[0.8em] font-semibold tracking-tight text-balance">
 								{text.title}
 							</h2>
 							<Markdown
@@ -262,7 +362,6 @@
 								plainTags={text.plainTags}
 								doc
 								{place}
-								class="text-base leading-7"
 							/>
 							{#if now.kind === 'site'}
 								<p class="mt-12 border-t pt-5 text-sm leading-6 text-muted-foreground">
