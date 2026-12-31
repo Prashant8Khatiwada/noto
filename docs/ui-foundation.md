@@ -518,6 +518,10 @@ Every place you write uses the same tools (`CaptureBar` for new lines,
   Knowledge filtered by it, and is stored in `Item.tags`.
 - Paste, drop or the paperclip adds an image or file (`/files/:id`, owner
   only); images show inline, other files as links.
+- Pictures in a pasted page are copied into the user's files (`copyPictures`,
+  `POST /files/copy`), never loaded from the other site. One that can't be
+  copied (SVG, over 5 MB, not public) stays a link. The size it was shown at stays with
+  it, as `![alt](/files/id "848x640")`; the box and cards show it smaller, never stretched.
 - Enter saves a plain line; it continues a list, and adds lines inside a code
   block or a note that starts with a heading. Shift+Enter is always a new
   line, ⌘/Ctrl+Enter always saves.

@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Shows a note's text with its Markdown formatting. Built from elements, never raw HTML.
-	import { isSimple, parseMarkdown, type Inline } from '#lib/markdown.js';
+	import { isSimple, parseMarkdown, pictureStyle, type Inline } from '#lib/markdown.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import CodeBlock from './CodeBlock.svelte';
 	import { cn } from '#lib/utils.js';
@@ -77,6 +77,8 @@
 					src={file(n.src)}
 					alt={n.alt}
 					loading="lazy"
+					style={pictureStyle(n, doc ? undefined : 192)}
+					style:min-width={doc && n.w ? `min(${n.w}px, 12rem)` : undefined}
 					class="{doc ? 'max-h-120' : 'max-h-48'} max-w-full rounded-lg border object-contain"
 				/>
 			</a>{#if words(nodes, i, 1)}<br />{/if}{:else if n.t === 'tag' && plainTags}<span

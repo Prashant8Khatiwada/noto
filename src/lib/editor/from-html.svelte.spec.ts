@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { placesOf, splitDocument } from '#lib/docs.js';
+import { getSchema } from '@tiptap/core';
 import { docToText, textToDoc } from './doc.js';
+import { shownSize } from '#lib/components/items/upload.js';
+import { extensions } from './extensions.js';
 import { articleFrom, markdownFromHtml } from './from-html.js';
 
 describe('what is copied from a web page', () => {
@@ -39,6 +42,42 @@ describe('what is copied from a web page', () => {
 		expect(markdownFromHtml('<b style="font-weight:normal"><p>One</p><p><b>Two</b></p></b>')).toBe(
 			'One\n\n**Two**'
 		);
+	});
+	it('keeps pictures, also without a description, but not pixels', () => {
+		expect(
+			markdownFromHtml(
+				`<p>a</p><img src="https://a.example/x_(1).png"><p>b <img src="https://a.example/e.png" alt="🎉" width="20"></p>
+				<img src="https://a.example/p.gif" width="1" height="1"><img src="data:image/gif;base64,R0" data-src="https://a.example/late.png" alt="Late">`
+			)
+		).toBe(
+			'a\n\n![Picture](https://a.example/x_%281%29.png)\n\nb 🎉\n\n![Late](https://a.example/late.png)'
+		);
+	});
+	it('keeps the size pictures were shown at', () => {
+		const at = 'https://a.example/a.png';
+		const asked = (img: string) =>
+			/"(.*)"/.exec(markdownFromHtml(`<p>a</p><img src="${at}" ${img}>`)!)?.[1] ?? '';
+		const size = (img: string, w: number, h: number) => Object.values(shownSize(asked(img), w, h));
+		// a face, and a cover that is cut: the attributes are the size of the file
+		const face = 'width="1828" height="2560" style="width:48px;height:48px;object-fit:cover"';
+		expect(size(face, 1828, 2560)).toEqual([48, 48]);
+		const cover = 'width="600" height="400" style="width:848px;height:auto;max-height:640px"';
+		expect(size(cover, 1000, 1500)).toEqual([848, 640]);
+		expect(size('width="300"', 572, 646)).toEqual([300, 339]);
+		expect(size('style="max-height:100px"', 400, 200)).toEqual([200, 100]);
+		expect(size('style="width:200px;height:200px;object-fit:contain"', 400, 200)).toEqual([
+			200, 100
+		]);
+		expect(size('', 1127, 294)).toEqual([1127, 294]);
+
+		const md = 'a ![Face](/files/0b8f3c52-3c1e-4c57-9a43-111111111111 "48x48") b';
+		expect(docToText(textToDoc(md))).toBe(md);
+	});
+	it('makes only what the editor takes', () => {
+		const md =
+			'[`list`](https://a.example/x) **`bold`** *`a`* [https://b.example](https://b.example/y) **a __b__ c** [**`all`**](https://c.example)';
+		const doc = getSchema(extensions(() => '')).nodeFromJSON(textToDoc(md));
+		expect(() => doc.check()).not.toThrow();
 	});
 	it('leaves plain things alone', () => {
 		expect(markdownFromHtml('<span>Just words</span>')).toBeNull();

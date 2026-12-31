@@ -3,6 +3,7 @@
 //   pnpm exec node tests/smoke/reading.mjs [screenshot-dir]
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
+import { createServer } from 'node:http';
 
 const B = process.env.BASE ?? 'http://localhost:5173';
 const out = process.argv[2] ?? 'test-results/reading';
@@ -346,6 +347,80 @@ async function pictures() {
 	await page.context().close();
 }
 
+/** A long page with pictures of another site: a loader, then the pictures, from our own files. */
+async function pastedPictures() {
+	const page = await signUp('pasted');
+	await page.locator('[data-guided-tour]').waitFor();
+	await page.keyboard.press('Escape');
+	const png = await page.screenshot({ clip: { x: 0, y: 0, width: 600, height: 300 } });
+	const site = createServer((req, res) => {
+		if (req.url === '/moved.png') return res.writeHead(302, { location: '/a.png' }).end();
+		const svg = req.url?.endsWith('.svg');
+		res.setHeader('content-type', svg ? 'image/svg+xml' : 'image/png');
+		setTimeout(() => res.end(svg ? '<svg/>' : png), 400);
+	});
+	await new Promise((done) => site.listen(0, () => done(null)));
+	const at = `http://localhost:${/** @type {import('node:net').AddressInfo} */ (site.address()).port}`;
+	/** @type {string[]} */
+	const outside = [];
+	page.on('request', (r) => r.url().startsWith(at) && outside.push(r.url()));
+	const shown = `<p>Look: <a href="https://a.example/l"><code>list</code></a> <b><code>dict</code></b> <a href="https://a.example/m">https://a.example</a></p><img src="${at}/a.png" alt="First" width="600" height="300" style="width:48px;height:48px;object-fit:cover"><figure><img src="${at}/moved.png"></figure><img src="${at}/c.svg" alt="Drawn">`;
+	const box = page.getByRole('main').getByRole('textbox', { name: /^Capture/ });
+	const loader = page.getByRole('main').getByRole('status');
+	await paste(box, docs.replace('</h1>', `</h1>${shown}`) + part(7).repeat(80), plain);
+	await loader.filter({ hasText: 'Pasting…' }).waitFor();
+	check('a long paste says it is being pasted', true);
+	await loader.filter({ hasText: /Adding pictures: \d of 3/ }).waitFor();
+	await page.screenshot({ path: `${out}/pasted-loader.png` });
+	await page.getByText('One picture could not be copied').waitFor();
+	await loader.waitFor({ state: 'detached' });
+	check('its pictures are in the box', (await box.locator('.picture').count()) === 2);
+	check(
+		'one we cannot keep stays a link',
+		await box.getByRole('link', { name: 'Drawn' }).isVisible()
+	);
+	await page.getByRole('main').getByRole('button', { name: 'Save', exact: true }).click();
+	await page
+		.getByRole('button', { name: /Read all of it/ })
+		.first()
+		.click();
+	const pics = page.locator('[data-reader] [data-reading] [data-picture] img');
+	await pics.nth(1).waitFor();
+	await pics.first().scrollIntoViewIfNeeded();
+	await page.waitForTimeout(500);
+	check(
+		'and in the article, loaded',
+		await pics.evaluateAll(
+			(all) =>
+				all.length === 2 && all.every((i) => /** @type {HTMLImageElement} */ (i).naturalWidth > 0)
+		)
+	);
+	await page.screenshot({ path: `${out}/pasted-article.png` });
+	const sizes = await pics.evaluateAll((all) =>
+		all.map((i) =>
+			[i.clientWidth, i.clientHeight].map((n) => Math.round((n + 2) / 4) * 4).join('x')
+		)
+	);
+	check(`as large as they were there (${sizes.join(', ')})`, sizes.join() === '48x48,600x300');
+	check('nothing was loaded from the other site', outside.length === 0);
+
+	await page.goto(`${B}/roadmap/new?start=empty`);
+	await page.waitForLoadState('networkidle');
+	await paste(
+		page.locator('textarea[data-stop]').first(),
+		docs.replace('</h1>', `</h1>${shown}`),
+		plain
+	);
+	const sheet = page.getByRole('textbox', { name: 'On this stop' });
+	await sheet.locator('.picture').nth(1).waitFor();
+	check(
+		'pasted on the name of a stop, they come too',
+		(await sheet.locator('.picture').count()) === 2
+	);
+	site.close();
+	await page.context().close();
+}
+
 /** Pastes a picture, as after a screenshot. @param {import('playwright').Locator} locator @param {string} name @param {string} base64 */
 const pastePicture = (locator, name, base64) =>
 	locator.evaluate(
@@ -604,7 +679,7 @@ async function contents() {
 	await page.context().close();
 }
 
-const all = { tour, phone, reading, pictures, road, contents };
+const all = { tour, phone, reading, pictures, pastedPictures, road, contents };
 await Promise.all(
 	Object.entries(all).map(([name, run]) =>
 		run().catch((/** @type {Error} */ e) =>

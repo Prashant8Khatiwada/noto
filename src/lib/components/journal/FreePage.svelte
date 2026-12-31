@@ -79,9 +79,6 @@
 		<Button variant="ghost" size="sm" class="text-muted-foreground" onclick={() => input?.click()}>
 			<ImagePlus /> Picture
 		</Button>
-		{#if uploading}
-			<span class="text-sm text-muted-foreground" role="status">Adding it…</span>
-		{/if}
 		<input
 			bind:this={input}
 			type="file"

@@ -2,7 +2,7 @@
 // headings 1–3, lists, to-dos with steps, quotes, code, tables, dividers, bold,
 // italic, struck through, inline code, links and uploaded images.
 
-import { Extension, type AnyExtension } from '@tiptap/core';
+import { Extension, type AnyExtension, type Mark } from '@tiptap/core';
 import { Plugin, PluginKey } from '@tiptap/pm/state';
 import { Decoration, DecorationSet } from '@tiptap/pm/view';
 import StarterKit from '@tiptap/starter-kit';
@@ -10,6 +10,7 @@ import { TaskItem, TaskList } from '@tiptap/extension-list';
 import { TableKit } from '@tiptap/extension-table';
 import { Placeholder } from '@tiptap/extensions';
 import Image from '@tiptap/extension-image';
+import { pictureStyle } from '#lib/markdown.js';
 import { TOKEN, tokenClass } from './tokens.js';
 
 // #project, @date and +tag, shown as soft chips while writing (never inside code)
@@ -49,6 +50,8 @@ const Picture = Image.extend({
 			const img = document.createElement('img');
 			img.src = String(node.attrs.src);
 			img.alt = String(node.attrs.alt ?? '');
+			const { width: w, height: h } = node.attrs as { width?: number; height?: number };
+			img.style.cssText = pictureStyle({ w, h }, 128) ?? '';
 			const x = document.createElement('button');
 			x.type = 'button';
 			x.title = 'Remove';
@@ -71,9 +74,18 @@ const Picture = Image.extend({
 	}
 });
 
+// code can also be a link or bold, as it often is in documentation
+const Kit = StarterKit.extend({
+	addExtensions() {
+		return (this.parent?.() ?? []).map((e) =>
+			e.name === 'code' ? (e as Mark).extend({ excludes: '' }) : e
+		);
+	}
+});
+
 export function extensions(placeholder: () => string): AnyExtension[] {
 	return [
-		StarterKit.configure({
+		Kit.configure({
 			heading: { levels: [1, 2, 3] },
 			underline: false,
 			hardBreak: false,

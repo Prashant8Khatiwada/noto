@@ -4,6 +4,7 @@
 	import type { JSONContent } from '@tiptap/core';
 	import { resolve } from '$app/paths';
 	import { docToText, textToDoc } from '#lib/editor/doc.js';
+	import { pictureStyle } from '#lib/markdown.js';
 	import { TOKEN, tokenClass } from '#lib/editor/tokens.js';
 
 	let { text, ontick }: { text: string; ontick: (text: string) => void } = $props();
@@ -41,7 +42,11 @@
 </script>
 
 {#snippet inline(n: JSONContent)}
-	{#if n.type === 'image'}<img src={url(n.attrs?.src)} alt={String(n.attrs?.alt ?? '')} />
+	{#if n.type === 'image'}<img
+			src={url(n.attrs?.src)}
+			alt={String(n.attrs?.alt ?? '')}
+			style={pictureStyle({ w: n.attrs?.width as number, h: n.attrs?.height as number }, 128)}
+		/>
 	{:else if mark(n, 'link')}<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- another site, or a file of ours --><a
 			href={url(mark(n, 'link')?.attrs?.href)}
 			target="_blank"
