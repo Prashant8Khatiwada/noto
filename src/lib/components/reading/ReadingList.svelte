@@ -2,7 +2,7 @@
 	// Under Notes: everything long enough to sit down for, and what's attached to a step. Only how
 	// each begins; a click opens it in the reader.
 	import { minutesFor } from '#lib/docs.js';
-	import { paceNow } from '#lib/components/reader/pace.svelte.js';
+	import { wpmFor } from '#lib/components/reader/pace.svelte.js';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import BookOpen from '@lucide/svelte/icons/book-open';
@@ -32,7 +32,7 @@
 	};
 	let { find, fresh, count = $bindable() }: Props = $props();
 
-	type Row = ReadingRow & { marks: number; seconds: number };
+	type Row = ReadingRow & { marks: number; seconds: number; times: number };
 	let notes = $state.raw<Row[] | null>(null);
 	let week = $state(0);
 	let failed = $state(false);
@@ -100,7 +100,9 @@
 						</button>
 						<p class="text-xs leading-5 text-muted-foreground">
 							{[
-								progress(n.seconds, minutesFor(n.words, paceNow().wpm)),
+								n.times && n.seconds < 1
+									? 'Finished'
+									: progress(n.seconds, minutesFor(n.words, wpmFor(`note:${n.id}`))),
 								n.marks && `${n.marks} ${n.marks === 1 ? 'mark' : 'marks'}`,
 								n.project
 							]

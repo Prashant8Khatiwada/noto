@@ -46,7 +46,7 @@
 		</div>
 		<Button variant="outline" size="sm" class="mt-2 no-underline" onclick={() => open()}>
 			<BookOpen /> Read all of it
-			<span class="font-normal text-muted-foreground">{minutesToRead(text)} min</span>
+			<span class="font-normal text-muted-foreground">{minutesToRead(text, doc)} min</span>
 		</Button>
 	</div>
 {:else}

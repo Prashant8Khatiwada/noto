@@ -426,7 +426,9 @@ export const ModelName = {
   RoadNode: 'RoadNode',
   StepNote: 'StepNote',
   ReadMark: 'ReadMark',
+  ReadFinish: 'ReadFinish',
   ReadPace: 'ReadPace',
+  ReadBegun: 'ReadBegun',
   ReadPlace: 'ReadPlace',
   ReadTime: 'ReadTime',
   Walker: 'Walker',
@@ -454,7 +456,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "passwordReset" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "activity" | "errorLog" | "aiSetting" | "apiToken" | "webhook" | "publishedRoad" | "roadReport" | "chat" | "roadmap" | "roadNode" | "stepNote" | "readMark" | "readPace" | "readPlace" | "readTime" | "walker" | "walkTick" | "journalPage" | "quizResult" | "streakDay" | "walkWave" | "oAuthClient" | "oAuthCode" | "connection" | "connectionToken"
+    modelProps: "user" | "session" | "passwordReset" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "activity" | "errorLog" | "aiSetting" | "apiToken" | "webhook" | "publishedRoad" | "roadReport" | "chat" | "roadmap" | "roadNode" | "stepNote" | "readMark" | "readFinish" | "readPace" | "readBegun" | "readPlace" | "readTime" | "walker" | "walkTick" | "journalPage" | "quizResult" | "streakDay" | "walkWave" | "oAuthClient" | "oAuthCode" | "connection" | "connectionToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2604,6 +2606,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ReadFinish: {
+      payload: Prisma.$ReadFinishPayload<ExtArgs>
+      fields: Prisma.ReadFinishFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReadFinishFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadFinishPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReadFinishFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadFinishPayload>
+        }
+        findFirst: {
+          args: Prisma.ReadFinishFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadFinishPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReadFinishFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadFinishPayload>
+        }
+        findMany: {
+          args: Prisma.ReadFinishFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadFinishPayload>[]
+        }
+        create: {
+          args: Prisma.ReadFinishCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadFinishPayload>
+        }
+        createMany: {
+          args: Prisma.ReadFinishCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ReadFinishCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadFinishPayload>[]
+        }
+        delete: {
+          args: Prisma.ReadFinishDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadFinishPayload>
+        }
+        update: {
+          args: Prisma.ReadFinishUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadFinishPayload>
+        }
+        deleteMany: {
+          args: Prisma.ReadFinishDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReadFinishUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ReadFinishUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadFinishPayload>[]
+        }
+        upsert: {
+          args: Prisma.ReadFinishUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadFinishPayload>
+        }
+        aggregate: {
+          args: Prisma.ReadFinishAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReadFinish>
+        }
+        groupBy: {
+          args: Prisma.ReadFinishGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReadFinishGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReadFinishCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReadFinishCountAggregateOutputType> | number
+        }
+      }
+    }
     ReadPace: {
       payload: Prisma.$ReadPacePayload<ExtArgs>
       fields: Prisma.ReadPaceFieldRefs
@@ -2675,6 +2751,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ReadPaceCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ReadPaceCountAggregateOutputType> | number
+        }
+      }
+    }
+    ReadBegun: {
+      payload: Prisma.$ReadBegunPayload<ExtArgs>
+      fields: Prisma.ReadBegunFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ReadBegunFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadBegunPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ReadBegunFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadBegunPayload>
+        }
+        findFirst: {
+          args: Prisma.ReadBegunFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadBegunPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ReadBegunFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadBegunPayload>
+        }
+        findMany: {
+          args: Prisma.ReadBegunFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadBegunPayload>[]
+        }
+        create: {
+          args: Prisma.ReadBegunCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadBegunPayload>
+        }
+        createMany: {
+          args: Prisma.ReadBegunCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ReadBegunCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadBegunPayload>[]
+        }
+        delete: {
+          args: Prisma.ReadBegunDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadBegunPayload>
+        }
+        update: {
+          args: Prisma.ReadBegunUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadBegunPayload>
+        }
+        deleteMany: {
+          args: Prisma.ReadBegunDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ReadBegunUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ReadBegunUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadBegunPayload>[]
+        }
+        upsert: {
+          args: Prisma.ReadBegunUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ReadBegunPayload>
+        }
+        aggregate: {
+          args: Prisma.ReadBegunAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateReadBegun>
+        }
+        groupBy: {
+          args: Prisma.ReadBegunGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReadBegunGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ReadBegunCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ReadBegunCountAggregateOutputType> | number
         }
       }
     }
@@ -4025,6 +4175,18 @@ export const ReadMarkScalarFieldEnum = {
 export type ReadMarkScalarFieldEnum = (typeof ReadMarkScalarFieldEnum)[keyof typeof ReadMarkScalarFieldEnum]
 
 
+export const ReadFinishScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  doc: 'doc',
+  title: 'title',
+  seconds: 'seconds',
+  finishedAt: 'finishedAt'
+} as const
+
+export type ReadFinishScalarFieldEnum = (typeof ReadFinishScalarFieldEnum)[keyof typeof ReadFinishScalarFieldEnum]
+
+
 export const ReadPaceScalarFieldEnum = {
   userId: 'userId',
   words: 'words',
@@ -4032,6 +4194,17 @@ export const ReadPaceScalarFieldEnum = {
 } as const
 
 export type ReadPaceScalarFieldEnum = (typeof ReadPaceScalarFieldEnum)[keyof typeof ReadPaceScalarFieldEnum]
+
+
+export const ReadBegunScalarFieldEnum = {
+  userId: 'userId',
+  doc: 'doc',
+  wpm: 'wpm',
+  words: 'words',
+  seconds: 'seconds'
+} as const
+
+export type ReadBegunScalarFieldEnum = (typeof ReadBegunScalarFieldEnum)[keyof typeof ReadBegunScalarFieldEnum]
 
 
 export const ReadPlaceScalarFieldEnum = {
@@ -4700,7 +4873,9 @@ export type GlobalOmitConfig = {
   roadNode?: Prisma.RoadNodeOmit
   stepNote?: Prisma.StepNoteOmit
   readMark?: Prisma.ReadMarkOmit
+  readFinish?: Prisma.ReadFinishOmit
   readPace?: Prisma.ReadPaceOmit
+  readBegun?: Prisma.ReadBegunOmit
   readPlace?: Prisma.ReadPlaceOmit
   readTime?: Prisma.ReadTimeOmit
   walker?: Prisma.WalkerOmit

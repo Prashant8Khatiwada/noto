@@ -1,25 +1,18 @@
 // How long someone really reads. A page can stay open while nobody is there, or while they talk to
-// somebody, so a silence counts for no longer than what's on the screen takes them to read. After
-// a longer one it pauses, and goes on with the next sign of them.
+// somebody, so without a sign of them it pauses after what's on the screen takes them to read, and
+// goes on with the next one. It runs until it's paused and never stands still without being so.
 
 /** Who is back within so many seconds was reading; later they had only just returned. */
 export const AT_ONCE = 30;
 
-export type Patience = {
-	/** of a silence nobody explained, so many seconds count */
-	fair: number;
-	/** without a sign for so long, it pauses */
-	ask: number;
-	/** a page where nothing can be noticed: a silence that ends by itself counts whole */
-	blind?: boolean;
-};
 const between = (min: number, n: number, max: number) => Math.min(max, Math.max(min, n));
-/** By how many seconds what's on the screen takes them; some think, or go over it twice. */
-export const patienceFor = (screen: number): Patience => ({
-	fair: between(45, screen * 1.5, 180),
-	ask: between(120, screen * 2.5, 240)
-});
-export const BLIND: Patience = { fair: 180, ask: 600, blind: true };
+/**
+ * Without a sign for so many seconds, it pauses. By how many seconds what's on the screen takes
+ * them; some think, or go over it twice.
+ */
+export const patienceFor = (screen: number) => between(60, screen * 1.5, 180);
+/** For a page where nothing they do can be noticed. */
+export const BLIND = 300;
 
 /** Time that wasn't counted, of all that went by: they can say how much of it they read. */
 export type Missed = { why: 'quiet' | 'away'; all: number; counted: number };
@@ -37,7 +30,7 @@ export class ReadingClock {
 	/** they are somewhere else, for so many seconds; null = here */
 	#away: number | null = null;
 	missed: Missed | null = null;
-	constructor(public patience: Patience = patienceFor(60)) {}
+	constructor(public patience = patienceFor(60)) {}
 
 	/** Time went by. */
 	pass(seconds: number) {
@@ -46,7 +39,7 @@ export class ReadingClock {
 		else if (this.paused) this.#waited += seconds;
 		else {
 			this.#maybe += seconds;
-			if (this.#maybe >= this.patience.ask) this.paused = true;
+			if (this.#maybe >= this.patience) this.paused = true;
 		}
 	}
 	/** They scrolled, clicked or typed here, or came back. */
@@ -62,14 +55,14 @@ export class ReadingClock {
 			return;
 		}
 		const all = this.#maybe + this.#waited;
-		const there = this.paused ? this.#waited <= AT_ONCE : this.patience.blind;
-		const counted = this.#settle(there ? Infinity : this.patience.fair);
-		if (!there) this.#miss({ why: 'quiet', all, counted });
+		const late = this.paused && this.#waited > AT_ONCE;
+		const counted = this.#settle(!late);
+		if (late) this.#miss({ why: 'quiet', all, counted });
 	}
 	/** Out of sight, or another window is in front. */
 	leave() {
 		if (this.held || this.#away !== null) return;
-		this.#settle(this.patience.blind && !this.paused ? Infinity : this.patience.fair);
+		this.#settle();
 		this.#away = 0;
 	}
 	get away() {
@@ -105,8 +98,8 @@ export class ReadingClock {
 	#miss(m: Missed) {
 		if (worthAsking(m)) this.missed = m;
 	}
-	#settle(most: number) {
-		const counted = Math.min(this.#maybe, most);
+	#settle(waitedToo = false) {
+		const counted = this.#maybe + (waitedToo ? this.#waited : 0);
 		this.#sure += counted;
 		this.#maybe = this.#waited = 0;
 		this.paused = false;
@@ -118,9 +111,13 @@ export class ReadingClock {
 		this.#sure -= whole;
 		return whole;
 	}
-	/** Not saved yet, to be shown: never more than will stay. */
+	/** Nothing is counted now, whatever the reason. */
+	get still() {
+		return this.paused || this.held || this.away;
+	}
+	/** Not saved yet, to be shown. */
 	get running() {
-		return this.#sure + Math.min(this.#maybe, this.patience.fair);
+		return this.#sure + this.#maybe;
 	}
 }
 

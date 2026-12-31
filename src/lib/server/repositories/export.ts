@@ -27,7 +27,8 @@ export async function exportData(userId: string) {
 		streakDays,
 		quizResults,
 		readMarks,
-		readTimes
+		readTimes,
+		readFinishes
 	] = await Promise.all([
 		db.user.findUniqueOrThrow({
 			where: { id: userId },
@@ -192,6 +193,11 @@ export async function exportData(userId: string) {
 			where: { userId },
 			orderBy: { day: 'asc' },
 			select: { doc: true, title: true, day: true, seconds: true }
+		}),
+		db.readFinish.findMany({
+			where: { userId },
+			orderBy: { finishedAt: 'asc' },
+			select: { doc: true, title: true, seconds: true, finishedAt: true }
 		})
 	]);
 	return {
@@ -214,6 +220,7 @@ export async function exportData(userId: string) {
 		journal,
 		quizResults,
 		readMarks,
+		finishedReading: readFinishes,
 		readingTime: readTimes.map((t) => ({ ...t, day: dateToDay(t.day) })),
 		streakDays: streakDays.map((d) => ({ ...d, day: dateToDay(d.day) }))
 	};

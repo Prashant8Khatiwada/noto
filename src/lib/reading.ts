@@ -225,7 +225,9 @@ export const lookSchema = z.object({
 	space: one(SPACES).catch('usual'),
 	width: one(WIDTHS).catch('usual'),
 	/** how long one reads is counted */
-	time: z.boolean().catch(true)
+	time: z.boolean().catch(true),
+	/** and shown against how far they are: ahead or behind */
+	race: z.boolean().catch(true)
 });
 export type Look = z.infer<typeof lookSchema>;
 export const USUAL: Look = lookSchema.parse({});

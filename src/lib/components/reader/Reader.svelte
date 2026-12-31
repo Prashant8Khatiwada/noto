@@ -9,6 +9,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import ALargeSmall from '@lucide/svelte/icons/a-large-small';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import Check from '@lucide/svelte/icons/check';
 	import Pause from '@lucide/svelte/icons/pause';
 	import Play from '@lucide/svelte/icons/play';
 	import Clock from '@lucide/svelte/icons/clock';
@@ -30,13 +31,13 @@
 	import { frameUrl } from '#lib/framing.js';
 	import { cn } from '#lib/utils.js';
 	import { progress, raceOf, spent, ticking } from '#lib/reading-clock.js';
-	import { toast } from 'svelte-sonner';
 	import { PaceMeter } from '#lib/pace.js';
-	import { learnPace, paceNow } from './pace.svelte.js';
+	import { paceNow, wpmFor } from './pace.svelte.js';
 	import { hashed } from '#lib/marks.js';
 	import Contents from './Contents.svelte';
 	import Marks from './Marks.svelte';
-	import { marks, openMarks } from './marks.svelte.js';
+	import { learnPace, marks, openMarks } from './marks.svelte.js';
+	import Finish from './Finish.svelte';
 	import MarksList from './MarksList.svelte';
 	import ReadingTime from './ReadingTime.svelte';
 	import { textStyle, themeStyle } from '#lib/reading.js';
@@ -116,36 +117,62 @@
 		void [now, reader.open];
 		return untrack(paceNow);
 	});
-	const minutes = $derived(words && minutesFor(words, pace.wpm));
-	// what is read here teaches how long the next one will take
+	const wpm = $derived(wpmFor(doc));
+	const minutes = $derived(words && minutesFor(words, wpm));
+	// what is read here teaches how long the next one will take, once this one is finished
 	$effect(() => {
 		if (!started || !words) return;
 		const meter = new PaceMeter();
 		const all = words;
+		const which = doc;
 		return untrack(() => {
 			const look = setInterval(() => {
 				const at = document.hidden ? null : marker?.passed();
 				if (!at || !marks.loaded) return;
 				const read = meter.step(at.top * all, at.screen * all, seconds - claimed);
-				if (read) learnPace(read);
+				if (read) learnPace(which, read);
 			}, 1000);
 			return () => clearInterval(look);
 		});
 	});
 	/** "Start reading": the time runs */
 	const started = $derived(!!doc && look.time && reader.reading.includes(doc));
-	let before0 = 0;
 	function start() {
 		if (!doc || started) return;
-		before0 = seconds;
+		marks.over = held = false;
 		listed = resumed = false;
 		reader.reading.push(doc);
 		(page ?? framed)?.focus({ preventScroll: true });
 	}
-	function finish() {
-		const read = spent(seconds - before0);
+	const begin = $derived(
+		marks.seconds >= 1 ? 'Continue reading' : marks.times ? 'Read again' : 'Start reading'
+	);
+	let asking = $state(false);
+	/** nothing moved for a while, or they're somewhere else */
+	let still = $state(false);
+	let timer = $state<{ goOn: () => void }>();
+	function toggle() {
+		if (still) timer?.goOn();
+		else held = !held;
+	}
+	// ---- "Done": first how it went, and the clock stands still meanwhile
+	let finishing = $state(false);
+	let wasHeld = false;
+	function done() {
+		wasHeld = held;
+		if (started) held = true;
+		finishing = true;
+	}
+	$effect(() => {
+		if (finishing) return;
+		untrack(() => {
+			if (started && !wasHeld) held = false;
+		});
+	});
+	async function stop() {
 		reader.reading = reader.reading.filter((d) => d !== doc);
-		toast.success(read ? `You read for ${read}` : 'Reading ended');
+		// the clock saves what it has
+		await tick();
 	}
 	/** how much of it has been read, from 0 to 1 */
 	let far = $state(0);
@@ -153,7 +180,7 @@
 	const ran = $derived(minutes ? Math.min(1, seconds / (minutes * 60)) : 0);
 	/** by how many seconds the text is ahead of the time; below 0 it's behind */
 	const lead = $derived(minutes ? far * minutes * 60 - seconds : 0);
-	const race = $derived(minutes ? raceOf(lead) : '');
+	const race = $derived(minutes && look.race ? raceOf(lead) : '');
 	const time = $derived(progress(doc && look.time ? seconds : 0, minutes));
 	const inWords = $derived(
 		[
@@ -215,8 +242,11 @@
 	}
 	function goBackTo({ part, into }: Place) {
 		const box = parts()?.[part]?.getBoundingClientRect();
-		if (page && box)
-			page.scrollTop += box.top + into * box.height - page.getBoundingClientRect().top;
+		if (!page || !box) return;
+		// it grows into place when it opens: what's measured then is smaller than it will be
+		const own = page.getBoundingClientRect();
+		const scale = own.width / page.offsetWidth || 1;
+		page.scrollTop += (box.top + into * box.height - own.top) / scale;
 	}
 	onMount(loadLook);
 	const shape = $derived(textStyle(look));
@@ -301,6 +331,7 @@
 		if (page && text) untrack(toPage);
 	});
 	function onkeydown(e: KeyboardEvent) {
+		if (finishing) return;
 		if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
 		// writing a note
 		if (e.target instanceof HTMLTextAreaElement) return;
@@ -311,7 +342,7 @@
 		if (e.key === 'h' && marker?.highlight()) return e.preventDefault();
 		if (e.key === 'p' && doc && look.time) {
 			e.preventDefault();
-			if (started) held = !held;
+			if (started) toggle();
 			else start();
 			return;
 		}
@@ -319,7 +350,7 @@
 			e.preventDefault();
 			return setFull(!full);
 		}
-		if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+		if (held || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
 		if (page) {
 			if (e.target instanceof Node && page.contains(e.target)) return; // the browser does it
 			e.preventDefault();
@@ -430,7 +461,9 @@
 		)}
 	>
 		{#if now}
-			<header class="relative flex h-14 shrink-0 items-center gap-2 border-b px-3 sm:px-5">
+			<header
+				class="relative z-40 flex h-14 shrink-0 items-center gap-2 border-b bg-popover px-3 sm:px-5"
+			>
 				{#if reader.stack.length > 1}
 					<Button
 						variant="ghost"
@@ -459,16 +492,17 @@
 							<Button
 								variant="ghost"
 								size="sm"
-								class={cn('px-2.5 text-[15px] tabular-nums', held && 'text-primary')}
-								aria-label={held ? 'Go on' : 'Pause'}
-								title="{inWords} {held ? 'Go on' : 'Pause'} (P)"
-								onclick={() => (held = !held)}
+								class={cn('px-2.5 text-[15px] tabular-nums', (held || still) && 'text-primary')}
+								aria-label={held || still ? 'Go on' : 'Pause'}
+								title="{inWords} {held || still ? 'Go on' : 'Pause'} (P)"
+								data-clock
+								onclick={toggle}
 							>
-								{#if held}<Play />{:else}<Pause />{/if}
+								{#if held || still}<Play />{:else}<Pause />{/if}
 								<span data-spent>
-									{#if held}<span class="max-sm:hidden">Paused at&nbsp;</span>{/if}{ticking(
-										seconds
-									)}
+									{#if held || still}<span class="max-sm:hidden">
+											Paused at&nbsp;
+										</span>{/if}{ticking(seconds)}
 									{#if minutes}
 										<span class="font-normal text-muted-foreground max-sm:hidden">
 											of {minutes} min
@@ -476,7 +510,7 @@
 									{/if}
 								</span>
 							</Button>
-							{#if race && !held}
+							{#if race && !held && !still}
 								<span
 									class={cn(
 										'mr-2 text-[13px] whitespace-nowrap tabular-nums max-md:hidden',
@@ -490,29 +524,10 @@
 									{race}
 								</span>
 							{/if}
-							<!-- only once it's paused: beside a running clock it's pressed by mistake -->
-							{#if held}
-								<Button variant="outline" size="sm" class="mr-1" onclick={finish}>Finish</Button>
+							<!-- another site's page has no end we could see -->
+							{#if held && !text}
+								<Button variant="outline" size="sm" class="mr-1" onclick={done}>Done</Button>
 							{/if}
-						{:else}
-							{#if time}
-								<span
-									class="mr-1 text-[13px] whitespace-nowrap text-muted-foreground tabular-nums max-sm:hidden"
-									title={inWords}
-									data-before
-								>
-									{time}
-								</span>
-							{/if}
-							<Button
-								size="sm"
-								class="mr-1"
-								aria-label="Start reading"
-								title="Start the time (P)"
-								onclick={start}
-							>
-								<Play /> Start<span class="-ml-0.5 max-sm:hidden">reading</span>
-							</Button>
 						{/if}
 					{:else if time}
 						<span
@@ -659,7 +674,7 @@
 						aria-hidden="true"
 						data-far
 					></span>
-					{#if started && minutes}
+					{#if started && minutes && look.race}
 						<Tooltip.Root delayDuration={100}>
 							<Tooltip.Trigger>
 								{#snippet child({ props })}
@@ -739,6 +754,12 @@
 									looks there. Examples you can try and some pictures are only on the site.
 								</p>
 							{/if}
+							{#if doc}
+								<div class="mt-14 grid justify-items-center gap-3 border-t pt-8" data-end>
+									<p class="text-sm leading-6 text-muted-foreground">You’re at the end.</p>
+									<Button onclick={done}><Check /> Done</Button>
+								</div>
+							{/if}
 						</article>
 						{#if doc && page}
 							{#key `${doc} ${text.text.length}`}
@@ -783,25 +804,31 @@
 					</div>
 				</div>
 			{:else}{@render opening()}{/if}
-			{#if resumed && text}
+			{#if doc && !started && !asking && !finishing && marks.tried && (look.time || resumed)}
+				<!-- where everything the reader says appears: near the text, away from the buttons -->
 				<div
-					data-resumed
-					role="status"
-					class="absolute inset-x-0 bottom-6 z-20 mx-auto flex w-fit max-w-[calc(100%-2rem)] animate-in items-center gap-3 rounded-xl border bg-popover py-1.5 pr-1.5 pl-4 text-sm text-popover-foreground shadow-lg fade-in slide-in-from-bottom-2"
+					data-begin
+					class="absolute inset-x-0 bottom-6 z-20 mx-auto flex w-fit max-w-[calc(100%-2rem)] animate-in flex-wrap items-center justify-center gap-x-3 gap-y-1.5 rounded-xl border bg-popover p-2 text-sm text-popover-foreground shadow-lg fade-in slide-in-from-bottom-2"
 				>
-					You stopped here last time
-					<Button
-						variant="ghost"
-						size="sm"
-						class="text-primary"
-						onclick={() => {
-							resumed = false;
-							toPage();
-							page?.scrollTo({ top: 0 });
-						}}
-					>
-						Start from the top
-					</Button>
+					{#if resumed}
+						<span class="pl-2" role="status" data-resumed>You stopped here last time</span>
+						<Button
+							variant="ghost"
+							size="sm"
+							onclick={() => {
+								resumed = false;
+								toPage();
+								page?.scrollTo({ top: 0 });
+							}}
+						>
+							Start from the top
+						</Button>
+					{:else if time}
+						<span class="pl-2 text-muted-foreground tabular-nums" title={inWords}>{time}</span>
+					{/if}
+					{#if look.time}
+						<Button size="sm" title="{begin} (P)" onclick={start}><Play /> {begin}</Button>
+					{/if}
 				</div>
 			{/if}
 			{#if doc && look.time}
@@ -812,12 +839,16 @@
 						framed={site === 'frame' && now.kind === 'site'}
 						onScreen={() => {
 							const at = text && marker?.passed();
-							return at ? ((at.screen * words) / pace.wpm) * 60 : null;
+							return at ? ((at.screen * words) / wpm) * 60 : null;
 						}}
 						bind:read={seconds}
 						{started}
 						{start}
+						bind:asking
 						bind:held
+						bind:still
+						bind:this={timer}
+						{finishing}
 						bind:claimed
 					/>
 				{/key}
@@ -825,3 +856,17 @@
 		{/if}
 	</Dialog.Content>
 </Dialog.Root>
+
+{#if doc}
+	<Finish
+		bind:open={finishing}
+		{doc}
+		title={name}
+		{seconds}
+		{minutes}
+		{words}
+		style={theme}
+		{stop}
+		onfinished={() => (reader.open = false)}
+	/>
+{/if}

@@ -2,6 +2,8 @@
 import { resolve } from '$app/paths';
 import { toast } from 'svelte-sonner';
 import type { Mark, Marker, StoppedAt } from '#lib/marks.js';
+import type { Pace, Read } from '#lib/pace.js';
+import { beginText, setPace } from './pace.svelte.js';
 
 export const marks = $state({
 	doc: '',
@@ -11,8 +13,14 @@ export const marks = $state({
 	/** where they stopped last time */
 	place: null as StoppedAt | null,
 	list: [] as Mark[],
-	/** read so far, in seconds */
+	/** read so far this time, in seconds */
 	seconds: 0,
+	/** read to the end so often */
+	times: 0,
+	/** it was asked for, whether it came or not */
+	tried: false,
+	/** just finished: there's no place to come back to */
+	over: false,
 	/** goes up whenever time was saved: a list of it is old then */
 	saved: 0
 });
@@ -54,6 +62,7 @@ const unsaved = new Map<string, number>();
 // eslint-disable-next-line svelte/prefer-svelte-reactivity -- not shown
 const saving = new Set<Promise<void>>();
 export function addTime(doc: string, title: string, seconds: number) {
+	beginText(doc);
 	if (marks.doc === doc) marks.seconds += seconds;
 	const all = (unsaved.get(doc) ?? 0) + seconds;
 	const now = Math.min(900, all);
@@ -74,9 +83,50 @@ export function addTime(doc: string, title: string, seconds: number) {
 	saving.add(sent);
 }
 
+/** A piece of it was read, for their pace. One that isn't saved is no loss. */
+export function learnPace(doc: string, read: Read) {
+	const sent = fetch(resolve('/(app)/reading/pace'), {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ doc, ...read })
+	})
+		.then(() => {})
+		.catch(() => {})
+		.finally(() => saving.delete(sent));
+	saving.add(sent);
+}
+
+/** Read to the end; what's still being saved comes first. */
+export async function finishRead(doc: string, title: string) {
+	await Promise.all(saving);
+	const res = await fetch(resolve('/(app)/reading/finish'), {
+		method: 'POST',
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ doc, title })
+	});
+	if (!res.ok || res.redirected) throw new Error('Not saved');
+	setPace(((await res.json()) as { pace: Pace }).pace);
+	places.set(doc, null);
+	marks.saved++;
+	if (marks.doc !== doc) return;
+	marks.over = true;
+	marks.seconds = 0;
+	marks.times++;
+}
+
 /** What belongs to this text; `doc` '' = nobody is signed in, or it's a picture. */
 export function openMarks(doc: string, title: string): () => void {
-	Object.assign(marks, { doc, title, loaded: false, place: null, list: [], seconds: 0 });
+	Object.assign(marks, {
+		doc,
+		title,
+		loaded: false,
+		tried: false,
+		over: false,
+		place: null,
+		list: [],
+		seconds: 0,
+		times: 0
+	});
 	const stop = new AbortController();
 	if (doc)
 		// closed a moment ago: first what was read then is saved, or it would be missing
@@ -87,6 +137,7 @@ export function openMarks(doc: string, title: string): () => void {
 				const had = (await res.json()) as {
 					marks: Mark[];
 					seconds: number;
+					times: number;
 					place: StoppedAt | null;
 				};
 				// one made while this was on its way stays
@@ -96,10 +147,13 @@ export function openMarks(doc: string, title: string): () => void {
 				];
 				marks.seconds += had.seconds + (unsaved.get(doc) ?? 0);
 				marks.place = places.has(doc) ? places.get(doc)! : had.place;
-				marks.loaded = true;
+				marks.times = had.times;
+				marks.loaded = marks.tried = true;
 			})
 			.catch(() => {
-				if (!stop.signal.aborted) toast.error('Your marks could not be loaded.');
+				if (stop.signal.aborted) return;
+				marks.tried = true;
+				toast.error('Your marks could not be loaded.');
 			});
 	return () => stop.abort();
 }

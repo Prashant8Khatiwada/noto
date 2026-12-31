@@ -179,6 +179,30 @@ try {
 	await page.goto(`${B}/projects/ai-engineering?view=roadmap`);
 	check('changing the road loses nothing', await onStop.getByText('Why Python').isVisible());
 
+	// finished with the text, the step can be too; with the last one, there's something to tell
+	await page.waitForLoadState('networkidle');
+	const ask = page.locator('[data-finish]');
+	const { notes: now } = await listed(page, '');
+	const book = now.find((n) => n.title === 'A whole book');
+	check('the book is still on its step', !!book?.steps.length);
+	await side.getByRole('checkbox', { name: /Lists/ }).click();
+	await page.waitForTimeout(500);
+	await side.getByRole('button', { name: /^A whole book/ }).click();
+	await reader.getByText('The very last line.').waitFor();
+	await reader.locator('[data-end]').getByRole('button', { name: 'Done' }).click();
+	await ask.getByText('Is this done with it?').waitFor();
+	await ask.getByRole('checkbox', { name: /Async/ }).click();
+	await shot('finish-step');
+	await ask.getByRole('button', { name: 'Yes, finished' }).click();
+	const write = ask.getByRole('link', { name: 'Write what you learned' });
+	await write.waitFor();
+	check('ticked with the text, the stop is done', true);
+	await shot('finish-stop');
+	await write.click();
+	await page.waitForURL(/journal\/new\?stop=/);
+	await reader.waitFor({ state: 'detached' });
+	check('and can be written about', true);
+
 	// only one's own
 	const id = notes[0].id;
 	const theirs = await other.request.get(`${B}/reading/${id}`);
