@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { DID, isWhat, listed, nameOf, saidOf, WHAT } from './activity.js';
+import {
+	condensed,
+	DID,
+	grouped,
+	isWhat,
+	listed,
+	nameOf,
+	saidOf,
+	summed,
+	WHAT
+} from './activity.js';
 
 describe('nameOf', () => {
 	it('takes the first line without its markup', () => {
@@ -25,6 +35,42 @@ describe('listed', () => {
 		);
 		expect(listed({ ...none, todos: 1 })).toBe('1 to-do or question');
 		expect(listed(none)).toBeUndefined();
+	});
+});
+
+describe('a day in order', () => {
+	const e = (did: string, title: string, place = 'Git', what = 'todo') => ({
+		what,
+		did,
+		title,
+		place
+	});
+	it('makes one line of ticking on and off, as it ended', () => {
+		const day = condensed([
+			e('reopened', 'Save'),
+			e('created', 'Save'),
+			e('done', 'Save'),
+			e('ticked', 'Save', 'Git', 'roadmap'),
+			e('done', 'Save', 'Python')
+		]);
+		expect(day.map((d) => [d.did, d.place, d.times])).toEqual([
+			['reopened', 'Git', 3],
+			['created', 'Git', 1],
+			['done', 'Python', 1]
+		]);
+	});
+	it('goes under its project or its kind', () => {
+		const day = [e('done', 'a'), e('created', 'b', '', 'note'), e('created', 'c')];
+		expect(grouped(day, 'project').map((g) => [g.name, g.entries.length])).toEqual([
+			['Git', 2],
+			['Not in a project', 1]
+		]);
+		expect(grouped(day, 'kind').map((g) => g.name)).toEqual(['To-dos', 'Notes']);
+	});
+	it('is summed up', () => {
+		expect(summed([e('done', 'a'), e('ticked', 'b'), e('created', 'c'), e('edited', 'd')])).toBe(
+			'2 finished, 1 new, 1 change'
+		);
 	});
 });
 

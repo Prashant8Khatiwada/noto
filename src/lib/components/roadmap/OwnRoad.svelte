@@ -308,8 +308,8 @@
 						</ul>
 					{/if}
 				</div>
-				{#if current.done}
-					{@const written = pageOf(current)}
+				{@const written = pageOf(current)}
+				{#if current.done || written}
 					<div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-1">
 						{#if written}
 							<Button

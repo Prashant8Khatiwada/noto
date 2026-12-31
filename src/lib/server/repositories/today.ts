@@ -27,15 +27,12 @@ export async function getDay(userId: string, day: Day, today: Day) {
 	// the next stop of each roadmap, unless it's on the page already
 	const onPage = new Set([...items, ...carried].map((i) => i.id));
 	const upNext = stops.filter((s) => !onPage.has(s.id));
-	// a next step that only names the stop shown under "Next on your roadmap" says nothing new
-	const said = (t: { id: string; nextStep: string | null }) =>
-		stops.some(
-			(s) => s.thread?.id === t.id && (s.body === t.nextStep || s.body.endsWith(`: ${t.nextStep}`))
-		);
+	// where there's a road its next stop is the next step, as on the project itself
+	const onRoad = new Set(stops.map((s) => s.thread?.id));
 	return {
 		items,
 		carried,
-		nextSteps: nextSteps.filter((t) => !said(t)),
+		nextSteps: nextSteps.filter((t) => !onRoad.has(t.id)),
 		revisitDecisions,
 		hasAnything,
 		upNext

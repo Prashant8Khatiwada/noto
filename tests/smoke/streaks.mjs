@@ -106,7 +106,7 @@ try {
 	await popup.getByRole('link', { name: 'Write about it' }).click();
 	await page.waitForURL(/\/journal\/new/);
 	await page.waitForLoadState('networkidle');
-	await page.getByRole('button', { name: 'Write freely' }).click();
+	await page.getByRole('button', { name: /^Start with an empty page/ }).click();
 	await page.getByRole('textbox', { name: 'Your page' }).click();
 	await page.keyboard.type(
 		'I printed my own name, then asked for another one and greeted whoever it was. It took one evening and two mistakes.'

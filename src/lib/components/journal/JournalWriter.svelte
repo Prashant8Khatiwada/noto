@@ -1,7 +1,7 @@
 <script lang="ts">
-	// A page about a stop. Either one question at a time, and beside it the page the answers
-	// become, or a blank page to write on freely: what was answered goes along. What's written
-	// stays in this browser until it's saved.
+	// A page about a stop. First it asks how: one question at a time, and beside it the page the
+	// answers become, or an empty page. Once saved it's a page like any other, and is changed
+	// right where it's read. What's written stays in this browser until it's saved.
 	import { onMount, tick } from 'svelte';
 	import { enhance } from '$app/forms';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
@@ -47,12 +47,24 @@
 		road: string;
 		stop: string;
 		place: number;
+		/** it's there already: only its text is changed */
+		editing?: boolean;
 		answers?: Answer[];
 		photoId?: string | null;
 		/** where Cancel leads */
 		back: string;
 	};
-	let { draft, tabTitle, road, stop, place, answers = [], photoId = null, back }: Props = $props();
+	let {
+		draft,
+		tabTitle,
+		road,
+		stop,
+		place,
+		editing = false,
+		answers = [],
+		photoId = null,
+		back
+	}: Props = $props();
 
 	// made once: the page is keyed by what is written about
 	// svelte-ignore state_referenced_locally
@@ -68,7 +80,10 @@
 	let at = $state(0);
 	const LAST = SLOTS.length;
 
-	// ---- or written freely
+	// ---- or written by oneself
+	/** how to write it has been chosen */
+	// svelte-ignore state_referenced_locally
+	let chosen = $state(editing);
 	const had = (id: string) => answers.find((a) => a.ask === id)?.text ?? '';
 	// svelte-ignore state_referenced_locally
 	let free = $state(isFree(answers));
@@ -79,18 +94,21 @@
 	let made = $state('');
 	const answered = $derived(written.filter((a) => a.text.trim()));
 	const canAsk = $derived(!text.trim() || text === made);
-	function toFree() {
+	function byMyself() {
 		if (canAsk) {
 			const page = articleOf(answered, '');
 			made = text = asText(page, photo);
 			title = page.title;
 		}
-		free = true;
+		free = chosen = true;
 	}
-	function toQuestions() {
+	function byQuestions() {
 		free = false;
+		chosen = true;
 		void focus();
 	}
+	// svelte-ignore state_referenced_locally
+	if (editing && !free) byMyself();
 
 	const said = $derived(
 		free
@@ -130,6 +148,9 @@
 				text = d.text ?? text;
 				title = d.title ?? title;
 				made = d.made ?? made;
+				chosen = true;
+				// from before pages were changed as a text
+				if (editing && !free) byMyself();
 				const open = written.findIndex((a) => !a.text.trim());
 				at = open < 0 ? LAST : open;
 			}
@@ -182,6 +203,7 @@
 	/** files on their way into the free page */
 	let adding = $state(0);
 	let form = $state<HTMLFormElement>();
+	let paper = $state<{ focus: () => void }>();
 	let pending = $state(false);
 	let error = $state('');
 	const send: NonNullable<Parameters<typeof enhance>[1]> = () => {
@@ -220,36 +242,116 @@
 	</p>
 {/snippet}
 
-<PageHeader title={stop} {tabTitle}>
-	{#snippet meta()}<span>{road}</span>{/snippet}
-	{#snippet actions()}
-		{#if !free}
-			<Button variant="outline" onclick={toFree}><PenLine /> Write freely</Button>
-		{:else if canAsk}
-			<Button variant="outline" onclick={toQuestions}>
-				<MessageCircleQuestionMark /> Ask me questions
-			</Button>
-		{/if}
-	{/snippet}
-</PageHeader>
+{#snippet way(Icon: typeof PenLine, name: string, hint: string, go: () => void)}
+	<li>
+		<button
+			type="button"
+			class="group flex h-full w-full items-start gap-5 rounded-2xl border border-border/70 bg-card p-6 text-left transition outline-none hover:border-primary/40 hover:shadow-sm focus-visible:ring-3 focus-visible:ring-ring/50 sm:p-7"
+			onclick={go}
+		>
+			<span
+				class="grid size-11 shrink-0 place-items-center rounded-full bg-primary/10 text-primary"
+			>
+				<Icon class="size-5" aria-hidden="true" />
+			</span>
+			<span class="min-w-0 flex-1">
+				<span class="block text-lg leading-7 font-semibold tracking-tight">{name}</span>
+				<span class="mt-1 block text-[15px] leading-7 text-muted-foreground">{hint}</span>
+			</span>
+			<ArrowRight
+				class="mt-1.5 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary"
+				aria-hidden="true"
+			/>
+		</button>
+	</li>
+{/snippet}
 
-{#if free}
-	<form method="POST" aria-label="Your page" bind:this={form} use:enhance={send}>
+{#snippet meta()}
+	<span>{road}</span>
+	<span aria-hidden="true">·</span>
+	<span>Stop {place}{free && chosen ? `: ${stop}` : ''}</span>
+{/snippet}
+
+{#if chosen && free}
+	<PageHeader title={article.title} {tabTitle} {meta}>
+		{#snippet heading()}
+			<!-- the title stands where it's read later, and is written there -->
+			<input
+				bind:value={title}
+				maxlength={120}
+				autocomplete="off"
+				aria-label="Title"
+				placeholder={stop}
+				class="-mb-px block w-3xl max-w-full border-b border-dashed border-border bg-transparent font-semibold tracking-tight outline-none placeholder:text-muted-foreground/70 hover:border-muted-foreground/60 focus:border-primary"
+				onkeydown={(e) => {
+					if (e.key !== 'Enter' || e.isComposing) return;
+					e.preventDefault();
+					paper?.focus();
+				}}
+			/>
+		{/snippet}
+	</PageHeader>
+{:else}
+	<PageHeader title={stop} {tabTitle} {meta} />
+{/if}
+
+{#if !chosen}
+	{@const begun = answered.length > 0 || !!text.trim() || !!photo}
+	<h2 class="text-lg leading-7 font-semibold tracking-tight">How do you want to write it?</h2>
+	<ul class="mt-5 grid gap-6 md:grid-cols-2">
+		{@render way(
+			MessageCircleQuestionMark,
+			'Answer a few questions',
+			'One short question at a time. Your answers become the page.',
+			byQuestions
+		)}
+		{@render way(
+			PenLine,
+			'Start with an empty page',
+			'Write it your own way, with headings, lists and pictures.',
+			byMyself
+		)}
+	</ul>
+	<div class="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2">
+		<Button variant="outline" href={back}>Cancel</Button>
+		{#if begun}
+			<p class="text-sm text-muted-foreground">What you wrote so far comes along.</p>
+		{/if}
+	</div>
+{:else if free}
+	<!-- the columns of the page as it's read, so that it stays where it was -->
+	<form
+		method="POST"
+		aria-label="Your page"
+		bind:this={form}
+		class="grid gap-10 lg:grid-cols-[minmax(0,1fr)_20rem] 2xl:grid-cols-[minmax(0,1fr)_24rem]"
+		use:enhance={send}
+	>
 		{@render fields()}
-		<FreePage
-			bind:text
-			bind:title
-			bind:uploading={adding}
-			{stop}
-			onsubmit={() => !empty && !adding && form?.requestSubmit()}
-		/>
-		<div class="mt-6 flex flex-wrap items-center gap-2">
-			<Button type="submit" disabled={pending || adding > 0 || empty}>
-				{#if pending}<LoaderCircle class="animate-spin" />{/if} Save the page
-			</Button>
-			<Button variant="outline" href={back}>Cancel</Button>
+		<div class="min-w-0">
+			<FreePage
+				bind:this={paper}
+				bind:text
+				bind:uploading={adding}
+				onsubmit={() => !empty && !adding && form?.requestSubmit()}
+			/>
 		</div>
-		{@render below()}
+		<div class="self-start lg:sticky lg:top-22">
+			<div class="grid gap-2">
+				<Button type="submit" disabled={pending || adding > 0 || empty}>
+					{#if pending}<LoaderCircle class="animate-spin" />{/if}
+					{editing ? 'Save changes' : 'Save the page'}
+				</Button>
+				{#if !editing && canAsk}
+					<Button type="button" variant="outline" onclick={() => (chosen = false)}>
+						<ArrowLeft /> Back
+					</Button>
+				{:else}
+					<Button variant="outline" href={back}>Cancel</Button>
+				{/if}
+			</div>
+			{@render below()}
+		</div>
 	</form>
 {:else}
 	<div class="grid items-start gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
@@ -370,20 +472,20 @@
 			{/if}
 
 			<div class="mt-6 flex flex-wrap items-center gap-2">
-				{#if at > 0}
-					<Button type="button" variant="outline" onclick={() => to(at - 1)}>
-						<ArrowLeft /> Back
-					</Button>
-				{:else}
-					<Button variant="outline" href={back}>Cancel</Button>
-				{/if}
+				<Button
+					type="button"
+					variant="outline"
+					onclick={() => (at > 0 ? to(at - 1) : (chosen = false))}
+				>
+					<ArrowLeft /> Back
+				</Button>
 				{#if at < LAST}
 					<Button type="button" onclick={() => to(at + 1)}>
 						{written[at].text.trim() ? 'Next' : 'Skip'}
 						<ArrowRight />
 					</Button>
 				{/if}
-				{#if at === LAST || (said.length && answers.length)}
+				{#if at === LAST || counts}
 					<Button
 						type="submit"
 						variant={at === LAST ? 'default' : 'outline'}

@@ -1,16 +1,20 @@
 import { fail } from '@sveltejs/kit';
 import { requireUser } from '#lib/server/guard.js';
 import { restoreStreak } from '#lib/server/repositories/streak.js';
-import { journal } from '#lib/server/repositories/journal.js';
+import { journal, unwritten } from '#lib/server/repositories/journal.js';
 import { userTimeZone, userToday } from '#lib/server/user-day.js';
 import { todayIn } from '#lib/utils/day.js';
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ parent, cookies }) => {
 	const { user } = await parent();
-	const { pages, ...sum } = await journal(user.id);
+	const [{ pages, ...sum }, toWrite] = await Promise.all([journal(user.id), unwritten(user.id)]);
 	const zone = userTimeZone(cookies);
-	return { ...sum, pages: pages.map((p) => ({ ...p, day: todayIn(zone, p.createdAt) })) };
+	return {
+		...sum,
+		unwritten: toWrite,
+		pages: pages.map((p) => ({ ...p, day: todayIn(zone, p.createdAt) }))
+	};
 };
 
 export const actions = {

@@ -14,6 +14,7 @@
 		road={p.road}
 		stop={p.stop}
 		place={p.place}
+		editing
 		answers={p.answers}
 		photoId={p.photoId}
 		back={resolve('/(app)/journal/[id]', { id: p.id })}

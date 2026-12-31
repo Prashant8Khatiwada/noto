@@ -1,5 +1,5 @@
 <script lang="ts">
-	// A blank page: a title, the text, and above it buttons for what the text can have. The same
+	// A blank page: the text, and above it buttons for what the text can have. The same
 	// writing box as everywhere, so "/" and pasting work too.
 	import Bold from '@lucide/svelte/icons/bold';
 	import CodeXml from '@lucide/svelte/icons/code-xml';
@@ -20,20 +20,13 @@
 
 	type Props = {
 		text: string;
-		title: string;
 		uploading: number;
-		stop: string;
 		onsubmit: () => void;
 	};
-	let {
-		text = $bindable(),
-		title = $bindable(),
-		uploading = $bindable(),
-		stop,
-		onsubmit
-	}: Props = $props();
+	let { text = $bindable(), uploading = $bindable(), onsubmit }: Props = $props();
 
 	let box = $state<RichTextApi>();
+	export const focus = () => box?.focus();
 	let input = $state<HTMLInputElement>();
 	const tools: { what: Format; label: string; icon: typeof Bold }[][] = [
 		[
@@ -101,21 +94,8 @@
 			}}
 		/>
 	</div>
-	<div class="mx-auto max-w-3xl px-6 py-7 sm:px-10 sm:py-9">
-		<input
-			bind:value={title}
-			maxlength={120}
-			autocomplete="off"
-			aria-label="Title"
-			placeholder={stop}
-			class="block w-full bg-transparent text-2xl leading-8 font-semibold tracking-tight outline-none placeholder:text-muted-foreground/60"
-			onkeydown={(e) => {
-				if (e.key !== 'Enter' || e.isComposing) return;
-				e.preventDefault();
-				box?.focus();
-			}}
-		/>
-		<div class="mt-5">
+	<div class="p-6 sm:p-8 lg:p-10">
+		<div class="mx-auto max-w-2xl">
 			<RichText
 				bind:value={text}
 				bind:api={box}

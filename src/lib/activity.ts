@@ -76,6 +76,55 @@ export type Did = { [W in What]: { what: W; did: keyof (typeof DID)[W] } }[What]
 export const saidOf = (what: string, did: string) =>
 	(DID as Record<string, Record<string, string>>)[what]?.[did] ?? 'Changed';
 
+// ---- a day, put in order
+
+export const BY = { project: 'project', kind: 'kind', time: 'time' } as const;
+export type By = keyof typeof BY;
+export const isBy = (v: unknown): v is By => typeof v === 'string' && Object.hasOwn(BY, v);
+
+type Line = { what: string; did: string; title: string; place: string };
+const FLIPS = ['ticked', 'unticked', 'done', 'reopened'];
+const FINISHED = ['ticked', 'done'];
+const NEW = ['created', 'many', 'steps', 'step', 'on'];
+
+/** Newest first. Ticking the same thing on and off is one line: how it ended, and how often. */
+export function condensed<T extends Line>(entries: T[]): (T & { times: number })[] {
+	const out: (T & { times: number })[] = [];
+	for (const e of entries) {
+		const same = FLIPS.includes(e.did)
+			? out.find((o) => FLIPS.includes(o.did) && o.title === e.title && o.place === e.place)
+			: undefined;
+		if (same) same.times++;
+		else out.push({ ...e, times: 1 });
+	}
+	return out;
+}
+
+/** The entries of a day under what they belong to, in the order of their latest. */
+export function grouped<T extends Line>(entries: T[], by: Exclude<By, 'time'>) {
+	const name = (e: T) =>
+		by === 'kind'
+			? isWhat(e.what)
+				? WHAT[e.what]
+				: 'Other'
+			: e.place || (e.what === 'project' ? e.title : 'Not in a project');
+	return [...Map.groupBy(entries, name)].map(([name, entries]) => ({ name, entries }));
+}
+
+/** "3 finished, 1 new, 2 changes" */
+export function summed(entries: Line[]): string {
+	const finished = entries.filter((e) => FINISHED.includes(e.did)).length;
+	const fresh = entries.filter((e) => NEW.includes(e.did)).length;
+	const rest = entries.length - finished - fresh;
+	return [
+		finished && `${finished} finished`,
+		fresh && `${fresh} new`,
+		rest && `${rest} ${rest === 1 ? 'change' : 'changes'}`
+	]
+		.filter(Boolean)
+		.join(', ');
+}
+
 /** What an entry calls a text: its first line, without what only lays it out. */
 export function nameOf(body: string) {
 	const lines = body
