@@ -138,6 +138,24 @@ export function countRoad(stages: RoadNode[]): { done: number; total: number } {
 	return { done: ends.filter((n) => n.done).length, total: ends.length };
 }
 
+/** The one small thing to do next: the first line still to do, inside the stop you're at. */
+export function nextOnRoad(stages: RoadNode[]): { stop: RoadNode; step: RoadNode } | null {
+	const stop = stages.find((s) => !s.done);
+	if (!stop) return null;
+	let step = stop;
+	// of a choice one is enough, and which one isn't ours to say
+	while (step.kind !== 'CHOICE') {
+		const below = step.children.find((c) => ticks(c) && !c.done);
+		if (!below) break;
+		step = below;
+	}
+	return { stop, step };
+}
+
+/** Is this only the name of a stop? Then the road says it already, and knows when it's done. */
+export const namesStop = (stages: RoadNode[], text: string) =>
+	stages.some((s) => s.title === text || lineText(s) === text);
+
 /** A line that asks something becomes an open question in a project made of it. */
 export const asks = (n: { kind: NodeKind; title: string; children: unknown[] }) =>
 	n.kind === 'QUESTION' || (ticks(n) && !n.children.length && n.title.trim().endsWith('?'));

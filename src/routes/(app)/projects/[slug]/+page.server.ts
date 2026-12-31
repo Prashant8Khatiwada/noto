@@ -17,6 +17,7 @@ import { publishedThreads } from '#lib/server/repositories/published.js';
 import { projectRoad } from '#lib/server/repositories/roadmaps.js';
 import { projectTimeline } from '#lib/server/repositories/timeline.js';
 import { activeThreadDecisions } from '#lib/server/repositories/decisions.js';
+import { namesStop } from '#lib/outline.js';
 import { editThreadSchema, nextStepSchema } from '#lib/schemas/thread.js';
 import { userTimeZone, userToday } from '#lib/server/user-day.js';
 import { KEEP } from '#lib/activity.js';
@@ -100,7 +101,11 @@ export const actions = {
 		const thread = await requireThread(user.id, params.slug);
 		const parsed = nextStepSchema.safeParse(Object.fromEntries(await request.formData()));
 		if (!parsed.success) return fail(400, { nextStepError: parsed.error.issues[0].message });
-		await updateNextStep(user.id, thread.id, parsed.data.nextStep);
+		const { nextStep } = parsed.data;
+		// a stop of the road is ticked on the road: a copy of its name would never finish it
+		const road = nextStep ? await projectRoad(user.id, thread.id) : null;
+		const same = !!nextStep && !!road && namesStop(road.stages, nextStep);
+		await updateNextStep(user.id, thread.id, same ? null : nextStep);
 	},
 
 	finishNextStep: async ({ locals, params, cookies }) => {

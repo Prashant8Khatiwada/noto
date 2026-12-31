@@ -75,7 +75,9 @@ export async function projectTimeline(
 			decision: { ...rest, closed: closedItems }
 		});
 	}
-	for (const e of events) {
+	// newest first: of the same one set again and again, only the first time is news
+	for (const [i, e] of events.entries()) {
+		if (e.text && e.text === events[i + 1]?.text) continue;
 		entries.push({ kind: 'nextStep', key: `e-${e.id}`, at: e.createdAt, text: e.text });
 	}
 	const truncated = items.length === LIMIT;

@@ -70,12 +70,19 @@ shows 'Next on your roadmap' && bad "paused" "" || ok "but not of a paused proje
 q "update \"Thread\" set status='ACTIVE' where id='$P'" >/dev/null
 
 echo "== next step"
-get "$A" "/projects/$SLUG" >/dev/null; shows 'Next on your roadmap. Click to use it.' && ok "the next stop is suggested" || bad "suggestion" ""
-post "$A" "/projects/$SLUG?/setNextStep" "nextStep=Second stop" >/dev/null
+get "$A" "/projects/$SLUG" >/dev/null; shows 'Do something else first' && has 'aria-label="Done: ' && ok "the road's next line is the next step" || bad "suggestion" ""
+todos() { q "select count(*) from \"Item\" where \"threadId\"='$P' and type='TODO'"; }
+WAS=$(todos); post "$A" "/projects/$SLUG?/setNextStep" "nextStep=Second stop" >/dev/null
+r=$(q "select coalesce(\"nextStep\",'-') from \"Thread\" where id='$P'"); [[ $r == - && $(todos) == "$WAS" ]] && ok "a stop's name is not copied" || bad "copied" "$r"
 r=$(post "$Bj" "/projects/$SLUG?/finishNextStep" "x=1"); [[ $r == 404* ]] && ok "another user can't finish it" || bad "cross-user" "$r"
-post "$A" "/projects/$SLUG?/finishNextStep" "x=1" >/dev/null
-r=$(q "select coalesce(t.\"nextStep\",'-')||'|'||(select string_agg(status::text,',') from \"Item\" where \"threadId\"=t.id and body like 'Second stop%') from \"Thread\" t where id='$P'")
-[[ $r == '-|DONE' ]] && ok "done: the step is cleared, its to-do ticked, no second one" || bad "finish" "$r"
+# as it was left by the card before
+q "update \"Thread\" set \"nextStep\"='Second stop' where id='$P'" >/dev/null
+MW=$(q "select id from \"RoadNode\" where title='Meanwhile' and \"roadmapId\"='$R'"); get "$A" "/projects/$SLUG" >/dev/null
+has 'aria-label="Done: Meanwhile"' && shows 'Part of Second stop' && ok "it's the first line still to do, inside its stop" || bad "small step" ""
+act "$A" "/roadmap/$R?/tick" "node=$MW" "on=1" >/dev/null
+r=$(q "select coalesce(t.\"nextStep\",'-')||'|'||(select string_agg(status::text,',') from \"Item\" where \"threadId\"=t.id and body='Second stop') from \"Thread\" t where id='$P'")
+[[ $r == '-|DONE' && $(todos) == "$WAS" ]] && ok "ticked: the stop itself is done, and no second to-do" || bad "finish" "$r"
+get "$A" "/projects/$SLUG" >/dev/null; ! has 'aria-label="Done: Meanwhile"' && has 'aria-label="Done: ' && ok "and the next one follows" || bad "follows" ""
 post "$A" "/projects/$SLUG?/setNextStep" "nextStep=Pack a bag" >/dev/null
 post "$A" "/projects/$SLUG?/finishNextStep" "x=1" >/dev/null
 [[ $(q "select status from \"Item\" where \"threadId\"='$P' and body='Pack a bag'") == DONE ]] && ok "a step that was no to-do is recorded as done" || bad "record" ""

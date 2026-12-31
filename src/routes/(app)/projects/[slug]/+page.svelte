@@ -59,9 +59,6 @@
 		else if (form && ('saved' in form || 'archived' in form)) editing = false;
 	});
 
-	// the first open stop on the roadmap, offered as the next step
-	const nextStop = $derived(data.road?.stages.find((s) => !s.done)?.title ?? null);
-
 	const projectPath = $derived(resolve('/(app)/projects/[slug]', { slug: project.slug }));
 
 	const empty = $derived(
@@ -224,7 +221,7 @@
 	>
 		<!-- first on a phone, at the top of the side column otherwise -->
 		<div class="lg:col-start-2 lg:row-start-1">
-			<NextStep value={project.nextStep} suggestion={nextStop} />
+			<NextStep value={project.nextStep} road={data.road} {projectPath} />
 		</div>
 		<section class="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1" aria-label="Timeline">
 			<CaptureBar
