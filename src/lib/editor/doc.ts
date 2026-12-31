@@ -11,6 +11,7 @@ import {
 	parseInline,
 	readFence,
 	readTable,
+	writePicture,
 	type Inline
 } from '#lib/markdown.js';
 
@@ -43,7 +44,9 @@ function inline(nodes: JSONContent[] = []): string {
 			if (n.type === 'text') return wrap(n.text ?? '', n.marks ?? []);
 			if (n.type === 'image') {
 				const alt = String(n.attrs?.alt ?? '');
-				return n.attrs?.src ? `![${alt}](${String(n.attrs.src)})` : '';
+				const { src, width, height } = n.attrs ?? {};
+				if (!src) return '';
+				return writePicture({ alt, src: String(src), w: Number(width), h: Number(height) });
 			}
 			if (n.type === 'hardBreak') return ' ';
 			return inline(n.content);
@@ -130,15 +133,21 @@ const text = (t: string, marks: Mark[] = []): JSONContent =>
 
 function toNodes(parts: Inline[], marks: Mark[] = []): JSONContent[] {
 	const out: JSONContent[] = [];
+	// each mark once: the editor refuses a whole text for a link in a link
+	const and = (m: Mark) => (marks.some((x) => x.type === m.type) ? marks : [...marks, m]);
 	for (const p of parts) {
 		if (p.t === 'text' && p.v) out.push(text(p.v, marks));
-		else if (p.t === 'code' && p.v) out.push(text(p.v, [...marks, { type: 'code' }]));
-		else if (p.t === 'b') out.push(...toNodes(p.c, [...marks, { type: 'bold' }]));
-		else if (p.t === 'i') out.push(...toNodes(p.c, [...marks, { type: 'italic' }]));
-		else if (p.t === 's') out.push(...toNodes(p.c, [...marks, { type: 'strike' }]));
+		else if (p.t === 'code' && p.v) out.push(text(p.v, and({ type: 'code' })));
+		else if (p.t === 'b') out.push(...toNodes(p.c, and({ type: 'bold' })));
+		else if (p.t === 'i') out.push(...toNodes(p.c, and({ type: 'italic' })));
+		else if (p.t === 's') out.push(...toNodes(p.c, and({ type: 'strike' })));
 		else if (p.t === 'link')
-			out.push(...toNodes(p.c, [...marks, { type: 'link', attrs: { href: p.href } }]));
-		else if (p.t === 'img') out.push({ type: 'image', attrs: { src: p.src, alt: p.alt } });
+			out.push(...toNodes(p.c, and({ type: 'link', attrs: { href: p.href } })));
+		else if (p.t === 'img')
+			out.push({
+				type: 'image',
+				attrs: { src: p.src, alt: p.alt, ...(p.w && { width: p.w, height: p.h }) }
+			});
 		else if (p.t === 'tag') out.push(text(`+${p.v}`, marks));
 	}
 	return out;

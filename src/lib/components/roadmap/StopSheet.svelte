@@ -351,9 +351,6 @@
 		placeholder="Write anything, or paste a whole page of documentation. / for headings, lists and code"
 		class="max-h-[60dvh] min-h-24 overflow-y-auto px-5 py-4 text-[15px] leading-7"
 	/>
-	{#if uploading}<p class="px-5 pb-3 text-sm text-muted-foreground" role="status">
-			Uploading…
-		</p>{/if}
 
 	<div class="border-t pt-4 pb-2">
 		<h3 class="px-5 text-sm font-semibold">Steps in this stop</h3>

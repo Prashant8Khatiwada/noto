@@ -16,6 +16,19 @@ function wrap(text: string, mark: string) {
 	return core ? `${lead}${mark}${core}${mark}${trail}` : text;
 }
 
+/** The size a page asks for: width, height, the most of each, and how the picture fits in it. */
+function askedSize(img: HTMLImageElement) {
+	const { style } = img;
+	const px = (v: string) => (/^[\d.]+px$/.test(v) ? Math.round(parseFloat(v)) : undefined);
+	// the style goes before the attribute, which is often the size of the file
+	const side = (a: 'width' | 'height') =>
+		style[a] === 'auto'
+			? undefined
+			: (px(style[a]) ?? (Math.round(Number(img.getAttribute(a))) || undefined));
+	const fit = /^(cover|contain)$/.test(style.objectFit) ? style.objectFit : undefined;
+	return [side('width'), side('height'), px(style.maxWidth), px(style.maxHeight), fit] as const;
+}
+
 function inline(n: Node): string {
 	if (n.nodeType === Node.TEXT_NODE) return squeeze(n.textContent ?? '');
 	if (!isEl(n) || n.matches(SKIP)) return '';
@@ -54,8 +67,18 @@ function inline(n: Node): string {
 			const alt = squeeze(n.getAttribute('alt') ?? '')
 				.replace(/[[\]]/g, '')
 				.trim();
-			const src = n.getAttribute('src') ?? '';
-			return alt && /^https?:\/\/[^\s()<>"]+$/i.test(src) ? `![${alt}](${src})` : '';
+			// an emoji or a counting pixel is no picture: what it says is enough
+			const [w, h, ...more] = askedSize(n as HTMLImageElement);
+			if ((w && w <= 32) || (h && h <= 32)) return alt;
+			// one that wasn't scrolled to may still have its address put aside
+			const src = [n.getAttribute('src'), n.getAttribute('data-src')].find((s) =>
+				/^https?:\/\/[^\s<>"]+$/i.test(s ?? '')
+			);
+			if (!src) return '';
+			const at = src.replace(/\(/g, '%28').replace(/\)/g, '%29');
+			// copyPictures makes its real size of it, once it knows the picture
+			const size = w || h || more.some(Boolean) ? ` "${[w, h, ...more].join()}"` : '';
+			return `![${alt || 'Picture'}](${at}${size})`;
 		}
 		default:
 			return inner();
@@ -267,7 +290,7 @@ export function markdownFromHtml(html: string, plain = ''): string | null {
 	if (!html || html.includes('data-pm-slice')) return null;
 	const { body } = new DOMParser().parseFromString(html, 'text/html');
 	const has = (what: string) => body.querySelectorAll(what).length;
-	if (!has('h1,h2,h3,h4,h5,h6,pre,table,ul,ol,blockquote') && has('p') < 2) return null;
+	if (!has('h1,h2,h3,h4,h5,h6,pre,table,ul,ol,blockquote,img') && has('p') < 2) return null;
 	// a file shown as it is: its text is what was meant
 	if (has('pre') === 1 && body.querySelector('pre')!.textContent.trim() === plain.trim())
 		return null;

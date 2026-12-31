@@ -1,7 +1,14 @@
 // What's pasted on a name on the road, but is no name: a picture or a file, or a text to read.
 import { toast } from 'svelte-sonner';
-import { filesOf, uploadAsMarkdown } from '#lib/components/items/upload.js';
+import {
+	copyPictures,
+	FAR,
+	filesOf,
+	type Copied,
+	uploadAsMarkdown
+} from '#lib/components/items/upload.js';
 import { isReading, MAX_DOC, splitDocument } from '#lib/docs.js';
+import { writePicture } from '#lib/markdown.js';
 import { isChat } from '#lib/conversations.js';
 import { markdownFromHtml } from '#lib/editor/from-html.js';
 
@@ -37,5 +44,26 @@ export function pasteOnPage(e: ClipboardEvent, to: Page): boolean {
 	const named = !!to.title.trim();
 	if (!named) to.title = doc.title;
 	add(to, named ? page.trim() : doc.text);
+	void showPictures(to);
 	return true;
+}
+
+/** The text is there at once; its pictures come after. */
+async function showPictures(to: Page) {
+	let id: string | number | undefined;
+	const here = new Map<string, Copied>();
+	await copyPictures(
+		to.note,
+		(picture) => !!here.set(picture.src, picture),
+		(done, all) => {
+			id = toast.loading(`Adding pictures: ${done} of ${all}`, { id });
+		}
+	);
+	// all at once: a writing box that shows this text starts over with each change
+	// it may have read it by now: there a picture of another site is a link
+	to.note = to.note.replace(FAR, (all: string, alt: string, src: string) => {
+		const got = here.get(src);
+		return got?.alt === alt ? writePicture({ ...got, src: got.url }) : all;
+	});
+	if (id !== undefined) toast.dismiss(id);
 }

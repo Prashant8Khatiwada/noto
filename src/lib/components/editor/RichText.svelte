@@ -10,6 +10,8 @@
 	import { codeKey, fenceOf } from '#lib/editor/code.js';
 	import CalendarDays from '@lucide/svelte/icons/calendar-days';
 	import Hash from '@lucide/svelte/icons/hash';
+	import LoaderCircle from '@lucide/svelte/icons/loader-circle';
+	import { toast } from 'svelte-sonner';
 	import { looksLikeMarkdown } from '#lib/markdown.js';
 	import { findTrigger, matchCommands, type Trigger } from '#lib/capture/editor.js';
 	import { MAX_DOC } from '#lib/docs.js';
@@ -23,7 +25,7 @@
 		type RichTextApi,
 		type Suggest
 	} from '#lib/editor/types.js';
-	import { filesOf, uploadAsMarkdown } from '#lib/components/items/upload.js';
+	import { copyPictures, filesOf, uploadAsMarkdown } from '#lib/components/items/upload.js';
 	import { cn } from '#lib/utils.js';
 
 	type Props = {
@@ -337,6 +339,7 @@
 					.focus()
 					.insertContent(textToDoc(text).content ?? [])
 					.run();
+				void addPictures(text);
 				continue;
 			}
 			const md = await uploadAsMarkdown(file);
@@ -376,8 +379,93 @@
 		// a line to go on writing on
 		if (content.at(-1)?.type === 'table') content.push({ type: 'paragraph' });
 		ed.commands.insertContent(one ? (content[0].content ?? []) : content);
+		void addPictures(text);
 		return true;
 	}
+	/** what the loader says, when it's more than a file being uploaded */
+	let doing = $state('');
+	/** The text is there at once, its pictures as links; each turns into the picture when it's here. */
+	async function addPictures(md: string) {
+		const ed = editor;
+		uploading++;
+		await copyPictures(
+			md,
+			({ alt, src, url, w, h }) => {
+				if (!ed || ed.isDestroyed) return false;
+				const { tr, schema } = ed.state;
+				const at: [number, number][] = [];
+				ed.state.doc.descendants((n, pos) => {
+					const link = n.marks.find((m) => m.type.name === 'link');
+					if (link?.attrs.href === src && n.text === (alt || src)) at.push([pos, n.nodeSize]);
+				});
+				for (const [pos, size] of at.reverse())
+					tr.replaceWith(
+						pos,
+						pos + size,
+						schema.nodes.image.create({ src: url, alt, width: w, height: h })
+					);
+				// undoing the paste takes them away with the text
+				if (at.length) ed.view.dispatch(tr.setMeta('addToHistory', false));
+				return true;
+			},
+			(done, all) => (doing = `Adding pictures: ${done} of ${all}`)
+		);
+		doing = '';
+		uploading--;
+	}
+
+	/** from here on (characters, HTML included) a paste takes long enough to say so */
+	const SLOW = 50_000;
+	/** A long page keeps the browser busy: the loader is drawn first, then it's pasted. */
+	function pasteSlowly(e: ClipboardEvent) {
+		const plain = e.clipboardData?.getData('text/plain') ?? '';
+		const html = e.clipboardData?.getData('text/html') ?? '';
+		const code = e.clipboardData?.getData('vscode-editor-data') ?? '';
+		if (filesOf(e).length || plain.length + html.length < SLOW) return false;
+		e.preventDefault();
+		uploading++;
+		doing = 'Pasting…';
+		requestAnimationFrame(() =>
+			setTimeout(() => {
+				doing = '';
+				const ed = editor;
+				try {
+					if (!ed || takeText(plain, html, code)) return;
+					if (html && !ed.isActive('codeBlock')) ed.view.pasteHTML(html);
+					else ed.view.pasteText(plain);
+				} catch (e) {
+					// the browser won't paste it any more: the words at least are never lost
+					console.error(e);
+					ed?.view.pasteText(plain);
+				} finally {
+					uploading--;
+				}
+			})
+		);
+		return true;
+	}
+	/** False when it's nothing special, for the editor to paste as it does. */
+	function takeText(plain: string, copied: string, from: string) {
+		if (pasteCode(plain, from)) return true;
+		// in a code block it's the text alone that counts
+		const inCode = editor?.isActive('codeBlock') || editor?.isActive('code');
+		const html = inCode ? '' : copied;
+		const md = markdownFromHtml(html, plain);
+		if (!inCode && onpastetext?.(plain, md ?? plain)) return true;
+		return pasteMarkdown(md ?? plain, !!md);
+	}
+	// saved now, pictures still on their way would stay links
+	$effect(() => {
+		const form = host?.closest('form');
+		if (!form || !uploading) return;
+		const wait = (e: SubmitEvent) => {
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			toast.info('Still adding what you pasted. Save it in a moment.');
+		};
+		form.addEventListener('submit', wait, true);
+		return () => form.removeEventListener('submit', wait, true);
+	});
 	/** A Markdown file is text to go on with, not something to attach. */
 	const isMarkdownFile = (f: File) => /\.(md|markdown)$/i.test(f.name) && f.size <= MAX_DOC;
 	function takeFiles(e: ClipboardEvent | DragEvent) {
@@ -415,17 +503,13 @@
 						},
 						handleKeyDown: (_view, e) => keydown(e),
 						handlePaste: (_view, e) => {
+							const data = e.clipboardData;
+							if (!data) return false; // pasteSlowly has seen it already
 							if (takeFiles(e)) return true;
-							const plain = e.clipboardData?.getData('text/plain') ?? '';
-							const from = e.clipboardData?.getData('vscode-editor-data') ?? '';
-							if (pasteCode(plain, from)) return true;
-							// in a code block it's the text alone that counts
-							const inCode = editor?.isActive('codeBlock') || editor?.isActive('code');
-							const html = inCode ? '' : (e.clipboardData?.getData('text/html') ?? '');
-							const md = markdownFromHtml(html, plain);
-							if (!inCode && onpastetext?.(plain, md ?? plain)) return true;
-							return pasteMarkdown(md ?? plain, !!md);
+							const get = (type: string) => data.getData(type);
+							return takeText(get('text/plain'), get('text/html'), get('vscode-editor-data'));
 						},
+						handleDOMEvents: { paste: (_view, e) => pasteSlowly(e) },
 						handleDrop: (_view, e) => takeFiles(e)
 					},
 					onUpdate: ({ editor: e }) => {
@@ -537,6 +621,18 @@
 		<!-- the same size before the editor loads, so nothing jumps -->
 		<div class={cn('rich text-muted-foreground', className)} aria-hidden="true">
 			<p>{value || placeholder}</p>
+		</div>
+	{/if}
+	{#if uploading}
+		<!-- no height of its own, and in sight at the end of a long text -->
+		<div class="pointer-events-none sticky bottom-2 z-10 flex h-0 items-end justify-end px-3">
+			<p
+				role="status"
+				class="flex shrink-0 items-center gap-2 rounded-full border bg-popover px-3 py-1 text-[13px] leading-5 text-popover-foreground shadow-sm"
+			>
+				<LoaderCircle class="size-3.5 animate-spin" />
+				{doing || 'Uploading…'}
+			</p>
 		</div>
 	{/if}
 	{#if menu.length}

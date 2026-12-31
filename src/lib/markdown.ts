@@ -2,12 +2,23 @@
 // tables, dividers, **bold**, *italic*, ~~struck~~, `code` and links. It returns a tree
 // that Markdown.svelte renders as elements, never as raw HTML.
 
+/** w and h: how large it was shown on the page it was copied from */
+export type Picture = { src: string; alt: string; w?: number; h?: number };
+
+export const writePicture = ({ alt, src, w, h }: Picture) =>
+	`![${alt}](${src}${w && h ? ` "${w}x${h}"` : ''})`;
+/** That size as a style, no higher than `most`; smaller where there's less room, never stretched. */
+export const pictureStyle = ({ w, h }: { w?: number; h?: number }, most = Infinity) =>
+	w && h
+		? `width:${Math.min(w, Math.round((most * w) / h))}px;height:auto;max-height:none;aspect-ratio:${w}/${h};object-fit:cover`
+		: undefined;
+
 export type Inline =
 	| { t: 'text'; v: string }
 	| { t: 'code'; v: string }
 	| { t: 'b' | 'i' | 's'; c: Inline[] }
 	| { t: 'link'; href: string; c: Inline[] }
-	| { t: 'img'; src: string; alt: string }
+	| ({ t: 'img' } & Picture)
 	| { t: 'tag'; v: string };
 
 export type Align = 'left' | 'center' | 'right' | null;
@@ -30,7 +41,7 @@ const URL = String.raw`(?:[^\s()<>"]|\([^\s()]*\))+`;
 const INLINE = new RegExp(
 	[
 		String.raw`\\(?<esc>[\\\x60*_{}[\]()#+\-.!|~>])`,
-		String.raw`!\[(?<alt>[^\]\n]*)\]\((?<src>\/files\/[0-9a-f-]{36})\)`,
+		String.raw`!\[(?<alt>[^\]\n]*)\]\((?<src>\/files\/[0-9a-f-]{36})(?:\s+"(?<w>[1-9]\d{0,4})x(?<h>[1-9]\d{0,4})")?\)`,
 		String.raw`!\[(?<far>[^\]\n]*)\]\((?<farSrc>https?:\/\/${URL})(?:\s+"[^"\n]*")?\)`,
 		'(?<code>`` ?[^\\n]+? ?``(?!`)|`[^`\\n]+`)',
 		String.raw`\[(?<label>(?:[^[\]\n]|\[[^\]\n]*\])+)\]\((?<href>(?:https?:\/\/|\/files\/)${URL}|#[^\s()<>"]+)(?:\s+"[^"\n]*")?\)`,
@@ -61,7 +72,13 @@ export function parseInline(text: string, literal = false): Inline[] {
 		last = m.index + m[0].length;
 		const g = m.groups as Record<string, string | undefined>;
 		if (g.esc) say(literal ? m[0] : g.esc);
-		else if (g.src) out.push({ t: 'img', src: g.src, alt: g.alt ?? '' });
+		else if (g.src)
+			out.push({
+				t: 'img',
+				src: g.src,
+				alt: g.alt ?? '',
+				...(g.w && { w: Number(g.w), h: Number(g.h) })
+			});
 		else if (g.farSrc)
 			out.push({ t: 'link', href: g.farSrc, c: [{ t: 'text', v: g.far || g.farSrc }] });
 		else if (g.code) out.push({ t: 'code', v: g.code.replace(/^`` ?| ?``$|^`|`$/g, '') });

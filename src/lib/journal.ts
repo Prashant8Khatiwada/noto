@@ -171,7 +171,7 @@ export const asText = (a: Article, photo = '') =>
 		.join('\n');
 /** The first picture in a text: it stands for the page in the list and when it's shared. */
 export const pictureIn = (text: string) =>
-	/!\[[^\]\n]*\]\(\/files\/([0-9a-f-]{36})\)/.exec(text)?.[1] ?? '';
+	/!\[[^\]\n]*\]\(\/files\/([0-9a-f-]{36})[^)\n]*\)/.exec(text)?.[1] ?? '';
 
 /** The page as text, to put under a picture. */
 export const wordsOf = (a: Article) =>
