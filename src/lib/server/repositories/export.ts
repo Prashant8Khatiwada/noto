@@ -24,7 +24,8 @@ export async function exportData(userId: string) {
 		roadmaps,
 		activity,
 		journal,
-		streakDays
+		streakDays,
+		quizResults
 	] = await Promise.all([
 		db.user.findUniqueOrThrow({
 			where: { id: userId },
@@ -122,7 +123,9 @@ export async function exportData(userId: string) {
 						note: true,
 						label: true,
 						icon: true,
-						done: true
+						done: true,
+						quiz: true,
+						quizMust: true
 					}
 				}
 			}
@@ -157,6 +160,18 @@ export async function exportData(userId: string) {
 			where: { userId },
 			orderBy: { day: 'asc' },
 			select: { day: true, moved: true, restored: true }
+		}),
+		db.quizResult.findMany({
+			where: { userId },
+			orderBy: { createdAt: 'asc' },
+			select: {
+				roadmapId: true,
+				nodeId: true,
+				answers: true,
+				points: true,
+				passedAt: true,
+				createdAt: true
+			}
 		})
 	]);
 	return {
@@ -177,6 +192,7 @@ export async function exportData(userId: string) {
 		roadmaps: roadmaps.map(({ thread, ...r }) => ({ ...r, title: thread.title })),
 		activity,
 		journal,
+		quizResults,
 		streakDays: streakDays.map((d) => ({ ...d, day: dateToDay(d.day) }))
 	};
 }

@@ -35,6 +35,7 @@
 	import { drop } from '#lib/components/items/sticky.svelte.js';
 	import StickyNotes from '#lib/components/items/StickyNotes.svelte';
 	import AttachDialog from '#lib/components/reading/AttachDialog.svelte';
+	import QuizDialog from '#lib/components/quiz/QuizDialog.svelte';
 	import Moment from '#lib/components/streak/Moment.svelte';
 	import StandingMenu from '#lib/components/streak/StandingMenu.svelte';
 	import ThemeToggle from '#lib/components/app/ThemeToggle.svelte';
@@ -351,6 +352,7 @@
 <!-- a note opened from the search box -->
 <NoteDialog bind:open={ui.noteOpen} note={ui.note} />
 <AttachDialog />
+<QuizDialog />
 <Notifier hour={data.reminderHour} />
 <Moment standing={data.standing} />
 <CommandPalette />

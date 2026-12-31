@@ -1,5 +1,6 @@
 import { json } from '@sveltejs/kit';
 import { z } from 'zod';
+import { LOCKED } from '#lib/quiz.js';
 import { apiUser, body, fail } from '#lib/server/api.js';
 import { apiItem } from '#lib/server/repositories/api.js';
 import { dayOf, setStatus } from '#lib/server/repositories/streak.js';
@@ -39,6 +40,7 @@ export const PATCH: RequestHandler = async (event) => {
 	);
 	if (result === 'unanswered')
 		return fail(400, 'A question needs its answer in resolution, or status dropped');
+	if (result === 'locked') return fail(409, LOCKED);
 	if (result === 'missing') return fail(404, 'Item not found (notes have no status)');
 	return json(await apiItem(userId, event.params.id));
 };

@@ -9,6 +9,7 @@ import type { ItemStatus, ItemType, Prisma } from '#lib/server/generated/prisma/
 import { nameOf } from '#lib/activity.js';
 import { tagsOf, type ParsedItem } from '#lib/capture/parse.js';
 import { dayToDate, longDayLabel, type Day } from '#lib/utils/day.js';
+import { isLocked } from '#lib/server/repositories/quiz.js';
 
 type Tx = Prisma.TransactionClient;
 /** what the activity log calls them */
@@ -190,7 +191,7 @@ export async function captureItems(
 async function threadOf(tx: Tx, userId: string, id: string) {
 	return tx.item.findFirst({
 		where: { id, userId },
-		select: { threadId: true, type: true, body: true }
+		select: { threadId: true, type: true, body: true, nodeId: true }
 	});
 }
 
@@ -203,11 +204,13 @@ export async function setItemStatus(
 	id: string,
 	status: ItemStatus,
 	resolution: string | null = null
-): Promise<'ok' | 'missing' | 'unanswered'> {
+): Promise<'ok' | 'missing' | 'unanswered' | 'locked'> {
 	const result = await db.$transaction(async (tx) => {
 		const item = await threadOf(tx, userId, id);
 		if (!item || item.type === 'NOTE') return 'missing';
 		if (item.type === 'LOOP' && status === 'DONE' && !resolution) return 'unanswered';
+		if (status === 'DONE' && item.nodeId && (await isLocked(tx, userId, item.nodeId)))
+			return 'locked';
 		const open = status === 'OPEN';
 		await tx.item.updateMany({
 			where: { id, userId },

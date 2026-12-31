@@ -16,6 +16,7 @@ import { slugify } from '#lib/utils/slug.js';
 import { saveAttachment } from './attachments.js';
 import { record } from './activity.js';
 import { createRoad, projectRoad } from './roadmaps.js';
+import { quizzesIn, type Quizzes } from './quiz.js';
 
 // Publishing a roadmap in two steps: saving makes a draft page, which its owner
 // looks at; publishing copies exactly that draft. Nothing is public in between.
@@ -47,6 +48,7 @@ export async function publishMaterial(userId: string, threadId: string) {
 			select: { id: true, title: true, decision: true, reasoning: true }
 		})
 	]);
+	const quizzes: Quizzes = road ? await quizzesIn(userId, road.id) : {};
 	return {
 		thread,
 		road: road?.id ?? null,
@@ -66,7 +68,8 @@ export async function publishMaterial(userId: string, threadId: string) {
 					url,
 					note
 				}))
-			)
+			),
+			quiz: quizzes[s.id]
 		})),
 		notes,
 		decisions

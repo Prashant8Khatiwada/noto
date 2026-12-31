@@ -3,6 +3,7 @@
 	// for trying it out.
 	import type { SvelteSet } from 'svelte/reactivity';
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
+	import ListChecks from '@lucide/svelte/icons/list-checks';
 	import Link from '@lucide/svelte/icons/link';
 	import Pencil from '@lucide/svelte/icons/pencil';
 	import Split from '@lucide/svelte/icons/split';
@@ -11,6 +12,7 @@
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import { toUrl, type DraftStop, type Part } from '#lib/road-draft.js';
+	import { questions, tidyQuiz } from '#lib/quiz.js';
 	import { cn } from '#lib/utils.js';
 
 	type Props = {
@@ -21,6 +23,7 @@
 	};
 	let { stop, number, ticked, onwrite }: Props = $props();
 	const parts = $derived(stop.parts.filter((p) => p.title.trim() || p.url.trim()));
+	const quiz = $derived(tidyQuiz(stop.quiz).length);
 	const flip = (p: Part) => (ticked.has(p.key) ? ticked.delete(p.key) : ticked.add(p.key));
 </script>
 
@@ -78,6 +81,12 @@
 				</li>
 			{/each}
 		</ul>
+	{/if}
+	{#if quiz}
+		<p class="mt-5 flex items-center gap-2 border-t pt-4 text-sm text-muted-foreground">
+			<ListChecks class="size-4" aria-hidden="true" />
+			A quiz with {questions(quiz)}{stop.quizMust ? ', to be answered before going on' : ''}
+		</p>
 	{/if}
 	{#if !stop.note.trim() && !parts.length}
 		<p class="mt-3 text-[15px] leading-7 text-muted-foreground">Nothing here yet.</p>

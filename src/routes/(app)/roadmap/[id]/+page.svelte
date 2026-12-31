@@ -17,7 +17,7 @@
 <PageHeader title={road.title} description={road.description ?? undefined}>
 	{#snippet meta()}
 		<span class="tabular-nums">{road.done} of {road.total} done</span>
-		{@const points = data.pages.reduce((n, p) => n + p.points, 0)}
+		{@const points = [...data.pages, ...data.quizzes].reduce((n, p) => n + p.points, 0)}
 		{#if points}
 			<span aria-hidden="true">·</span>
 			<a
@@ -63,6 +63,7 @@
 		people={data.together?.people}
 		pages={data.pages}
 		reading={data.reading}
+		quizzes={data.quizzes}
 	>
 		{#snippet below()}
 			{#if road.stages.length && road.stages.every((s) => s.done)}

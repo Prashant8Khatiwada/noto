@@ -37,6 +37,7 @@
 	import { isRoadIcon, ROAD_ICONS } from '#lib/road-icons.js';
 	import { cn } from '#lib/utils.js';
 	import { attach, pasteOnPage } from './attach.js';
+	import QuizEditor from '#lib/components/quiz/QuizEditor.svelte';
 	import RoadIcon from './RoadIcon.svelte';
 
 	type Props = {
@@ -45,6 +46,8 @@
 		count: number;
 		onmove: (by: 1 | -1) => void;
 		onremove: () => void;
+		/** let an AI write its quiz */
+		onmake: () => void;
 		/** a step to go to: the cursor is put in it */
 		part?: string | null;
 	};
@@ -54,6 +57,7 @@
 		count,
 		onmove,
 		onremove,
+		onmake,
 		part = $bindable(null)
 	}: Props = $props();
 
@@ -506,6 +510,7 @@
 			</Button>
 		{/each}
 	</div>
+	<QuizEditor bind:quiz={stop.quiz} bind:must={stop.quizMust} name={stop.key} {onmake} />
 	<input
 		bind:this={files}
 		type="file"

@@ -32,6 +32,7 @@ import {
 	setOnRoad,
 	updateNote
 } from '#lib/server/repositories/items.js';
+import { LOCKED } from '#lib/quiz.js';
 import { attachNote } from '#lib/server/repositories/reading.js';
 import { userToday } from '#lib/server/user-day.js';
 import { setStatus } from '#lib/server/repositories/streak.js';
@@ -79,6 +80,7 @@ export const actions = {
 		const today = userToday(cookies);
 		const { result, reached } = await setStatus(user.id, id, status, resolution, today);
 		if (result === 'unanswered') return fail(400, { itemError: 'Write the answer first' });
+		if (result === 'locked') return fail(409, { itemError: LOCKED });
 		if (result === 'missing') return fail(404, { itemError: 'Item not found' });
 		return { reached };
 	},

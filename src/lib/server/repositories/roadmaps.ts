@@ -20,6 +20,7 @@ import { MAX_STOPS } from '#lib/schemas/roadmap.js';
 import { db } from '#lib/server/db/client.js';
 import type { Prisma } from '#lib/server/generated/prisma/client.js';
 import { record } from '#lib/server/repositories/activity.js';
+import { isLocked } from '#lib/server/repositories/quiz.js';
 import {
 	createThread,
 	deleteThread,
@@ -158,7 +159,9 @@ function toRows(roadmapId: string, lines: OwnRoad['lines']) {
 			url: l.url,
 			note: l.note,
 			label: l.label,
-			icon: l.icon
+			icon: l.icon,
+			quiz: l.level ? undefined : l.quiz,
+			quizMust: l.level ? undefined : l.quizMust
 		};
 	});
 }
@@ -307,6 +310,7 @@ export async function saveRoad(
 				const was = old.get(r.id);
 				const same =
 					was &&
+					!r.quiz &&
 					(['parentId', 'kind', 'title', 'url', 'note', 'label', 'icon'] as const).every(
 						(k) => was[k] === r[k]
 					);
@@ -642,7 +646,7 @@ export async function tickRoad(
 	id: string,
 	nodeId: string,
 	on: boolean
-): Promise<'ok' | 'missing' | 'question'> {
+): Promise<'ok' | 'missing' | 'question' | 'locked'> {
 	const result = await db.$transaction(async (tx) => {
 		// one at a time per roadmap, so two quick ticks don't undo each other
 		await tx.$queryRaw`select id from "Roadmap" where id = ${id}::uuid for update`;
@@ -650,6 +654,7 @@ export async function tickRoad(
 		const node = road && everyNode(road.stages).find((n) => n.id === nodeId);
 		if (!road || !node) return 'missing' as const;
 		if (node.item?.type === 'LOOP') return 'question' as const;
+		if (on && (await isLocked(tx, userId, nodeId))) return 'locked' as const;
 		const change = tick(road.stages, nodeId, on);
 		if (!change) return 'missing' as const;
 		for (const done of [true, false]) {

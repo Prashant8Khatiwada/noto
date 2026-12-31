@@ -428,6 +428,7 @@ export const ModelName = {
   Walker: 'Walker',
   WalkTick: 'WalkTick',
   JournalPage: 'JournalPage',
+  QuizResult: 'QuizResult',
   StreakDay: 'StreakDay',
   WalkWave: 'WalkWave',
   OAuthClient: 'OAuthClient',
@@ -449,7 +450,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "passwordReset" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "activity" | "errorLog" | "aiSetting" | "apiToken" | "webhook" | "publishedRoad" | "roadReport" | "chat" | "roadmap" | "roadNode" | "stepNote" | "walker" | "walkTick" | "journalPage" | "streakDay" | "walkWave" | "oAuthClient" | "oAuthCode" | "connection" | "connectionToken"
+    modelProps: "user" | "session" | "passwordReset" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "activity" | "errorLog" | "aiSetting" | "apiToken" | "webhook" | "publishedRoad" | "roadReport" | "chat" | "roadmap" | "roadNode" | "stepNote" | "walker" | "walkTick" | "journalPage" | "quizResult" | "streakDay" | "walkWave" | "oAuthClient" | "oAuthCode" | "connection" | "connectionToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2747,6 +2748,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    QuizResult: {
+      payload: Prisma.$QuizResultPayload<ExtArgs>
+      fields: Prisma.QuizResultFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.QuizResultFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuizResultPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.QuizResultFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuizResultPayload>
+        }
+        findFirst: {
+          args: Prisma.QuizResultFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuizResultPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.QuizResultFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuizResultPayload>
+        }
+        findMany: {
+          args: Prisma.QuizResultFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuizResultPayload>[]
+        }
+        create: {
+          args: Prisma.QuizResultCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuizResultPayload>
+        }
+        createMany: {
+          args: Prisma.QuizResultCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.QuizResultCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuizResultPayload>[]
+        }
+        delete: {
+          args: Prisma.QuizResultDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuizResultPayload>
+        }
+        update: {
+          args: Prisma.QuizResultUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuizResultPayload>
+        }
+        deleteMany: {
+          args: Prisma.QuizResultDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.QuizResultUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.QuizResultUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuizResultPayload>[]
+        }
+        upsert: {
+          args: Prisma.QuizResultUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$QuizResultPayload>
+        }
+        aggregate: {
+          args: Prisma.QuizResultAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateQuizResult>
+        }
+        groupBy: {
+          args: Prisma.QuizResultGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuizResultGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.QuizResultCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuizResultCountAggregateOutputType> | number
+        }
+      }
+    }
     StreakDay: {
       payload: Prisma.$StreakDayPayload<ExtArgs>
       fields: Prisma.StreakDayFieldRefs
@@ -3616,7 +3691,9 @@ export const RoadNodeScalarFieldEnum = {
   label: 'label',
   icon: 'icon',
   note: 'note',
-  done: 'done'
+  done: 'done',
+  quiz: 'quiz',
+  quizMust: 'quizMust'
 } as const
 
 export type RoadNodeScalarFieldEnum = (typeof RoadNodeScalarFieldEnum)[keyof typeof RoadNodeScalarFieldEnum]
@@ -3667,6 +3744,20 @@ export const JournalPageScalarFieldEnum = {
 } as const
 
 export type JournalPageScalarFieldEnum = (typeof JournalPageScalarFieldEnum)[keyof typeof JournalPageScalarFieldEnum]
+
+
+export const QuizResultScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  roadmapId: 'roadmapId',
+  nodeId: 'nodeId',
+  answers: 'answers',
+  points: 'points',
+  passedAt: 'passedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type QuizResultScalarFieldEnum = (typeof QuizResultScalarFieldEnum)[keyof typeof QuizResultScalarFieldEnum]
 
 
 export const StreakDayScalarFieldEnum = {
@@ -4248,6 +4339,7 @@ export type GlobalOmitConfig = {
   walker?: Prisma.WalkerOmit
   walkTick?: Prisma.WalkTickOmit
   journalPage?: Prisma.JournalPageOmit
+  quizResult?: Prisma.QuizResultOmit
   streakDay?: Prisma.StreakDayOmit
   walkWave?: Prisma.WalkWaveOmit
   oAuthClient?: Prisma.OAuthClientOmit

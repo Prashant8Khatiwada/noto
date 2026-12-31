@@ -5,6 +5,7 @@ import { categorySchema } from '#lib/categories.js';
 import { MAX_DOC } from '#lib/docs.js';
 import { splitNote } from '#lib/reference.js';
 import type { NodeKind } from '#lib/outline.js';
+import { quizSchema, type Question } from '#lib/quiz.js';
 import { MAX_STOPS } from '#lib/schemas/roadmap.js';
 
 export const roadPageSchema = z.object({
@@ -32,7 +33,9 @@ export const roadPageSchema = z.object({
 					})
 				)
 				.optional(),
-			links: z.array(z.object({ label: z.string(), url: z.string(), note: z.string().optional() }))
+			links: z.array(z.object({ label: z.string(), url: z.string(), note: z.string().optional() })),
+			/** what's asked at the end of it. Readers are only told how much: see forReaders() */
+			quiz: z.object({ must: z.boolean(), questions: quizSchema }).optional()
 		})
 	),
 	notes: z.array(z.string()),
@@ -53,6 +56,7 @@ export const choicesSchema = z.object({
 				id: z.uuid(),
 				on: z.boolean(),
 				steps: z.boolean(),
+				quiz: z.boolean().optional(),
 				/** null: what's on its page on the road */
 				note: z.string().trim().max(MAX_DOC, 'One of the notes is too long').nullable()
 			})
@@ -89,6 +93,7 @@ type Material = {
 		day: string | null;
 		note: string;
 		parts: { level: number; kind: NodeKind; title: string; url: string; note: string }[];
+		quiz?: { must: boolean; questions: Question[] };
 	}[];
 	notes: Line[];
 	decisions: { id: string; title: string; decision: string; reasoning: string }[];
@@ -127,7 +132,8 @@ export function makePage(from: Material, choices: Choices): RoadPage {
 				}),
 				links: s.parts
 					.filter((p) => p.kind === 'LINK')
-					.map((p) => ({ label: p.title, url: p.url, ...(p.note && { note: p.note }) }))
+					.map((p) => ({ label: p.title, url: p.url, ...(p.note && { note: p.note }) })),
+				...(s.quiz && c.quiz !== false && { quiz: s.quiz })
 			};
 		}),
 		notes: from.notes
@@ -143,6 +149,17 @@ export function makePage(from: Material, choices: Choices): RoadPage {
 	};
 }
 
+/** How much is asked at each stop, and nothing of the answers: for anyone reading the page. */
+export const forReaders = (page: RoadPage) => ({
+	...page,
+	stops: page.stops.map(({ quiz, ...s }) => ({
+		...s,
+		asks: quiz && { must: quiz.must, count: quiz.questions.length }
+	}))
+});
+/** The page as it's sent to a reader. */
+export type ReadPage = ReturnType<typeof forReaders>;
+
 // ---- reading one: what a reader ticked, by names that survive a new version
 
 /** A short name for a text (not a secret, only shorter). */
@@ -152,7 +169,7 @@ function short(text: string): string {
 	return h.toString(36);
 }
 /** Whether a step is one of the things to pick from in the choice above it. */
-export function isOption(s: RoadPage['stops'][number], i: number): boolean {
+export function isOption(s: Pick<RoadPage['stops'][number], 'more'>, i: number): boolean {
 	if (!s.more || s.more[i]?.level !== 2) return false;
 	let up = i - 1;
 	while (up >= 0 && s.more[up].level === 2) up--;
@@ -165,7 +182,9 @@ export type ReaderStop = {
 	ticks: string[];
 };
 /** The key of every stop and step. The same words twice get a number. */
-export function readerKeys(page: Pick<RoadPage, 'stops'>): ReaderStop[] {
+export function readerKeys(page: {
+	stops: Pick<RoadPage['stops'][number], 'title' | 'steps' | 'more'>[];
+}): ReaderStop[] {
 	const seen = new Map<string, number>();
 	const once = (key: string) => {
 		const n = (seen.get(key) ?? 0) + 1;

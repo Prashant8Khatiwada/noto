@@ -43,6 +43,7 @@ export const DID = {
 		deleted: 'Deleted the roadmap',
 		ticked: 'Ticked off',
 		unticked: 'Unticked',
+		answered: 'Answered the quiz at',
 		steps: 'Added steps to',
 		on: 'Put on the roadmap:',
 		off: 'Took off the roadmap:',
@@ -84,7 +85,7 @@ export const isBy = (v: unknown): v is By => typeof v === 'string' && Object.has
 
 type Line = { what: string; did: string; title: string; place: string };
 const FLIPS = ['ticked', 'unticked', 'done', 'reopened'];
-const FINISHED = ['ticked', 'done'];
+const FINISHED = ['ticked', 'done', 'answered'];
 const NEW = ['created', 'many', 'steps', 'step', 'on'];
 
 /** Newest first. Ticking the same thing on and off is one line: how it ended, and how often. */

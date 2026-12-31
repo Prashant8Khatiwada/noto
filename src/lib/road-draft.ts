@@ -2,6 +2,7 @@
 // of things in it. Between the saved lines, a pasted list and the editor.
 import { MAX_DOC } from '#lib/docs.js';
 import { linksIn, readerKeys, type RoadPage } from './published.js';
+import { tidyQuiz, type Question } from './quiz.js';
 import { stopName } from './roadmap.js';
 import { iconFor, isRoadIcon } from './road-icons.js';
 import { MAX_STOPS } from './schemas/roadmap.js';
@@ -31,6 +32,10 @@ export type DraftStop = {
 	/** the page: anything, as Markdown */
 	note: string;
 	parts: Part[];
+	/** asked at the end of it */
+	quiz: Question[];
+	/** what comes after waits until it's answered */
+	quizMust: boolean;
 };
 export type DraftLine = {
 	id?: string;
@@ -42,6 +47,8 @@ export type DraftLine = {
 	note: string;
 	label: string;
 	icon: string;
+	quiz?: Question[];
+	quizMust?: boolean;
 };
 
 let n = 0;
@@ -62,6 +69,8 @@ export const newStop = (stop: Partial<DraftStop> = {}): DraftStop => ({
 	icon: '',
 	note: '',
 	parts: [],
+	quiz: [],
+	quizMust: false,
 	...stop
 });
 
@@ -75,7 +84,10 @@ export function drawIcon(stop: DraftStop) {
 	} else if (stop.drew === 'name') stop.icon = '';
 }
 
-export const toDraft = (stages: RoadNode[]): DraftStop[] =>
+export const toDraft = (
+	stages: RoadNode[],
+	quizzes: Partial<Record<string, { must: boolean; questions: Question[] }>> = {}
+): DraftStop[] =>
 	stages.map((s) => ({
 		key: s.id,
 		id: s.id,
@@ -83,7 +95,9 @@ export const toDraft = (stages: RoadNode[]): DraftStop[] =>
 		label: s.label,
 		icon: s.icon,
 		note: s.note,
-		parts: s.children.flatMap((c) => [c, ...c.children].map((p) => partOf(p, p === c ? 1 : 2)))
+		parts: s.children.flatMap((c) => [c, ...c.children].map((p) => partOf(p, p === c ? 1 : 2))),
+		quiz: quizzes[s.id]?.questions ?? [],
+		quizMust: quizzes[s.id]?.must ?? false
 	}));
 const partOf = ({ id, kind, title, url, note }: RoadNode, level: 1 | 2): Part => ({
 	key: id,
@@ -270,7 +284,9 @@ export function toLines(stops: DraftStop[]): DraftLine[] {
 		const parts = kept.filter(
 			(p, k) => p.title !== 'Pick one' || (kept[k + 1]?.level ?? 0) > p.level
 		);
-		if (!s.title.trim() && !s.label.trim() && !page.note.trim() && !parts.length) continue;
+		const quiz = tidyQuiz(s.quiz);
+		const named = s.title.trim() || s.label.trim() || page.note.trim();
+		if (!named && !parts.length && !quiz.length) continue;
 		out.push({
 			id: s.id,
 			item: s.item,
@@ -280,7 +296,9 @@ export function toLines(stops: DraftStop[]): DraftLine[] {
 			url: '',
 			note: page.note,
 			label: s.title.trim() ? s.label.trim() : '',
-			icon: s.icon
+			icon: s.icon,
+			quiz,
+			quizMust: s.quizMust && quiz.length > 0
 		});
 		out.push(...parts);
 	}
@@ -320,7 +338,11 @@ export function linesOfPage(
 		put(
 			0,
 			stop,
-			{ label: s.phase.slice(0, 40), icon: isRoadIcon(s.icon ?? '') ? s.icon : '' },
+			{
+				label: s.phase.slice(0, 40),
+				icon: isRoadIcon(s.icon ?? '') ? s.icon : '',
+				...(s.quiz && { quiz: s.quiz.questions, quizMust: s.quiz.must })
+			},
 			has.has(keys[i].key)
 		);
 		for (const [k, step] of s.steps.entries()) {

@@ -4,6 +4,8 @@
 	import type { Snippet } from 'svelte';
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
 	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
+	import ListChecks from '@lucide/svelte/icons/list-checks';
+	import Lock from '@lucide/svelte/icons/lock';
 	import Link from '@lucide/svelte/icons/link';
 	import Paperclip from '@lucide/svelte/icons/paperclip';
 	import Split from '@lucide/svelte/icons/split';
@@ -33,6 +35,8 @@
 	import { plainStep, stepMarkdown, stopMarkdown, written, type CopyAs } from '#lib/copy.js';
 	import StepReading from '#lib/components/reading/StepReading.svelte';
 	import { noteForStep } from '#lib/components/reading/reading.svelte.js';
+	import { takeQuiz } from '#lib/components/quiz/taking.svelte.js';
+	import { lockOf, questions as countOf, QUIZ_POINTS, type StopQuiz } from '#lib/quiz.js';
 	import { postRoad } from './post.js';
 	import RoadMap from './RoadMap.svelte';
 	import StuckHere from './StuckHere.svelte';
@@ -52,6 +56,8 @@
 		pages?: PageOn[];
 		/** the notes attached to its stops and steps */
 		reading?: Reading[];
+		/** the quizzes of its stops, and how far you are with them */
+		quizzes?: StopQuiz[];
 		/** where ticks go: the road's own page, or the one of who walks along */
 		path?: string;
 		/** under the road */
@@ -64,6 +70,7 @@
 		people,
 		pages = [],
 		reading = [],
+		quizzes = [],
 		path,
 		below
 	}: Props = $props();
@@ -87,12 +94,17 @@
 			threadId: road.thread?.roadOnly ? null : (road.threadId ?? null),
 			has: readingOf(n).map((r) => r.id)
 		});
+	const quiz = $derived(quizzes.find((q) => q.nodeId === current?.id));
+	/** the stop before this one whose quiz has to be answered first */
+	const lock = $derived(current && lockOf(road.stages, current, quizzes));
 	const pageOf = (s: RoadNode) => pages.find((p) => p.nodeId === s.id);
 	/** the stop just behind, while it has no page: asked once, under the next one */
 	const behind = $derived.by(() => {
 		if (!here || current !== here) return null;
 		const last = road.stages[road.stages.indexOf(here) - 1];
-		return last?.done && !pageOf(last) ? last : null;
+		if (!last?.done || lock) return null;
+		const asks = quizzes.some((q) => q.nodeId === last.id && !q.passed);
+		return asks || !pageOf(last) ? { ...last, asks, written: !!pageOf(last) } : null;
 	});
 
 	// what you opened or closed yourself; otherwise only the topic that's next is open
@@ -156,10 +168,14 @@
 {#snippet tickBox(n: RoadNode)}
 	<Checkbox
 		checked={n.done}
-		disabled={busy || isQuestion(n)}
+		disabled={busy || isQuestion(n) || (!!lock && !n.done)}
 		onCheckedChange={(v: boolean) => set(n, v)}
 		aria-label={n.title}
-		title={isQuestion(n) ? 'Answer it under Open loops' : undefined}
+		title={isQuestion(n)
+			? 'Answer it under Open loops'
+			: lock && !n.done
+				? `First the quiz at “${lock.title}”`
+				: undefined}
 		class="mt-1"
 	/>
 {/snippet}
@@ -229,6 +245,17 @@
 						</Button>
 					{/if}
 				{/snippet}
+				{#if lock}
+					<div
+						class="mb-3 flex items-center gap-3 rounded-xl border border-primary/40 bg-primary/6 py-3 pr-3 pl-5"
+					>
+						<Lock class="size-4 shrink-0 text-primary" aria-hidden="true" />
+						<p class="min-w-0 flex-1 text-[15px] leading-6">
+							First the quiz at “{lock.title}”
+						</p>
+						<Button size="sm" onclick={() => takeQuiz(lock.id)}>Answer it</Button>
+					</div>
+				{/if}
 				<div class="rounded-xl border bg-card">
 					<div class="flex items-start gap-3 px-5 pt-4 pb-4">
 						{@render box(current)}
@@ -358,6 +385,25 @@
 					{/if}
 				</div>
 				{@const written = pageOf(current)}
+				{@const asks = !!quiz && !quiz.passed}
+				{#if quiz && !lock}
+					<div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-1">
+						<Button
+							size="sm"
+							variant={asks && current.done ? 'default' : 'outline'}
+							onclick={() => takeQuiz(current.id)}
+						>
+							<ListChecks />
+							{quiz.passed ? 'See the quiz' : quiz.got ? 'Go on with the quiz' : 'Answer the quiz'}
+						</Button>
+						<span class="text-sm text-muted-foreground">
+							{#if quiz.passed}Answered{:else}
+								{quiz.got ? `${quiz.got} of ${quiz.count} answered` : countOf(quiz.count)},
+								{QUIZ_POINTS} points{quiz.must ? '. The next stop waits for it.' : ''}
+							{/if}
+						</span>
+					</div>
+				{/if}
 				{#if current.done || written}
 					<div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-1">
 						{#if written}
@@ -369,7 +415,11 @@
 								<NotebookPen /> Read your page
 							</Button>
 						{:else}
-							<Button size="sm" href="{resolve('/(app)/journal/new')}?stop={current.id}">
+							<Button
+								size="sm"
+								variant={asks ? 'outline' : 'default'}
+								href="{resolve('/(app)/journal/new')}?stop={current.id}"
+							>
 								<NotebookPen /> Write about this stop
 							</Button>
 							<span class="text-sm text-muted-foreground">{POINTS} points</span>
@@ -378,13 +428,25 @@
 				{:else if behind}
 					<p class="mt-4 px-1 text-sm leading-6 text-muted-foreground">
 						You reached “{behind.title}”.
-						<a
-							href="{resolve('/(app)/journal/new')}?stop={behind.id}"
-							class="font-medium text-primary underline-offset-4 hover:underline"
-						>
-							Write about it
-						</a>
-						for {POINTS} points.
+						{#if behind.asks}
+							<button
+								type="button"
+								class="font-medium text-primary underline-offset-4 hover:underline"
+								onclick={() => takeQuiz(behind.id)}
+							>
+								Answer its quiz
+							</button>
+							for {QUIZ_POINTS} points{behind.written ? '.' : ', or'}
+						{/if}
+						{#if !behind.written}
+							<a
+								href="{resolve('/(app)/journal/new')}?stop={behind.id}"
+								class="font-medium text-primary underline-offset-4 hover:underline"
+							>
+								{behind.asks ? 'write about it' : 'Write about it'}
+							</a>
+							for {POINTS}{behind.asks ? '' : ' points'}.
+						{/if}
 					</p>
 				{/if}
 				{#if current.item?.type === 'TODO' && !current.done}

@@ -7,20 +7,22 @@ import type { ItemStatus } from '#lib/server/generated/prisma/enums.js';
 import { restoresLeft, streakOf, type Standing } from '#lib/streak.js';
 import { addDays, dateToDay, dayToDate, todayIn, type Day } from '#lib/utils/day.js';
 
-// Points and the streak. A day counts once something on a road was ticked or a page written.
+// Points and the streak. A day counts once something on a road was ticked, a page
+// written or a quiz answered.
 
 export async function standing(userId: string, today: Day): Promise<Standing> {
-	const [days, sum] = await Promise.all([
+	const [days, sum, quizzes] = await Promise.all([
 		db.streakDay.findMany({
 			where: { userId },
 			select: { day: true, moved: true, restored: true }
 		}),
-		db.journalPage.aggregate({ where: { userId }, _sum: { points: true } })
+		db.journalPage.aggregate({ where: { userId }, _sum: { points: true } }),
+		db.quizResult.aggregate({ where: { userId }, _sum: { points: true } })
 	]);
 	const pick = (of: 'moved' | 'restored') => days.filter((d) => d[of]).map((d) => dateToDay(d.day));
 	const moved = pick('moved');
 	const restored = pick('restored');
-	const points = sum._sum.points ?? 0;
+	const points = (sum._sum.points ?? 0) + (quizzes._sum.points ?? 0);
 	return {
 		...streakOf(moved, restored, today),
 		points,
@@ -86,8 +88,8 @@ export async function ticking(
 	if (!before || before.done) return null;
 	const now = await stopOver(userId, line.id);
 	if (!now?.done) return null;
-	const { id, stop, road, place, places, finished, page } = now;
-	return { id, stop, road, place, places, finished, page };
+	const { id, stop, road, place, places, finished, page, quiz } = now;
+	return { id, stop, road, place, places, finished, page, quiz };
 }
 
 /** Finishes, drops or reopens a to-do or question; one on a road is a step on it. */

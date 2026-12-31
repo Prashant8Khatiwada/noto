@@ -245,6 +245,13 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
   first and closes the reader second.
 - **The text has the focus** as soon as the reader opens, so the arrows, Space and Page Down scroll
   it; a button in the reader that was clicked gives it back at the next arrow.
+- **A stop can end with a quiz** (`lib/quiz.ts`, `components/quiz/`): written in the editor by hand or
+  by an AI, taken in one dialog from the road or from the moment the stop is reached. It's called a
+  quiz everywhere; a "question" on a road is something still to find out. Getting all of it is 30
+  points, a page about the stop 10. "Must be answered" is the only thing in the app that locks: later
+  stops can't be ticked, on any road or through the API, and it's said wherever a road can be started.
+  Answers leave the server only for the editor, or once the person gave theirs (`asAsked`,
+  `forReaders`).
 - **A note can be for a step** (`StepNote`, `repositories/reading.ts`): attached to any lines of any
   road, or to none, and still one note. From the step (the paperclip) one picks or writes a note, from
   a note (its menu) the step: one dialog for both (`AttachDialog`). It shows under the step as one row

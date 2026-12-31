@@ -4,6 +4,8 @@ import { countRoad, everyNode, readRoad, tick, type NodeRow, type RoadNode } fro
 import { progress } from '#lib/roadmap.js';
 import { db } from '#lib/server/db/client.js';
 import { record } from '#lib/server/repositories/activity.js';
+import { isLocked } from '#lib/server/repositories/quiz.js';
+import { readQuiz } from '#lib/quiz.js';
 import type { Prisma } from '#lib/server/generated/prisma/client.js';
 
 // Walking a road together. There is one road, the owner's; everybody ticks it off for
@@ -148,13 +150,18 @@ export async function walks(userId: string) {
 }
 
 /** Ticks a line off for one walker only. */
-export async function tickWalk(userId: string, roadmapId: string, nodeId: string, on: boolean) {
+export async function tickWalk(
+	userId: string,
+	roadmapId: string,
+	nodeId: string,
+	on: boolean
+): Promise<'ok' | 'missing' | 'locked'> {
 	return db.$transaction(async (tx) => {
 		const walker = await tx.walker.findFirst({
 			where: { roadmapId, userId, roadmap: { userId: { not: userId } } },
 			select: { id: true }
 		});
-		if (!walker) return false;
+		if (!walker) return 'missing';
 		// one at a time, so two quick ticks don't undo each other
 		await tx.$queryRaw`select id from "Walker" where id = ${walker.id}::uuid for update`;
 		const [nodes, ticks] = await Promise.all([
@@ -166,7 +173,8 @@ export async function tickWalk(userId: string, roadmapId: string, nodeId: string
 			tx.walkTick.findMany({ where: { walkerId: walker.id }, select: { nodeId: true, at: true } })
 		]);
 		const change = tick(roadOf(nodes, new Map(ticks.map((t) => [t.nodeId, t.at]))), nodeId, on);
-		if (!change) return false;
+		if (!change) return 'missing';
+		if (on && (await isLocked(tx, userId, nodeId))) return 'locked';
 		const line = nodes.find((n) => n.id === nodeId);
 		if (line)
 			await record(tx, userId, {
@@ -181,7 +189,7 @@ export async function tickWalk(userId: string, roadmapId: string, nodeId: string
 			data: pick(true).map((nodeId) => ({ walkerId: walker.id, nodeId })),
 			skipDuplicates: true
 		});
-		return true;
+		return 'ok';
 	});
 }
 
@@ -254,6 +262,10 @@ export async function invitation(token: string) {
 	if (!/^[\w-]{20,64}$/.test(token)) return null;
 	const road = await db.roadmap.findUnique({ where: { walkToken: token }, select });
 	if (!road) return null;
+	const musts = await db.roadNode.findMany({
+		where: { roadmapId: road.id, parentId: null, quizMust: true },
+		select: { quiz: true }
+	});
 	return {
 		id: road.id,
 		ownerId: road.userId,
@@ -264,7 +276,9 @@ export async function invitation(token: string) {
 			title: s.title,
 			label: s.label,
 			icon: s.icon
-		}))
+		})),
+		/** stops with a quiz that has to be answered to go on */
+		musts: musts.filter((n) => readQuiz(n.quiz).length).length
 	};
 }
 
