@@ -178,7 +178,15 @@ export async function exportData(userId: string) {
 		db.readMark.findMany({
 			where: { userId },
 			orderBy: [{ doc: 'asc' }, { start: 'asc' }],
-			select: { doc: true, title: true, kind: true, quote: true, color: true, createdAt: true }
+			select: {
+				doc: true,
+				title: true,
+				kind: true,
+				quote: true,
+				color: true,
+				note: true,
+				createdAt: true
+			}
 		}),
 		db.readTime.findMany({
 			where: { userId },

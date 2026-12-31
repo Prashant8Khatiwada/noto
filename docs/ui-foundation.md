@@ -233,7 +233,8 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
   quiet "Make a plan of it" under the box; where a stop is named, it goes on that stop instead of becoming fifty stops.
 - **Among other things it never shows whole**: use `LongText` instead of `Markdown` wherever
   somebody's own text can be long. It shows the beginning and "Read all of it".
-- **Contents are ours** (`reader/Contents.svelte`), made from the headings, or from lines in
+- **Contents are ours** (`reader/Contents.svelte`), in the letters, size and spacing chosen for
+  the text, made from the headings, or from lines in
   bold where there are none. The list its author wrote is left out while reading
   (`withoutContents`), never from what's saved. Beside the text on a wide screen, behind a
   button on a small one. The list holds still while scrolling, only its mark slides (no bold for
@@ -248,11 +249,15 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
   private, also on a road that's shared, and never change the text: a mark keeps its words and what
   stood before them, and is found again after an edit. Give `read()` and `LongText` a `doc`
   (`note:<id>`, `node:<id>`) wherever there is one; without it a text is known by how it begins.
-  A new way of deleting notes or steps calls `forgetGone`.
+  A new way of deleting notes or steps calls `forgetGone`. A highlight can have a note, written in
+  the same bar; closing it any way keeps it, and a sign beside the line opens it.
+- **It opens where one stopped** (`ReadPlace`), says so and offers the top. Not when a heading was
+  asked for, and a text read to its end begins at the top again.
 - **Reading time** (`reader/ReadingTime.svelte`, `#lib/reading-clock.ts`) counts only with the reader
   open, the tab in sight and somebody there. After five minutes without a sign it stops and asks
   "Still reading?" (fifteen on another site's page, where nothing can be noticed); a silence nobody
-  explained counts as one minute. It can be turned off under Settings → Reading.
+  explained counts as one minute. Every bit is added to what was read before, and it's said as one
+  thing with the length of the text: "4 of 51 min" (`progress`). It can be turned off under Settings → Reading.
 - **Full screen** (the button beside the X, or F) fills the screen with what is read; Esc leaves it
   first and closes the reader second.
 - **The text has the focus** as soon as the reader opens, so the arrows, Space and Page Down scroll

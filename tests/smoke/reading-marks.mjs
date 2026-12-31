@@ -132,6 +132,36 @@ try {
 	await page.clock.runFor(200);
 	check('H highlights too', (await painted()).includes('yellow:remarkable'));
 
+	// ---- a note on a highlight
+	await page.mouse.click(box.x + 20, box.y);
+	await bar.getByRole('button', { name: 'Write a note' }).click();
+	const area = bar.getByRole('textbox', { name: 'Your note' });
+	await area.pressSequentially('bhf: worth it');
+	await page.waitForTimeout(200);
+	await page.screenshot({ path: `${out}/note.png` });
+	check(
+		'all of the note is in sight',
+		await bar.evaluate((e) => {
+			const b = e.getBoundingClientRect();
+			const p = e.closest('[data-reading]')?.getBoundingClientRect();
+			return !!p && b.top >= p.top && b.bottom <= p.bottom;
+		})
+	);
+	check('letters go in the note, not to the reader', (await area.inputValue()) === 'bhf: worth it');
+	await page.keyboard.press('Escape');
+	await page.clock.runFor(300);
+	check(
+		'Esc closes the note, not the reader',
+		(await reader.isVisible()) && !(await bar.isVisible())
+	);
+	const sign = reader.locator('[data-noted]');
+	check('a sign stands beside the line', (await sign.count()) === 1);
+	await sign.click();
+	check('and shows it', await bar.getByText('bhf: worth it').isVisible());
+	await page.waitForTimeout(200);
+	await page.screenshot({ path: `${out}/noted.png` });
+	await page.keyboard.press('Escape');
+
 	await scroller.evaluate((e) => e.scrollTo(0, e.scrollHeight / 2));
 	await page.clock.runFor(300);
 	const mark = reader.getByRole('button', { name: 'Bookmark', exact: true });
@@ -150,6 +180,7 @@ try {
 		'a bookmark has the name of its heading',
 		/^Part \d+$/.test((await list.getByRole('listitem').last().innerText()).trim())
 	);
+	check('with the note', await list.getByText('bhf: worth it').isVisible());
 	check('all are listed', (await list.getByRole('listitem').count()) === 3);
 	await page.waitForTimeout(400);
 	await page.screenshot({ path: `${out}/list.png` });
@@ -161,12 +192,16 @@ try {
 
 	// ---- time
 	const still = page.locator('[data-still]');
-	const said = () => reader.locator('[data-spent]').innerText();
+	const said = () =>
+		reader
+			.locator('[data-spent]')
+			.innerText()
+			.then((t) => t.trim());
 	// the way to the bookmark is over: scrolling is a sign of someone
 	await page.waitForTimeout(1200);
 	await page.mouse.move(700, 500);
 	await page.clock.runFor(125_000);
-	check(`time is counted (${await said()})`, /read for 2 min/.test(await said()));
+	check(`time is counted (${await said()})`, /^2 of 9 min/.test(await said()));
 	check('without asking yet', !(await still.isVisible()));
 	await page.clock.runFor(200_000);
 	check('after a while it asks', await still.isVisible());
@@ -176,13 +211,18 @@ try {
 	await page.clock.runFor(600_000);
 	check(
 		`and stands still (${stood} / ${await said()})`,
-		/read for 5 min/.test(stood) && stood === (await said())
+		/^5 of 9 min/.test(stood) && stood === (await said())
 	);
 	await still.getByRole('button', { name: 'Yes, go on' }).click();
 	await page.clock.runFor(70_000);
-	check(`"Yes" counts it (${await said()})`, /read for 6 min/.test(await said()));
+	check(`"Yes" counts it (${await said()})`, /^6 of 9 min/.test(await said()));
 
 	// ---- another day
+	const stop = await page.evaluate(() => {
+		const flag = document.querySelector('[data-reader] [data-flag]')?.getBoundingClientRect();
+		const box = document.querySelector('[data-reader] [data-reading]')?.getBoundingClientRect();
+		return flag && box ? Math.round(flag.top - box.top) : NaN;
+	});
 	const posted = page.waitForResponse((r) => r.url().includes('/reading/time'));
 	await reader.getByRole('button', { name: 'Close' }).click();
 	check('time is saved', (await posted).ok());
@@ -195,7 +235,58 @@ try {
 		'the marks are still there',
 		(await painted()) === 'yellow:remarkable|pink:first paragraph'
 	);
-	check(`and the time (${await said()})`, /read for 6 min/.test(await said()));
+	const resumed = page.locator('[data-resumed]');
+	check('it opens where they stopped', await reader.locator('[data-flag]').first().isVisible());
+	const spot = await page.evaluate(() => {
+		const flag = document.querySelector('[data-reader] [data-flag]')?.getBoundingClientRect();
+		const box = document.querySelector('[data-reader] [data-reading]')?.getBoundingClientRect();
+		return flag && box ? Math.round(flag.top - box.top) : NaN;
+	});
+	check(`to the line (${stop} / ${spot})`, Math.abs(spot - stop) <= 3);
+	check('and says so', await resumed.isVisible());
+	await page.waitForTimeout(300);
+	await page.screenshot({ path: `${out}/resumed.png` });
+	await resumed.getByRole('button', { name: 'Start from the top' }).click();
+	await page.clock.runFor(1500);
+	check('or from the top', (await scroller.evaluate((e) => e.scrollTop)) === 0);
+	check('the note is still there', (await reader.locator('[data-noted]').count()) === 1);
+	check(`and the time (${await said()})`, /^6 of 9 min/.test(await said()));
+
+	// closed and opened again at once, a little each time
+	const total = async () => {
+		const { notes: all } = await getJson(page, '/reading');
+		return (await getJson(page, `/reading/marks?doc=note:${all[0].id}`)).seconds;
+	};
+	const had = await total();
+	const shown = [];
+	for (let i = 0; i < 4; i++) {
+		await reader.getByRole('button', { name: 'Close' }).click();
+		await open();
+		await page.clock.runFor(25_000);
+		shown.push(await said());
+	}
+	await reader.getByRole('button', { name: 'Close' }).click();
+	await page.waitForTimeout(500);
+	const more = (await total()) - had;
+	check(`every bit is added (${more} s; ${shown.join(', ')})`, more >= 100 && more < 125);
+	check(
+		'and none of it looks like a new start',
+		shown.every((t) => /^[678] of 9 min/.test(t))
+	);
+
+	// one that can't be saved goes with the next
+	await page.route('**/reading/time', (r) => r.abort());
+	await open();
+	await page.clock.runFor(20_000);
+	await reader.getByRole('button', { name: 'Close' }).click();
+	await page.waitForTimeout(300);
+	await page.unroute('**/reading/time');
+	await open();
+	await page.clock.runFor(5000);
+	await reader.getByRole('button', { name: 'Close' }).click();
+	await page.waitForTimeout(500);
+	const later = (await total()) - had - more;
+	check(`what could not be saved comes later (${later} s)`, later >= 25);
 
 	// the note is changed: the marks move along
 	const { notes } = await getJson(page, `/reading`);
@@ -218,8 +309,8 @@ try {
 	await reader.getByRole('button', { name: 'Close' }).click();
 	await page.getByRole('button', { name: 'Sticky notes' }).click();
 	await page.getByRole('tab', { name: /Reading/ }).click();
-	await page.getByText('read for 6 min · 3 marks').waitFor();
-	check('the list of reading says so', await page.getByText(/You read for 6 min/).isVisible());
+	await page.getByText(/\d of 9 min · 3 marks/).waitFor();
+	check('the list of reading says so', await page.getByText(/You read for \d min/).isVisible());
 	await page.clock.runFor(600);
 	await page.screenshot({ path: `${out}/board.png` });
 

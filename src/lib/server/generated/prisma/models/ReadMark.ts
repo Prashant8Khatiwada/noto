@@ -44,6 +44,7 @@ export type ReadMarkMinAggregateOutputType = {
   quote: string | null
   before: string | null
   color: string | null
+  note: string | null
   createdAt: Date | null
 }
 
@@ -57,6 +58,7 @@ export type ReadMarkMaxAggregateOutputType = {
   quote: string | null
   before: string | null
   color: string | null
+  note: string | null
   createdAt: Date | null
 }
 
@@ -70,6 +72,7 @@ export type ReadMarkCountAggregateOutputType = {
   quote: number
   before: number
   color: number
+  note: number
   createdAt: number
   _all: number
 }
@@ -93,6 +96,7 @@ export type ReadMarkMinAggregateInputType = {
   quote?: true
   before?: true
   color?: true
+  note?: true
   createdAt?: true
 }
 
@@ -106,6 +110,7 @@ export type ReadMarkMaxAggregateInputType = {
   quote?: true
   before?: true
   color?: true
+  note?: true
   createdAt?: true
 }
 
@@ -119,6 +124,7 @@ export type ReadMarkCountAggregateInputType = {
   quote?: true
   before?: true
   color?: true
+  note?: true
   createdAt?: true
   _all?: true
 }
@@ -219,6 +225,7 @@ export type ReadMarkGroupByOutputType = {
   quote: string
   before: string
   color: string
+  note: string
   createdAt: Date
   _count: ReadMarkCountAggregateOutputType | null
   _avg: ReadMarkAvgAggregateOutputType | null
@@ -255,6 +262,7 @@ export type ReadMarkWhereInput = {
   quote?: Prisma.StringFilter<"ReadMark"> | string
   before?: Prisma.StringFilter<"ReadMark"> | string
   color?: Prisma.StringFilter<"ReadMark"> | string
+  note?: Prisma.StringFilter<"ReadMark"> | string
   createdAt?: Prisma.DateTimeFilter<"ReadMark"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }
@@ -269,6 +277,7 @@ export type ReadMarkOrderByWithRelationInput = {
   quote?: Prisma.SortOrder
   before?: Prisma.SortOrder
   color?: Prisma.SortOrder
+  note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
 }
@@ -286,6 +295,7 @@ export type ReadMarkWhereUniqueInput = Prisma.AtLeast<{
   quote?: Prisma.StringFilter<"ReadMark"> | string
   before?: Prisma.StringFilter<"ReadMark"> | string
   color?: Prisma.StringFilter<"ReadMark"> | string
+  note?: Prisma.StringFilter<"ReadMark"> | string
   createdAt?: Prisma.DateTimeFilter<"ReadMark"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
 }, "id">
@@ -300,6 +310,7 @@ export type ReadMarkOrderByWithAggregationInput = {
   quote?: Prisma.SortOrder
   before?: Prisma.SortOrder
   color?: Prisma.SortOrder
+  note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.ReadMarkCountOrderByAggregateInput
   _avg?: Prisma.ReadMarkAvgOrderByAggregateInput
@@ -321,6 +332,7 @@ export type ReadMarkScalarWhereWithAggregatesInput = {
   quote?: Prisma.StringWithAggregatesFilter<"ReadMark"> | string
   before?: Prisma.StringWithAggregatesFilter<"ReadMark"> | string
   color?: Prisma.StringWithAggregatesFilter<"ReadMark"> | string
+  note?: Prisma.StringWithAggregatesFilter<"ReadMark"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ReadMark"> | Date | string
 }
 
@@ -333,6 +345,7 @@ export type ReadMarkCreateInput = {
   quote: string
   before?: string
   color?: string
+  note?: string
   createdAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutReadMarksInput
 }
@@ -347,6 +360,7 @@ export type ReadMarkUncheckedCreateInput = {
   quote: string
   before?: string
   color?: string
+  note?: string
   createdAt?: Date | string
 }
 
@@ -359,6 +373,7 @@ export type ReadMarkUpdateInput = {
   quote?: Prisma.StringFieldUpdateOperationsInput | string
   before?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
+  note?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutReadMarksNestedInput
 }
@@ -373,6 +388,7 @@ export type ReadMarkUncheckedUpdateInput = {
   quote?: Prisma.StringFieldUpdateOperationsInput | string
   before?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
+  note?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -386,6 +402,7 @@ export type ReadMarkCreateManyInput = {
   quote: string
   before?: string
   color?: string
+  note?: string
   createdAt?: Date | string
 }
 
@@ -398,6 +415,7 @@ export type ReadMarkUpdateManyMutationInput = {
   quote?: Prisma.StringFieldUpdateOperationsInput | string
   before?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
+  note?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -411,6 +429,7 @@ export type ReadMarkUncheckedUpdateManyInput = {
   quote?: Prisma.StringFieldUpdateOperationsInput | string
   before?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
+  note?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -434,6 +453,7 @@ export type ReadMarkCountOrderByAggregateInput = {
   quote?: Prisma.SortOrder
   before?: Prisma.SortOrder
   color?: Prisma.SortOrder
+  note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -451,6 +471,7 @@ export type ReadMarkMaxOrderByAggregateInput = {
   quote?: Prisma.SortOrder
   before?: Prisma.SortOrder
   color?: Prisma.SortOrder
+  note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -464,6 +485,7 @@ export type ReadMarkMinOrderByAggregateInput = {
   quote?: Prisma.SortOrder
   before?: Prisma.SortOrder
   color?: Prisma.SortOrder
+  note?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -526,6 +548,7 @@ export type ReadMarkCreateWithoutUserInput = {
   quote: string
   before?: string
   color?: string
+  note?: string
   createdAt?: Date | string
 }
 
@@ -538,6 +561,7 @@ export type ReadMarkUncheckedCreateWithoutUserInput = {
   quote: string
   before?: string
   color?: string
+  note?: string
   createdAt?: Date | string
 }
 
@@ -580,6 +604,7 @@ export type ReadMarkScalarWhereInput = {
   quote?: Prisma.StringFilter<"ReadMark"> | string
   before?: Prisma.StringFilter<"ReadMark"> | string
   color?: Prisma.StringFilter<"ReadMark"> | string
+  note?: Prisma.StringFilter<"ReadMark"> | string
   createdAt?: Prisma.DateTimeFilter<"ReadMark"> | Date | string
 }
 
@@ -592,6 +617,7 @@ export type ReadMarkCreateManyUserInput = {
   quote: string
   before?: string
   color?: string
+  note?: string
   createdAt?: Date | string
 }
 
@@ -604,6 +630,7 @@ export type ReadMarkUpdateWithoutUserInput = {
   quote?: Prisma.StringFieldUpdateOperationsInput | string
   before?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
+  note?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -616,6 +643,7 @@ export type ReadMarkUncheckedUpdateWithoutUserInput = {
   quote?: Prisma.StringFieldUpdateOperationsInput | string
   before?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
+  note?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -628,6 +656,7 @@ export type ReadMarkUncheckedUpdateManyWithoutUserInput = {
   quote?: Prisma.StringFieldUpdateOperationsInput | string
   before?: Prisma.StringFieldUpdateOperationsInput | string
   color?: Prisma.StringFieldUpdateOperationsInput | string
+  note?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -643,6 +672,7 @@ export type ReadMarkSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   quote?: boolean
   before?: boolean
   color?: boolean
+  note?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["readMark"]>
@@ -657,6 +687,7 @@ export type ReadMarkSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   quote?: boolean
   before?: boolean
   color?: boolean
+  note?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["readMark"]>
@@ -671,6 +702,7 @@ export type ReadMarkSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   quote?: boolean
   before?: boolean
   color?: boolean
+  note?: boolean
   createdAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["readMark"]>
@@ -685,10 +717,11 @@ export type ReadMarkSelectScalar = {
   quote?: boolean
   before?: boolean
   color?: boolean
+  note?: boolean
   createdAt?: boolean
 }
 
-export type ReadMarkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "doc" | "title" | "kind" | "start" | "quote" | "before" | "color" | "createdAt", ExtArgs["result"]["readMark"]>
+export type ReadMarkOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "doc" | "title" | "kind" | "start" | "quote" | "before" | "color" | "note" | "createdAt", ExtArgs["result"]["readMark"]>
 export type ReadMarkInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
 }
@@ -714,6 +747,7 @@ export type $ReadMarkPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     quote: string
     before: string
     color: string
+    note: string
     createdAt: Date
   }, ExtArgs["result"]["readMark"]>
   composites: {}
@@ -1148,6 +1182,7 @@ export interface ReadMarkFieldRefs {
   readonly quote: Prisma.FieldRef<"ReadMark", 'String'>
   readonly before: Prisma.FieldRef<"ReadMark", 'String'>
   readonly color: Prisma.FieldRef<"ReadMark", 'String'>
+  readonly note: Prisma.FieldRef<"ReadMark", 'String'>
   readonly createdAt: Prisma.FieldRef<"ReadMark", 'DateTime'>
 }
     

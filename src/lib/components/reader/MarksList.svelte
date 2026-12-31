@@ -22,6 +22,13 @@
 		></span>
 	{/if}
 {/snippet}
+{#snippet about(m: (typeof marks.list)[number])}
+	{#if m.note}
+		<span class="line-clamp-3 wrap-anywhere whitespace-pre-line text-muted-foreground">
+			{m.note}
+		</span>
+	{/if}
+{/snippet}
 {#snippet off(id: string)}
 	<Button
 		variant="ghost"
@@ -45,7 +52,10 @@
 					onclick={() => show(m.id)}
 				>
 					{@render sign(m)}
-					<span class="line-clamp-2 min-w-0 wrap-anywhere">{m.quote}</span>
+					<span class="min-w-0">
+						<span class="line-clamp-2 wrap-anywhere">{m.quote}</span>
+						{@render about(m)}
+					</span>
 				</button>
 				<span class="py-1.5">{@render off(m.id)}</span>
 			</li>
@@ -58,6 +68,7 @@
 					{@render sign(m)}
 					<span class="min-w-0">
 						<span class="line-clamp-2 wrap-anywhere">{m.quote}</span>
+						{@render about(m)}
 						<span class="text-xs">Not in the text any more</span>
 					</span>
 				</div>

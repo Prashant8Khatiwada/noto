@@ -25,9 +25,19 @@ export const markSchema = z.object({
 	quote: z.string().min(1).max(5000),
 	/** what stands right before it, to tell the same words apart */
 	before: z.string().max(40),
-	color: z.enum(['', ...markers])
+	color: z.enum(['', ...markers]),
+	/** what someone wrote about it */
+	note: z.string().trim().max(2000).default('')
 });
 export type Mark = Omit<z.infer<typeof markSchema>, 'doc' | 'title'>;
+
+/** Where someone stopped: a part of the text by how it begins, and how far into it. */
+export const placeSchema = z.object({
+	start: z.number().int().min(0).max(10_000_000),
+	quote: z.string().min(1).max(200),
+	into: z.number().min(0).max(1)
+});
+export type StoppedAt = z.infer<typeof placeSchema>;
 
 export const timeSchema = z.object({
 	doc: docKey,

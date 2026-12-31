@@ -164,6 +164,11 @@ export type StepNote = Prisma.StepNoteModel
  */
 export type ReadMark = Prisma.ReadMarkModel
 /**
+ * Model ReadPlace
+ * Where someone stopped in a text: a part of it by how it begins, and how far into that.
+ */
+export type ReadPlace = Prisma.ReadPlaceModel
+/**
  * Model ReadTime
  * How long someone read a text on a day.
  */

@@ -19,7 +19,7 @@
 	import type { ReadingRow } from '#lib/server/repositories/reading.js';
 	import { reader } from '#lib/components/reader/reader.svelte.js';
 	import { marks } from '#lib/components/reader/marks.svelte.js';
-	import { spent } from '#lib/reading-clock.js';
+	import { progress, spent } from '#lib/reading-clock.js';
 	import { editNote, openNote, stepForNote } from './reading.svelte.js';
 
 	type Props = {
@@ -98,8 +98,7 @@
 						</button>
 						<p class="text-xs leading-5 text-muted-foreground">
 							{[
-								`${n.minutes} min`,
-								spent(n.seconds) && `read for ${spent(n.seconds)}`,
+								progress(n.seconds, n.minutes),
 								n.marks && `${n.marks} ${n.marks === 1 ? 'mark' : 'marks'}`,
 								n.project
 							]

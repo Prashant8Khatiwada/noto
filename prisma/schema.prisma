@@ -47,6 +47,7 @@ model User {
   quizResults     QuizResult[]
   readMarks       ReadMark[]
   readTimes       ReadTime[]
+  readPlaces      ReadPlace[]
 }
 
 model Session {
@@ -650,9 +651,23 @@ model ReadMark {
   quote     String
   before    String   @default("")
   color     String   @default("")
+  note      String   @default("")
   createdAt DateTime @default(now())
 
   @@index([userId, doc])
+}
+
+/// Where someone stopped in a text: a part of it by how it begins, and how far into that.
+model ReadPlace {
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  doc       String
+  start     Int
+  quote     String
+  into      Float
+  updatedAt DateTime @updatedAt
+
+  @@id([userId, doc])
 }
 
 /// How long someone read a text on a day.

@@ -47,6 +47,17 @@ export class ReadingClock {
 	}
 }
 
+/**
+ * How far someone is, as one thing: "4 of 51 min". Just "51 min" before they began, and
+ * "1 h so far" once it took longer or nobody knows how long it is.
+ */
+export function progress(seconds: number, minutes = 0): string {
+	const min = Math.floor(seconds / 60);
+	if (seconds < 1) return minutes ? `${minutes} min` : '';
+	if (min < minutes) return `${min || '<1'} of ${minutes} min`;
+	return `${spent(seconds) || '<1 min'} so far`;
+}
+
 /** "12 min", "1 h 5 min"; nothing before the first minute. */
 export function spent(seconds: number): string {
 	const min = Math.floor(seconds / 60);

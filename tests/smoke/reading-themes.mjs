@@ -226,10 +226,13 @@ try {
 		.locator('[data-reading]')
 		.evaluate((el) => el.scrollTo({ top: el.scrollHeight * 0.55, behavior: 'instant' }));
 	const was = await line();
+	const entry = nav.locator('[data-at]').first();
+	const small = parseFloat(await styleOf(entry, 'font-size'));
 	await reader.getByRole('button', { name: 'How it looks' }).click();
 	await panel.getByRole('button', { name: 'Larger text' }).click();
 	await panel.getByRole('button', { name: 'Larger text' }).click();
 	await page.waitForTimeout(200);
+	check('the contents grow with it', parseFloat(await styleOf(entry, 'font-size')) > small + 1);
 	check('larger text keeps the line', was > 5 && (await line()) === was);
 	await panel.getByRole('button', { name: 'More reading settings' }).click();
 	await page.waitForURL('**/settings?section=reading');

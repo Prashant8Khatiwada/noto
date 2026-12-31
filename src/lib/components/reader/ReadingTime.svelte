@@ -2,25 +2,25 @@
 	// Counts how long this is read, while it's in sight and someone is there. When nothing moves for
 	// a while it stops and asks.
 	import { onMount } from 'svelte';
-	import { resolve } from '$app/paths';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import { ASK_AFTER, ReadingClock, spent } from '#lib/reading-clock.js';
-	import { marks } from './marks.svelte.js';
+	import { ASK_AFTER, ReadingClock } from '#lib/reading-clock.js';
+	import { addTime, marks } from './marks.svelte.js';
 
 	type Props = {
 		doc: string;
 		title: string;
 		/** a page of another site: what's done in it can't be noticed, so it asks less often */
 		framed?: boolean;
-		/** "12 min", to be shown elsewhere */
-		said?: string;
+		/** so far, in seconds, to be shown elsewhere */
+		read?: number;
 	};
-	let { doc, title, framed = false, said = $bindable('') }: Props = $props();
+	let { doc, title, framed = false, read = $bindable(0) }: Props = $props();
 
 	let asking = $state(false);
 	let running = $state(0);
 	$effect(() => {
-		said = spent(marks.seconds + running);
+		// not before what was read earlier is known: it would look as if it began anew
+		read = marks.loaded ? marks.seconds + running : 0;
 	});
 
 	// made once: this is keyed by what is read
@@ -30,20 +30,13 @@
 		asking = clock.asking;
 		running = clock.running;
 	};
+	// kept: when this is taken away the reader is on something else already
+	// svelte-ignore state_referenced_locally
+	const mine = { doc, title };
 	function save() {
 		const seconds = clock.take();
-		if (!seconds) return;
-		marks.seconds += seconds;
+		if (seconds) addTime(mine.doc, mine.title, seconds);
 		sync();
-		// the page may be closing: it has to outlive it
-		void fetch(resolve('/(app)/reading/time'), {
-			method: 'POST',
-			keepalive: true,
-			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ doc, title, seconds: Math.min(900, seconds) })
-		})
-			.then(() => marks.saved++)
-			.catch(() => {});
 	}
 	onMount(() => {
 		let last = performance.now();

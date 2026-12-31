@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { Mark, markSchema, timeSchema } from '#lib/marks.js';
+import type { Mark, markSchema, StoppedAt, timeSchema } from '#lib/marks.js';
 import { db } from '#lib/server/db/client.js';
 import type { Prisma } from '#lib/server/generated/prisma/client.js';
 import { addDays, dayToDate, type Day } from '#lib/utils/day.js';
@@ -10,26 +10,48 @@ const MOST = 500;
 const DAY = 24 * 60 * 60;
 
 export async function marksOn(userId: string, doc: string) {
-	const [marks, time] = await Promise.all([
+	const [marks, time, place] = await Promise.all([
 		db.readMark.findMany({
 			where: { userId, doc },
 			orderBy: { start: 'asc' },
-			select: { id: true, kind: true, start: true, quote: true, before: true, color: true }
+			select: {
+				id: true,
+				kind: true,
+				start: true,
+				quote: true,
+				before: true,
+				color: true,
+				note: true
+			}
 		}),
-		db.readTime.aggregate({ where: { userId, doc }, _sum: { seconds: true } })
+		db.readTime.aggregate({ where: { userId, doc }, _sum: { seconds: true } }),
+		db.readPlace.findUnique({
+			where: { userId_doc: { userId, doc } },
+			select: { start: true, quote: true, into: true }
+		})
 	]);
-	return { marks: marks as Mark[], seconds: time._sum.seconds ?? 0 };
+	return { marks: marks as Mark[], seconds: time._sum.seconds ?? 0, place };
 }
 
-/** A new mark, or another colour for one. */
+export async function savePlace(userId: string, doc: string, place: StoppedAt | null) {
+	if (!place) await db.readPlace.deleteMany({ where: { userId, doc } });
+	else
+		await db.readPlace.upsert({
+			where: { userId_doc: { userId, doc } },
+			create: { userId, doc, ...place },
+			update: place
+		});
+}
+
+/** A new mark, or another colour or note for one. */
 export async function saveMark(userId: string, mark: z.infer<typeof markSchema>) {
-	const { id, color, ...rest } = mark;
-	const { count } = await db.readMark.updateMany({ where: { id, userId }, data: { color } });
+	const { id, color, note, ...rest } = mark;
+	const { count } = await db.readMark.updateMany({ where: { id, userId }, data: { color, note } });
 	if (count) return true;
 	if ((await db.readMark.count({ where: { userId, doc: mark.doc } })) >= MOST) return false;
 	// someone else's id is refused by the key
 	const made = await db.readMark.createMany({
-		data: [{ id, color, ...rest, userId }],
+		data: [{ id, color, note, ...rest, userId }],
 		skipDuplicates: true
 	});
 	return made.count === 1;
@@ -50,20 +72,28 @@ export async function addTime(userId: string, t: z.infer<typeof timeSchema>, tod
 
 /** After something was deleted: what was marked in it goes too. The time stays, it was read. */
 export async function forgetGone(tx: Prisma.TransactionClient, userId: string) {
-	const docs = await tx.readMark.findMany({
-		where: { userId, OR: [{ doc: { startsWith: 'note:' } }, { doc: { startsWith: 'node:' } }] },
-		distinct: ['doc'],
-		select: { doc: true }
-	});
-	if (!docs.length) return;
+	const where = {
+		userId,
+		OR: [{ doc: { startsWith: 'note:' } }, { doc: { startsWith: 'node:' } }]
+	};
+	const docs = new Set(
+		[
+			...(await tx.readMark.findMany({ where, distinct: ['doc'], select: { doc: true } })),
+			...(await tx.readPlace.findMany({ where, select: { doc: true } }))
+		].map((d) => d.doc)
+	);
+	if (!docs.size) return;
 	const ids = (kind: string) =>
-		docs.flatMap(({ doc }) => (doc.startsWith(kind) ? [doc.slice(kind.length)] : []));
+		[...docs].flatMap((d) => (d.startsWith(kind) ? [d.slice(kind.length)] : []));
 	const select = { id: true };
 	const items = await tx.item.findMany({ where: { id: { in: ids('note:') } }, select });
 	const nodes = await tx.roadNode.findMany({ where: { id: { in: ids('node:') } }, select });
-	const there = new Set([...items.map((i) => `note:${i.id}`), ...nodes.map((n) => `node:${n.id}`)]);
-	const gone = docs.map((d) => d.doc).filter((d) => !there.has(d));
-	if (gone.length) await tx.readMark.deleteMany({ where: { userId, doc: { in: gone } } });
+	for (const i of items) docs.delete(`note:${i.id}`);
+	for (const n of nodes) docs.delete(`node:${n.id}`);
+	if (!docs.size) return;
+	const gone = { userId, doc: { in: [...docs] } };
+	await tx.readMark.deleteMany({ where: gone });
+	await tx.readPlace.deleteMany({ where: gone });
 }
 
 /** For the list of what there is to read: by note, and the last seven days in all. */

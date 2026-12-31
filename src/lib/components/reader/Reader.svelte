@@ -9,6 +9,7 @@
 	import { afterNavigate, goto } from '$app/navigation';
 	import ALargeSmall from '@lucide/svelte/icons/a-large-small';
 	import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+	import Clock from '@lucide/svelte/icons/clock';
 	import Bookmark from '@lucide/svelte/icons/bookmark';
 	import Highlighter from '@lucide/svelte/icons/highlighter';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
@@ -25,6 +26,7 @@
 	import { minutesToRead, outlineOf, placesOf, withoutContents } from '#lib/docs.js';
 	import { frameUrl } from '#lib/framing.js';
 	import { cn } from '#lib/utils.js';
+	import { progress, spent } from '#lib/reading-clock.js';
 	import { hashed } from '#lib/marks.js';
 	import Contents from './Contents.svelte';
 	import Marks from './Marks.svelte';
@@ -85,7 +87,29 @@
 	let marked = $state(false);
 	let order = $state<string[]>([]);
 	let listing = $state(false);
-	let said = $state('');
+	/** it began where they stopped last time */
+	let resumed = $state(false);
+	$effect(() => {
+		if (!resumed) return;
+		const gone = setTimeout(() => (resumed = false), 7000);
+		return () => clearTimeout(gone);
+	});
+	/** opened at a heading */
+	const asked = $derived(
+		now?.kind === 'text' ? !!now.at : now?.kind === 'site' ? !!new URL(now.url).hash : false
+	);
+	/** how long they read this, in seconds */
+	let seconds = $state(0);
+	const minutes = $derived(text ? minutesToRead(text.text) : 0);
+	const time = $derived(progress(doc && look.time ? seconds : 0, minutes));
+	const inWords = $derived(
+		[
+			minutes && `About ${minutes} min to read.`,
+			doc && look.time && spent(seconds) && `You’ve read for ${spent(seconds)}.`
+		]
+			.filter(Boolean)
+			.join(' ')
+	);
 
 	const host = (url: string) => new URL(url).hostname.replace(/^www\./, '');
 
@@ -227,6 +251,8 @@
 	});
 	function onkeydown(e: KeyboardEvent) {
 		if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+		// writing a note
+		if (e.target instanceof HTMLTextAreaElement) return;
 		if (e.key === 'b' && marker) {
 			e.preventDefault();
 			return marker.bookmark();
@@ -360,16 +386,22 @@
 					</Button>
 				{/if}
 				<Dialog.Title class="min-w-0 truncate text-[15px] font-semibold">{now.title}</Dialog.Title>
-				<span class="shrink-0 text-sm text-muted-foreground tabular-nums max-sm:hidden" data-spent>
-					{[
-						now.kind === 'site' && host(now.url),
-						text && `${minutesToRead(text.text)} min`,
-						doc && look.time && said && `read for ${said}`
-					]
-						.filter(Boolean)
-						.join(' · ')}
-				</span>
+				{#if now.kind === 'site'}
+					<span class="shrink-0 text-[13px] text-muted-foreground max-sm:hidden">
+						{host(now.url)}
+					</span>
+				{/if}
 				<span class="ml-auto flex shrink-0 items-center gap-1">
+					{#if time}
+						<span
+							class="mr-2 flex items-center gap-1.5 text-[13px] whitespace-nowrap text-muted-foreground tabular-nums max-sm:hidden"
+							title={inWords}
+							data-spent
+						>
+							<Clock class="size-3.5" aria-hidden="true" />
+							{time}
+						</span>
+					{/if}
 					{#if contents.length}
 						<Popover.Root bind:open={listed}>
 							<Popover.Trigger>
@@ -384,7 +416,11 @@
 									</Button>
 								{/snippet}
 							</Popover.Trigger>
-							<Popover.Content align="end" class="w-80 max-w-[calc(100vw-2rem)] p-0" style={theme}>
+							<Popover.Content
+								align="end"
+								class="w-80 max-w-[calc(100vw-2rem)] p-0"
+								style={[theme, shape].filter(Boolean).join(';')}
+							>
 								<Contents {contents} {here} {go} class="max-h-[60dvh] p-4" />
 							</Popover.Content>
 						</Popover.Root>
@@ -515,7 +551,7 @@
 							{contents}
 							{here}
 							{go}
-							class="w-72 shrink-0 border-r py-7 pr-4 pl-6 max-lg:hidden"
+							class="w-[clamp(18rem,calc(var(--read-size)*17),24rem)] shrink-0 border-r py-7 pr-4 pl-6 max-lg:hidden"
 						/>
 					{/if}
 					<div
@@ -546,7 +582,15 @@
 						</article>
 						{#if doc && page}
 							{#key `${doc} ${text.text.length}`}
-								<Marks bind:this={marker} {page} bind:marked bind:order />
+								<Marks
+									bind:this={marker}
+									{page}
+									of={doc}
+									goOn={!asked}
+									bind:marked
+									bind:order
+									bind:resumed
+								/>
 							{/key}
 						{/if}
 					</div>
@@ -579,13 +623,34 @@
 					</div>
 				</div>
 			{:else}{@render opening()}{/if}
+			{#if resumed && text}
+				<div
+					data-resumed
+					role="status"
+					class="absolute inset-x-0 bottom-6 z-20 mx-auto flex w-fit max-w-[calc(100%-2rem)] animate-in items-center gap-3 rounded-xl border bg-popover py-1.5 pr-1.5 pl-4 text-sm text-popover-foreground shadow-lg fade-in slide-in-from-bottom-2"
+				>
+					You stopped here last time
+					<Button
+						variant="ghost"
+						size="sm"
+						class="text-primary"
+						onclick={() => {
+							resumed = false;
+							toPage();
+							page?.scrollTo({ top: 0 });
+						}}
+					>
+						Start from the top
+					</Button>
+				</div>
+			{/if}
 			{#if doc && look.time}
 				{#key doc}
 					<ReadingTime
 						{doc}
 						title={name}
 						framed={site === 'frame' && now.kind === 'site'}
-						bind:said
+						bind:read={seconds}
 					/>
 				{/key}
 			{/if}

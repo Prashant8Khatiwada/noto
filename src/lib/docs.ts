@@ -39,8 +39,8 @@ export function beginning(text: string): string {
 	return out.join('\n').trim();
 }
 
-export const minutesToRead = (text: string) =>
-	Math.max(1, Math.round((text.match(/\S+/g)?.length ?? 0) / 220));
+export const minutesFor = (words: number) => Math.max(1, Math.round(words / 220));
+export const minutesToRead = (text: string) => minutesFor(text.match(/\S+/g)?.length ?? 0);
 
 const words = (nodes: Inline[]): string =>
 	nodes.map((n) => ('c' in n ? words(n.c) : n.t === 'img' ? n.alt : n.v)).join('');

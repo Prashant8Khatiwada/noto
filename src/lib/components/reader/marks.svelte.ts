@@ -1,11 +1,15 @@
 // The marks of the text that's open, and how long it was read before. Shown at once, saved behind.
 import { resolve } from '$app/paths';
 import { toast } from 'svelte-sonner';
-import type { Mark, Marker } from '#lib/marks.js';
+import type { Mark, Marker, StoppedAt } from '#lib/marks.js';
 
 export const marks = $state({
 	doc: '',
 	title: '',
+	/** they're here: before that nothing is known of the place either */
+	loaded: false,
+	/** where they stopped last time */
+	place: null as StoppedAt | null,
 	list: [] as Mark[],
 	/** read so far, in seconds */
 	seconds: 0,
@@ -14,30 +18,85 @@ export const marks = $state({
 });
 
 const path = () => resolve('/(app)/reading/marks');
-async function send(method: 'POST' | 'DELETE', body: unknown) {
-	const res = await fetch(path(), {
-		method,
-		headers: { 'content-type': 'application/json' },
-		body: JSON.stringify(body)
+// one after the other: a mark is made before its note arrives
+let queue: Promise<unknown> = Promise.resolve();
+function send(method: 'POST' | 'DELETE', body: unknown): Promise<void> {
+	const text = JSON.stringify(body);
+	const sent = queue.then(async () => {
+		const res = await fetch(path(), {
+			method,
+			headers: { 'content-type': 'application/json' },
+			body: text
+		});
+		if (!res.ok || res.redirected) throw new Error('Not saved');
 	});
-	if (!res.ok || res.redirected) throw new Error('Not saved');
+	queue = sent.catch(() => {});
+	return sent;
+}
+
+// Going back to a text at once is quicker than its place is saved.
+// eslint-disable-next-line svelte/prefer-svelte-reactivity -- only looked up when one is opened
+const places = new Map<string, StoppedAt | null>();
+export function stoppedAt(doc: string, place: StoppedAt | null) {
+	places.set(doc, place);
+	// the page may be closing: it has to outlive it
+	void fetch(resolve('/(app)/reading/place'), {
+		method: 'POST',
+		keepalive: true,
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ doc, place })
+	}).catch(() => {});
+}
+
+// ---- time: every bit is added to what's saved. One that couldn't be saved goes with the next.
+// eslint-disable-next-line svelte/prefer-svelte-reactivity -- not shown
+const unsaved = new Map<string, number>();
+// eslint-disable-next-line svelte/prefer-svelte-reactivity -- not shown
+const saving = new Set<Promise<void>>();
+export function addTime(doc: string, title: string, seconds: number) {
+	if (marks.doc === doc) marks.seconds += seconds;
+	const all = (unsaved.get(doc) ?? 0) + seconds;
+	const now = Math.min(900, all);
+	unsaved.set(doc, all - now);
+	// the page may be closing: it has to outlive it
+	const sent = fetch(resolve('/(app)/reading/time'), {
+		method: 'POST',
+		keepalive: true,
+		headers: { 'content-type': 'application/json' },
+		body: JSON.stringify({ doc, title, seconds: now })
+	})
+		.then((res) => {
+			if (!res.ok || res.redirected) throw new Error('Not saved');
+			marks.saved++;
+		})
+		.catch(() => void unsaved.set(doc, (unsaved.get(doc) ?? 0) + now))
+		.finally(() => saving.delete(sent));
+	saving.add(sent);
 }
 
 /** What belongs to this text; `doc` '' = nobody is signed in, or it's a picture. */
 export function openMarks(doc: string, title: string): () => void {
-	Object.assign(marks, { doc, title, list: [], seconds: 0 });
+	Object.assign(marks, { doc, title, loaded: false, place: null, list: [], seconds: 0 });
 	const stop = new AbortController();
 	if (doc)
-		fetch(`${path()}?doc=${encodeURIComponent(doc)}`, { signal: stop.signal })
+		// closed a moment ago: first what was read then is saved, or it would be missing
+		Promise.all(saving)
+			.then(() => fetch(`${path()}?doc=${encodeURIComponent(doc)}`, { signal: stop.signal }))
 			.then(async (res) => {
 				if (!res.ok || res.redirected) throw new Error('Not now');
-				const had = (await res.json()) as { marks: Mark[]; seconds: number };
+				const had = (await res.json()) as {
+					marks: Mark[];
+					seconds: number;
+					place: StoppedAt | null;
+				};
 				// one made while this was on its way stays
 				marks.list = [
 					...had.marks,
 					...marks.list.filter((m) => !had.marks.some((x) => x.id === m.id))
 				];
-				marks.seconds += had.seconds;
+				marks.seconds += had.seconds + (unsaved.get(doc) ?? 0);
+				marks.place = places.has(doc) ? places.get(doc)! : had.place;
+				marks.loaded = true;
 			})
 			.catch(() => {
 				if (!stop.signal.aborted) toast.error('Your marks could not be loaded.');
@@ -45,35 +104,43 @@ export function openMarks(doc: string, title: string): () => void {
 	return () => stop.abort();
 }
 
-export async function addMark(mark: Omit<Mark, 'id'>) {
+/** Shown at once; its id. */
+export function addMark(mark: Omit<Mark, 'id'>): string {
 	const { doc, title } = marks;
 	const made: Mark = { ...mark, id: crypto.randomUUID() };
 	marks.list.push(made);
-	try {
-		await send('POST', { ...made, doc, title });
-	} catch {
+	send('POST', { ...made, doc, title }).catch(() => {
 		marks.list = marks.list.filter((m) => m.id !== made.id);
 		toast.error('That mark could not be saved.');
-	}
+	});
+	return made.id;
 }
 
-export async function recolour(id: string, color: Marker) {
-	const mark = marks.list.find((m) => m.id === id);
-	if (!mark || mark.color === color) return;
-	const was = mark.color;
-	mark.color = color;
-	try {
-		await send('POST', { ...$state.snapshot(mark), doc: marks.doc, title: marks.title });
-	} catch {
-		mark.color = was;
-		toast.error('That did not work. Try again.');
-	}
-}
-
-export async function removeMark(id: string) {
+/** Another colour, or what's written about it. */
+export function changeMark(id: string, change: { color?: Marker; note?: string }) {
 	const mark = marks.list.find((m) => m.id === id);
 	if (!mark) return;
+	const was = { color: mark.color, note: mark.note };
+	const next = { ...was, ...change };
+	if (next.color === was.color && next.note === was.note) return;
+	Object.assign(mark, next);
+	send('POST', { ...$state.snapshot(mark), doc: marks.doc, title: marks.title }).catch(() => {
+		// what was written stays, to be copied or tried again
+		mark.color = was.color;
+		toast.error('That could not be saved. Try again.');
+	});
+}
+
+export async function removeMark(id: string, quiet = false) {
+	const mark = marks.list.find((m) => m.id === id);
+	if (!mark) return;
+	const { doc } = marks;
+	const had = $state.snapshot(mark);
 	marks.list = marks.list.filter((m) => m.id !== id);
+	if (had.note && !quiet)
+		toast('Highlight and note removed', {
+			action: { label: 'Undo', onClick: () => marks.doc === doc && addMark(had) }
+		});
 	try {
 		await send('DELETE', { id });
 	} catch {
