@@ -3,6 +3,7 @@
 	// steps to tick, the day it's planned for, and what's still to find out.
 	import type { Snippet } from 'svelte';
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
+	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import Link from '@lucide/svelte/icons/link';
 	import Split from '@lucide/svelte/icons/split';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -18,6 +19,8 @@
 	import type { OwnRoadmap } from '#lib/server/repositories/roadmaps.js';
 	import { cn } from '#lib/utils.js';
 	import type { Person } from '#lib/server/repositories/walking.js';
+	import type { PageOn } from '#lib/server/repositories/journal.js';
+	import { POINTS } from '#lib/journal.js';
 	import type { ItemRowData } from '#lib/server/repositories/items.js';
 	import CopyButton from '#lib/components/app/CopyButton.svelte';
 	import DateField from '#lib/components/app/DateField.svelte';
@@ -40,12 +43,14 @@
 		today: Day;
 		/** who's on it, with how far they are */
 		people?: Person[];
+		/** the stops someone wrote about in their journal */
+		pages?: PageOn[];
 		/** where ticks go: the road's own page, or the one of who walks along */
 		path?: string;
 		/** under the road */
 		below?: Snippet;
 	};
-	let { road, questions = [], today, people, path, below }: Props = $props();
+	let { road, questions = [], today, people, pages = [], path, below }: Props = $props();
 
 	const stops = $derived<Stop[]>(road.stages.map(stageStop));
 	const here = $derived(road.stages.find((s) => !s.done) ?? null);
@@ -56,6 +61,14 @@
 	);
 	let picked = $derived<string | null>(found ? found.id : null);
 	const current = $derived(road.stages.find((s) => s.id === picked) ?? here ?? road.stages.at(-1));
+
+	const pageOf = (s: RoadNode) => pages.find((p) => p.nodeId === s.id);
+	/** the stop just behind, while it has no page: asked once, under the next one */
+	const behind = $derived.by(() => {
+		if (!here || current !== here) return null;
+		const last = road.stages[road.stages.indexOf(here) - 1];
+		return last?.done && !pageOf(last) ? last : null;
+	});
 
 	// what you opened or closed yourself; otherwise only the topic that's next is open
 	let opened = $state<Record<string, boolean>>({});
@@ -295,6 +308,36 @@
 						</ul>
 					{/if}
 				</div>
+				{#if current.done}
+					{@const written = pageOf(current)}
+					<div class="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 px-1">
+						{#if written}
+							<Button
+								variant="outline"
+								size="sm"
+								href={resolve('/(app)/journal/[id]', { id: written.id })}
+							>
+								<NotebookPen /> Read your page
+							</Button>
+						{:else}
+							<Button size="sm" href="{resolve('/(app)/journal/new')}?stop={current.id}">
+								<NotebookPen /> Write about this stop
+							</Button>
+							<span class="text-sm text-muted-foreground">{POINTS} points</span>
+						{/if}
+					</div>
+				{:else if behind}
+					<p class="mt-4 px-1 text-sm leading-6 text-muted-foreground">
+						You reached “{behind.title}”.
+						<a
+							href="{resolve('/(app)/journal/new')}?stop={behind.id}"
+							class="font-medium text-primary underline-offset-4 hover:underline"
+						>
+							Write about it
+						</a>
+						for {POINTS} points.
+					</p>
+				{/if}
 				{#if current.item?.type === 'TODO' && !current.done}
 					{@const id = current.item.id}
 					<div

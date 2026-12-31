@@ -1,0 +1,249 @@
+// The journal in a real browser: finish a stop, answer the questions, read the page, make the
+// pictures. Nobody else may see any of it.
+//   pnpm exec node tests/smoke/journal.mjs [screenshot-dir]
+import { chromium } from 'playwright';
+import { mkdirSync, writeFileSync } from 'node:fs';
+
+const B = process.env.BASE ?? 'http://localhost:5173';
+const out = process.argv[2] ?? 'test-results/journal';
+mkdirSync(out, { recursive: true });
+const browser = await chromium.launch();
+/** @type {string[]} */
+const results = [];
+/** @type {string[]} */
+const errors = [];
+/** @param {string} name @param {boolean} cond */
+const check = (name, cond) => results.push(`${cond ? 'PASS' : 'FAIL'}  ${name}`);
+/** @param {string} who */
+const signUp = async (who) => {
+	const ctx = await browser.newContext({ viewport: { width: 1360, height: 900 } });
+	const page = await ctx.newPage();
+	page.setDefaultTimeout(15_000);
+	page.on('pageerror', (e) => errors.push(`${who}: ${e.message}`));
+	await page.goto(`${B}/register`);
+	await page.fill('input[name=name]', 'Writer');
+	await page.fill('input[name=email]', `journal-${who}-${Date.now()}@example.com`);
+	await page.fill('input[name=password]', 'password123');
+	await page.click('button:has-text("Create account")');
+	await page.waitForURL('**/today');
+	await page.locator('[data-guided-tour]').waitFor();
+	await page.keyboard.press('Escape');
+	return page;
+};
+
+try {
+	const [page, other] = await Promise.all([signUp('me'), signUp('other')]);
+	await page.goto(`${B}/journal`);
+	check(
+		'an empty journal says how it starts',
+		await page.getByText('Your journal starts').isVisible()
+	);
+
+	await page.goto(`${B}/roadmap/new?start=empty`);
+	await page.waitForLoadState('networkidle');
+	const stops = page.locator('textarea[data-stop]');
+	await stops.first().fill('Install Python');
+	for (const name of ['Write a first program', 'Read about lists', 'Build something small']) {
+		await stops.last().press('Enter');
+		await page.keyboard.type(name);
+	}
+	await page.getByLabel('Name', { exact: true }).fill('Learn Python');
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await page.waitForURL(/\/roadmap\/[0-9a-f-]{36}$/);
+	await page.waitForLoadState('networkidle');
+	const road = page.url();
+	const side = page.getByRole('complementary', { name: 'This stop' });
+	check(
+		'nothing to write before a stop is reached',
+		!(await side.getByText('Write about').count())
+	);
+	await side.getByRole('checkbox', { name: 'Install Python' }).click();
+	const ask = side.getByRole('link', { name: 'Write about it' });
+	await ask.waitFor();
+	check('a tick gives no points', !(await page.getByText(/^\d+ points$/).count()));
+	check(
+		'the next stop is open at once',
+		await side.getByText('Write a first program').first().isVisible()
+	);
+	await page.screenshot({ path: `${out}/road.png` });
+	await ask.click();
+	await page.waitForURL(/\/journal\/new/);
+	await page.waitForLoadState('networkidle');
+
+	const writing = page.url();
+	const box = page.locator('#answer');
+	const sheet = page.locator('[data-journal-sheet]');
+	const next = page.getByRole('button', { name: 'Next' });
+	const question = page.locator('label[for=answer]');
+	const first = await question.innerText();
+	await page.getByRole('button', { name: 'Ask me something else' }).click();
+	check('a question can be swapped', (await question.innerText()) !== first);
+	await box.fill('I had wanted to do this for years and never got further than the first page.');
+	check('the page grows while writing', await sheet.getByText('never got further').isVisible());
+	await next.click();
+	await box.fill(
+		'I installed it, broke it, and installed it again. Then I printed my own name. ' +
+			'It took the whole evening, and I would do it again tomorrow. '.repeat(5)
+	);
+	await page.reload();
+	await page.waitForLoadState('networkidle');
+	check('a reload loses nothing', await sheet.getByText('printed my own name').isVisible());
+	await sheet.getByRole('button', { name: 'Change: how it began' }).click();
+	check('a part leads back to its question', (await box.inputValue()).startsWith('I had wanted'));
+	await box.press('Meta+Enter');
+	await next.click();
+	await box.fill('The PATH. I still do not fully know what it is.');
+	await next.click();
+	await page.getByRole('button', { name: 'Skip' }).click();
+	await box.fill('Start before you feel ready.');
+	await next.click();
+	await box.fill('The day it said hello');
+	await page.screenshot({ path: `${out}/writing.png` });
+	await next.click();
+	const shot = await page.screenshot({ clip: { x: 300, y: 100, width: 800, height: 600 } });
+	await page
+		.locator('form[aria-label=Questions] input[type=file]')
+		.setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: shot });
+	await page.getByRole('img', { name: 'From the way' }).waitFor();
+	await page.screenshot({ path: `${out}/photo.png` });
+	await page.getByRole('button', { name: 'Save the page' }).click();
+	await page.waitForURL(/\/journal\/[0-9a-f-]{36}$/);
+	await page.waitForLoadState('networkidle');
+	const url = page.url();
+	check(
+		'it is a page with its own title',
+		await page.getByRole('heading', { name: 'The day it said hello' }).isVisible()
+	);
+	check('and earned its points', await page.getByText('10 points').isVisible());
+	const picture = page.getByRole('img', { name: /Your page as a picture/ });
+	await picture.evaluate((/** @type {HTMLImageElement} */ i) => i.decode());
+	await page.waitForTimeout(500);
+	await page.screenshot({ path: `${out}/page.png`, fullPage: true });
+
+	// the pictures: each shape, with and without the photo
+	const sizes = {
+		square: [1080, 1080],
+		tall: [1080, 1350],
+		story: [1080, 1920],
+		wide: [1200, 675]
+	};
+	const looks = ['paper', 'night', 'sun', 'paper'];
+	await Promise.all(
+		Object.entries(sizes).flatMap(([shape, [w, h]], i) =>
+			[0, 1].map(async (photo) => {
+				const res = await page.request.get(
+					`${url}/picture.png?shape=${shape}&look=${looks[i]}&photo=${photo}${i % 2 ? '&say=did-day' : ''}`
+				);
+				const png = await res.body();
+				writeFileSync(`${out}/card-${shape}-${photo}.png`, png);
+				check(
+					`picture: ${shape}, photo ${photo}`,
+					res.ok() && png.readUInt32BE(16) === w && png.readUInt32BE(20) === h
+				);
+			})
+		)
+	);
+	await page.getByText('Story', { exact: true }).click();
+	await page.waitForFunction(() =>
+		document.querySelector('img[alt^="Your page"]')?.getAttribute('src')?.includes('shape=story')
+	);
+	check('the picture follows the choice', true);
+	const [saved] = await Promise.all([
+		page.waitForEvent('download'),
+		page.getByRole('link', { name: 'Save the picture' }).click()
+	]);
+	check('it is saved under its title', saved.suggestedFilename() === 'The day it said hello.png');
+
+	// only its writer
+	const theirs = await Promise.all(
+		[url, `${url}/edit`, `${url}/picture.png`].map((u) => other.request.get(u))
+	);
+	check(
+		'nobody else can see it',
+		theirs.every((r) => r.status() === 404)
+	);
+	check('nor write about this stop', (await other.request.get(writing)).status() === 404);
+
+	// someone walking along has a journal of their own, and the owner isn't told
+	const form = { headers: { origin: B, 'x-sveltekit-action': 'true' }, form: { x: '1' } };
+	await page.request.post(`${road}?/invite`, form);
+	const invited = (await (await page.request.get(road)).text()).match(/\/walk\/[\w-]{16,}/)?.[0];
+	await other.goto(`${B}${invited}`);
+	await other.waitForLoadState('networkidle');
+	if (!/\/roadmap\/walk\//.test(other.url()))
+		await other
+			.getByRole('button', { name: /walk|come|join/i })
+			.first()
+			.click();
+	await other.waitForURL(/\/roadmap\/walk\//);
+	await other.waitForLoadState('networkidle');
+	const ahead = await other.request.get(writing, { maxRedirects: 0 });
+	check('a stop has to be reached first', ahead.status() === 303);
+	const beside = other.getByRole('complementary', { name: 'This stop' });
+	await beside.getByRole('checkbox', { name: 'Install Python' }).click();
+	await beside.getByRole('link', { name: 'Write about it' }).click();
+	await other.waitForURL(/\/journal\/new/);
+	await other.waitForLoadState('networkidle');
+	await other.locator('#answer').fill('This is what the one walking along wrote.');
+	await other.getByRole('button', { name: 'The photo' }).click();
+	await other.getByRole('button', { name: 'Save the page' }).click();
+	await other.waitForURL(/\/journal\/[0-9a-f-]{36}$/);
+	check('who walks along writes their own', other.url() !== url);
+	check('and the owner can’t read it', (await page.request.get(other.url())).status() === 404);
+
+	// a stop not reached, a page without substance
+	await page.goto(road);
+	await page.waitForLoadState('networkidle');
+	check('the road counts them', await page.getByRole('link', { name: '10 points' }).isVisible());
+	await side.getByRole('checkbox', { name: 'Write a first program' }).click();
+	await side.getByRole('link', { name: 'Write about it' }).click();
+	await page.waitForURL(/\/journal\/new/);
+	await page.waitForLoadState('networkidle');
+	await box.fill('good good good good good good good good good good good good good good good');
+	await page.getByRole('button', { name: 'The photo' }).click();
+	await page.getByRole('button', { name: 'Save the page' }).click();
+	await page.waitForURL(/\/journal\/[0-9a-f-]{36}$/);
+	check('empty words are kept, without points', !(await page.getByText('10 points').count()));
+
+	await page.goto(`${B}/journal`);
+	await page.waitForLoadState('networkidle');
+	check('the journal lists both, by road', await page.getByText('2 pages').isVisible());
+	await page.screenshot({ path: `${out}/journal.png` });
+	await page.setViewportSize({ width: 390, height: 844 });
+	for (const [name, u] of Object.entries({
+		page: url,
+		edit: `${url}/edit`,
+		list: `${B}/journal`
+	})) {
+		await page.goto(u);
+		await page.waitForLoadState('networkidle');
+		await page.waitForTimeout(400);
+		check(
+			`phone, ${name}: nothing sticks out`,
+			await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)
+		);
+		await page.screenshot({ path: `${out}/phone-${name}.png` });
+	}
+	await page.setViewportSize({ width: 1360, height: 900 });
+	await page.goto(url);
+	await page.waitForLoadState('networkidle');
+	await page.getByRole('button', { name: 'Delete this page' }).click();
+	await page
+		.getByRole('alertdialog')
+		.or(page.getByRole('dialog'))
+		.getByRole('button', { name: 'Delete', exact: true })
+		.click();
+	await page.waitForURL(`${B}/journal`);
+	check('a deleted page is gone', (await page.request.get(url)).status() === 404);
+} catch (e) {
+	for (const [i, p] of browser
+		.contexts()
+		.flatMap((c) => c.pages())
+		.entries())
+		await p.screenshot({ path: `${out}/failed-${i}.png` });
+	results.push(`FAIL  ${/** @type {Error} */ (e).message.split('\n').slice(0, 6).join(' ')}`);
+}
+await browser.close();
+console.log(results.join('\n'));
+if (errors.length) console.log(`\nErrors in the page:\n${errors.join('\n')}`);
+process.exit(results.some((r) => r.startsWith('FAIL')) || errors.length ? 1 : 0);

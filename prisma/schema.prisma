@@ -42,6 +42,7 @@ model User {
   oauthCodes      OAuthCode[]
   connections     Connection[]
   activities      Activity[]
+  journal         JournalPage[]
 }
 
 model Session {
@@ -569,6 +570,7 @@ model Roadmap {
   nodes       RoadNode[]
   walkToken   String?    @unique // the link to walk along; null = nobody new
   walkers     Walker[]
+  journal     JournalPage[]
 
   @@index([userId, updatedAt])
   @@index([fromSlug])
@@ -601,6 +603,7 @@ model RoadNode {
   done      Boolean      @default(false) // see readRoad() in #lib/outline.ts
   item      Item?
   walkTicks WalkTick[]
+  journal   JournalPage[]
 
   @@index([roadmapId, position])
   @@index([parentId])
@@ -631,6 +634,32 @@ model WalkTick {
   at       DateTime @default(now())
 
   @@id([walkerId, nodeId])
+  @@index([nodeId])
+}
+
+/// What someone wrote about a stop they reached, on their own road or walking along another's.
+/// It outlives the road, so it keeps the names as they were.
+model JournalPage {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roadmapId String?   @db.Uuid
+  roadmap   Roadmap?  @relation(fields: [roadmapId], references: [id], onDelete: SetNull)
+  nodeId    String?   @db.Uuid
+  node      RoadNode? @relation(fields: [nodeId], references: [id], onDelete: SetNull)
+  road      String // its name then
+  stop      String // and the stop's
+  place     Int // the stop's place on the road, from 1
+  places    Int // of so many
+  answers   Json // a list of Answer (#lib/journal.ts)
+  photoId   String?   @db.Uuid // an Attachment of theirs
+  points    Int       @default(0)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  @@unique([userId, nodeId])
+  @@index([userId, createdAt])
+  @@index([roadmapId])
   @@index([nodeId])
 }
 

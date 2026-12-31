@@ -76,9 +76,8 @@ export function dotsIn(data: Uint8Array): number | null {
 /** More than phones take; unpacked it's 4 bytes a dot */
 const MOST_DOTS = 50_000_000;
 
-const S = 400;
 // to the way it was seen, in a square
-const TURNS = [
+const turns = (S: number) => [
 	'',
 	`translate(${S} 0) scale(-1 1)`,
 	`translate(${S} ${S}) rotate(180)`,
@@ -90,11 +89,11 @@ const TURNS = [
 ];
 
 /** As a small square PNG in a data address; null if it can't be read, or is far too big. */
-export async function smallPhoto(data: Uint8Array, mime: string): Promise<string | null> {
+export async function smallPhoto(data: Uint8Array, mime: string, S = 400): Promise<string | null> {
 	const dots = dotsIn(data);
 	if (!dots || dots > MOST_DOTS) return null;
 	const src = `data:${mime};base64,${Buffer.from(data).toString('base64')}`;
-	const turn = mime === 'image/jpeg' ? TURNS[turnOf(data) - 1] : '';
+	const turn = mime === 'image/jpeg' ? turns(S)[turnOf(data) - 1] : '';
 	try {
 		const png = await toPng(
 			`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}"><rect width="${S}" height="${S}" fill="#e2e8f0" /><g transform="${turn}"><image width="${S}" height="${S}" preserveAspectRatio="xMidYMid slice" href="${src}" /></g></svg>`

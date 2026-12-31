@@ -125,6 +125,20 @@ day each stop was reached and a photo from it (a reply's, else its page's), to s
 It's drawn on the server (`picture/keepsake.ts`, photos made small in `picture/photo.ts`) and only
 its owner can load it: what is shared is the file.
 
+### The journal
+
+A stop that's done can be written about (`/journal/new?stop=…`, `JournalWriter`): one question at
+a time (`SLOTS` in `#lib/journal.ts`, others at every stop), and beside it the page the answers
+become (`JournalSheet`). All can be skipped or swapped. Until it's saved it's kept in the browser.
+
+- **Points are for what is told, never for a tick** (`proven`): 10 a stop, the same for everyone,
+  with or without AI. A tick is free and nothing is ever locked. No streaks, no ranking, and
+  nobody is told what they didn't write: one line under the next stop asks once.
+- **Private**: only its writer sees a page, also on a road walked together. Pages outlive their
+  road (`road`, `stop` are its names then).
+- **What is shared is a picture** (`picture/card.ts`, `SharePicture`), in four shapes and three
+  colours, from one answer; its words can be copied to go under it. Nothing gets a public address.
+
 **Copying** (`#lib/copy.ts`): a project, a roadmap, a stop, a step, or a line of a project, as
 Markdown or JSON, always both. In a "⋯" menu it's `CopySub`; beside a stop or step, `CopyButton`.
 Both forms are written from one plain object, so a new field goes in there. A project's comes

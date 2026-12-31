@@ -1,11 +1,11 @@
 <script lang="ts">
 	// The finished road as a picture: look at it, choose what's on it, save or share it.
-	import { onMount } from 'svelte';
 	import Download from '@lucide/svelte/icons/download';
 	import Share2 from '@lucide/svelte/icons/share-2';
 	import { toast } from 'svelte-sonner';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
+	import { pictureName, pictureSharer } from '#lib/components/app/share-file.svelte.js';
 	import PageHeader from '#lib/components/app/PageHeader.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
@@ -19,9 +19,7 @@
 		resolve('/(app)/roadmap/[id]/keepsake/picture.png', { id: page.params.id! }) +
 			`?days=${days ? 1 : 0}&photos=${photos ? 1 : 0}`
 	);
-	const file = $derived(
-		`${data.title.replace(/[^\p{L}\p{N}\p{M} ]/gu, '').trim() || 'My road'}.png`
-	);
+	const file = $derived(pictureName(data.title, 'My road'));
 
 	let ready = $state('');
 	let img = $state<HTMLImageElement>();
@@ -30,24 +28,7 @@
 		if (img?.complete && img.naturalWidth) ready = src;
 	});
 
-	// phones can hand a picture to other apps; elsewhere it's saved
-	let canShare = $state(false);
-	onMount(() => {
-		const probe = new File([''], 'x.png', { type: 'image/png' });
-		canShare = !!navigator.canShare?.({ files: [probe] });
-	});
-	let busy = $state(false);
-	async function share() {
-		busy = true;
-		try {
-			const blob = await (await fetch(src)).blob();
-			await navigator.share({ files: [new File([blob], file, { type: 'image/png' })] });
-		} catch (e) {
-			if (!(e instanceof Error && e.name === 'AbortError'))
-				toast.error('That did not work. Save the picture instead.');
-		}
-		busy = false;
-	}
+	const sharer = pictureSharer();
 </script>
 
 <PageHeader
@@ -56,8 +37,10 @@
 	description="{data.title}, walked to the end. A picture to keep, or to show someone."
 >
 	{#snippet actions()}
-		{#if canShare}
-			<Button variant="outline" disabled={busy} onclick={share}><Share2 /> Share</Button>
+		{#if sharer.can}
+			<Button variant="outline" disabled={sharer.busy} onclick={() => sharer.share(src, file)}>
+				<Share2 /> Share
+			</Button>
 		{/if}
 		<Button href={src} download={file}><Download /> Save the picture</Button>
 	{/snippet}

@@ -17,6 +17,16 @@
 <PageHeader title={road.title} description={road.description ?? undefined}>
 	{#snippet meta()}
 		<span class="tabular-nums">{road.done} of {road.total} done</span>
+		{@const points = data.pages.reduce((n, p) => n + p.points, 0)}
+		{#if points}
+			<span aria-hidden="true">·</span>
+			<a
+				href={resolve('/(app)/journal')}
+				class="tabular-nums underline decoration-dotted underline-offset-4 hover:text-foreground"
+			>
+				{points} points
+			</a>
+		{/if}
 		{#if road.fromSlug}
 			<span aria-hidden="true">·</span>
 			<span>
@@ -46,7 +56,13 @@
 	{/snippet}
 </PageHeader>
 {#key road.id}
-	<OwnRoad {road} questions={data.questions} today={data.today} people={data.together?.people}>
+	<OwnRoad
+		{road}
+		questions={data.questions}
+		today={data.today}
+		people={data.together?.people}
+		pages={data.pages}
+	>
 		{#snippet below()}
 			{#if road.stages.length && road.stages.every((s) => s.done)}
 				<div class="mb-14 flex flex-wrap items-center gap-x-6 gap-y-3">

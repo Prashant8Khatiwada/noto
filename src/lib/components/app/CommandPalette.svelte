@@ -27,6 +27,7 @@
 	import MessagesSquare from '@lucide/svelte/icons/messages-square';
 	import MoonStar from '@lucide/svelte/icons/moon-star';
 	import PenLine from '@lucide/svelte/icons/pen-line';
+	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import Scale from '@lucide/svelte/icons/scale';
 	import Search from '@lucide/svelte/icons/search';
 	import Settings from '@lucide/svelte/icons/settings';
@@ -85,6 +86,12 @@
 			keys: 'G R',
 			also: 'plan map progress',
 			run: to(resolve('/(app)/roadmap'))
+		},
+		{
+			label: terms.journal.label,
+			icon: NotebookPen,
+			also: 'write story share picture post points',
+			run: to(resolve('/(app)/journal'))
 		},
 		{
 			label: terms.loops.label,

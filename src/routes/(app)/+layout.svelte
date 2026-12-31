@@ -9,6 +9,7 @@
 	import History from '@lucide/svelte/icons/history';
 	import Compass from '@lucide/svelte/icons/compass';
 	import Milestone from '@lucide/svelte/icons/milestone';
+	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import Layers from '@lucide/svelte/icons/layers';
 	import CircleDashed from '@lucide/svelte/icons/circle-dashed';
 	import Scale from '@lucide/svelte/icons/scale';
@@ -55,6 +56,13 @@
 			match: '/roadmap',
 			label: terms.roadmap.label,
 			icon: Milestone,
+			count: 0
+		},
+		{
+			route: '/(app)/journal',
+			match: '/journal',
+			label: terms.journal.label,
+			icon: NotebookPen,
 			count: 0
 		},
 		{

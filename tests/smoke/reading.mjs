@@ -202,6 +202,8 @@ async function reading() {
 	await page.goto(`${B}/knowledge?q=informal`);
 	const all = page.getByRole('button', { name: /Read all of it/ });
 	await all.first().waitFor();
+	// a click before the page is awake does nothing
+	await page.waitForLoadState('networkidle');
 	check('a pasted page is one note', (await all.count()) === 1);
 	await page.screenshot({ path: `${out}/knowledge.png` });
 	await all.click();

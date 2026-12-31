@@ -4,6 +4,7 @@
 	import CircleQuestionMark from '@lucide/svelte/icons/circle-question-mark';
 	import Layers from '@lucide/svelte/icons/layers';
 	import Milestone from '@lucide/svelte/icons/milestone';
+	import NotebookPen from '@lucide/svelte/icons/notebook-pen';
 	import Scale from '@lucide/svelte/icons/scale';
 	import StickyNote from '@lucide/svelte/icons/sticky-note';
 	import Trash2 from '@lucide/svelte/icons/trash-2';
@@ -35,7 +36,8 @@
 		todo: CircleCheck,
 		question: CircleQuestionMark,
 		note: StickyNote,
-		decision: Scale
+		decision: Scale,
+		journal: NotebookPen
 	} satisfies Record<What, unknown>;
 	const heading = (day: string) =>
 		daysBetween(day, data.today) < 2

@@ -72,7 +72,7 @@ export async function listActivity(
 	});
 	const shown = rows.slice(0, PAGE);
 	const ids = (list: (string | null)[]) => [...new Set(list.flatMap((id) => id ?? []))];
-	const [threads, decisions] = await Promise.all([
+	const [threads, decisions, pages] = await Promise.all([
 		db.thread.findMany({
 			where: { userId, id: { in: ids(shown.map((r) => r.threadId)) } },
 			select: { id: true, slug: true, roadmap: { select: { id: true } } }
@@ -81,6 +81,13 @@ export async function listActivity(
 			where: {
 				userId,
 				id: { in: ids(shown.map((r) => (r.what === 'decision' ? r.refId : null))) }
+			},
+			select: { id: true }
+		}),
+		db.journalPage.findMany({
+			where: {
+				userId,
+				id: { in: ids(shown.map((r) => (r.what === 'journal' ? r.refId : null))) }
 			},
 			select: { id: true }
 		})
@@ -92,11 +99,13 @@ export async function listActivity(
 			const href =
 				what === 'decision' && decisions.some((d) => d.id === refId)
 					? `/decisions/${refId}`
-					: what === 'roadmap' && thread?.roadmap
-						? `/roadmap/${thread.roadmap.id}`
-						: thread
-							? `/projects/${thread.slug}`
-							: null;
+					: what === 'journal' && pages.some((p) => p.id === refId)
+						? `/journal/${refId}`
+						: what === 'roadmap' && thread?.roadmap
+							? `/roadmap/${thread.roadmap.id}`
+							: thread
+								? `/projects/${thread.slug}`
+								: null;
 			return { id, what, did, title, detail, place, createdAt, href };
 		}
 	);

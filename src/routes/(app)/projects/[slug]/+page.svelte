@@ -321,6 +321,7 @@
 			<OwnRoad
 				road={data.road}
 				people={data.people}
+				pages={data.pages}
 				questions={data.open.filter((i) => i.type === 'LOOP')}
 				today={data.today}
 			/>

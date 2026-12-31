@@ -178,7 +178,9 @@ function table(t: HTMLTableElement) {
 	if (wide < 2) return rows.map((r) => r.join(' ')).join('\n\n');
 	const row = (r: string[]) =>
 		`| ${Array.from({ length: wide }, (_, i) => r[i] ?? ' ').join(' | ')} |`;
-	return [row(rows[0]), row(Array<string>(wide).fill('---')), ...rows.slice(1).map(row)].join('\n');
+	// the way the editor writes it (editor/doc.ts), so that opening a note doesn't change it
+	const rule = `|${Array<string>(wide).fill('---').join('|')}|`;
+	return [row(rows[0]), rule, ...rows.slice(1).map(row)].join('\n');
 }
 
 function list(el: Element, depth: number): string {

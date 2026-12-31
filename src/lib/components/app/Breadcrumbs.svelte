@@ -16,9 +16,11 @@
 			project?: { title: string };
 			road?: { title: string };
 			tour?: { name: string };
+			page?: { article?: { title: string } };
 		};
 		const projects = { label: terms.projects.label, href: resolve('/(app)/projects') };
 		const decisions = { label: terms.decisions.label, href: resolve('/(app)/decisions') };
+		const journal = { label: terms.journal.label, href: resolve('/(app)/journal') };
 		const settings = { label: 'Settings', href: resolve('/(app)/settings') };
 		const topic = { ai: 'AI assistant', reminders: 'Reminders', data: 'Your data' }[
 			page.url.searchParams.get('section') ?? ''
@@ -65,6 +67,14 @@
 					{ label: 'How to use it', href: resolve('/(app)/guide') },
 					{ label: d.tour?.name ?? '' }
 				];
+			case '/(app)/journal':
+				return [{ label: terms.journal.label }];
+			case '/(app)/journal/new':
+				return [journal, { label: 'New page' }];
+			case '/(app)/journal/[id]':
+				return [journal, { label: d.page?.article?.title ?? '' }];
+			case '/(app)/journal/[id]/edit':
+				return [journal, { label: 'Edit' }];
 			case '/(app)/open-loops':
 				return [{ label: terms.loops.label }];
 			case '/(app)/projects':

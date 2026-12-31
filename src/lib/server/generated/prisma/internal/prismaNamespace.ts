@@ -426,6 +426,7 @@ export const ModelName = {
   RoadNode: 'RoadNode',
   Walker: 'Walker',
   WalkTick: 'WalkTick',
+  JournalPage: 'JournalPage',
   WalkWave: 'WalkWave',
   OAuthClient: 'OAuthClient',
   OAuthCode: 'OAuthCode',
@@ -446,7 +447,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "session" | "passwordReset" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "activity" | "errorLog" | "aiSetting" | "apiToken" | "webhook" | "publishedRoad" | "roadReport" | "chat" | "roadmap" | "roadNode" | "walker" | "walkTick" | "walkWave" | "oAuthClient" | "oAuthCode" | "connection" | "connectionToken"
+    modelProps: "user" | "session" | "passwordReset" | "rateLimit" | "thread" | "entry" | "openLoop" | "decision" | "item" | "threadEvent" | "attachment" | "savedSearch" | "reminderSetting" | "shareLink" | "projectMember" | "comment" | "job" | "activity" | "errorLog" | "aiSetting" | "apiToken" | "webhook" | "publishedRoad" | "roadReport" | "chat" | "roadmap" | "roadNode" | "walker" | "walkTick" | "journalPage" | "walkWave" | "oAuthClient" | "oAuthCode" | "connection" | "connectionToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -2596,6 +2597,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    JournalPage: {
+      payload: Prisma.$JournalPagePayload<ExtArgs>
+      fields: Prisma.JournalPageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.JournalPageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JournalPagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.JournalPageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JournalPagePayload>
+        }
+        findFirst: {
+          args: Prisma.JournalPageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JournalPagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.JournalPageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JournalPagePayload>
+        }
+        findMany: {
+          args: Prisma.JournalPageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JournalPagePayload>[]
+        }
+        create: {
+          args: Prisma.JournalPageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JournalPagePayload>
+        }
+        createMany: {
+          args: Prisma.JournalPageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.JournalPageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JournalPagePayload>[]
+        }
+        delete: {
+          args: Prisma.JournalPageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JournalPagePayload>
+        }
+        update: {
+          args: Prisma.JournalPageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JournalPagePayload>
+        }
+        deleteMany: {
+          args: Prisma.JournalPageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.JournalPageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.JournalPageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JournalPagePayload>[]
+        }
+        upsert: {
+          args: Prisma.JournalPageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$JournalPagePayload>
+        }
+        aggregate: {
+          args: Prisma.JournalPageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateJournalPage>
+        }
+        groupBy: {
+          args: Prisma.JournalPageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JournalPageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.JournalPageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.JournalPageCountAggregateOutputType> | number
+        }
+      }
+    }
     WalkWave: {
       payload: Prisma.$WalkWavePayload<ExtArgs>
       fields: Prisma.WalkWaveFieldRefs
@@ -3416,6 +3491,25 @@ export const WalkTickScalarFieldEnum = {
 export type WalkTickScalarFieldEnum = (typeof WalkTickScalarFieldEnum)[keyof typeof WalkTickScalarFieldEnum]
 
 
+export const JournalPageScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  roadmapId: 'roadmapId',
+  nodeId: 'nodeId',
+  road: 'road',
+  stop: 'stop',
+  place: 'place',
+  places: 'places',
+  answers: 'answers',
+  photoId: 'photoId',
+  points: 'points',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type JournalPageScalarFieldEnum = (typeof JournalPageScalarFieldEnum)[keyof typeof JournalPageScalarFieldEnum]
+
+
 export const WalkWaveScalarFieldEnum = {
   fromId: 'fromId',
   toId: 'toId',
@@ -3983,6 +4077,7 @@ export type GlobalOmitConfig = {
   roadNode?: Prisma.RoadNodeOmit
   walker?: Prisma.WalkerOmit
   walkTick?: Prisma.WalkTickOmit
+  journalPage?: Prisma.JournalPageOmit
   walkWave?: Prisma.WalkWaveOmit
   oAuthClient?: Prisma.OAuthClientOmit
   oAuthCode?: Prisma.OAuthCodeOmit
