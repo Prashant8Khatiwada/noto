@@ -1,3 +1,4 @@
+import { articleOf, wordsOf, type Answer } from '#lib/journal.js';
 import { db } from '#lib/server/db/client.js';
 import { dateToDay } from '#lib/utils/day.js';
 
@@ -5,7 +6,7 @@ import { dateToDay } from '#lib/utils/day.js';
 // passwords, sessions or the AI key.
 
 export async function exportData(userId: string) {
-	const [user, projects, items, decisions, events, published, chats, roadmaps, activity] =
+	const [user, projects, items, decisions, events, published, chats, roadmaps, activity, journal] =
 		await Promise.all([
 			db.user.findUniqueOrThrow({
 				where: { id: userId },
@@ -119,6 +120,19 @@ export async function exportData(userId: string) {
 					place: true,
 					createdAt: true
 				}
+			}),
+			db.journalPage.findMany({
+				where: { userId },
+				orderBy: { createdAt: 'asc' },
+				select: {
+					roadmapId: true,
+					road: true,
+					stop: true,
+					answers: true,
+					photoId: true,
+					points: true,
+					createdAt: true
+				}
 			})
 		]);
 	return {
@@ -132,7 +146,8 @@ export async function exportData(userId: string) {
 		published,
 		chats,
 		roadmaps: roadmaps.map(({ thread, ...r }) => ({ ...r, title: thread.title })),
-		activity
+		activity,
+		journal
 	};
 }
 
@@ -203,6 +218,15 @@ export function toMarkdown(data: Export): string {
 		}
 		out.push(``);
 	}
+
+	if (data.journal.length) out.push(`## Journal`, ``);
+	for (const p of data.journal)
+		out.push(
+			`_${date(p.createdAt)} · ${p.road} · ${p.stop}_`,
+			``,
+			wordsOf(articleOf(p.answers as Answer[], p.stop)),
+			``
+		);
 
 	if (data.decisions.length) {
 		const titles = new Map(data.projects.map((p) => [p.id, p.title]));

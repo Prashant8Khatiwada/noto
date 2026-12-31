@@ -168,6 +168,19 @@ export const TOUR_GROUPS: { name: string; tours: Tour[] }[] = [
 				]
 			},
 			{
+				id: 'journal',
+				name: 'Write about the way',
+				hint: 'Journal, points, pictures',
+				steps: [
+					{
+						path: '/journal',
+						find: menu('/journal'),
+						title: 'Every stop has a story',
+						text: 'Finish a stop, answer a few questions, and they read as a page. That’s what earns points, not the tick.'
+					}
+				]
+			},
+			{
 				id: 'chat',
 				name: 'Turn an AI chat into a plan',
 				hint: 'From ChatGPT, Claude or Gemini',

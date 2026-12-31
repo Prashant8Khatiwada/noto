@@ -6,7 +6,8 @@ export const WHAT = {
 	todo: 'To-dos',
 	question: 'Questions',
 	note: 'Notes',
-	decision: 'Decisions'
+	decision: 'Decisions',
+	journal: 'Journal'
 } as const;
 export type What = keyof typeof WHAT;
 export const isWhat = (v: unknown): v is What => typeof v === 'string' && Object.hasOwn(WHAT, v);
@@ -61,6 +62,11 @@ export const DID = {
 		outcome: 'Wrote how it turned out:',
 		reversed: 'Reversed the decision',
 		replaced: 'Replaced the decision'
+	},
+	journal: {
+		created: 'Wrote in the journal:',
+		edited: 'Changed the journal page',
+		deleted: 'Deleted the journal page'
 	}
 } as const satisfies Record<What, Record<string, string>>;
 

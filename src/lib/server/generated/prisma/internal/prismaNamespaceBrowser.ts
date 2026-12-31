@@ -80,6 +80,7 @@ export const ModelName = {
   RoadNode: 'RoadNode',
   Walker: 'Walker',
   WalkTick: 'WalkTick',
+  JournalPage: 'JournalPage',
   WalkWave: 'WalkWave',
   OAuthClient: 'OAuthClient',
   OAuthCode: 'OAuthCode',
@@ -512,6 +513,25 @@ export const WalkTickScalarFieldEnum = {
 } as const
 
 export type WalkTickScalarFieldEnum = (typeof WalkTickScalarFieldEnum)[keyof typeof WalkTickScalarFieldEnum]
+
+
+export const JournalPageScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  roadmapId: 'roadmapId',
+  nodeId: 'nodeId',
+  road: 'road',
+  stop: 'stop',
+  place: 'place',
+  places: 'places',
+  answers: 'answers',
+  photoId: 'photoId',
+  points: 'points',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type JournalPageScalarFieldEnum = (typeof JournalPageScalarFieldEnum)[keyof typeof JournalPageScalarFieldEnum]
 
 
 export const WalkWaveScalarFieldEnum = {

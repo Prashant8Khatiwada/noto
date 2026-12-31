@@ -1,0 +1,196 @@
+// The journal: a few questions about a stop, whose answers read as a page someone wrote.
+// What proves that a stop was really walked is decided here too, the same for everyone.
+import { z } from 'zod';
+
+export type Ask = { id: string; ask: string; heading: string };
+/** What an answer becomes on the page. */
+export type Place = 'part' | 'quote' | 'title';
+type Slot = { place: Place; asks: Ask[] };
+
+/** In the order they're asked. A question is never given another meaning: pages keep its id. */
+export const SLOTS: Slot[] = [
+	{
+		place: 'part',
+		asks: [
+			{
+				id: 'start-why',
+				ask: 'What was this stop about, and why did it matter to you?',
+				heading: ''
+			},
+			{ id: 'start-before', ask: 'Where were you when you started this one?', heading: '' },
+			{ id: 'start-expect', ask: 'What did you expect before you began?', heading: '' }
+		]
+	},
+	{
+		place: 'part',
+		asks: [
+			{ id: 'did-what', ask: 'What did you actually do?', heading: 'What I did' },
+			{ id: 'did-day', ask: 'Walk me through it. How did it go?', heading: 'How it went' },
+			{
+				id: 'did-moment',
+				ask: 'Which moment do you remember best?',
+				heading: 'The moment I remember'
+			}
+		]
+	},
+	{
+		place: 'part',
+		asks: [
+			{ id: 'hard-harder', ask: 'What was harder than you thought?', heading: 'The hard part' },
+			{
+				id: 'hard-stuck',
+				ask: 'Where did you get stuck, and what got you going again?',
+				heading: 'Where I got stuck'
+			},
+			{ id: 'hard-surprise', ask: 'What surprised you?', heading: 'What surprised me' }
+		]
+	},
+	{
+		place: 'part',
+		asks: [
+			{
+				id: 'know-new',
+				ask: 'What do you know now that you didn’t before?',
+				heading: 'What I know now'
+			},
+			{ id: 'know-next', ask: 'What will you do differently next time?', heading: 'Next time' },
+			{ id: 'know-proud', ask: 'What are you a little proud of?', heading: 'What I’m proud of' }
+		]
+	},
+	{
+		place: 'quote',
+		asks: [
+			{
+				id: 'say-friend',
+				ask: 'What would you tell a friend who’s about to start this?',
+				heading: ''
+			},
+			{ id: 'say-self', ask: 'One sentence to yourself, back at the beginning?', heading: '' }
+		]
+	},
+	{
+		place: 'title',
+		asks: [
+			{
+				id: 'name-chapter',
+				ask: 'If this was a chapter of a book, what would it be called?',
+				heading: ''
+			},
+			{ id: 'name-day', ask: 'Give this part of the road a name.', heading: '' }
+		]
+	}
+];
+const slotOf = (id: string) => SLOTS.findIndex((s) => s.asks.some((a) => a.id === id));
+export const askOf = (id: string) => SLOTS[slotOf(id)]?.asks.find((a) => a.id === id);
+
+/** One question for each place; others for the next stop, so that a road isn't a form. */
+export const asksFor = (stop: number): Ask[] =>
+	SLOTS.map((s, i) => s.asks[(stop + (i % 2)) % s.asks.length]);
+/** Another question for the same place. */
+export function otherAsk(id: string): Ask {
+	const { asks } = SLOTS[slotOf(id)];
+	return asks[(asks.findIndex((a) => a.id === id) + 1) % asks.length];
+}
+
+export const MOST = 5000;
+export const answersSchema = z
+	.array(
+		z.object({
+			ask: z.string().refine((id) => slotOf(id) >= 0, 'Unknown question'),
+			text: z.string().trim().max(MOST, 'One of the answers is too long')
+		})
+	)
+	.max(SLOTS.length)
+	.transform((all) => all.filter((a) => a.text))
+	.refine((all) => new Set(all.map((a) => slotOf(a.ask))).size === all.length, 'Invalid input');
+export type Answer = z.infer<typeof answersSchema>[number];
+
+export type Article = {
+	title: string;
+	parts: { ask: string; heading: string; text: string }[];
+	quote: string;
+};
+const oneLine = (s: string) => s.replace(/\s+/g, ' ').trim();
+export function articleOf(answers: Answer[], stop: string): Article {
+	const sorted = answers
+		.filter((a) => a.text.trim() && askOf(a.ask))
+		.toSorted((a, b) => slotOf(a.ask) - slotOf(b.ask));
+	const at = (place: Place) => sorted.filter((a) => SLOTS[slotOf(a.ask)].place === place);
+	return {
+		title: oneLine(at('title')[0]?.text ?? '') || stop,
+		parts: at('part').map((a) => ({
+			ask: a.ask,
+			heading: askOf(a.ask)!.heading,
+			text: a.text.trim()
+		})),
+		quote: oneLine(at('quote')[0]?.text ?? '')
+	};
+}
+
+/** The page as text, to put under a picture. */
+export const wordsOf = (a: Article) =>
+	[
+		a.title,
+		...a.parts.map((p) => [p.heading, plain(p.text)].filter(Boolean).join('\n')),
+		a.quote && `“${plain(a.quote)}”`
+	]
+		.filter(Boolean)
+		.join('\n\n');
+
+/** Without what only formats it or leads somewhere: for a picture. */
+export const plain = (s: string) =>
+	s
+		.replace(/!\[[^\]\n]*\]\([^)\n]*\)/g, '')
+		.replace(/\[([^\]\n]*)\]\([^)\n]*\)/g, '$1')
+		.replace(/[*`]+/g, '')
+		.trim();
+
+/** What of a page can stand on a picture by itself, the best first. */
+export function sayings(a: Article): { id: string; label: string; text: string }[] {
+	return [
+		...(a.quote ? [{ id: 'quote', label: 'My advice', text: a.quote }] : []),
+		...a.parts.map((p) => ({ id: p.ask, label: p.heading || 'How it began', text: p.text })),
+		{ id: 'title', label: 'Only the title', text: a.title }
+	].map((s) => ({ ...s, text: shorten(plain(oneLine(s.text))) }));
+}
+/** So much can still be read on a picture. */
+const ON_PICTURE = 420;
+function shorten(s: string) {
+	if (s.length <= ON_PICTURE) return s;
+	const cut = s.slice(0, ON_PICTURE);
+	// whole sentences, if that leaves enough
+	const end = Math.max(...['. ', '! ', '? ', '। '].map((p) => cut.lastIndexOf(p)));
+	return end > ON_PICTURE / 2 ? cut.slice(0, end + 1) : `${cut.replace(/\s+\S*$/, '')}…`;
+}
+
+/** The handwriting on pictures knows these letters; words in others are left out of them. */
+export const canDraw = (s: string) => !/[^\p{Script=Latin}\p{Script=Devanagari}\P{L}]/u.test(s);
+
+// ---- points
+
+export const POINTS = 10;
+const words = new Intl.Segmenter(undefined, { granularity: 'word' });
+/**
+ * Two answers that say something, or a photo with a few words. It only has to be more work to
+ * fake than to do: nobody judges what is written. Counted in different words, in any language.
+ */
+export function proven(answers: Answer[], photo: boolean): boolean {
+	const said = new Set(
+		answers.flatMap((a) =>
+			[...words.segment(a.text.toLowerCase())].flatMap((w) => (w.isWordLike ? [w.segment] : []))
+		)
+	);
+	return photo ? said.size >= 5 : said.size >= 15 && answers.length >= 2;
+}
+
+// ---- the picture
+
+export const SHAPES = {
+	square: { label: 'Square', for: 'Instagram, Facebook', w: 1080, h: 1080 },
+	tall: { label: 'Tall', for: 'Instagram, LinkedIn', w: 1080, h: 1350 },
+	story: { label: 'Story', for: 'Stories, TikTok, WhatsApp', w: 1080, h: 1920 },
+	wide: { label: 'Wide', for: 'X, LinkedIn', w: 1200, h: 675 }
+} as const;
+export type Shape = keyof typeof SHAPES;
+export const LOOKS = { paper: 'Paper', night: 'Night', sun: 'Sun' } as const;
+export type Look = keyof typeof LOOKS;

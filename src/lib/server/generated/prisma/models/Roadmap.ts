@@ -226,6 +226,7 @@ export type RoadmapWhereInput = {
   thread?: Prisma.XOR<Prisma.ThreadScalarRelationFilter, Prisma.ThreadWhereInput>
   nodes?: Prisma.RoadNodeListRelationFilter
   walkers?: Prisma.WalkerListRelationFilter
+  journal?: Prisma.JournalPageListRelationFilter
 }
 
 export type RoadmapOrderByWithRelationInput = {
@@ -243,6 +244,7 @@ export type RoadmapOrderByWithRelationInput = {
   thread?: Prisma.ThreadOrderByWithRelationInput
   nodes?: Prisma.RoadNodeOrderByRelationAggregateInput
   walkers?: Prisma.WalkerOrderByRelationAggregateInput
+  journal?: Prisma.JournalPageOrderByRelationAggregateInput
 }
 
 export type RoadmapWhereUniqueInput = Prisma.AtLeast<{
@@ -263,6 +265,7 @@ export type RoadmapWhereUniqueInput = Prisma.AtLeast<{
   thread?: Prisma.XOR<Prisma.ThreadScalarRelationFilter, Prisma.ThreadWhereInput>
   nodes?: Prisma.RoadNodeListRelationFilter
   walkers?: Prisma.WalkerListRelationFilter
+  journal?: Prisma.JournalPageListRelationFilter
 }, "id" | "threadId" | "walkToken">
 
 export type RoadmapOrderByWithAggregationInput = {
@@ -310,6 +313,7 @@ export type RoadmapCreateInput = {
   thread: Prisma.ThreadCreateNestedOneWithoutRoadmapInput
   nodes?: Prisma.RoadNodeCreateNestedManyWithoutRoadmapInput
   walkers?: Prisma.WalkerCreateNestedManyWithoutRoadmapInput
+  journal?: Prisma.JournalPageCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapUncheckedCreateInput = {
@@ -325,6 +329,7 @@ export type RoadmapUncheckedCreateInput = {
   walkToken?: string | null
   nodes?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutRoadmapInput
   walkers?: Prisma.WalkerUncheckedCreateNestedManyWithoutRoadmapInput
+  journal?: Prisma.JournalPageUncheckedCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapUpdateInput = {
@@ -340,6 +345,7 @@ export type RoadmapUpdateInput = {
   thread?: Prisma.ThreadUpdateOneRequiredWithoutRoadmapNestedInput
   nodes?: Prisma.RoadNodeUpdateManyWithoutRoadmapNestedInput
   walkers?: Prisma.WalkerUpdateManyWithoutRoadmapNestedInput
+  journal?: Prisma.JournalPageUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapUncheckedUpdateInput = {
@@ -355,6 +361,7 @@ export type RoadmapUncheckedUpdateInput = {
   walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nodes?: Prisma.RoadNodeUncheckedUpdateManyWithoutRoadmapNestedInput
   walkers?: Prisma.WalkerUncheckedUpdateManyWithoutRoadmapNestedInput
+  journal?: Prisma.JournalPageUncheckedUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapCreateManyInput = {
@@ -555,6 +562,22 @@ export type RoadmapUpdateOneRequiredWithoutWalkersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.RoadmapUpdateToOneWithWhereWithoutWalkersInput, Prisma.RoadmapUpdateWithoutWalkersInput>, Prisma.RoadmapUncheckedUpdateWithoutWalkersInput>
 }
 
+export type RoadmapCreateNestedOneWithoutJournalInput = {
+  create?: Prisma.XOR<Prisma.RoadmapCreateWithoutJournalInput, Prisma.RoadmapUncheckedCreateWithoutJournalInput>
+  connectOrCreate?: Prisma.RoadmapCreateOrConnectWithoutJournalInput
+  connect?: Prisma.RoadmapWhereUniqueInput
+}
+
+export type RoadmapUpdateOneWithoutJournalNestedInput = {
+  create?: Prisma.XOR<Prisma.RoadmapCreateWithoutJournalInput, Prisma.RoadmapUncheckedCreateWithoutJournalInput>
+  connectOrCreate?: Prisma.RoadmapCreateOrConnectWithoutJournalInput
+  upsert?: Prisma.RoadmapUpsertWithoutJournalInput
+  disconnect?: Prisma.RoadmapWhereInput | boolean
+  delete?: Prisma.RoadmapWhereInput | boolean
+  connect?: Prisma.RoadmapWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.RoadmapUpdateToOneWithWhereWithoutJournalInput, Prisma.RoadmapUpdateWithoutJournalInput>, Prisma.RoadmapUncheckedUpdateWithoutJournalInput>
+}
+
 export type RoadmapCreateWithoutUserInput = {
   id?: string
   title?: string
@@ -567,6 +590,7 @@ export type RoadmapCreateWithoutUserInput = {
   thread: Prisma.ThreadCreateNestedOneWithoutRoadmapInput
   nodes?: Prisma.RoadNodeCreateNestedManyWithoutRoadmapInput
   walkers?: Prisma.WalkerCreateNestedManyWithoutRoadmapInput
+  journal?: Prisma.JournalPageCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapUncheckedCreateWithoutUserInput = {
@@ -581,6 +605,7 @@ export type RoadmapUncheckedCreateWithoutUserInput = {
   walkToken?: string | null
   nodes?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutRoadmapInput
   walkers?: Prisma.WalkerUncheckedCreateNestedManyWithoutRoadmapInput
+  journal?: Prisma.JournalPageUncheckedCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapCreateOrConnectWithoutUserInput = {
@@ -637,6 +662,7 @@ export type RoadmapCreateWithoutThreadInput = {
   user: Prisma.UserCreateNestedOneWithoutRoadmapsInput
   nodes?: Prisma.RoadNodeCreateNestedManyWithoutRoadmapInput
   walkers?: Prisma.WalkerCreateNestedManyWithoutRoadmapInput
+  journal?: Prisma.JournalPageCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapUncheckedCreateWithoutThreadInput = {
@@ -651,6 +677,7 @@ export type RoadmapUncheckedCreateWithoutThreadInput = {
   walkToken?: string | null
   nodes?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutRoadmapInput
   walkers?: Prisma.WalkerUncheckedCreateNestedManyWithoutRoadmapInput
+  journal?: Prisma.JournalPageUncheckedCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapCreateOrConnectWithoutThreadInput = {
@@ -681,6 +708,7 @@ export type RoadmapUpdateWithoutThreadInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
   nodes?: Prisma.RoadNodeUpdateManyWithoutRoadmapNestedInput
   walkers?: Prisma.WalkerUpdateManyWithoutRoadmapNestedInput
+  journal?: Prisma.JournalPageUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapUncheckedUpdateWithoutThreadInput = {
@@ -695,6 +723,7 @@ export type RoadmapUncheckedUpdateWithoutThreadInput = {
   walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nodes?: Prisma.RoadNodeUncheckedUpdateManyWithoutRoadmapNestedInput
   walkers?: Prisma.WalkerUncheckedUpdateManyWithoutRoadmapNestedInput
+  journal?: Prisma.JournalPageUncheckedUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapCreateWithoutNodesInput = {
@@ -709,6 +738,7 @@ export type RoadmapCreateWithoutNodesInput = {
   user: Prisma.UserCreateNestedOneWithoutRoadmapsInput
   thread: Prisma.ThreadCreateNestedOneWithoutRoadmapInput
   walkers?: Prisma.WalkerCreateNestedManyWithoutRoadmapInput
+  journal?: Prisma.JournalPageCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapUncheckedCreateWithoutNodesInput = {
@@ -723,6 +753,7 @@ export type RoadmapUncheckedCreateWithoutNodesInput = {
   updatedAt?: Date | string
   walkToken?: string | null
   walkers?: Prisma.WalkerUncheckedCreateNestedManyWithoutRoadmapInput
+  journal?: Prisma.JournalPageUncheckedCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapCreateOrConnectWithoutNodesInput = {
@@ -753,6 +784,7 @@ export type RoadmapUpdateWithoutNodesInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
   thread?: Prisma.ThreadUpdateOneRequiredWithoutRoadmapNestedInput
   walkers?: Prisma.WalkerUpdateManyWithoutRoadmapNestedInput
+  journal?: Prisma.JournalPageUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapUncheckedUpdateWithoutNodesInput = {
@@ -767,6 +799,7 @@ export type RoadmapUncheckedUpdateWithoutNodesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   walkers?: Prisma.WalkerUncheckedUpdateManyWithoutRoadmapNestedInput
+  journal?: Prisma.JournalPageUncheckedUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapCreateWithoutWalkersInput = {
@@ -781,6 +814,7 @@ export type RoadmapCreateWithoutWalkersInput = {
   user: Prisma.UserCreateNestedOneWithoutRoadmapsInput
   thread: Prisma.ThreadCreateNestedOneWithoutRoadmapInput
   nodes?: Prisma.RoadNodeCreateNestedManyWithoutRoadmapInput
+  journal?: Prisma.JournalPageCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapUncheckedCreateWithoutWalkersInput = {
@@ -795,6 +829,7 @@ export type RoadmapUncheckedCreateWithoutWalkersInput = {
   updatedAt?: Date | string
   walkToken?: string | null
   nodes?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutRoadmapInput
+  journal?: Prisma.JournalPageUncheckedCreateNestedManyWithoutRoadmapInput
 }
 
 export type RoadmapCreateOrConnectWithoutWalkersInput = {
@@ -825,6 +860,7 @@ export type RoadmapUpdateWithoutWalkersInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
   thread?: Prisma.ThreadUpdateOneRequiredWithoutRoadmapNestedInput
   nodes?: Prisma.RoadNodeUpdateManyWithoutRoadmapNestedInput
+  journal?: Prisma.JournalPageUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapUncheckedUpdateWithoutWalkersInput = {
@@ -839,6 +875,83 @@ export type RoadmapUncheckedUpdateWithoutWalkersInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nodes?: Prisma.RoadNodeUncheckedUpdateManyWithoutRoadmapNestedInput
+  journal?: Prisma.JournalPageUncheckedUpdateManyWithoutRoadmapNestedInput
+}
+
+export type RoadmapCreateWithoutJournalInput = {
+  id?: string
+  title?: string
+  description?: string | null
+  fromSlug?: string | null
+  fromAuthor?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  walkToken?: string | null
+  user: Prisma.UserCreateNestedOneWithoutRoadmapsInput
+  thread: Prisma.ThreadCreateNestedOneWithoutRoadmapInput
+  nodes?: Prisma.RoadNodeCreateNestedManyWithoutRoadmapInput
+  walkers?: Prisma.WalkerCreateNestedManyWithoutRoadmapInput
+}
+
+export type RoadmapUncheckedCreateWithoutJournalInput = {
+  id?: string
+  userId: string
+  threadId: string
+  title?: string
+  description?: string | null
+  fromSlug?: string | null
+  fromAuthor?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  walkToken?: string | null
+  nodes?: Prisma.RoadNodeUncheckedCreateNestedManyWithoutRoadmapInput
+  walkers?: Prisma.WalkerUncheckedCreateNestedManyWithoutRoadmapInput
+}
+
+export type RoadmapCreateOrConnectWithoutJournalInput = {
+  where: Prisma.RoadmapWhereUniqueInput
+  create: Prisma.XOR<Prisma.RoadmapCreateWithoutJournalInput, Prisma.RoadmapUncheckedCreateWithoutJournalInput>
+}
+
+export type RoadmapUpsertWithoutJournalInput = {
+  update: Prisma.XOR<Prisma.RoadmapUpdateWithoutJournalInput, Prisma.RoadmapUncheckedUpdateWithoutJournalInput>
+  create: Prisma.XOR<Prisma.RoadmapCreateWithoutJournalInput, Prisma.RoadmapUncheckedCreateWithoutJournalInput>
+  where?: Prisma.RoadmapWhereInput
+}
+
+export type RoadmapUpdateToOneWithWhereWithoutJournalInput = {
+  where?: Prisma.RoadmapWhereInput
+  data: Prisma.XOR<Prisma.RoadmapUpdateWithoutJournalInput, Prisma.RoadmapUncheckedUpdateWithoutJournalInput>
+}
+
+export type RoadmapUpdateWithoutJournalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromAuthor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  user?: Prisma.UserUpdateOneRequiredWithoutRoadmapsNestedInput
+  thread?: Prisma.ThreadUpdateOneRequiredWithoutRoadmapNestedInput
+  nodes?: Prisma.RoadNodeUpdateManyWithoutRoadmapNestedInput
+  walkers?: Prisma.WalkerUpdateManyWithoutRoadmapNestedInput
+}
+
+export type RoadmapUncheckedUpdateWithoutJournalInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  threadId?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromSlug?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  fromAuthor?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nodes?: Prisma.RoadNodeUncheckedUpdateManyWithoutRoadmapNestedInput
+  walkers?: Prisma.WalkerUncheckedUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapCreateManyUserInput = {
@@ -865,6 +978,7 @@ export type RoadmapUpdateWithoutUserInput = {
   thread?: Prisma.ThreadUpdateOneRequiredWithoutRoadmapNestedInput
   nodes?: Prisma.RoadNodeUpdateManyWithoutRoadmapNestedInput
   walkers?: Prisma.WalkerUpdateManyWithoutRoadmapNestedInput
+  journal?: Prisma.JournalPageUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapUncheckedUpdateWithoutUserInput = {
@@ -879,6 +993,7 @@ export type RoadmapUncheckedUpdateWithoutUserInput = {
   walkToken?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   nodes?: Prisma.RoadNodeUncheckedUpdateManyWithoutRoadmapNestedInput
   walkers?: Prisma.WalkerUncheckedUpdateManyWithoutRoadmapNestedInput
+  journal?: Prisma.JournalPageUncheckedUpdateManyWithoutRoadmapNestedInput
 }
 
 export type RoadmapUncheckedUpdateManyWithoutUserInput = {
@@ -901,11 +1016,13 @@ export type RoadmapUncheckedUpdateManyWithoutUserInput = {
 export type RoadmapCountOutputType = {
   nodes: number
   walkers: number
+  journal: number
 }
 
 export type RoadmapCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   nodes?: boolean | RoadmapCountOutputTypeCountNodesArgs
   walkers?: boolean | RoadmapCountOutputTypeCountWalkersArgs
+  journal?: boolean | RoadmapCountOutputTypeCountJournalArgs
 }
 
 /**
@@ -932,6 +1049,13 @@ export type RoadmapCountOutputTypeCountWalkersArgs<ExtArgs extends runtime.Types
   where?: Prisma.WalkerWhereInput
 }
 
+/**
+ * RoadmapCountOutputType without action
+ */
+export type RoadmapCountOutputTypeCountJournalArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.JournalPageWhereInput
+}
+
 
 export type RoadmapSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -948,6 +1072,7 @@ export type RoadmapSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   thread?: boolean | Prisma.ThreadDefaultArgs<ExtArgs>
   nodes?: boolean | Prisma.Roadmap$nodesArgs<ExtArgs>
   walkers?: boolean | Prisma.Roadmap$walkersArgs<ExtArgs>
+  journal?: boolean | Prisma.Roadmap$journalArgs<ExtArgs>
   _count?: boolean | Prisma.RoadmapCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["roadmap"]>
 
@@ -1000,6 +1125,7 @@ export type RoadmapInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   thread?: boolean | Prisma.ThreadDefaultArgs<ExtArgs>
   nodes?: boolean | Prisma.Roadmap$nodesArgs<ExtArgs>
   walkers?: boolean | Prisma.Roadmap$walkersArgs<ExtArgs>
+  journal?: boolean | Prisma.Roadmap$journalArgs<ExtArgs>
   _count?: boolean | Prisma.RoadmapCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type RoadmapIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1018,6 +1144,7 @@ export type $RoadmapPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     thread: Prisma.$ThreadPayload<ExtArgs>
     nodes: Prisma.$RoadNodePayload<ExtArgs>[]
     walkers: Prisma.$WalkerPayload<ExtArgs>[]
+    journal: Prisma.$JournalPagePayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1428,6 +1555,7 @@ export interface Prisma__RoadmapClient<T, Null = never, ExtArgs extends runtime.
   thread<T extends Prisma.ThreadDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ThreadDefaultArgs<ExtArgs>>): Prisma.Prisma__ThreadClient<runtime.Types.Result.GetResult<Prisma.$ThreadPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   nodes<T extends Prisma.Roadmap$nodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Roadmap$nodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoadNodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   walkers<T extends Prisma.Roadmap$walkersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Roadmap$walkersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$WalkerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  journal<T extends Prisma.Roadmap$journalArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Roadmap$journalArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$JournalPagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1913,6 +2041,30 @@ export type Roadmap$walkersArgs<ExtArgs extends runtime.Types.Extensions.Interna
   take?: number
   skip?: number
   distinct?: Prisma.WalkerScalarFieldEnum | Prisma.WalkerScalarFieldEnum[]
+}
+
+/**
+ * Roadmap.journal
+ */
+export type Roadmap$journalArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the JournalPage
+   */
+  select?: Prisma.JournalPageSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the JournalPage
+   */
+  omit?: Prisma.JournalPageOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.JournalPageInclude<ExtArgs> | null
+  where?: Prisma.JournalPageWhereInput
+  orderBy?: Prisma.JournalPageOrderByWithRelationInput | Prisma.JournalPageOrderByWithRelationInput[]
+  cursor?: Prisma.JournalPageWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.JournalPageScalarFieldEnum | Prisma.JournalPageScalarFieldEnum[]
 }
 
 /**

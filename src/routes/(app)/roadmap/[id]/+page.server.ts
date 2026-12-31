@@ -1,6 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { requireUser } from '#lib/server/guard.js';
+import { pagesOn } from '#lib/server/repositories/journal.js';
 import { projectOpenItems } from '#lib/server/repositories/items.js';
 import { publishState } from '#lib/server/repositories/published.js';
 import { addSteps, deleteRoad, ownRoad, tickRoad } from '#lib/server/repositories/roadmaps.js';
@@ -13,16 +14,18 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 	const { user } = await parent();
 	const road = z.uuid().safeParse(params.id).success ? await ownRoad(user.id, params.id) : null;
 	if (!road) error(404, 'Roadmap not found');
-	const [open, state, together] = await Promise.all([
+	const [open, state, together, pages] = await Promise.all([
 		projectOpenItems(user.id, road.threadId),
 		publishState(user.id, road.threadId),
-		company(user.id, road.id)
+		company(user.id, road.id),
+		pagesOn(user.id, road.id)
 	]);
 	return {
 		road,
 		questions: open.filter((i) => i.type === 'LOOP'),
 		published: !!state.slug,
-		together
+		together,
+		pages
 	};
 };
 

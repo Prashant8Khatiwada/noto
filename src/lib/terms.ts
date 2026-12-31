@@ -14,6 +14,10 @@ export const terms = {
 		label: 'Explore',
 		hint: 'Roads other people drew and published. Walk one, or make it yours.'
 	},
+	journal: {
+		label: 'Journal',
+		hint: 'What you wrote about the stops you reached: the story of your roads, to keep or to share.'
+	},
 	loops: {
 		label: 'Open loops',
 		one: 'open loop',

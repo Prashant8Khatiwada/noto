@@ -188,6 +188,12 @@ export type Walker = Prisma.WalkerModel
  */
 export type WalkTick = Prisma.WalkTickModel
 /**
+ * Model JournalPage
+ * What someone wrote about a stop they reached, on their own road or walking along another's.
+ * It outlives the road, so it keeps the names as they were.
+ */
+export type JournalPage = Prisma.JournalPageModel
+/**
  * Model WalkWave
  * The last time one waved at the other.
  */

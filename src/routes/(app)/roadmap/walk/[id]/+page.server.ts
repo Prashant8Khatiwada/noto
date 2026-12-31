@@ -1,6 +1,7 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import { z } from 'zod';
 import { requireUser } from '#lib/server/guard.js';
+import { pagesOn } from '#lib/server/repositories/journal.js';
 import { leaveRoad, tickWalk, walk } from '#lib/server/repositories/walking.js';
 import { idOf, waveAction } from '#lib/server/walk-actions.js';
 import type { Actions, PageServerLoad } from './$types';
@@ -10,7 +11,7 @@ export const load: PageServerLoad = async ({ parent, params }) => {
 	const { user } = await parent();
 	const road = await walk(user.id, idOf(params));
 	if (!road) error(404, 'You aren’t on this road');
-	return { road };
+	return { road, pages: await pagesOn(user.id, road.id) };
 };
 
 const tickSchema = z.object({ node: z.uuid(), on: z.enum(['0', '1']) });
