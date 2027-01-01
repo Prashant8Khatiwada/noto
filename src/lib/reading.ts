@@ -87,6 +87,27 @@ export const THEMES = [
 		}
 	},
 	{
+		// near black and no tint, white headings: like documentation in the dark
+		id: 'dark',
+		name: 'Dark',
+		colours: {
+			dark: true,
+			page: '#0c0d10',
+			box: '#16181f',
+			line: '#282b34',
+			ink: '#c8cbd2',
+			soft: '#9195a0',
+			link: '#5eaef7',
+			h1: '#ffffff',
+			h2: '#f4f6fa',
+			h3: '#e3e7ef',
+			bold: '#eef0f4',
+			italic: '#d6def0',
+			word: '#6cb2f5',
+			string: '#58c596'
+		}
+	},
+	{
 		id: 'dusk',
 		name: 'Dusk',
 		colours: {
@@ -104,26 +125,6 @@ export const THEMES = [
 			italic: '#d5bfd0',
 			word: '#e9a884',
 			string: '#bccb8c'
-		}
-	},
-	{
-		id: 'calm',
-		name: 'Calm',
-		colours: {
-			dark: true,
-			page: '#42382d',
-			box: '#4d4236',
-			line: '#655747',
-			ink: '#f5eada',
-			soft: '#cdbda7',
-			link: '#f0c08a',
-			h1: '#f7cb96',
-			h2: '#f0bfa8',
-			h3: '#dfcd92',
-			bold: '#fde6c4',
-			italic: '#e3cfdc',
-			word: '#f0b998',
-			string: '#cbd99e'
 		}
 	},
 	{
