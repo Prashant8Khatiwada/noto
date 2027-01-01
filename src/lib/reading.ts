@@ -25,7 +25,49 @@ type Colours = {
 export type Theme = { id: string; name: string; colours: Colours | null };
 
 export const THEMES = [
+	// shown three in a row: the app's own and the darkest, the light, the softer dark
 	{ id: 'app', name: 'Like the app', colours: null },
+	{
+		// near black and no tint, white headings: like documentation in the dark
+		id: 'dark',
+		name: 'Dark',
+		colours: {
+			dark: true,
+			page: '#0c0d10',
+			box: '#16181f',
+			line: '#282b34',
+			ink: '#c8cbd2',
+			soft: '#9195a0',
+			link: '#5eaef7',
+			h1: '#ffffff',
+			h2: '#f4f6fa',
+			h3: '#e3e7ef',
+			bold: '#eef0f4',
+			italic: '#d6def0',
+			word: '#6cb2f5',
+			string: '#58c596'
+		}
+	},
+	{
+		id: 'midnight',
+		name: 'Midnight',
+		colours: {
+			dark: true,
+			page: '#1b2132',
+			box: '#262e43',
+			line: '#39425b',
+			ink: '#d4daea',
+			soft: '#a2acc4',
+			link: '#9dbcf7',
+			h1: '#a9c4f8',
+			h2: '#c6b3f0',
+			h3: '#92d0d6',
+			bold: '#f0ddb0',
+			italic: '#e5b8d0',
+			word: '#bda9f2',
+			string: '#9bd3b0'
+		}
+	},
 	{
 		id: 'paper',
 		name: 'Paper',
@@ -87,24 +129,23 @@ export const THEMES = [
 		}
 	},
 	{
-		// near black and no tint, white headings: like documentation in the dark
-		id: 'dark',
-		name: 'Dark',
+		id: 'quiet',
+		name: 'Quiet',
 		colours: {
 			dark: true,
-			page: '#0c0d10',
-			box: '#16181f',
-			line: '#282b34',
-			ink: '#c8cbd2',
-			soft: '#9195a0',
-			link: '#5eaef7',
-			h1: '#ffffff',
-			h2: '#f4f6fa',
-			h3: '#e3e7ef',
-			bold: '#eef0f4',
-			italic: '#d6def0',
-			word: '#6cb2f5',
-			string: '#58c596'
+			page: '#3a3a3c',
+			box: '#454548',
+			line: '#5b5b60',
+			ink: '#efeff1',
+			soft: '#c0c0c6',
+			link: '#b4cbea',
+			h1: '#f3e3c6',
+			h2: '#c4d8e6',
+			h3: '#cfd9b8',
+			bold: '#fbf3df',
+			italic: '#e2cbd6',
+			word: '#cfc1ea',
+			string: '#c0d8b0'
 		}
 	},
 	{
@@ -128,26 +169,6 @@ export const THEMES = [
 		}
 	},
 	{
-		id: 'quiet',
-		name: 'Quiet',
-		colours: {
-			dark: true,
-			page: '#3a3a3c',
-			box: '#454548',
-			line: '#5b5b60',
-			ink: '#efeff1',
-			soft: '#c0c0c6',
-			link: '#b4cbea',
-			h1: '#f3e3c6',
-			h2: '#c4d8e6',
-			h3: '#cfd9b8',
-			bold: '#fbf3df',
-			italic: '#e2cbd6',
-			word: '#cfc1ea',
-			string: '#c0d8b0'
-		}
-	},
-	{
 		id: 'forest',
 		name: 'Forest',
 		colours: {
@@ -165,26 +186,6 @@ export const THEMES = [
 			italic: '#b6d2e2',
 			word: '#8fcbdc',
 			string: '#cbd48e'
-		}
-	},
-	{
-		id: 'midnight',
-		name: 'Midnight',
-		colours: {
-			dark: true,
-			page: '#1b2132',
-			box: '#262e43',
-			line: '#39425b',
-			ink: '#d4daea',
-			soft: '#a2acc4',
-			link: '#9dbcf7',
-			h1: '#a9c4f8',
-			h2: '#c6b3f0',
-			h3: '#92d0d6',
-			bold: '#f0ddb0',
-			italic: '#e5b8d0',
-			word: '#bda9f2',
-			string: '#9bd3b0'
 		}
 	}
 ] as const satisfies Theme[];
