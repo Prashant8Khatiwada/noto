@@ -28,7 +28,7 @@
 	import * as Popover from '#lib/components/ui/popover/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { minutesFor, outlineOf, placesOf, sumOf, weigh, withoutContents } from '#lib/docs.js';
-	import { frameUrl } from '#lib/framing.js';
+	import { videoOf } from '#lib/video.js';
 	import { cn } from '#lib/utils.js';
 	import { progress, raceOf, spent, ticking } from '#lib/reading-clock.js';
 	import { PaceMeter } from '#lib/pace.js';
@@ -43,10 +43,11 @@
 	import ReadingTime from './ReadingTime.svelte';
 	import { textStyle, themeStyle } from '#lib/reading.js';
 	import { loadLook, look, setLook } from './look.svelte.js';
-	import { canShow, read, reader, textOf, type Place } from './reader.svelte.js';
+	import { aboutVideo, canShow, read, reader, textOf, type Place } from './reader.svelte.js';
 	import TextSize from './TextSize.svelte';
 	import PdfPages from './PdfPages.svelte';
 	import Themes from './Themes.svelte';
+	import VideoPlayer from './VideoPlayer.svelte';
 
 	const now = $derived(reader.stack.at(-1));
 	type Text = { title: string; text: string; filesBase?: string; plainTags?: boolean };
@@ -68,6 +69,15 @@
 		});
 		return () => (live = false);
 	});
+	/** a video that's only an address in the text goes by the title its site gives */
+	let titled = $state('');
+	$effect(() => {
+		titled = '';
+		if (now?.kind !== 'video' || (now.title && !/^https?:/.test(now.title))) return;
+		let live = true;
+		void aboutVideo(now.url).then((a) => live && (titled = a?.title ?? ''));
+		return () => (live = false);
+	});
 	const whole = $derived<Text | null>(
 		now?.kind === 'text' ? now : now?.kind === 'site' && typeof site === 'object' ? site : null
 	);
@@ -77,8 +87,7 @@
 	const find = $derived(placesOf(text?.text ?? ''));
 	// ---- marks and time: only for who is signed in
 	const doc = $derived.by(() => {
-		if (!app.data.user || !reader.open || !now || now.kind === 'picture' || now.kind === 'pdf')
-			return '';
+		if (!app.data.user || !reader.open || (now?.kind !== 'text' && now?.kind !== 'site')) return '';
 		if (now.kind === 'text')
 			return now.doc ?? `text:${hashed(`${now.title}\n${now.text.slice(0, 300)}`)}`;
 		return site === 'frame' || typeof site === 'object' ? `site:${hashed(now.url)}` : '';
@@ -433,20 +442,28 @@
 	// asked before the click, so that it opens at once
 	function onpointerover(e: PointerEvent) {
 		const a = linkOf(e);
-		if (a) void canShow(a.href);
+		if (a) void (videoOf(a.href) ? aboutVideo(a.href) : canShow(a.href));
 	}
 	function onclick(e: MouseEvent) {
 		if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 		const picture =
 			e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[data-picture]');
 		const pdf = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[data-pdf]');
-		const a = picture || pdf || linkOf(e);
+		const video =
+			e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[data-video]');
+		const a = picture || pdf || video || linkOf(e);
 		if (!a) return;
 		e.preventDefault();
 		e.stopPropagation();
 		if (picture)
 			read({ kind: 'picture', title: a.querySelector('img')?.alt || 'Picture', url: a.href });
 		else if (pdf) read({ kind: 'pdf', title: pdf.dataset.pdf || 'PDF', url: a.href });
+		else if (video)
+			read({
+				kind: 'video',
+				title: video.dataset.video ?? '',
+				url: a.href
+			});
 		else read({ kind: 'site', title: a.textContent?.trim() || host(a.href), url: a.href });
 	}
 	afterNavigate(({ to }) => {
@@ -477,7 +494,11 @@
 	>
 		<ExternalLink />
 		<span class={cn(!main && 'max-sm:sr-only')}>
-			{now?.kind === 'site' ? 'Visit the site' : 'Open in a new tab'}
+			{now?.kind === 'site'
+				? 'Visit the site'
+				: now?.kind === 'video' && !videoOf(now.url)?.file
+					? `Watch on ${videoOf(now.url)?.site}`
+					: 'Open in a new tab'}
 		</span>
 	</Button>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -534,9 +555,9 @@
 				<Dialog.Title
 					class={cn('min-w-0 truncate text-[15px] font-semibold', started && 'max-sm:sr-only')}
 				>
-					{now.title}
+					{titled || now.title || 'Video'}
 				</Dialog.Title>
-				{#if now.kind === 'site'}
+				{#if now.kind === 'site' || now.kind === 'video'}
 					<span class="shrink-0 text-[13px] text-muted-foreground max-sm:hidden">
 						{host(now.url)}
 					</span>
@@ -784,6 +805,8 @@
 				>
 					<PdfPages url={now.url} />
 				</div>
+			{:else if now.kind === 'video'}
+				{#key now.url}<VideoPlayer url={now.url} title={titled || now.title} />{/key}
 			{:else if text}
 				<div class="flex min-h-0 flex-1">
 					{#if contents.length}
@@ -852,7 +875,7 @@
 					<!-- it may run its own scripts, but can't take this page anywhere -->
 					<iframe
 						bind:this={framed}
-						src={frameUrl(now.url)}
+						src={now.url}
 						title={now.title}
 						class="size-full border-0"
 						sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"

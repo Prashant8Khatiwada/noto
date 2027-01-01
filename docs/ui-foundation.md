@@ -319,8 +319,14 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
 - **A PDF** is a card with its first page, its name and how many pages it has (`PdfCard`, `#lib/pdf.ts`),
   on a line of its own like a picture. A click opens its pages in the reader (`PdfPages`), where words can
   be copied and links open over it. Nothing of it is counted as reading yet.
-- **A file and the words with it are one note**: a line with only files goes with the line above it, or else
-  with the one below (`parseCapture`). Only an empty line keeps them apart.
+- **A video** is found by its link (`videoOf` in `#lib/video.ts`: YouTube, Vimeo, Loom, TED, Streamable, and
+  files like .mp4). Alone on its line, or as a bare address at either end of one, it's a card with its picture,
+  title and length (`VideoCard`); inside a sentence and in lists it stays a link with a small play sign. On a
+  step it says "Watch here". A click plays it in the reader (`VideoPlayer`), and nothing of it is counted as
+  reading. To add a site, add it to `SITES`; the server only asks those for titles (`/frame/video`).
+- **A file or video and the words with it are one note**: a line with only files, or a video's address, goes
+  with the line above it, or else with the one below (`parseCapture`). Only an empty line keeps them apart.
+  A list of videos stays one note for each.
 
 ## Showing people around
 

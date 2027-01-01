@@ -1,9 +1,20 @@
 <script lang="ts">
 	// Shows a note's text with its Markdown formatting. Built from elements, never raw HTML.
-	import { isSimple, parseMarkdown, pdfOf, pictureStyle, type Inline } from '#lib/markdown.js';
+	import {
+		isSimple,
+		parseMarkdown,
+		pdfOf,
+		pictureStyle,
+		plain,
+		videoCard,
+		type Inline
+	} from '#lib/markdown.js';
+	import { videoOf } from '#lib/video.js';
+	import Play from '@lucide/svelte/icons/play';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import CodeBlock from './CodeBlock.svelte';
 	import PdfCard from './PdfCard.svelte';
+	import VideoCard from './VideoCard.svelte';
 	import { cn } from '#lib/utils.js';
 	import { resolve } from '$app/paths';
 
@@ -28,24 +39,27 @@
 	} = $props();
 	const file = (url: string) => (url.startsWith('/files/') ? filesBase + url.slice(7) : url);
 	const blocks = $derived(parseMarkdown(text));
+	const isCard = (nodes: Inline[], i: number) =>
+		!!nodes[i] && (!!pdfOf(nodes[i]) || videoCard(nodes, i) !== null);
 	/** Is there text right before or after a picture? It gets a line of its own; pictures share one. */
 	function words(nodes: Inline[], i: number, step: 1 | -1) {
-		let at = nodes[i + step];
-		if (at?.t === 'text' && !at.v.trim()) at = nodes[i + 2 * step];
-		return !!at && at.t !== 'img' && !pdfOf(at);
+		let to = i + step;
+		const next = nodes[to];
+		if (next?.t === 'text' && !next.v.trim()) to += step;
+		return !!nodes[to] && nodes[to].t !== 'img' && !isCard(nodes, to);
 	}
-	/** A PDF's card has a line of its own already: no break between it and the next line. */
+	/** A card has a line of its own already: no break between it and the next line. */
 	function besideCard(rows: Inline[][], i: number) {
 		const seen = (row: Inline[]) => row.filter((n) => n.t !== 'text' || n.v.trim());
-		const last = seen(rows[i - 1]).at(-1);
-		const first = seen(rows[i])[0];
-		return !!((last && pdfOf(last)) || (first && pdfOf(first)));
+		const above = seen(rows[i - 1]);
+		return isCard(above, above.length - 1) || isCard(seen(rows[i]), 0);
 	}
 </script>
 
 <!-- eslint-disable svelte/no-navigation-without-resolve -- links to other sites, not app routes -->
 {#snippet inline(
-	nodes: Inline[]
+	nodes: Inline[],
+	cards = false
 )}{#each nodes as n, i (i)}{#if n.t === 'text'}{n.v}{:else if n.t === 'code'}<code
 				class="rounded bg-muted px-1 py-0.5 font-mono text-[0.85em]"
 			>
@@ -67,14 +81,22 @@
 				</a>{:else}{@render inline(n.c)}{/if}{:else if n.t === 'link' && pdfOf(n)}<PdfCard
 				href={file(n.href)}
 				name={pdfOf(n) ?? ''}
-			/>{:else if n.t === 'link'}<a
+			/>{:else if n.t === 'link' && cards && videoCard(nodes, i) !== null}<VideoCard
+				href={n.href}
+				name={videoCard(nodes, i) ?? ''}
+			/>{:else if n.t === 'link'}{@const video = !!videoOf(n.href)}<a
 				href={file(n.href)}
 				target="_blank"
 				rel="noopener noreferrer nofollow"
+				data-video={video ? plain(n.c) : undefined}
+				title={video ? 'Play it here' : undefined}
 				class="text-primary underline decoration-primary/30 underline-offset-2 hover:decoration-primary"
 				onclick={(e) => e.stopPropagation()}
 			>
-				{@render inline(n.c)}
+				{#if video}<Play
+						class="mr-1 inline size-[0.85em] fill-current align-[-0.05em]"
+						aria-hidden="true"
+					/>{/if}{@render inline(n.c)}
 			</a>{:else if n.t === 'img'}{#if words(nodes, i, -1)}<br />{/if}<a
 				href={file(n.src)}
 				target="_blank"
@@ -105,10 +127,10 @@
 			</a>{/if}{/each}{/snippet}
 
 {#snippet lines(rows: Inline[][])}{#each rows as row, i (i)}{#if i && !besideCard(rows, i)}<br
-			/>{/if}{@render inline(row)}{/each}{/snippet}
+			/>{/if}{@render inline(row, true)}{/each}{/snippet}
 
 {#if isSimple(blocks) && blocks[0].t === 'p' && !doc}
-	<p class={cn('break-words', className)}>{@render inline(blocks[0].lines[0])}</p>
+	<p class={cn('break-words', className)}>{@render inline(blocks[0].lines[0], true)}</p>
 {:else}
 	<div
 		class={cn('grid grid-cols-[minmax(0,1fr)] gap-2 break-words', doc && 'doc gap-5', className)}

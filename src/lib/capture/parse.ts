@@ -10,6 +10,7 @@
 
 import { fenceEnds, fenceStart, type Fence } from '#lib/markdown.js';
 import { addDays, isDay, type Day } from '#lib/utils/day.js';
+import { videoOf } from '#lib/video.js';
 
 export type ItemKind = 'NOTE' | 'TODO' | 'LOOP';
 
@@ -154,7 +155,13 @@ const LIST_LINE = /^\s*(?:[-*•+]\s+(?!\[\s?\])|\d+[.)]\s+|>\s?|\|)/;
 
 /** A line with nothing on it but files and pictures that were attached. */
 const ONLY_FILES = /^(?:!?\[[^\]\n]*\]\(\/files\/[0-9a-f-]{36}(?:\s+"[^"\n]*")?\)\s*)+$/;
-const onlyFiles = (body: string) => body.split('\n').every((l) => ONLY_FILES.test(l.trim()));
+/** ... or with nothing but the address of a video */
+const isVideo = (line: string) => !/\s/.test(line.trim()) && !!videoOf(line.trim());
+const onlyFiles = (body: string) =>
+	body.split('\n').every((l) => ONLY_FILES.test(l.trim()) || isVideo(l));
+/** Does this line go with the words above it? A list of videos stays one note for each. */
+const goesWith = (body: string, line: string) =>
+	ONLY_FILES.test(line.trim()) || (isVideo(line) && !body.split(/\s/).some(isVideo));
 
 /** Does a line after an empty one still belong to the note that began with a heading? */
 function continues(body: string, line: string, level: number): boolean {
@@ -175,7 +182,8 @@ function continues(body: string, line: string, level: number): boolean {
  *     Markdown too, so a pasted document stays one note, its checklists too; "[]", "?" or a plain line after a
  *     short note is the next thing
  *   - a ``` code block stays whole, and nothing inside it is read as #tags or @dates
- *   - a line with only attached files belongs to the line above it, or else to the one below
+ *   - a line with only attached files, or a video's address, belongs to the line above it, or
+ *     else to the one below
  *   - list, quote and table lines ("- ", "1. ", "> ", "| ") right under a note join that note
  */
 export function parseCapture(input: string, today: Day): ParsedItem[] {
@@ -244,7 +252,7 @@ export function parseCapture(input: string, today: Day): ParsedItem[] {
 			parent.body += `\n${raw.trimEnd()}`;
 			continue;
 		}
-		if (parent && close && ONLY_FILES.test(raw.trim())) {
+		if (parent && close && goesWith(parent.body, raw)) {
 			// a to-do or question is one line
 			parent.body += `${parent.type === 'NOTE' ? '\n' : ' '}${raw.trim()}`;
 			continue;
@@ -258,7 +266,7 @@ export function parseCapture(input: string, today: Day): ParsedItem[] {
 			item.type = 'NOTE';
 			docOpen = true;
 		}
-		if (parent && close && parent.type === 'NOTE' && onlyFiles(parent.body)) {
+		if (parent && close && parent.type === 'NOTE' && onlyFiles(parent.body) && !isVideo(raw)) {
 			// the files came first; a title stays at the top
 			if (item.type !== 'NOTE') item.body += ` ${parent.body.replaceAll('\n', ' ')}`;
 			else if (heading) item.body += `\n${parent.body}`;

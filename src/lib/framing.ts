@@ -21,16 +21,3 @@ export function mayFrame(
 		);
 	return !all(headers['x-frame-options']).some((v) => v.trim() && !/^allowall$/i.test(v.trim()));
 }
-
-/** The address to show for a link: a video has a page of its own for being shown elsewhere. */
-export function frameUrl(raw: string): string {
-	const url = new URL(raw);
-	const host = url.hostname.replace(/^(www|m)\./, '');
-	const id =
-		host === 'youtu.be'
-			? url.pathname.slice(1)
-			: host === 'youtube.com' && url.pathname === '/watch'
-				? url.searchParams.get('v')
-				: null;
-	return id && /^[\w-]{6,20}$/.test(id) ? `https://www.youtube-nocookie.com/embed/${id}` : raw;
-}

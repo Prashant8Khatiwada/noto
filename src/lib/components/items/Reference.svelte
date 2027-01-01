@@ -20,6 +20,7 @@
 		type StopResources
 	} from '#lib/reference.js';
 	import { cn } from '#lib/utils.js';
+	import { videoOf } from '#lib/video.js';
 	import NoteDialog from './NoteDialog.svelte';
 	import { isHidden } from './undo.svelte.js';
 
@@ -116,6 +117,7 @@
 											href={l.href}
 											target="_blank"
 											rel="noopener noreferrer nofollow"
+											data-video={videoOf(l.href) ? l.label : undefined}
 											title="{l.label} · {l.host}"
 											class="block truncate py-1.5 pr-4 pl-10 text-muted-foreground hover:text-foreground hover:underline"
 										>
@@ -212,6 +214,7 @@
 										href={l.href}
 										target="_blank"
 										rel="noopener noreferrer nofollow"
+										data-video={videoOf(l.href) ? l.label : undefined}
 										class="block px-4 py-3 hover:bg-muted/30"
 									>
 										<span class="block truncate text-[15px] font-medium">{l.label}</span>

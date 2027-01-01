@@ -5,7 +5,8 @@ import {
 	parseInline,
 	parseMarkdown,
 	looksLikeMarkdown,
-	pdfOf
+	pdfOf,
+	videoCard
 } from './markdown.js';
 
 describe('inline', () => {
@@ -198,4 +199,22 @@ it('knows a PDF of our own', () => {
 	expect(of(`[Guide.PDF](/files/${id})`)).toBe('Guide.PDF');
 	expect(of(`[notes.txt](/files/${id})`)).toBeNull();
 	expect(of('[a.pdf](https://a.example/a.pdf)')).toBeNull();
+});
+
+it('gives a video a card where it does not break a sentence', () => {
+	const url = 'https://youtu.be/dQw4w9WgXcQ';
+	const of = (md: string) => {
+		const nodes = parseInline(md);
+		return videoCard(
+			nodes,
+			nodes.findIndex((n) => n.t === 'link')
+		);
+	};
+	expect(of(url)).toBe('');
+	expect(of(`Watch ${url}`)).toBe('');
+	expect(of(`${url} is good`)).toBe('');
+	expect(of(`[The talk](${url})`)).toBe('The talk');
+	expect(of(`See ${url} first`)).toBeNull();
+	expect(of(`See [the talk](${url})`)).toBeNull();
+	expect(of('https://example.com')).toBeNull();
 });
