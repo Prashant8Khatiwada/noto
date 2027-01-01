@@ -1,10 +1,13 @@
 <script lang="ts">
-	// Under a link to another site, as one quiet line: read it here, or go there.
+	// Under a link to another site, as one quiet line: read it here (a video: watch it), or go there.
 	import BookOpen from '@lucide/svelte/icons/book-open';
+	import Play from '@lucide/svelte/icons/play';
 	import ExternalLink from '@lucide/svelte/icons/external-link';
-	import { canShow, read } from './reader.svelte.js';
+	import { videoOf } from '#lib/video.js';
+	import { aboutVideo, canShow, read } from './reader.svelte.js';
 
 	let { url, title }: { url: string; title: string } = $props();
+	const video = $derived(!!videoOf(url));
 	const host = $derived(URL.canParse(url) ? new URL(url).hostname.replace(/^www\./, '') : url);
 </script>
 
@@ -12,10 +15,14 @@
 	<button
 		type="button"
 		class="flex shrink-0 items-center gap-1.5 rounded-sm py-1 font-medium text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-ring/50"
-		onpointerenter={() => void canShow(url)}
+		onpointerenter={() => void (video ? aboutVideo(url) : canShow(url))}
 		onclick={() => read({ kind: 'site', title, url })}
 	>
-		<BookOpen class="size-3.5" aria-hidden="true" /> Read here
+		{#if video}
+			<Play class="size-3.5" aria-hidden="true" /> Watch here
+		{:else}
+			<BookOpen class="size-3.5" aria-hidden="true" /> Read here
+		{/if}
 	</button>
 	<!-- eslint-disable svelte/no-navigation-without-resolve -- another site -->
 	<a

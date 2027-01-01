@@ -1,6 +1,7 @@
 // A small Markdown reader for notes: headings, lists, checklists, quotes, code blocks,
 // tables, dividers, **bold**, *italic*, ~~struck~~, `code` and links. It returns a tree
 // that Markdown.svelte renders as elements, never as raw HTML.
+import { videoOf } from './video.js';
 
 /** w and h: how large it was shown on the page it was copied from */
 export type Picture = { src: string; alt: string; w?: number; h?: number };
@@ -27,9 +28,25 @@ export function pdfName(href: string, label: string): string | null {
 		? label.trim()
 		: null;
 }
-const plain = (nodes: Inline[]): string =>
+/** What it says, without how it looks. */
+export const plain = (nodes: Inline[]): string =>
 	nodes.map((n) => ('c' in n ? plain(n.c) : 'v' in n ? n.v : '')).join('');
 export const pdfOf = (n: Inline) => (n.t === 'link' ? pdfName(n.href, plain(n.c)) : null);
+/**
+ * A link to a video gets a card when it's alone on its line, or when a bare address begins or
+ * ends it. In the middle of a sentence it stays a link. Its name, '' without one; or null.
+ */
+export function videoCard(nodes: Inline[], i: number): string | null {
+	const n = nodes[i];
+	if (n?.t !== 'link' || !videoOf(n.href)) return null;
+	const words = (some: Inline[]) => some.some((s) => s.t !== 'text' || !!s.v.trim());
+	const before = words(nodes.slice(0, i));
+	const after = words(nodes.slice(i + 1));
+	const name = plain(n.c).trim();
+	const bare = name === n.href || /^https?:\/\/\S+$/.test(name);
+	if (before && after) return null;
+	return bare ? '' : before || after ? null : name;
+}
 
 export type Align = 'left' | 'center' | 'right' | null;
 export type Block =

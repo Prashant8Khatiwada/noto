@@ -2,7 +2,7 @@
 import { resolve } from '$app/paths';
 import { splitDocument } from '#lib/docs.js';
 import { articleFrom } from '#lib/editor/from-html.js';
-import { frameUrl } from '#lib/framing.js';
+import { videoOf, type AboutVideo } from '#lib/video.js';
 
 export type Reading =
 	| {
@@ -18,7 +18,8 @@ export type Reading =
 	  }
 	| { kind: 'site'; title: string; url: string }
 	| { kind: 'picture'; title: string; url: string }
-	| { kind: 'pdf'; title: string; url: string };
+	| { kind: 'pdf'; title: string; url: string }
+	| { kind: 'video'; title: string; url: string };
 
 /** One on top of the other: a link in a text opens over it, and Back leads to the text. */
 export const reader = $state({
@@ -35,7 +36,8 @@ export type Place = { part: number; into: number };
 export function read(what: Reading) {
 	reader.away = null;
 	if (!reader.open) reader.stack = reader.reading = [];
-	reader.stack.push(what);
+	// a link to a video is played, wherever it was clicked
+	reader.stack.push(what.kind === 'site' && videoOf(what.url) ? { ...what, kind: 'video' } : what);
 	reader.open = true;
 }
 
@@ -47,7 +49,7 @@ const asked = new Map<string, Promise<boolean>>();
 export function canShow(url: string): Promise<boolean> {
 	const before = asked.get(url);
 	if (before) return before;
-	const answer = fetch(`${resolve('/frame')}?url=${encodeURIComponent(frameUrl(url))}`)
+	const answer = fetch(`${resolve('/frame')}?url=${encodeURIComponent(url)}`)
 		.then(async (r) => {
 			if (!r.ok) throw new Error('Not now');
 			return ((await r.json()) as { ok: boolean }).ok;
@@ -57,6 +59,26 @@ export function canShow(url: string): Promise<boolean> {
 			return false;
 		});
 	asked.set(url, answer);
+	return answer;
+}
+
+// eslint-disable-next-line svelte/prefer-svelte-reactivity
+const videos = new Map<string, Promise<AboutVideo | null>>();
+/** The title and picture of a video; null when its site doesn't tell. */
+export function aboutVideo(url: string): Promise<AboutVideo | null> {
+	if (!videoOf(url)?.about) return Promise.resolve(null);
+	const before = videos.get(url);
+	if (before) return before;
+	const answer = fetch(`${resolve('/frame/video')}?url=${encodeURIComponent(url)}`)
+		.then(async (r) => {
+			if (!r.ok) throw new Error('Not now');
+			return ((await r.json()) as { about: AboutVideo | null }).about;
+		})
+		.catch(() => {
+			videos.delete(url);
+			return null;
+		});
+	videos.set(url, answer);
 	return answer;
 }
 

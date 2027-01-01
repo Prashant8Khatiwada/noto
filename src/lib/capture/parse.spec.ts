@@ -237,3 +237,22 @@ describe('wholeNote', () => {
 		expect(wholeNote(' \n ')).toEqual([]);
 	});
 });
+
+describe('the address of a video', () => {
+	const bodies = (t: string) => parseCapture(t, today).map((i) => i.body);
+	const a = 'https://youtu.be/dQw4w9WgXcQ';
+	const b = 'https://vimeo.com/76979871';
+	it('is one note with the words next to it', () => {
+		expect(bodies(`${a}\nWatch it tonight`)).toEqual([`${a}\nWatch it tonight`]);
+		expect(bodies(`Watch it tonight\n${a}`)).toEqual([`Watch it tonight\n${a}`]);
+		expect(bodies(`[] Watch it\n${a}`)).toEqual([`Watch it ${a}`]);
+		expect(bodies(`${a}\n\nBuy milk`)).toEqual([a, 'Buy milk']);
+	});
+	it('stays one note each in a list of them', () => {
+		expect(bodies(`${a}\n${b}`)).toEqual([a, b]);
+		expect(bodies(`First\n${a}\n${b}`)).toEqual([`First\n${a}`, b]);
+	});
+	it('is not any other link', () => {
+		expect(bodies('https://example.com\nBuy milk')).toEqual(['https://example.com', 'Buy milk']);
+	});
+});

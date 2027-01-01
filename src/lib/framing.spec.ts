@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { frameUrl, mayFrame } from './framing.js';
+import { mayFrame } from './framing.js';
 
 const us = 'https://sketchroad.com';
 const csp = (v: string | string[]) => mayFrame({ 'content-security-policy': v }, us);
@@ -21,11 +21,5 @@ describe('sites inside the reader', () => {
 		expect(
 			mayFrame({ 'x-frame-options': 'DENY', 'content-security-policy': 'frame-ancestors *' }, us)
 		).toBe(true);
-	});
-	it('shows a video by its own page', () => {
-		const shown = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ';
-		expect(frameUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=4')).toBe(shown);
-		expect(frameUrl('https://youtu.be/dQw4w9WgXcQ')).toBe(shown);
-		expect(frameUrl('https://docs.python.org/3/')).toBe('https://docs.python.org/3/');
 	});
 });
