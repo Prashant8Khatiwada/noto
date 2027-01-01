@@ -270,7 +270,9 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
   with the length of the text: "4 of 51 min" (`progress`). The race can be hidden, and the time
   turned off, under Settings → Reading.
 - **To start** is one bar at the bottom of the reader (`data-begin`), where everything it says
-  appears: "Start reading", "Continue reading" when it was begun, "Read again" once it was finished.
+  appears: "Start reading", "Continue reading" when it was begun. Once it was finished it says how that went
+  ("Finished today in 15 min", against the time expected, and the pace),
+  with a quiet "Read again". Never that button with only the length beside it.
 - **Finished** (`reader/Finish.svelte`, `ReadFinish`): "Done" stands at the end of every text, never in
   the head. It first tells how it went, and only "Yes, finished" saves. The steps the text is for can
   be ticked with it, then what was learned goes to the journal when the stop is done, else into a

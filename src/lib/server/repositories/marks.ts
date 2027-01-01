@@ -1,5 +1,12 @@
 import type { z } from 'zod';
-import type { finishSchema, Mark, markSchema, StoppedAt, timeSchema } from '#lib/marks.js';
+import type {
+	Finished,
+	finishSchema,
+	Mark,
+	markSchema,
+	StoppedAt,
+	timeSchema
+} from '#lib/marks.js';
 import { db } from '#lib/server/db/client.js';
 import type { Prisma } from '#lib/server/generated/prisma/client.js';
 import { beginText, learnFrom } from '#lib/server/repositories/pace.js';
@@ -12,7 +19,7 @@ const MOST = 500;
 const DAY = 24 * 60 * 60;
 
 export async function marksOn(userId: string, doc: string) {
-	const [marks, time, place, finished] = await Promise.all([
+	const [marks, time, place, finished, last] = await Promise.all([
 		db.readMark.findMany({
 			where: { userId, doc },
 			orderBy: { start: 'asc' },
@@ -31,13 +38,20 @@ export async function marksOn(userId: string, doc: string) {
 			where: { userId_doc: { userId, doc } },
 			select: { start: true, quote: true, into: true }
 		}),
-		db.readFinish.aggregate({ where: { userId, doc }, _sum: { seconds: true }, _count: true })
+		db.readFinish.aggregate({ where: { userId, doc }, _sum: { seconds: true }, _count: true }),
+		db.readFinish.findFirst({
+			where: { userId, doc },
+			orderBy: { finishedAt: 'desc' },
+			select: { seconds: true, finishedAt: true }
+		})
 	]);
 	return {
 		marks: marks as Mark[],
 		/** this time: what was finished before doesn't count */
 		seconds: Math.max(0, (time._sum.seconds ?? 0) - (finished._sum.seconds ?? 0)),
 		times: finished._count,
+		/** how the last time went */
+		last: last && { seconds: last.seconds, at: last.finishedAt.toISOString() },
 		place
 	};
 }
@@ -114,9 +128,10 @@ export async function finishReading(userId: string, f: z.infer<typeof finishSche
 		const all = (await tx.readTime.aggregate(sum))._sum.seconds ?? 0;
 		const before = (await tx.readFinish.aggregate(sum))._sum.seconds ?? 0;
 		const seconds = Math.max(0, all - before);
-		await tx.readFinish.create({ data: { userId, doc, title, seconds } });
+		const { finishedAt } = await tx.readFinish.create({ data: { userId, doc, title, seconds } });
 		await tx.readPlace.deleteMany({ where: { userId, doc } });
-		return { seconds, pace: await learnFrom(tx, userId, doc) };
+		const last: Finished = { seconds, at: finishedAt.toISOString() };
+		return { last, pace: await learnFrom(tx, userId, doc) };
 	});
 }
 
@@ -187,7 +202,7 @@ export async function forgetGone(tx: Prisma.TransactionClient, userId: string) {
 /** For the list of what there is to read: by note, and the last seven days in all. */
 export async function readingSoFar(userId: string, noteIds: string[], today: Day) {
 	const doc = { in: noteIds.map((id) => `note:${id}`) };
-	const [marks, times, finished, week] = await Promise.all([
+	const [marks, times, finished, latest, week] = await Promise.all([
 		db.readMark.groupBy({ by: ['doc'], where: { userId, doc }, _count: true }),
 		db.readTime.groupBy({ by: ['doc'], where: { userId, doc }, _sum: { seconds: true } }),
 		db.readFinish.groupBy({
@@ -195,6 +210,12 @@ export async function readingSoFar(userId: string, noteIds: string[], today: Day
 			where: { userId, doc },
 			_sum: { seconds: true },
 			_count: true
+		}),
+		db.readFinish.findMany({
+			where: { userId, doc },
+			distinct: ['doc'],
+			orderBy: [{ doc: 'asc' }, { finishedAt: 'desc' }],
+			select: { doc: true, seconds: true }
 		}),
 		db.readTime.aggregate({
 			where: { userId, day: { gte: dayToDate(addDays(today, -6)) } },
@@ -211,7 +232,9 @@ export async function readingSoFar(userId: string, noteIds: string[], today: Day
 				/** this time */
 				seconds: Math.max(0, all - (done?._sum.seconds ?? 0)),
 				/** read to the end so often */
-				times: done?._count ?? 0
+				times: done?._count ?? 0,
+				/** in so many seconds, the last time */
+				took: latest.find((f) => f.doc === `note:${id}`)?.seconds ?? 0
 			};
 		}
 	};

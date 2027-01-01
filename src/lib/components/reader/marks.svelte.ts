@@ -1,7 +1,7 @@
 // The marks of the text that's open, and how long it was read before. Shown at once, saved behind.
 import { resolve } from '$app/paths';
 import { toast } from 'svelte-sonner';
-import type { Mark, Marker, StoppedAt } from '#lib/marks.js';
+import type { Finished, Mark, Marker, StoppedAt } from '#lib/marks.js';
 import type { Pace, Read } from '#lib/pace.js';
 import { beginText, setPace } from './pace.svelte.js';
 
@@ -17,6 +17,8 @@ export const marks = $state({
 	seconds: 0,
 	/** read to the end so often */
 	times: 0,
+	/** how the last of them went */
+	last: null as Finished | null,
 	/** it was asked for, whether it came or not */
 	tried: false,
 	/** just finished: there's no place to come back to */
@@ -105,13 +107,15 @@ export async function finishRead(doc: string, title: string) {
 		body: JSON.stringify({ doc, title })
 	});
 	if (!res.ok || res.redirected) throw new Error('Not saved');
-	setPace(((await res.json()) as { pace: Pace }).pace);
+	const { pace, last } = (await res.json()) as { pace: Pace; last: Finished };
+	setPace(pace);
 	places.set(doc, null);
 	marks.saved++;
 	if (marks.doc !== doc) return;
 	marks.over = true;
 	marks.seconds = 0;
 	marks.times++;
+	marks.last = last;
 }
 
 /** What belongs to this text; `doc` '' = nobody is signed in, or it's a picture. */
@@ -125,7 +129,8 @@ export function openMarks(doc: string, title: string): () => void {
 		place: null,
 		list: [],
 		seconds: 0,
-		times: 0
+		times: 0,
+		last: null
 	});
 	const stop = new AbortController();
 	if (doc)
@@ -138,6 +143,7 @@ export function openMarks(doc: string, title: string): () => void {
 					marks: Mark[];
 					seconds: number;
 					times: number;
+					last: Finished | null;
 					place: StoppedAt | null;
 				};
 				// one made while this was on its way stays
@@ -148,6 +154,7 @@ export function openMarks(doc: string, title: string): () => void {
 				marks.seconds += had.seconds + (unsaved.get(doc) ?? 0);
 				marks.place = places.has(doc) ? places.get(doc)! : had.place;
 				marks.times = had.times;
+				marks.last = had.last;
 				marks.loaded = marks.tried = true;
 			})
 			.catch(() => {

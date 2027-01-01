@@ -32,7 +32,7 @@
 	};
 	let { find, fresh, count = $bindable() }: Props = $props();
 
-	type Row = ReadingRow & { marks: number; seconds: number; times: number };
+	type Row = ReadingRow & { marks: number; seconds: number; times: number; took: number };
 	let notes = $state.raw<Row[] | null>(null);
 	let week = $state(0);
 	let failed = $state(false);
@@ -101,7 +101,7 @@
 						<p class="text-xs leading-5 text-muted-foreground">
 							{[
 								n.times && n.seconds < 1
-									? 'Finished'
+									? ['Finished', spent(n.took)].filter(Boolean).join(' in ')
 									: progress(n.seconds, minutesFor(n.words, wpmFor(`note:${n.id}`))),
 								n.marks && `${n.marks} ${n.marks === 1 ? 'mark' : 'marks'}`,
 								n.project

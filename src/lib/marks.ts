@@ -79,3 +79,6 @@ export function locate(
 	}
 	return best < 0 ? null : at(best);
 }
+
+/** A text was read to its end: in how many seconds (0 = not counted), and when. */
+export type Finished = { seconds: number; at: string };

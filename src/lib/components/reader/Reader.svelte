@@ -32,6 +32,7 @@
 	import { cn } from '#lib/utils.js';
 	import { progress, raceOf, spent, ticking } from '#lib/reading-clock.js';
 	import { PaceMeter } from '#lib/pace.js';
+	import { dayLabel, todayIn } from '#lib/utils/day.js';
 	import { paceNow, wpmFor } from './pace.svelte.js';
 	import { hashed } from '#lib/marks.js';
 	import Contents from './Contents.svelte';
@@ -139,6 +140,8 @@
 	const started = $derived(!!doc && look.time && reader.reading.includes(doc));
 	function start() {
 		if (!doc || started) return;
+		// read again, it begins at the top
+		if (went) page?.scrollTo({ top: 0 });
 		marks.over = held = false;
 		listed = resumed = false;
 		reader.reading.push(doc);
@@ -147,6 +150,30 @@
 	const begin = $derived(
 		marks.seconds >= 1 ? 'Continue reading' : marks.times ? 'Read again' : 'Start reading'
 	);
+	/** read to the end, and not begun again: how that went */
+	const went = $derived.by(() => {
+		const { last } = marks;
+		if (!last || started || marks.seconds >= 1) return null;
+		const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+		const day = dayLabel(todayIn(zone, new Date(last.at)), todayIn(zone));
+		const when = /\d/.test(day) ? `on ${day}` : day.toLowerCase();
+		const took = spent(last.seconds);
+		const off = Math.floor(last.seconds / 60) - minutes;
+		const speed = took ? Math.round((words / last.seconds) * 60) : 0;
+		return {
+			says: `Finished ${when}${took && ` in ${took}`}`,
+			more: [
+				took &&
+					minutes &&
+					(off ? `${Math.abs(off)} min ${off > 0 ? 'more' : 'less'} than expected` : 'as expected'),
+				// skimmed, or left lying: that's no pace
+				speed >= 40 && speed <= 700 && `${speed} words a minute`,
+				marks.times > 1 && `read ${marks.times} times`
+			]
+				.filter(Boolean)
+				.join(' · ')
+		};
+	});
 	let asking = $state(false);
 	/** nothing moved for a while, or they're somewhere else */
 	let still = $state(false);
@@ -757,7 +784,10 @@
 							{#if doc}
 								<div class="mt-14 grid justify-items-center gap-3 border-t pt-8" data-end>
 									<p class="text-sm leading-6 text-muted-foreground">You’re at the end.</p>
-									<Button onclick={done}><Check /> Done</Button>
+									<!-- finished already, the bar below says how it went -->
+									{#if !went || !look.time}
+										<Button onclick={done}><Check /> Done</Button>
+									{/if}
 								</div>
 							{/if}
 						</article>
@@ -823,11 +853,29 @@
 						>
 							Start from the top
 						</Button>
+					{:else if went}
+						<span class="flex items-start gap-2 pl-2 leading-5" data-went>
+							<Check class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
+							<span>
+								<span class="font-medium">{went.says}</span>
+								{#if went.more}
+									<span class="block text-[13px] text-muted-foreground">{went.more}</span>
+								{/if}
+							</span>
+						</span>
 					{:else if time}
 						<span class="pl-2 text-muted-foreground tabular-nums" title={inWords}>{time}</span>
 					{/if}
 					{#if look.time}
-						<Button size="sm" title="{begin} (P)" onclick={start}><Play /> {begin}</Button>
+						<Button
+							size="sm"
+							variant={went ? 'outline' : 'default'}
+							title="{begin} (P)"
+							onclick={start}
+						>
+							{#if !went}<Play />{/if}
+							{begin}
+						</Button>
 					{/if}
 				</div>
 			{/if}
