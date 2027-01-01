@@ -1,8 +1,9 @@
 <script lang="ts">
 	// Shows a note's text with its Markdown formatting. Built from elements, never raw HTML.
-	import { isSimple, parseMarkdown, pictureStyle, type Inline } from '#lib/markdown.js';
+	import { isSimple, parseMarkdown, pdfOf, pictureStyle, type Inline } from '#lib/markdown.js';
 	import { Checkbox } from '#lib/components/ui/checkbox/index.js';
 	import CodeBlock from './CodeBlock.svelte';
+	import PdfCard from './PdfCard.svelte';
 	import { cn } from '#lib/utils.js';
 	import { resolve } from '$app/paths';
 
@@ -31,7 +32,14 @@
 	function words(nodes: Inline[], i: number, step: 1 | -1) {
 		let at = nodes[i + step];
 		if (at?.t === 'text' && !at.v.trim()) at = nodes[i + 2 * step];
-		return !!at && at.t !== 'img';
+		return !!at && at.t !== 'img' && !pdfOf(at);
+	}
+	/** A PDF's card has a line of its own already: no break between it and the next line. */
+	function besideCard(rows: Inline[][], i: number) {
+		const seen = (row: Inline[]) => row.filter((n) => n.t !== 'text' || n.v.trim());
+		const last = seen(rows[i - 1]).at(-1);
+		const first = seen(rows[i])[0];
+		return !!((last && pdfOf(last)) || (first && pdfOf(first)));
 	}
 </script>
 
@@ -56,7 +64,10 @@
 					}}
 				>
 					{@render inline(n.c)}
-				</a>{:else}{@render inline(n.c)}{/if}{:else if n.t === 'link'}<a
+				</a>{:else}{@render inline(n.c)}{/if}{:else if n.t === 'link' && pdfOf(n)}<PdfCard
+				href={file(n.href)}
+				name={pdfOf(n) ?? ''}
+			/>{:else if n.t === 'link'}<a
 				href={file(n.href)}
 				target="_blank"
 				rel="noopener noreferrer nofollow"
@@ -93,9 +104,8 @@
 				+{n.v}
 			</a>{/if}{/each}{/snippet}
 
-{#snippet lines(rows: Inline[][])}{#each rows as row, i (i)}{#if i}<br />{/if}{@render inline(
-			row
-		)}{/each}{/snippet}
+{#snippet lines(rows: Inline[][])}{#each rows as row, i (i)}{#if i && !besideCard(rows, i)}<br
+			/>{/if}{@render inline(row)}{/each}{/snippet}
 
 {#if isSimple(blocks) && blocks[0].t === 'p' && !doc}
 	<p class={cn('break-words', className)}>{@render inline(blocks[0].lines[0])}</p>

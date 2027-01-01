@@ -17,7 +17,8 @@ export type Reading =
 			doc?: string;
 	  }
 	| { kind: 'site'; title: string; url: string }
-	| { kind: 'picture'; title: string; url: string };
+	| { kind: 'picture'; title: string; url: string }
+	| { kind: 'pdf'; title: string; url: string };
 
 /** One on top of the other: a link in a text opens over it, and Back leads to the text. */
 export const reader = $state({

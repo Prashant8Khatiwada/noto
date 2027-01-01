@@ -5,3 +5,6 @@ allowBuilds:
   prisma: true
   # its script only prints a version warning
   protobufjs: false
+# pdf.js draws in the browser only; this is its canvas for a server
+overrides:
+  'pdfjs-dist>@napi-rs/canvas': '-'

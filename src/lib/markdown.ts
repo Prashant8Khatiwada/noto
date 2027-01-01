@@ -21,6 +21,16 @@ export type Inline =
 	| ({ t: 'img' } & Picture)
 	| { t: 'tag'; v: string };
 
+/** A link to a PDF of our own files is shown as one: its name, or null. */
+export function pdfName(href: string, label: string): string | null {
+	return /^\/files\/[0-9a-f-]{36}$/.test(href) && /\.pdf$/i.test(label.trim())
+		? label.trim()
+		: null;
+}
+const plain = (nodes: Inline[]): string =>
+	nodes.map((n) => ('c' in n ? plain(n.c) : 'v' in n ? n.v : '')).join('');
+export const pdfOf = (n: Inline) => (n.t === 'link' ? pdfName(n.href, plain(n.c)) : null);
+
 export type Align = 'left' | 'center' | 'right' | null;
 export type Block =
 	| { t: 'h'; level: 1 | 2 | 3; c: Inline[] }
