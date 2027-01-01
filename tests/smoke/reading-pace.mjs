@@ -156,16 +156,30 @@ try {
 	check('what they learned is a note', true);
 	await page.getByRole('tab', { name: /Reading/ }).click();
 	await page
-		.getByText(/^Finished/)
+		.getByText(/^Finished in 1[45] min/)
 		.first()
 		.waitFor();
-	check('the list says it is finished', true);
+	check('the list says it is finished, and in how long', true);
 	await page.getByRole('button', { name: 'Close sticky notes' }).click();
 	await button.click();
 	await reader.locator('.doc').waitFor();
 	await page.waitForTimeout(500);
-	await reader.getByRole('button', { name: 'Read again' }).click();
+	const went = (await reader.locator('[data-went]').innerText()).replace(/\s+/g, ' ');
+	check(
+		`opened again, it says how it went (${went})`,
+		/^Finished \w+.* in 1[45] min [67] min less than expected · \d+ words a minute$/.test(went)
+	);
+	await page.screenshot({ path: `${out}/went.png` });
+	await reader.locator('[data-end]').scrollIntoViewIfNeeded();
+	await page.waitForTimeout(300);
+	check(
+		'and doesn’t ask at its end whether it is done',
+		(await reader.locator('[data-end]').getByRole('button').count()) === 0
+	);
+	await page.screenshot({ path: `${out}/went-end.png` });
+	await reader.locator('[data-begin]').getByRole('button', { name: 'Read again' }).click();
 	await page.waitForTimeout(1200);
+	check('it begins at the top', (await pane.evaluate((e) => e.scrollTop)) === 0);
 	const again = await clock.innerText();
 	check(
 		`read again, the time begins at 0 (${again.trim().replace(/\s+/g, ' ')})`,
