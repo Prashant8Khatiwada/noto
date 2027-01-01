@@ -153,7 +153,7 @@ try {
 	await reader.getByRole('button', { name: 'How it looks' }).click();
 	const panel = page.locator('[data-reading-look]');
 	await panel.waitFor();
-	for (const name of ['Paper', 'Sage', 'Lavender', 'Dusk', 'Calm', 'Quiet', 'Forest', 'Midnight']) {
+	for (const name of ['Paper', 'Sage', 'Lavender', 'Dark', 'Dusk', 'Quiet', 'Forest', 'Midnight']) {
 		await panel.getByText(name, { exact: true }).click();
 		await page.keyboard.press('Escape');
 		await panel.waitFor({ state: 'detached' });
