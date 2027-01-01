@@ -282,7 +282,9 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
   words that go by at the top of the page. Jumps, skimming and breaks are left out, the last three
   hours of reading count. It changes only when a text is finished, and only for the others: one that
   was begun keeps the length it had then (`ReadBegun`, `wpmFor`). Lists get a number of words from
-  the server, never minutes. Settings → Reading shows it and can start it over.
+  the server, never minutes. Words are always `readingWords` (`#lib/docs.ts`), never a plain count: a word of
+  code counts as 2, in a table as 1.5, a picture as 12 seconds and each one after it a second less
+  (at least 3). The line under the head goes by the same, so code doesn't put anyone behind. Settings → Reading shows it and can start it over.
 - **Full screen** (the button beside the X, or F) fills the screen with what is read; Esc leaves it
   first and closes the reader second.
 - **The text has the focus** as soon as the reader opens, so the arrows, Space and Page Down scroll

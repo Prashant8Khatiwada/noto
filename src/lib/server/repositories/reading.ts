@@ -4,6 +4,7 @@ import { everyNode } from '#lib/outline.js';
 import { db } from '#lib/server/db/client.js';
 import { Prisma } from '#lib/server/generated/prisma/client.js';
 import { ownRoads } from '#lib/server/repositories/roadmaps.js';
+import { lengthsOf } from '#lib/server/text-length.js';
 import { walks } from '#lib/server/repositories/walking.js';
 
 // Notes to read, and the steps of a road they are for. A note stays one note, on as many steps
@@ -18,18 +19,19 @@ const mine = (userId: string): Prisma.RoadmapWhereInput => ({
 
 /** What is attached to the lines of a road. */
 export async function readingOn(userId: string, roadmapId: string) {
-	const rows = await db.$queryRaw<{ nodeId: string; id: string; begins: string; words: number }[]>`
-		SELECT s."nodeId", i.id, left(i.body, ${BEGINS}) AS begins, regexp_count(i.body, '\\S*[[:alnum:]]\\S*') AS words
+	const rows = await db.$queryRaw<{ nodeId: string; id: string; begins: string; hash: string }[]>`
+		SELECT s."nodeId", i.id, left(i.body, ${BEGINS}) AS begins, md5(i.body) AS hash
 		FROM "StepNote" s
 		JOIN "Item" i ON i.id = s."itemId"
 		JOIN "RoadNode" n ON n.id = s."nodeId"
 		WHERE n."roadmapId" = ${roadmapId}::uuid AND i."userId" = ${userId}::uuid AND i.type = 'NOTE'
 		ORDER BY s."createdAt"`;
+	const lengthOf = await lengthsOf(rows);
 	return rows.map((r) => ({
 		nodeId: r.nodeId,
 		id: r.id,
 		title: noteLabel(r.begins),
-		words: r.words
+		words: lengthOf(r.id)
 	}));
 }
 export type StepReading = Awaited<ReturnType<typeof readingOn>>[number];
@@ -41,9 +43,9 @@ export type StepReading = Awaited<ReturnType<typeof readingOn>>[number];
 export async function readingList(userId: string, f: { q?: string; only?: 'reading' }) {
 	const like = `%${(f.q ?? '').replace(/[\\%_]/g, '\\$&')}%`;
 	const rows = await db.$queryRaw<
-		{ id: string; begins: string; words: number; project: string | null }[]
+		{ id: string; begins: string; hash: string; project: string | null }[]
 	>`
-		SELECT i.id, left(i.body, ${BEGINS}) AS begins, regexp_count(i.body, '\\S*[[:alnum:]]\\S*') AS words, t.title AS project
+		SELECT i.id, left(i.body, ${BEGINS}) AS begins, md5(i.body) AS hash, t.title AS project
 		FROM "Item" i LEFT JOIN "Thread" t ON t.id = i."threadId" AND NOT t."roadOnly"
 		WHERE i."userId" = ${userId}::uuid AND i.type = 'NOTE' AND i."parentId" IS NULL
 			${f.q ? Prisma.sql`AND i.body ILIKE ${like}` : Prisma.empty}
@@ -55,6 +57,7 @@ export async function readingList(userId: string, f: { q?: string; only?: 'readi
 			}
 		ORDER BY i."createdAt" DESC, i.id
 		LIMIT 100`;
+	const lengthOf = await lengthsOf(rows);
 	const on = await db.stepNote.findMany({
 		where: { itemId: { in: rows.map((r) => r.id) }, node: { roadmap: mine(userId) } },
 		orderBy: { createdAt: 'asc' },
@@ -73,7 +76,7 @@ export async function readingList(userId: string, f: { q?: string; only?: 'readi
 		id: r.id,
 		title: noteLabel(r.begins),
 		begins: notePreview(r.begins).slice(0, 220),
-		words: r.words,
+		words: lengthOf(r.id),
 		project: r.project,
 		steps: on
 			.filter((s) => s.itemId === r.id)

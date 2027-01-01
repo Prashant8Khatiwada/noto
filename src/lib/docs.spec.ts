@@ -8,6 +8,8 @@ import {
 	MAX_DOC,
 	countWords,
 	minutesFor,
+	readingWords,
+	weigh,
 	outlineOf,
 	placesOf,
 	splitDocument,
@@ -79,6 +81,29 @@ describe('long texts', () => {
 		expect(minutesFor(2200, 110)).toBe(20);
 		expect(countWords('| a | b2 |\n| --- | --- |\n\n## सूची - ok')).toBe(4);
 	});
+	it('counts code, tables and pictures as what they take', () => {
+		const file = '/files/0123abcd-0123-4abc-8def-0123456789ab';
+		expect(weigh('## One two\n\nthree `four` [five six](https://a.example/b)')).toEqual([2, 4]);
+		expect(weigh('- a\n- b c')).toEqual([3]);
+		expect(weigh('```js\nlet a = 1;\n```')).toEqual([6]);
+		expect(weigh('| a | b |\n| --- | --- |\n| c d | e |')).toEqual([7.5]);
+		// 12 seconds, then 11, never under 3; at 220 words a minute
+		const seconds = (n: number) => (n * 220) / 60;
+		expect(weigh(`![its words](${file})`)).toEqual([seconds(12)]);
+		const many = weigh(Array(12).fill(`![](${file})`).join('\n\n'));
+		expect(many[1]).toBe(seconds(11));
+		expect(many.at(-1)).toBe(seconds(3));
+		// a sign in a line
+		expect(weigh(`a ![](${file} "24x24") b`)).toEqual([2]);
+	});
+	it('takes longer with code and pictures in it, and not with its contents', () => {
+		const file = '/files/0123abcd-0123-4abc-8def-0123456789ab';
+		const mixed = `${'word '.repeat(1000)}\n\n\`\`\`\n${'code '.repeat(300)}\n\`\`\`${`\n\n![](${file})`.repeat(4)}`;
+		expect(minutesFor(countWords(mixed), 220)).toBe(6);
+		expect(minutesFor(readingWords(mixed), 220)).toBe(8);
+		const body = '## Lists\n\na\n\n## Tuples\n\nb\n\n## Sets\n\nc';
+		expect(readingWords(`- Lists\n- Tuples\n- Sets\n\n${body}`)).toBe(6);
+	});
 	it('tells a document from a plan', () => {
 		expect(looksLikeDocument(page)).toBe(true);
 		const plan = '# Week 1\n- Read chapter one\n- Do ten exercises\n'.repeat(20);
@@ -92,7 +117,9 @@ describe('long texts', () => {
 	});
 	it('reads the longest one quickly', () => {
 		const start = performance.now();
-		contentsOf(page.repeat(Math.floor(MAX_DOC / page.length)));
+		const longest = page.repeat(Math.floor(MAX_DOC / page.length));
+		contentsOf(longest);
+		readingWords(longest);
 		expect(performance.now() - start).toBeLessThan(1000);
 	});
 });
