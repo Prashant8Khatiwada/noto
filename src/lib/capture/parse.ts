@@ -152,6 +152,10 @@ const GOES_ON =
 	/^\s*(?:#{1,6}\s+\S|[-*•+]\s+\S|\d+[.)]\s+\S|>|\||`{3,}|~{3,}|(?:-{3,}|\*{3,}|_{3,})\s*$)/;
 const LIST_LINE = /^\s*(?:[-*•+]\s+(?!\[\s?\])|\d+[.)]\s+|>\s?|\|)/;
 
+/** A line with nothing on it but files and pictures that were attached. */
+const ONLY_FILES = /^(?:!?\[[^\]\n]*\]\(\/files\/[0-9a-f-]{36}(?:\s+"[^"\n]*")?\)\s*)+$/;
+const onlyFiles = (body: string) => body.split('\n').every((l) => ONLY_FILES.test(l.trim()));
+
 /** Does a line after an empty one still belong to the note that began with a heading? */
 function continues(body: string, line: string, level: number): boolean {
 	const s = line.trim();
@@ -171,6 +175,7 @@ function continues(body: string, line: string, level: number): boolean {
  *     Markdown too, so a pasted document stays one note, its checklists too; "[]", "?" or a plain line after a
  *     short note is the next thing
  *   - a ``` code block stays whole, and nothing inside it is read as #tags or @dates
+ *   - a line with only attached files belongs to the line above it, or else to the one below
  *   - list, quote and table lines ("- ", "1. ", "> ", "| ") right under a note join that note
  */
 export function parseCapture(input: string, today: Day): ParsedItem[] {
@@ -180,6 +185,7 @@ export function parseCapture(input: string, today: Day): ParsedItem[] {
 	let gap = false; // an empty line in the last item, if it goes on
 	let level = 0; // of the heading it started with
 	let dent = 0; // how far the list in the last item was indented
+	let close = false; // no empty line since the last item
 	let joinable = false; // the last item is a note that list lines may join
 	// (the database can't hold the character \0)
 	for (const raw of input.replace(/\0/g, '').replace(/\r\n?/g, '\n').split('\n')) {
@@ -191,7 +197,7 @@ export function parseCapture(input: string, today: Day): ParsedItem[] {
 		}
 		if (!raw.trim()) {
 			gap = docOpen;
-			joinable = false;
+			joinable = close = false;
 			continue;
 		}
 		if (gap && parent) {
@@ -238,6 +244,11 @@ export function parseCapture(input: string, today: Day): ParsedItem[] {
 			parent.body += `\n${raw.trimEnd()}`;
 			continue;
 		}
+		if (parent && close && ONLY_FILES.test(raw.trim())) {
+			// a to-do or question is one line
+			parent.body += `${parent.type === 'NOTE' ? '\n' : ' '}${raw.trim()}`;
+			continue;
+		}
 		const item = parseLine(raw, today);
 		if (!item.body) continue;
 		const heading = HEADING.exec(raw.trim());
@@ -247,7 +258,15 @@ export function parseCapture(input: string, today: Day): ParsedItem[] {
 			item.type = 'NOTE';
 			docOpen = true;
 		}
+		if (parent && close && parent.type === 'NOTE' && onlyFiles(parent.body)) {
+			// the files came first; a title stays at the top
+			if (item.type !== 'NOTE') item.body += ` ${parent.body.replaceAll('\n', ' ')}`;
+			else if (heading) item.body += `\n${parent.body}`;
+			else item.body = `${parent.body}\n${item.body}`;
+			items.pop();
+		}
 		items.push({ ...item, steps: [], tags: [] });
+		close = true;
 		dent = 0;
 		joinable = item.type === 'NOTE';
 	}

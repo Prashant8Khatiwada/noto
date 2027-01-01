@@ -4,7 +4,7 @@
 	import type { JSONContent } from '@tiptap/core';
 	import { resolve } from '$app/paths';
 	import { docToText, textToDoc } from '#lib/editor/doc.js';
-	import { pictureStyle } from '#lib/markdown.js';
+	import { pdfName, pictureStyle } from '#lib/markdown.js';
 	import { TOKEN, tokenClass } from '#lib/editor/tokens.js';
 
 	let { text, ontick }: { text: string; ontick: (text: string) => void } = $props();
@@ -51,6 +51,7 @@
 			href={url(mark(n, 'link')?.attrs?.href)}
 			target="_blank"
 			rel="noopener noreferrer"
+			data-pdf={pdfName(String(mark(n, 'link')?.attrs?.href), n.text ?? '')}
 			onclick={(e) => e.stopPropagation()}
 		>
 			{@render styled(n)}

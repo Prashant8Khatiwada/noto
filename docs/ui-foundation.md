@@ -316,6 +316,11 @@ Anything long opens in one place, the reader (`reader/Reader.svelte`, opened wit
   project has to work in the editor, on the road, when publishing and as published.
 - **Pictures** are small, with an X in the corner while writing; saved, a click shows them
   large in the reader (`data-picture`).
+- **A PDF** is a card with its first page, its name and how many pages it has (`PdfCard`, `#lib/pdf.ts`),
+  on a line of its own like a picture. A click opens its pages in the reader (`PdfPages`), where words can
+  be copied and links open over it. Nothing of it is counted as reading yet.
+- **A file and the words with it are one note**: a line with only files goes with the line above it, or else
+  with the one below (`parseCapture`). Only an empty line keeps them apart.
 
 ## Showing people around
 

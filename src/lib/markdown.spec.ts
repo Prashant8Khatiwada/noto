@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { isSimple, linesOf, parseInline, parseMarkdown, looksLikeMarkdown } from './markdown.js';
+import {
+	isSimple,
+	linesOf,
+	parseInline,
+	parseMarkdown,
+	looksLikeMarkdown,
+	pdfOf
+} from './markdown.js';
 
 describe('inline', () => {
 	it('reads bold, italic, code and links', () => {
@@ -183,4 +190,12 @@ describe('text cut at the width of a terminal', () => {
 		])
 			expect(linesOf(t)).toEqual(t.split('\n'));
 	});
+});
+
+it('knows a PDF of our own', () => {
+	const id = '0123abcd-0123-4abc-8def-0123456789ab';
+	const of = (md: string) => pdfOf(parseInline(md)[0]);
+	expect(of(`[Guide.PDF](/files/${id})`)).toBe('Guide.PDF');
+	expect(of(`[notes.txt](/files/${id})`)).toBeNull();
+	expect(of('[a.pdf](https://a.example/a.pdf)')).toBeNull();
 });

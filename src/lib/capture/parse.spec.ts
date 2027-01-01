@@ -156,6 +156,31 @@ describe('blocks that stay together', () => {
 	});
 });
 
+describe('attached files', () => {
+	const pdf = '[guide.pdf](/files/0123abcd-0123-4abc-8def-0123456789ab)';
+	const img = '![plan](/files/0123abcd-0123-4abc-8def-0123456789ab "300x200")';
+	const bodies = (t: string) => parseCapture(t, today).map((i) => i.body);
+	it('stay with the words under or above them', () => {
+		expect(bodies(`${pdf}\nThe whole course`)).toEqual([`${pdf}\nThe whole course`]);
+		expect(bodies(`The whole course\n${pdf}`)).toEqual([`The whole course\n${pdf}`]);
+		expect(bodies(`${pdf}\n${img}\nBoth`)).toEqual([`${pdf}\n${img}\nBoth`]);
+		expect(bodies(`One\n${pdf}\nTwo`)).toEqual([`One\n${pdf}`, 'Two']);
+		expect(bodies(`${pdf}\nOne\nTwo`)).toEqual([`${pdf}\nOne`, 'Two']);
+	});
+	it('go with a to-do, a question or a title, which keep what they are', () => {
+		expect(parseCapture(`${pdf}\n[] Read it #job @fri`, today)).toMatchObject([
+			{ type: 'TODO', body: `Read it ${pdf}`, project: 'job', day: '2026-12-25' }
+		]);
+		expect(parseCapture(`? Is it any good\n${pdf}`, today)).toMatchObject([
+			{ type: 'LOOP', body: `Is it any good ${pdf}` }
+		]);
+		expect(bodies(`${pdf}\n# Course\nall of it`)).toEqual([`# Course\n${pdf}\nall of it`]);
+	});
+	it('are on their own after an empty line', () => {
+		expect(bodies(`${pdf}\n\nBuy milk`)).toEqual([pdf, 'Buy milk']);
+	});
+});
+
 describe('+tags', () => {
 	it('collects tags and keeps them in the text', () => {
 		const [item] = parseCapture('[] Call the bank +money +Urgent +money', today);

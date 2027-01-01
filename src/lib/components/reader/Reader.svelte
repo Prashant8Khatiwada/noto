@@ -45,6 +45,7 @@
 	import { loadLook, look, setLook } from './look.svelte.js';
 	import { canShow, read, reader, textOf, type Place } from './reader.svelte.js';
 	import TextSize from './TextSize.svelte';
+	import PdfPages from './PdfPages.svelte';
 	import Themes from './Themes.svelte';
 
 	const now = $derived(reader.stack.at(-1));
@@ -76,7 +77,8 @@
 	const find = $derived(placesOf(text?.text ?? ''));
 	// ---- marks and time: only for who is signed in
 	const doc = $derived.by(() => {
-		if (!app.data.user || !reader.open || !now || now.kind === 'picture') return '';
+		if (!app.data.user || !reader.open || !now || now.kind === 'picture' || now.kind === 'pdf')
+			return '';
 		if (now.kind === 'text')
 			return now.doc ?? `text:${hashed(`${now.title}\n${now.text.slice(0, 300)}`)}`;
 		return site === 'frame' || typeof site === 'object' ? `site:${hashed(now.url)}` : '';
@@ -380,7 +382,7 @@
 	// focus from the start, and gets it back from the buttons around it
 	const toPage = () => page?.focus({ preventScroll: true });
 	$effect(() => {
-		if (page && text) untrack(toPage);
+		if (page && (text || now?.kind === 'pdf')) untrack(toPage);
 	});
 	function onkeydown(e: KeyboardEvent) {
 		if (finishing) return;
@@ -437,12 +439,14 @@
 		if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
 		const picture =
 			e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[data-picture]');
-		const a = picture || linkOf(e);
+		const pdf = e.target instanceof Element && e.target.closest<HTMLAnchorElement>('a[data-pdf]');
+		const a = picture || pdf || linkOf(e);
 		if (!a) return;
 		e.preventDefault();
 		e.stopPropagation();
 		if (picture)
 			read({ kind: 'picture', title: a.querySelector('img')?.alt || 'Picture', url: a.href });
+		else if (pdf) read({ kind: 'pdf', title: pdf.dataset.pdf || 'PDF', url: a.href });
 		else read({ kind: 'site', title: a.textContent?.trim() || host(a.href), url: a.href });
 	}
 	afterNavigate(({ to }) => {
@@ -473,7 +477,7 @@
 	>
 		<ExternalLink />
 		<span class={cn(!main && 'max-sm:sr-only')}>
-			{now?.kind === 'picture' ? 'Open in a new tab' : 'Visit the site'}
+			{now?.kind === 'site' ? 'Visit the site' : 'Open in a new tab'}
 		</span>
 	</Button>
 	<!-- eslint-enable svelte/no-navigation-without-resolve -->
@@ -770,6 +774,15 @@
 						alt={now.title}
 						class="max-h-full max-w-full rounded-lg object-contain"
 					/>
+				</div>
+			{:else if now.kind === 'pdf'}
+				<div
+					bind:this={page}
+					data-reading
+					tabindex="-1"
+					class="min-h-0 flex-1 overflow-y-auto bg-muted/40 p-4 outline-none sm:p-8"
+				>
+					<PdfPages url={now.url} />
 				</div>
 			{:else if text}
 				<div class="flex min-h-0 flex-1">
