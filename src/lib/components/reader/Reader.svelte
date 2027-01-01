@@ -27,7 +27,7 @@
 	import * as Tooltip from '#lib/components/ui/tooltip/index.js';
 	import * as Popover from '#lib/components/ui/popover/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
-	import { countWords, minutesFor, outlineOf, placesOf, withoutContents } from '#lib/docs.js';
+	import { minutesFor, outlineOf, placesOf, sumOf, weigh, withoutContents } from '#lib/docs.js';
 	import { frameUrl } from '#lib/framing.js';
 	import { cn } from '#lib/utils.js';
 	import { progress, raceOf, spent, ticking } from '#lib/reading-clock.js';
@@ -91,7 +91,6 @@
 		highlight: () => boolean;
 		close: () => boolean;
 		show: (id: string) => void;
-		passed: () => { top: number; screen: number } | null;
 	}>();
 	let marked = $state(false);
 	let order = $state<string[]>([]);
@@ -112,7 +111,9 @@
 	/** they stopped the time */
 	let held = $state(false);
 	let claimed = $state(0);
-	const words = $derived(text ? countWords(text.text) : 0);
+	/** what each part of it counts for: code and pictures take longer than sentences */
+	const weights = $derived(text ? weigh(text.text) : []);
+	const words = $derived(sumOf(weights));
 	/** the pace known when it was opened: how long it takes doesn't change while one reads */
 	const pace = $derived.by(() => {
 		void [now, reader.open];
@@ -128,7 +129,7 @@
 		const which = doc;
 		return untrack(() => {
 			const look = setInterval(() => {
-				const at = document.hidden ? null : marker?.passed();
+				const at = document.hidden ? null : passed();
 				if (!at || !marks.loaded) return;
 				const read = meter.step(at.top * all, at.screen * all, seconds - claimed);
 				if (read) learnPace(which, read);
@@ -256,16 +257,37 @@
 	function placeNow(): Place | null {
 		const all = parts();
 		if (!page || !all?.length || page.scrollTop < 1) return null;
-		const top = page.getBoundingClientRect().top;
+		return placeAt(all, page.getBoundingClientRect().top);
+	}
+	/** The part a height on the screen goes through, and how far into it. */
+	function placeAt(all: HTMLCollection, y: number): Place {
 		let from = 0;
 		let to = all.length - 1;
 		while (from < to) {
 			const mid = (from + to) >> 1;
-			if (all[mid].getBoundingClientRect().bottom > top) to = mid;
+			if (all[mid].getBoundingClientRect().bottom > y) to = mid;
 			else from = mid + 1;
 		}
 		const box = all[from].getBoundingClientRect();
-		return { part: from, into: (top - box.top) / (box.height || 1) };
+		return { part: from, into: (y - box.top) / (box.height || 1) };
+	}
+	/** what stands above each part, in words */
+	const above = $derived.by(() => {
+		let sum = 0;
+		return weights.map((w) => (sum += w) - w);
+	});
+	/** How much of the text is above the page, and how much on it, from 0 to 1. */
+	function passed() {
+		const all = parts();
+		if (!page?.clientHeight || !words || !all?.length || all.length !== weights.length) return null;
+		const box = page.getBoundingClientRect();
+		const until = (y: number) => {
+			const { part, into } = placeAt(all, y);
+			const read = above[part] + Math.max(0, Math.min(1, into)) * weights[part];
+			return Math.min(1, read / words);
+		};
+		const top = until(box.top);
+		return { top, screen: Math.max(0, until(box.bottom) - top) };
 	}
 	function goBackTo({ part, into }: Place) {
 		const box = parts()?.[part]?.getBoundingClientRect();
@@ -319,7 +341,10 @@
 		frame = 0;
 		if (!page) return;
 		const rest = page.scrollHeight - page.clientHeight;
-		far = rest > 0 ? Math.min(1, page.scrollTop / rest) : 0;
+		const scrolled = rest > 0 ? Math.min(1, page.scrollTop / rest) : 0;
+		// by what was read, not by how tall it is; the last screen counts bit by bit
+		const gone = passed();
+		far = gone ? Math.min(1, gone.top + gone.screen * scrolled) : scrolled;
 		if (going) return;
 		const line = page.getBoundingClientRect().top + 120;
 		// they're in order: halve the list instead of measuring all of it
@@ -886,7 +911,7 @@
 						title={name}
 						framed={site === 'frame' && now.kind === 'site'}
 						onScreen={() => {
-							const at = text && marker?.passed();
+							const at = passed();
 							return at ? ((at.screen * words) / wpm) * 60 : null;
 						}}
 						bind:read={seconds}

@@ -1,7 +1,7 @@
 // The pace of whoever sits here: from the server with every page, newer once they read some more.
 import { page } from '$app/state';
 import { resolve } from '$app/paths';
-import { countWords, minutesFor } from '#lib/docs.js';
+import { minutesFor, readingWords } from '#lib/docs.js';
 import { paceOf, type Pace } from '#lib/pace.js';
 
 let newer = $state.raw<{ user: string; pace: Pace } | null>(null);
@@ -28,7 +28,7 @@ export function beginText(doc: string) {
 }
 /** How long a text takes them, in minutes. */
 export const minutesToRead = (text: string, doc?: string) =>
-	minutesFor(countWords(text), wpmFor(doc));
+	minutesFor(readingWords(text), wpmFor(doc));
 /** A text was finished: the next ones follow it. */
 export function setPace(pace: Pace) {
 	const user = userId();

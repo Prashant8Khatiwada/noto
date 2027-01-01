@@ -5,9 +5,12 @@ import {
 	fenceStart,
 	parseInline,
 	parseMarkdown,
+	type Block,
 	type Fence,
-	type Inline
+	type Inline,
+	type Picture
 } from './markdown.js';
+import { USUAL_PACE } from './pace.js';
 
 /** The longest text one page or note holds: about 300 printed pages. */
 export const MAX_DOC = 500_000;
@@ -39,13 +42,56 @@ export function beginning(text: string): string {
 	return out.join('\n').trim();
 }
 
-/** Bars of a table, dashes and other signs aren't words. The same is counted in readingList. */
+/** Bars of a table, dashes and other signs aren't words. */
 export const countWords = (text: string) =>
 	text.split(/\s+/).reduce((n, w) => n + Number(/[\p{L}\p{N}]/u.test(w)), 0);
 export const minutesFor = (words: number, wpm: number) => Math.max(1, Math.round(words / wpm));
 
 const words = (nodes: Inline[]): string =>
 	nodes.map((n) => ('c' in n ? words(n.c) : n.t === 'img' ? n.alt : n.v)).join('');
+
+// ---- how long a text takes: code is read slower than sentences, and a picture is looked at.
+// Everything counts as so many words of plain text, so one pace per reader fits all of it.
+
+/** A word of code or of a table counts as so many. */
+const CODE = 2;
+const TABLE = 1.5;
+/** The first picture takes so many seconds at the usual pace, each one after it one less. */
+const FIRST_PICTURE = 12;
+const LATER_PICTURE = 3;
+/** In pixels: smaller ones are signs in a line, nobody stops at them. */
+const SIGN = 100 * 100;
+
+const picturesIn = (nodes: Inline[]): Picture[] =>
+	nodes.flatMap((n) => (n.t === 'img' ? [n] : 'c' in n ? picturesIn(n.c) : []));
+const wordsIn = (nodes: Inline[]): string =>
+	nodes.map((n) => ('c' in n ? wordsIn(n.c) : n.t === 'img' ? ' ' : n.v)).join('');
+function linesIn(b: Block): Inline[][] {
+	if (b.t === 'h') return [b.c];
+	if (b.t === 'p' || b.t === 'quote') return b.lines;
+	if (b.t === 'ul' || b.t === 'ol') return b.items;
+	if (b.t === 'table') return [...b.head, ...b.rows.flat()];
+	return [];
+}
+/** What each block of a text counts for, in words; the blocks are those the reader shows. */
+export function weigh(text: string): number[] {
+	let pictures = 0;
+	return parseMarkdown(text).map((b) => {
+		if (b.t === 'code') return countWords(b.v) * CODE;
+		let sum = 0;
+		for (const line of linesIn(b)) {
+			sum += countWords(wordsIn(line)) * (b.t === 'table' ? TABLE : 1);
+			for (const { w, h } of picturesIn(line)) {
+				if (w && h && w * h < SIGN) continue;
+				sum += (Math.max(LATER_PICTURE, FIRST_PICTURE - pictures++) * USUAL_PACE) / 60;
+			}
+		}
+		return sum;
+	});
+}
+export const sumOf = (weights: number[]) => Math.round(weights.reduce((n, w) => n + w, 0));
+/** The words a text counts for, without the contents its author wrote: the reader leaves them out. */
+export const readingWords = (text: string) => sumOf(weigh(withoutContents(text)));
 
 /** The headings of a text; `at` is the block, which is also its id in the reader. */
 export type Heading = { at: number; level: number; title: string };
